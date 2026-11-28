@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "result": {
+    "applied": 20,
+    "targetCount": 20,
+    "first": 1,
+    "during": 1,
+    "after": 2,
+    "voices": [
+      {
+        "at": 1.9249999999999998,
+        "duration": 0.69,
+        "envelope": [
+          {
+            "type": "set",
+            "value": 0,
+            "time": 1.9249999999999998
+          },
+          {
+            "type": "ramp",
+            "value": 0.2,
+            "time": 1.9329999999999998
+          },
+          {
+            "type": "set",
+            "value": 0.2,
+            "time": 2.5749999999999997
+          },
+          {
+            "type": "ramp",
+            "value": 0,
+            "time": 2.6149999999999998
+          }
+        ]
+      },
+      {
+        "at": 2.685,
+        "duration": 0.69,
+        "envelope": [
+          {
+            "type": "set",
+            "value": 0,
+            "time": 2.685
+          },
+          {
+            "type": "ramp",
+            "value": 0.2,
+            "time": 2.693
+          },
+          {
+            "type": "set",
+            "value": 0.2,
+            "time": 3.335
+          },
+          {
+            "type": "ramp",
+            "value": 0,
+            "time": 3.375
+          }
+        ]
+      }
+    ],
+    "effect": {
+      "speed": 1.6900000000000002,
+      "duration": 0.680473372781065
+    },
+    "allFeared": true,
+    "errors": [],
+    "log": [
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro"
+    ]
+  },
+  "errors": []
+}

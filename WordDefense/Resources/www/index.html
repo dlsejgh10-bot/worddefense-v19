@@ -7167,7 +7167,7 @@ const SFX = (() => {
     }
   } catch (e) {}
   window.__wdAudioHold = holdAudio; window.__wdAudioRelease = releaseAudio; window.__wdOnAppPause = holdAudio; window.__wdOnAppResume = onVis;
-  const selectedAudio={fearRoseIntro:'skill-vfx-v4/audio/fear-black-rose-intro.wav',ghostCrow:'skill-vfx-v4/audio/ghost-crow-03.wav',headshot:'skill-vfx-v4/audio/headshot-user-firing.wav',water:'skill-vfx-v4/audio/water-03.wav',laser:'skill-vfx-v4/audio/laser-01.wav',fire:'skill-vfx-v4/audio/fire.wav',ice:'skill-vfx-v4/audio/ice-release.wav',dusk:'skill-vfx-v4/audio/baldo-dusk-fast.wav',punch:'skill-vfx-v4/audio/punch-01.wav',artillery:'skill-vfx-v4/audio/artillery.wav',buffer:'skill-vfx-v4/audio/buffer-shield.wav',minerPassive:'skill-vfx-v4/audio/miner-passive-03.wav',pistol:'skill-vfx-v4/audio/showtime-user-prep.wav',baldo:'skill-vfx-v4/audio/baldo-dusk-fast.wav'},sampleBuffers=new Map(),sampleLoads=new Map();
+  const selectedAudio={fearRoseIntro:'skill-vfx-v4/audio/fear-black-rose-intro.wav',ghostCrow:'skill-vfx-v4/audio/ghost-crow-03.wav',headshot:'skill-vfx-v4/audio/headshot-user-firing.wav',water:'skill-vfx-v4/audio/water-03.wav',laser:'skill-vfx-v4/audio/laser-01.wav',fire:'skill-vfx-v4/audio/fire.wav',ice:'skill-vfx-v4/audio/ice-release.wav',dusk:'skill-vfx-v4/audio/baldo-dusk-fast.wav',punch:'skill-vfx-v4/audio/punch-01.wav',artillery:'skill-vfx-v4/audio/artillery.wav',buffer:'skill-vfx-v4/audio/buffer-shield.wav',minerPassive:'skill-vfx-v4/audio/miner-passive-03.wav',pistol:'skill-vfx-v4/audio/showtime-user-prep.wav',baldo:'skill-vfx-v4/audio/baldo-dusk-fast.wav'},sampleBuffers=new Map(),sampleLoads=new Map();let fearVoice=null;
   function preloadSample(name) {
     if(!ac||!selectedAudio[name])return Promise.resolve(false);
     const context=ac;if(sampleBuffers.get(name)?.context===context)return Promise.resolve(true);
@@ -7177,7 +7177,19 @@ const SFX = (() => {
   function sample(name,gain=1) {
     if(!ac||!sfxBus||held||!SET.sfxOn)return false;
     const entry=sampleBuffers.get(name);if(!entry||entry.context!==ac){preloadSample(name);return false;}
-    const source=ac.createBufferSource(),g=ac.createGain();source.buffer=entry.buffer;g.gain.value=gain;source.connect(g);g.connect(sfxBus);source.start(ac.currentTime+.005);source.onended=()=>{source.disconnect();g.disconnect();};
+    // Fear is a shared cue for the applied group, never one stacked voice per enemy/caster.
+    const fear=name==='fearRoseIntro',now=ac.currentTime;
+    if(fear&&fearVoice?.context===ac&&now<fearVoice.until)return false;
+    const source=ac.createBufferSource(),g=ac.createGain();source.buffer=entry.buffer;source.connect(g);
+    const at=now+.005,level=fear?Math.min(.20,Math.max(0,gain)):gain;
+    let soften=null;
+    if(fear){
+      soften=ac.createBiquadFilter();soften.type='lowpass';soften.frequency.value=1800;soften.Q.value=.5;g.connect(soften);soften.connect(sfxBus);
+      g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(level,at+.008);
+      g.gain.setValueAtTime(level,at+Math.max(.008,entry.buffer.duration-.04));g.gain.linearRampToValueAtTime(0,at+entry.buffer.duration);
+      fearVoice={context:ac,source,until:at+entry.buffer.duration};
+    }else{g.gain.value=level;g.connect(sfxBus);}
+    source.start(at);source.onended=()=>{if(fearVoice?.source===source)fearVoice=null;source.disconnect();g.disconnect();soften?.disconnect();};
     if(window.__sfxlog)window.__sfxlog('sample:'+name,1);return true;
   }
   let approvedBank=null,approvedContext=null;const approvedLast=Object.create(null);
