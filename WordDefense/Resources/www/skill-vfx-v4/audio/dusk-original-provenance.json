@@ -6,5 +6,7 @@
   "excluded": "baldo-dusk-fast.wav and approved shaang are not used for Dusk",
   "note": "Native recipe and native volume/mute bus preserved; no new synthesis recipe or external sample substitution.",
   "nativeRecipeVerifiedAgainst": "e9a0d5e^:WordDefense/Resources/www/index.html",
-  "nativeRecipeSha256": "4f38771950b6c1687d57f1b50615bc522a4f37385395e5308fb4f842e2be10ca"
+  "nativeRecipeSha256": "4f38771950b6c1687d57f1b50615bc522a4f37385395e5308fb4f842e2be10ca",
+  "volumeGain": 1.2,
+  "volumeNote": "User requested slightly louder Dusk: native slash output gain +20%, original sound recipe unchanged."
 }

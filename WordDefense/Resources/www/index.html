@@ -7181,7 +7181,7 @@ const SFX = (() => {
     const fear=name==='fearRoseIntro',now=ac.currentTime;
     if(fear&&fearVoice?.context===ac&&now<fearVoice.until)return false;
     const source=ac.createBufferSource(),g=ac.createGain();source.buffer=entry.buffer;source.connect(g);
-    const at=now+.005,level=fear?Math.min(.26,Math.max(0,gain)):gain;
+    const at=now+.005,level=fear?Math.min(.40,Math.max(0,gain)):gain;
     let soften=null;
     if(fear){
       soften=ac.createBiquadFilter();soften.type='lowpass';soften.frequency.value=1800;soften.Q.value=.5;g.connect(soften);soften.connect(sfxBus);
@@ -7194,7 +7194,7 @@ const SFX = (() => {
   }
   let approvedBank=null,approvedContext=null;const approvedLast=Object.create(null);
   function approved(name, gain=1, ...args) {
-    if(name==='duskSlash')return skillShot('slash'); // Original pre-v4 Baldo cue, not the new Baldo WAV.
+    if(name==='duskSlash')return skillShot('slash',1.2); // Original pre-v4 Baldo cue, not the new Baldo WAV.
     if (!ac || !sfxBus || held || !SET.sfxOn || !window.WDApprovedSFXFactory) return false;
     if (approvedContext !== ac) { approvedContext=ac; approvedBank=window.WDApprovedSFXFactory(ac,sfxBus); }
     const selected={fearWave2:'fearRoseIntro',headshotShot:'headshot',splash:'water',rail:'laser',fireboom:'fire',iceShatter:'ice',shaang:'baldo',eboom:'punch',artilleryBurst:'artillery',minerCrush:'minerPassive',rackClick:'pistol',bufferShield:'buffer',bufferAura:'buffer',ghostCrow:'ghostCrow'}[name];
@@ -7208,10 +7208,10 @@ const SFX = (() => {
     if (window.__sfxlog) window.__sfxlog('approved:'+name,1);
     return true;
   }
-  function skillShot(name) {
+  function skillShot(name,level=1) {
     if (!ac || !sfxBus || held || !SET.sfxOn || !N[name]) return false;
     // An authored burst bypasses only the normal combat voice cap, retaining native sound and bus.
-    if(name==='wsplash'){const previous=sfxBus,gain=ac.createGain();gain.gain.value=.85;gain.connect(previous);sfxBus=gain;try{N[name][1](ac.currentTime+.005);}finally{sfxBus=previous;setTimeout(()=>gain.disconnect(),700);}}else N[name][1](ac.currentTime+.005);
+    if(name==='wsplash'||level!==1){const previous=sfxBus,gain=ac.createGain();gain.gain.value=(name==='wsplash'?.85:1)*level;gain.connect(previous);sfxBus=gain;try{N[name][1](ac.currentTime+.005);}finally{sfxBus=previous;setTimeout(()=>gain.disconnect(),700);}}else N[name][1](ac.currentTime+.005);
     if (window.__sfxlog) window.__sfxlog('skill:'+name,1);
     return true;
   }

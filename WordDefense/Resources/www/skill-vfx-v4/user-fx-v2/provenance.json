@@ -4,8 +4,8 @@
   "effect": "까마귀 장막 / fear-03 / id 6",
   "sourceSha256": "b2d3f968993a6e44e659d4cf22fbfed53f77fdde4eba5b6f41bfd3d62715dc46",
   "adapter": "Global name only renamed. drawUnder only; drawOver (crows and skull markers) is never called for the aura. Palette replaced with requested black-violet. Geometry unchanged.",
-  "sound": "흑장미 처형 / mark-04.wav, 0.000–0.690 sec, 12 ms fade out; excludes first pre-hit at 0.719 sec and impacts from 0.770 sec. Native gain capped at 0.26, one shared active voice across all Fear casts, 1800 Hz low-pass, 8 ms attack / 40 ms release.",
+  "sound": "흑장미 처형 / mark-04.wav, 0.000–0.690 sec, 12 ms fade out; excludes first pre-hit at 0.719 sec and impacts from 0.770 sec. Native gain capped at 0.40, one shared active voice across all Fear casts, 1800 Hz low-pass, 8 ms attack / 40 ms release.",
   "playbackRate": 1.69,
   "speedNote": "Latest request: 30% faster than previous 1.30x, now 1.69x original; effect only, sound pitch unchanged.",
-  "volumeNote": "Latest request: slightly louder ghost Fear cue, gain 0.20 -> 0.26 (+30%); shared voice and filtering retained."
+  "volumeNote": "User clarified Fear remains too quiet: gain 0.26 -> 0.40 (+53.8%); one shared voice and filtering retained."
 }
