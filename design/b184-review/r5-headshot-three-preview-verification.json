@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "info": {
+    "canvases": 3,
+    "base": [
+      720,
+      360
+    ],
+    "audio": [
+      {
+        "duration": 0.34,
+        "volume": 0.6,
+        "ready": 4
+      },
+      {
+        "duration": 0.54542,
+        "volume": 0.6,
+        "ready": 4
+      },
+      {
+        "duration": 0.3,
+        "volume": 0.6,
+        "ready": 4
+      }
+    ]
+  },
+  "recordings": [
+    {
+      "file": "01-muzzle-sound.webm",
+      "duration": 1.62,
+      "peak": 0.32790523767471313,
+      "channels": 2
+    },
+    {
+      "file": "02-muzzle-sound.webm",
+      "duration": 1.62,
+      "peak": 0.3369446396827698,
+      "channels": 2
+    },
+    {
+      "file": "03-muzzle-sound.webm",
+      "duration": 1.62,
+      "peak": 0.3426051735877991,
+      "channels": 2
+    }
+  ],
+  "errors": []
+}

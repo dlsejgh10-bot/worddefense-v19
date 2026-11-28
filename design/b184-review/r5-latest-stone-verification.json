@@ -1,0 +1,173 @@
+{
+  "passed": true,
+  "report": [
+    {
+      "name": "phone",
+      "file": "01-warm-sand.png",
+      "fit": {
+        "image": "http://127.0.0.1:8123/hero-ui/assets/bottom-preview-01-warm-sand.png",
+        "width": 390,
+        "height": 77.8594,
+        "scaleX": 0.20118708010335914,
+        "scaleY": 0.20118708010335914,
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 77.8594,
+        "source": [
+          2172,
+          724
+        ],
+        "ink": [
+          0,
+          166,
+          2172,
+          553
+        ],
+        "layout": "uniform-caps-and-tiled-centre"
+      },
+      "size": "390px 77.8594px",
+      "position": "0px 0px",
+      "bar": {
+        "x": 0,
+        "y": 766.140625,
+        "width": 390,
+        "height": 77.859375,
+        "top": 766.140625,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "phone",
+      "file": "02-blue-slate.png",
+      "fit": {
+        "image": "http://127.0.0.1:8123/hero-ui/assets/bottom-preview-02-blue-slate.png",
+        "width": 390,
+        "height": 77.8594,
+        "scaleX": 0.20118708010335914,
+        "scaleY": 0.20118708010335914,
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 77.8594,
+        "source": [
+          2172,
+          724
+        ],
+        "ink": [
+          1,
+          166,
+          2172,
+          553
+        ],
+        "layout": "uniform-caps-and-tiled-centre"
+      },
+      "size": "390px 77.8594px",
+      "position": "0px 0px",
+      "bar": {
+        "x": 0,
+        "y": 766.140625,
+        "width": 390,
+        "height": 77.859375,
+        "top": 766.140625,
+        "right": 390,
+        "bottom": 844,
+        "left": 0
+      },
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "wide",
+      "file": "01-warm-sand.png",
+      "fit": {
+        "image": "http://127.0.0.1:8123/hero-ui/assets/bottom-preview-01-warm-sand.png",
+        "width": 450,
+        "height": 89.8281,
+        "scaleX": 0.2321139534883721,
+        "scaleY": 0.2321139534883721,
+        "left": 0,
+        "top": 0,
+        "right": 450,
+        "bottom": 89.8281,
+        "source": [
+          2172,
+          724
+        ],
+        "ink": [
+          0,
+          166,
+          2172,
+          553
+        ],
+        "layout": "uniform-caps-and-tiled-centre"
+      },
+      "size": "450px 89.8281px",
+      "position": "0px 0px",
+      "bar": {
+        "x": 0,
+        "y": 910.171875,
+        "width": 450,
+        "height": 89.828125,
+        "top": 910.171875,
+        "right": 450,
+        "bottom": 1000,
+        "left": 0
+      },
+      "viewport": [
+        450,
+        1000
+      ]
+    },
+    {
+      "name": "wide",
+      "file": "02-blue-slate.png",
+      "fit": {
+        "image": "http://127.0.0.1:8123/hero-ui/assets/bottom-preview-02-blue-slate.png",
+        "width": 450,
+        "height": 89.8281,
+        "scaleX": 0.2321139534883721,
+        "scaleY": 0.2321139534883721,
+        "left": 0,
+        "top": 0,
+        "right": 450,
+        "bottom": 89.8281,
+        "source": [
+          2172,
+          724
+        ],
+        "ink": [
+          1,
+          166,
+          2172,
+          553
+        ],
+        "layout": "uniform-caps-and-tiled-centre"
+      },
+      "size": "450px 89.8281px",
+      "position": "0px 0px",
+      "bar": {
+        "x": 0,
+        "y": 910.171875,
+        "width": 450,
+        "height": 89.828125,
+        "top": 910.171875,
+        "right": 450,
+        "bottom": 1000,
+        "left": 0
+      },
+      "viewport": [
+        450,
+        1000
+      ]
+    }
+  ]
+}

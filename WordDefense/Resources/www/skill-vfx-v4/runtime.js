@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const P=window.P3, SK=window.__wd.WD_SKILL, V=SK.V;
-  for(const name of ['headshot','laser','fire','ice','dusk','punch','artillery','pistol','baldo','buffer','minerPassive','water','ghostCrow'])SFX.preloadSample(name);
+  for(const name of ['headshot','laser','fire','ice','dusk','punch','artillery','pistol','baldo','buffer','minerPassive','water','ghostCrow','fearRoseIntro'])SFX.preloadSample(name);
   const map={rapid:'ranger_skill',archer:'archer_skill',warrior:'warrior',miner:'miner_skill',artillery:'artillery_skill',mage:'mage_meteor',zone:'zone_energy_orb',buffer:'buffer'};
   const lead={rapid:.2,archer:0,sniper:.3,warrior:0,miner:.5,artillery:.1,mage:.25,zone:.35,buffer:.5,debuffer:0};
   const sprites=window.__spr=Object.create(null), errors=[], missingPoses=new Map();
@@ -182,7 +182,8 @@
       const t=G.t-s.start;if(t<0||t>=s.dur||!G.towers.includes(s.source))continue;
       ctx.save();try{if(s.shadow){ctx.translate(18,-7);ctx.globalAlpha=.45;}const el=['buffer','debuffer','merchant'].includes(s.key)?0:s.source.el;palette(el,()=>{if(s.key==='debuffer'){if(layer==='top')markCast(s,t);}else{pose(s);if(s.key==='buffer')magicShield(s,t,layer);else if(s.key==='mage'&&s.source.el===3&&t>=s.tb&&window.WDElementFX)WDElementFX.drawIceImpact(s.C.x,s.C.y,s.R,t-s.tb,layer);else if(s.key==='artillery'&&t>=s.tb)energyExplosion(s,t,layer);else { if(s.key==='zone')s.vic=nearby(s.o.x,s.o.y,s.R).map(m=>({...m,_source:m})); s[layer]?.(t); }}},!!s.shadow);}catch(e){if(errors.length<20)errors.push(s.key+': '+e.message);console.error(e);}finally{ctx.restore();}
     }
-    if(layer==='top'){for(const b of bursts()){ctx.save();try{palette(['dusk','duskSingle'].includes(b.key)?b.el:0,()=>burst(b));}finally{ctx.restore();}}for(const m of G.mobs){if(m.fearT>0&&!m.dead)fearMark(m);if(m.nakinT>0&&!m.dead)brand(m);}}
+    if(layer==='ground')for(const b of bursts())if(b.key==='ghost'){ctx.save();try{burst(b);}finally{ctx.restore();}}
+    if(layer==='top'){for(const b of bursts()){if(b.key==='ghost')continue;ctx.save();try{palette(['dusk','duskSingle'].includes(b.key)?b.el:0,()=>burst(b));}finally{ctx.restore();}}for(const m of G.mobs){if(m.fearT>0&&!m.dead)fearMark(m);if(m.nakinT>0&&!m.dead)brand(m);}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   }
   const originalGround=drawGround10;drawGround10=function(){originalGround();draw('ground');};
@@ -273,7 +274,7 @@
       UserSkillFX.draw(ctx,0,t+.27,{x:-L/2-10,y:34},[{x:L/2-38,y:34}]);ctx.restore();
     }
     if(b.key==='duskSingle'){
-      for(let i=0;i<5;i++){const u=t-i*.065-.025;if(u<0||u>.12)continue;const anchor=b.cutAnchors[i]||(b.cutAnchors[i]={x:b.target.x,y:b.target.y});if(i&&!b.cutSounds[i]){b.cutSounds[i]=true;SFX.approved('duskSlash',.35);}ctx.save();ctx.translate(anchor.x,anchor.y-(i===4?12:16));ctx.rotate(i===4?(anchor.angle||0)+(Math.abs(Math.sin(anchor.angle||0))>.7?.12:0):[-.7,.65,-.2,1.1][i]);const scale=i===4?1.3:.85;ctx.scale(scale,scale);ctx.globalAlpha=1-P.cl(u/.12);const L=V.warrior.len;UserSkillFX.draw(ctx,0,.27+u*2,{x:-L/2-10,y:34},[{x:L/2-38,y:34}]);ctx.restore();}
+      for(let i=0;i<5;i++){const u=t-i*.065-.025;if(u<0||u>.12)continue;const anchor=b.cutAnchors[i]||(b.cutAnchors[i]={x:b.target.x,y:b.target.y,angle:i===4?(window.WDWarriorDuskAngle?.(b.target)||0):0});if(i&&!b.cutSounds[i]){b.cutSounds[i]=true;SFX.approved('duskSlash',.35);}ctx.save();ctx.translate(anchor.x,anchor.y-(i===4?12:16));ctx.rotate(i===4?(anchor.angle??window.WDWarriorDuskAngle?.(b.target)??0):[-.7,.65,-.2,1.1][i]);const scale=i===4?1.3:.85;ctx.scale(scale,scale);ctx.globalAlpha=1-P.cl(u/.12);const L=V.warrior.len;UserSkillFX.draw(ctx,0,.27+u*2,{x:-L/2-10,y:34},[{x:L/2-38,y:34}]);ctx.restore();}
     }
   }
 
@@ -287,7 +288,7 @@
   }
   // Native Fear status: the user's fear glyphs orbit above the live enemy's head.
   function fearMark(m){
-    const p=ghostPalettes[m.fearEl]||ghostPalettes[0],sp=SPR.mobs[m.vis||m.type],age=G.t-(m.fearBorn||0);
+    const p=['#593477','#b98cdd'],sp=SPR.mobs[m.vis||m.type],age=G.t-(m.fearBorn||0);
     const x=m.x,y=m.y+6-(sp?.h||42)-12,fade=Math.min(1,m.fearT/.18);
     for(let i=0;i<3;i++){const a=age*3.8+i*Math.PI*2/3;ctx.save();ctx.globalAlpha=fade*(.75+.25*Math.sin(a));ctx.translate(x+Math.cos(a)*14,y+Math.sin(a)*4);ctx.scale(.48,.48);
       const o={x:0,y:74};UserSkillFX.draw(ctx,6,.18,o,[o],{removeCrows:true,markOnly:true,markAge:.3,palette:p});ctx.restore();}

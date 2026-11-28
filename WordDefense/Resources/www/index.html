@@ -6758,7 +6758,7 @@ const SFX = (() => {
         nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         try { const bin = atob(WARP_MP3), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); const pr = ac.decodeAudioData(u8.buffer, bf => { warpBuf = bf; }, () => {}); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
         Music.start();
-        preloadSample('headshot');
+        preloadSample('headshot');preloadSample('fearRoseIntro');preloadSample('baldo');
       }
       if (pageQuiet()) { try { if (ac && ac.state === 'running') { const r = ac.suspend(); if (r && r.catch) r.catch(() => {}); } } catch (e2) {} return; }
       if (ac.state !== 'running') { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); }
@@ -7167,7 +7167,7 @@ const SFX = (() => {
     }
   } catch (e) {}
   window.__wdAudioHold = holdAudio; window.__wdAudioRelease = releaseAudio; window.__wdOnAppPause = holdAudio; window.__wdOnAppResume = onVis;
-  const selectedAudio={ghostCrow:'skill-vfx-v4/audio/ghost-crow-03.wav',headshot:'skill-vfx-v4/audio/headshot-user-firing.wav',water:'skill-vfx-v4/audio/water-03.wav',laser:'skill-vfx-v4/audio/laser-01.wav',fire:'skill-vfx-v4/audio/fire.wav',ice:'skill-vfx-v4/audio/ice-release.wav',dusk:'skill-vfx-v4/audio/baldo-dusk-fast.wav',punch:'skill-vfx-v4/audio/punch-01.wav',artillery:'skill-vfx-v4/audio/artillery.wav',buffer:'skill-vfx-v4/audio/buffer-shield.wav',minerPassive:'skill-vfx-v4/audio/miner-passive-03.wav',pistol:'skill-vfx-v4/audio/showtime-user-prep.wav',baldo:'skill-vfx-v4/audio/baldo-dusk-fast.wav'},sampleBuffers=new Map(),sampleLoads=new Map();
+  const selectedAudio={fearRoseIntro:'skill-vfx-v4/audio/fear-black-rose-intro.wav',ghostCrow:'skill-vfx-v4/audio/ghost-crow-03.wav',headshot:'skill-vfx-v4/audio/headshot-user-firing.wav',water:'skill-vfx-v4/audio/water-03.wav',laser:'skill-vfx-v4/audio/laser-01.wav',fire:'skill-vfx-v4/audio/fire.wav',ice:'skill-vfx-v4/audio/ice-release.wav',dusk:'skill-vfx-v4/audio/baldo-dusk-fast.wav',punch:'skill-vfx-v4/audio/punch-01.wav',artillery:'skill-vfx-v4/audio/artillery.wav',buffer:'skill-vfx-v4/audio/buffer-shield.wav',minerPassive:'skill-vfx-v4/audio/miner-passive-03.wav',pistol:'skill-vfx-v4/audio/showtime-user-prep.wav',baldo:'skill-vfx-v4/audio/baldo-dusk-fast.wav'},sampleBuffers=new Map(),sampleLoads=new Map();
   function preloadSample(name) {
     if(!ac||!selectedAudio[name])return Promise.resolve(false);
     const context=ac;if(sampleBuffers.get(name)?.context===context)return Promise.resolve(true);
@@ -7184,9 +7184,10 @@ const SFX = (() => {
   function approved(name, gain=1, ...args) {
     if (!ac || !sfxBus || held || !SET.sfxOn || !window.WDApprovedSFXFactory) return false;
     if (approvedContext !== ac) { approvedContext=ac; approvedBank=window.WDApprovedSFXFactory(ac,sfxBus); }
-    const selected={headshotShot:'headshot',splash:'water',rail:'laser',fireboom:'fire',iceShatter:'ice',duskSlash:'baldo',shaang:'baldo',eboom:'punch',artilleryBurst:'artillery',minerCrush:'minerPassive',rackClick:'pistol',bufferShield:'buffer',bufferAura:'buffer',ghostCrow:'ghostCrow'}[name];
+    const selected={fearWave2:'fearRoseIntro',headshotShot:'headshot',splash:'water',rail:'laser',fireboom:'fire',iceShatter:'ice',duskSlash:'baldo',shaang:'baldo',eboom:'punch',artilleryBurst:'artillery',minerCrush:'minerPassive',rackClick:'pistol',bufferShield:'buffer',bufferAura:'buffer',ghostCrow:'ghostCrow'}[name];
     if(selected==='fire')gain*=.5;if(selected==='water')gain*=.85;
     const originalName=name;if(name==='ghostCrow')name='ghostWave';if(name==='headshotShot')name='bang';if(name==='artilleryBurst')name='burst2';if(name==='duskSlash')name='shaang';if(name==='bufferShield'||name==='bufferAura')name='orbOpen';if(name==='minerCrush')name='crunch';
+    if(selected==='fearRoseIntro'||selected==='baldo')return sample(selected,gain);
     if (!approvedBank[name]) return false;
     const gap={splash:.065,fireboom:.09,ghostWave:.16,iceCrack:.08,iceShatter:.08}[name]||0;if(gap&&ac.currentTime-(approvedLast[name]??-9)<gap)return false;approvedLast[name]=ac.currentTime;
     if(selected&&sample(selected,gain))return true;
@@ -8142,7 +8143,7 @@ const DMG_COL = ['#ffffff', '#ff9a3c', '#5fb4ff', '#aef0ff', '#ffe14a', '#7ff0c4
 let DMG_W3 = false; /* v17b: set while the water 3rd hit is being applied (display only) */
 function dmgNum(x, y, v, col, crit, mine, skill) {
   if (mine === false && !skill) return; /* Shared skill damage; partner basic attacks stay hidden. */
-  if (G.nums.length >= CFG.MAX_DMG_NUMBERS) return;
+  if (G.nums.length >= CFG.MAX_DMG_NUMBERS) G.nums.splice(0,G.nums.length-CFG.MAX_DMG_NUMBERS+1); // Keep the newest number; evict oldest first.
   if (typeof DN_OFF10 !== 'undefined' && DN_OFF10) { x += 24; y -= 22; }   /* 11/10: 첫 타 연쇄 숫자 = 오른쪽 위로 비켜서 */
   G.nums.push({ x: x + rnd(-8, 8), y: y - 14, v, col: col || '#fff', t: 0, crit, w3: DMG_W3 });
 }
@@ -8185,6 +8186,7 @@ function killMob(m, how, src) {
   if (m.boss && G.bossBonusW !== m.wave && !G.mobs.some(o => o.boss && !o.dead && o.wave === m.wave) && !G.spawnQ.some(q => q.boss && q.wave === m.wave)) { G.bossBonusW = m.wave; bossBonus(m.wave); } // boss wave cleared -> one 3-letter summon each
   if (how === 'exec') SFX.play('exec');
 }
+function ccJolt(m){if(m&&!m.dead)m.ccShakeAt=G.t;}
 function combatContact(m,src,amount) {
   if(!m||m.dead||!src||!(amount>0))return;
   const role=ROLES[src.role]?.key,passive=!!src._passiveHit;
@@ -8281,7 +8283,7 @@ function hit(T, m, base) {
   if (extra > 0) damageFixed(m, extra, col, true, 'big', T); // 빛 Lv4 20% 순수 고정: damage()/dmgTaken10/어둠처형 미적용
   if (wBoost && lv >= 3) for (const o of mobsIn(m.x, m.y, ELV.R70)) if (o !== m) damage(o, d * ELV.WATER_SPLASH4, DMG_COL[2], true, false, T); // 물 Lv4: 강화된 타격의 30% 를 주변 70px 에 (큰 물폭발 FX 는 3타째만)
   if (m.dead) { if (el === 4) chain(T, m, d); return; } /* v10: 한 방에 죽어도 연쇄 */
-  if (T.bStunK > 0 && rand() < SUP.B_EARTH_STUN * T.bStunK) m.stunT = Math.max(m.stunT, SUP.B_EARTH_STUN_DUR); // 땅 buffer: on-hit stun chance
+  if (T.bStunK > 0 && rand() < SUP.B_EARTH_STUN * T.bStunK) {m.stunT = Math.max(m.stunT, SUP.B_EARTH_STUN_DUR);ccJolt(m);} // 땅 buffer: on-hit stun chance
   switch (el) {
     case 1: { const was = m.burnT > 0, dps = (skillEl ? elementHit : base * T.dmgMult) * EL.BURN_RATIO * (T.dotMult || 1) * ELV.burnX[lv]; { const B = m.burns || (m.burns = Object.create(null)); B[T.id] = { dps, t: EL.BURN_DUR, mag: isMagJob(T) ? 1 : 0, me: T.side === 'me' || skillEl ? 1 : 0 }; } m.burnT = Math.max(m.burnT, EL.BURN_DUR); if (m.efxCd <= 0) { m.efxCd = 0.25; addFx({ k: 'ember', x: m.x, y: m.y - 14, life: 0.4, seed: rand() * 6 }); /* shared contact audio */ }
       if (lv >= 3 && was) { // 불 Lv4: 이미 불타는 적을 때릴 때마다 폭발 (공격력 50%, 그 적 + 70px 안 모든 적, 쿨타임 없음)
@@ -8292,7 +8294,7 @@ function hit(T, m, base) {
       if (lv >= 3) { (m.iceSrc || (m.iceSrc = Object.create(null)))[T.id] = skillEl ? { atk: elementHit } : 1; } } break; // 얼음 Lv4: 빙결 = 타격한 모든 얼음 Lv4 유닛 공격력 300% 합산 (타워당 1회)
     case 4: chain(T, m, d); break; // every hit chains (no cooldown)
     case 5: break; // 바람: no knockback (range +30% in updateSupport)
-    case 6: if ((STUN_ROLL !== null ? STUN_ROLL : rand()) < ELV.stunP[lv]) { m.stunT = Math.max(m.stunT, (lv >= 3 ? ELV.STUN_DUR4 : EL.STUN_DUR) * (T.ccMult || 1) * (T.side === 'me' ? 1 + RLG('stunDur') : 1)); } break;
+    case 6: if ((STUN_ROLL !== null ? STUN_ROLL : rand()) < ELV.stunP[lv]) { m.stunT = Math.max(m.stunT, (lv >= 3 ? ELV.STUN_DUR4 : EL.STUN_DUR) * (T.ccMult || 1) * (T.side === 'me' ? 1 + RLG('stunDur') : 1));ccJolt(m); } break;
     case 7: { const dps = EL.POISON_ATK * (skillEl ? elementHit : atk) * (T.dotMult || 1) * (1 + ELV.poisonB[lv]) * (T.side === 'me' ? 1 + RLG('poisonDmg') : 1); const a = m.pois || (m.pois = []); { let c = 0, old = null; for (const e of a) if (e.src === T.id) { c++; if (!old || e.t < old.t) old = e; } if (c >= 10 && old) a.splice(a.indexOf(old), 1); } a.push({ dps, t: EL.POISON_DUR, sp: lv >= 3 ? 1 : 0, mag: isMagJob(T) ? 1 : 0, me: T.side === 'me' || skillEl ? 1 : 0, src: T.id }); /* shared contact audio */ break; } // 독: 타격마다 독립 인스턴스 (합산, 상한 없음)
     case 9: break;
   }
@@ -8562,7 +8564,7 @@ function update(dt) {
     else if (held) sp = 0;
     else { let sf = 1 - Math.min(1, m.auraSlow); if (m.iceT > 0) { m.iceT -= dt; sf *= 1 - Math.min(1, m.iceS || EL.ICE_SLOW); } sf = Math.max(0.2, sf); m.slowF = sf; sp *= sf;   /* 둔화 곱연산 (디버퍼 x 얼음), 최대 80% */
       if (sf < 1) { m.slowAcc = (m.slowAcc || 0) + dt;   /* 얼음 Lv4: 2초(v23) 연속 둔화 -> 빙결 1초 + 타격한 모든 얼음 Lv4 유닛 공격력 300% 합산(타워당 1회, 빙결시간은 다음 둔화 누적에 안 셈) */
-        if (m.slowAcc >= ELV.ICE_FREEZE_T && m.iceSrc) { const a = iceFreezeDmg(m); m.slowAcc = 0; m.freezeT = ELV.ICE_FREEZE_DUR; m._freezeDamage = a; m._freezeDamageMe = !!m._frzMe; sp = 0; window.WDElementFX?.freezeStart(m); } }
+        if (m.slowAcc >= ELV.ICE_FREEZE_T && m.iceSrc) { const a = iceFreezeDmg(m); m.slowAcc = 0; m.freezeT = ELV.ICE_FREEZE_DUR; ccJolt(m); m._freezeDamage = a; m._freezeDamageMe = !!m._frzMe; sp = 0; window.WDElementFX?.freezeStart(m); } }
       else { m.slowAcc = 0; m.iceSrc = null; } }
     m.d = Math.max(0,m.d + sp * dt); m.phase += dt * (sp !== 0 && !(m.freezeT > 0) ? 9 * Math.abs(sp) / CFG.MOB_SPEED : 0);
     pathPos(m.path, m.d, _p); m.x = _p.x + m.ox; m.y = _p.y + m.oy; if (_p.dx) m.dx = _p.dx * (m.fearT>0?-1:1);
@@ -8702,7 +8704,7 @@ function drawField() {
     //
   }
   drawFx(false);
-  // damage numbers
+  // Damage numbers are appended in hit order; draw oldest first and newest last/front.
   ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const n of G.nums) { ctx.globalAlpha = 1 - Math.max(0, n.t - .4) / .25; /* v17b: +35% (water 3rd hit +70%), thick outline, no shadow */
     const base = n.crit === 'big' ? 27 : n.crit ? 25 : 17, fs = Math.round(base * (n.w3 ? 1.7 : 1.35)), str = fmt(n.v) + (n.crit === true ? '!' : '');
@@ -8962,7 +8964,7 @@ function drawMob(m) {
   const sx = (1 + w * 0.05 + recoil*.10 - breath * .45) * appear, sy = (1 - w * 0.05 - recoil*.07 + breath) * appear;
   ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, sp.w * 0.4, sp.w * 0.12, 0, 0, 6.283); ctx.fillStyle = '#00000030'; ctx.fill();
   if (m.darkS >= EL.DARK_MAX / 2 && !m.focus) { const full = m.darkS >= EL.DARK_MAX, pu = full ? 0.5 + 0.5 * Math.sin(G.t * 3 + m.phase) : 0; ctx.save(); ctx.translate(m.x, m.y - def.size * 0.4 + bob); ctx.scale(1, 0.95); softDot(0, 0, def.size * (full ? 0.85 + 0.06 * pu : 0.72), full ? '#7a46d6' : '#8a5ad8', full ? 0.5 + 0.18 * pu : 0.3); if (full) softDot(0, 0, def.size * 0.45, '#c9a8ff', 0.16 + 0.1 * pu); ctx.restore(); } // 어둠 mob stacks: faint at 10, pulsing at 20
-  const fearAge=G.t-(m.fearShakeAt??-99),fearJolt=m.fearT>0&&fearAge>=0&&fearAge<.16?Math.sin(fearAge*150)*2.2*(1-fearAge/.16):0;
+  const fearAge=G.t-Math.max(m.fearShakeAt??-99,m.ccShakeAt??-99),fearJolt=fearAge>=0&&fearAge<.16?Math.sin(fearAge*150)*2.2*(1-fearAge/.16):0;
   const flip = m.wbMob ? m.dx > 0 :   /* 11/10 월보 보라 유령(일반/정예)은 왼쪽을 봄 → 오른쪽으로 갈 때 뒤집어 이동 방향 보게 */ m.vis ? m.dx > 0 : m.dx < 0;   /* 11/10: 월보 잡몹 그림은 원래 오른쪽을 봄 → 실제 이동 방향으로 */   /* 11/4: 새 몬스터 스프라이트(일반/정예/보스)는 반전 방향을 뒤집음 - 오른쪽으로 갈 때 오른쪽을 보도록(유저 확인) */
   spriteDraw(sp.c, m.x+fearJolt, m.y + 6 + bob, sp.w, sp.h, flip, sx, sy);
   let tint = null, ta = 0;
@@ -25509,7 +25511,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   const unitDmg = T => ROLES[T.role].dmg * TIER_MULT[T.len];
   function prox(T, mul, sk) { const P = Object.create(T); P._sk = 1; P._passiveHit = sk ? 0 : 1; P._skillOwner = T; P._skillEvent = window.WDSkillElements?.context; P.dmgMult = (T.dmgMult || 1) * mul * (sk ? 1 + (T.skAmp || 0) : 1); return P; }
   function pHit(T, m, mul, sk, shotIdx, event) { if (!m || m.dead) return; const P = prox(T, mul, sk); P._skillEvent = window.WDSkillElements?.eventFor(T, event || P._skillEvent, shotIdx); if (T && T.el === 2 && skWaterBoost(T, m, shotIdx)) P.wBoost = 1; hit(P, m, unitDmg(T)); }
-  function stun(m, d) { if (!m || m.dead || m.wbBoss) return; m.stunT = Math.max(m.stunT || 0, d); }
+  function stun(m, d) { if (!m || m.dead || m.wbBoss) return; m.stunT = Math.max(m.stunT || 0, d); if(d>0)ccJolt(m); }
   const alive = T => G && G.towers.includes(T) && !T.walk;
   const ecol = T => {
     const c = (EFX && EFX[T.el]) || '#ffffff';
@@ -25752,6 +25754,16 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (key === 'mage') { const r = deal(); if (T._mageShot && !m.dead) stun(m, V.mage.stDur(P)); return r; }
     return deal();
   };
+  function warriorDuskAngle(tgt){
+    const path=tgt?.path;if(!path)return 0;
+    let a,b;
+    if(tgt.d<path.entryLen){a=path.entry;b=path.pts[0];}
+    else {let d=Math.max(0,tgt.d-path.entryLen);if(!path.open&&path.loopLen>0)d%=path.loopLen;
+      let seg=path.segs.at(-1);for(const q of path.segs){if(d<=q.l){seg=q;break;}d-=q.l;}a=seg?.a;b=seg?.b;}
+    if(!a||!b)return 0;const dx=b.x-a.x,dy=b.y-a.y;
+    return Math.abs(dy)>=Math.abs(dx)?Math.sign(dy||1)*Math.PI/2:(dx<0?Math.PI:0);
+  }
+  window.WDWarriorDuskAngle=warriorDuskAngle;
   function warriorFive(T,tgt,P) {
     if(!alive(T)||!tgt||tgt.dead)return false;
     const v=V.warrior,total=v.duskA(P),start=G.t;
@@ -25760,10 +25772,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     for(let i=0;i<5;i++)Q(i*.065+.025,()=>{
       if(!alive(T)||tgt.dead)return;
       const x=tgt.x,y=tgt.y;let angle=0;
-      if(i===4){const path=tgt.path;let seg;
-        if(path){let d=tgt.d-path.entryLen;for(const q of path.segs){if(d<=q.l){seg=q;break;}d-=q.l;}}
-        if(seg)angle=Math.atan2(seg.b.y-seg.a.y,seg.b.x-seg.a.x);
-      }
+      if(i===4)angle=warriorDuskAngle(tgt);
       const ux=Math.cos(angle),uy=Math.sin(angle),ms=i===4?lineMobs(x-ux*v.len/2,y-uy*v.len/2,ux,uy,v.len,v.w):[tgt];
       if(!ms.includes(tgt))ms.push(tgt);
       for(const m of ms)pHit(T,m,total/5,0,i);
@@ -25807,7 +25816,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     // Lightning modifies only this ghost's own Fear; six letters = +100% duration.
     const ownBonus = ghostOwnStunBonus(D);
     let applied=0;
-    for (const m of targets) { if(m.dead||m.wbBoss)continue; const fresh=!(m.fearT>0);m.fearT=Math.max(m.fearT||0,V.debuffer.boltS(P)*(1+ownBonus));m.fearEl=D.el;m.fearBorn=G.t;if(fresh){m.fearShakeAt=G.t;m.dx=-(m.dx||1);}applied++; }
+    for (const m of targets) { if(m.dead||m.wbBoss)continue; const fresh=!(m.fearT>0);m.fearT=Math.max(m.fearT||0,V.debuffer.boltS(P)*(1+ownBonus));m.fearEl=D.el;m.fearBorn=G.t;m.fearShakeAt=G.t;ccJolt(m);if(fresh)m.dx=-(m.dx||1);applied++; }
     if(!applied)return false;
     D.boltN = (D.boltN | 0) + 1;
     return true;
@@ -26480,6 +26489,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/approved.js"></script>
 <script src="skill-vfx-v4/slamvfx.js"></script>
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
+<script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
 <script src="skill-vfx-v4/runtime.js?v=20261128b"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>

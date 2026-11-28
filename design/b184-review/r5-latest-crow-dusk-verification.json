@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "result": {
+    "aura": {
+      "under": 1,
+      "over": 0,
+      "duration": 0.8846153846153845,
+      "speed": 1.3,
+      "source": "word-defense-skill-fx-v2-verified.zip · 까마귀 장막 · 오라만",
+      "colors": [
+        "#160d24",
+        "#45235f",
+        "#8852b2",
+        "#c18ce0"
+      ]
+    },
+    "soundLog": [
+      "sample:fearRoseIntro",
+      "sample:baldo",
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro",
+      "sample:fearRoseIntro",
+      "sample:baldo",
+      "sample:baldo",
+      "sample:baldo",
+      "sample:baldo",
+      "sample:baldo"
+    ],
+    "repeat": [
+      {
+        "state": "stun",
+        "first": 101.28,
+        "next": 101.53,
+        "shift": -0.46103557202673073
+      },
+      {
+        "state": "freeze",
+        "first": 102.57000000000001,
+        "next": 102.82000000000001,
+        "shift": -0.46103557202673073
+      },
+      {
+        "state": "fear",
+        "first": 103.86000000000001,
+        "next": 104.11000000000001,
+        "shift": -0.46103557202673073
+      },
+      {
+        "state": "all",
+        "first": 105.15000000000002,
+        "next": 105.40000000000002,
+        "shift": -0.46103557202673073
+      }
+    ],
+    "loopVertical": 1.5707963267948966,
+    "entryVertical": 1.5707963267948966,
+    "finalAngle": 1.5707963267948966,
+    "damage": {
+      "draws": [
+        "191",
+        "292!",
+        "393"
+      ],
+      "count": 90,
+      "newest": 999,
+      "oldest": 2
+    },
+    "errors": []
+  },
+  "errors": []
+}

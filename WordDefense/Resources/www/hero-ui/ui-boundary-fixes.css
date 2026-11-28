@@ -5,7 +5,7 @@ html body .pfav > .pfav-fr{z-index:2!important}
 html body .pfav > .pfav-sh{z-index:1!important}
 
 /* User-selected dimmer stone strip; native navigation icons and selected banner stay on top. */
-html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background:transparent url('assets/bottom-stone-dimmer.png') center / 100% 185% no-repeat!important;border:0!important;box-shadow:none!important}
+html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background:transparent url('assets/bottom-stone-dimmer.png') center / contain no-repeat!important;border:0!important;box-shadow:none!important}
 
 /* Large key counts stay on one line in the original banner currency inset. */
 html body #wdl#wdl #wdl-views#wdl-views .collection-head .shr .kchip{padding:0!important;gap:calc(3*var(--u))!important;min-width:0!important;flex-wrap:nowrap!important;width:100%!important;overflow:hidden!important}
@@ -57,5 +57,5 @@ html body #wdl#wdl .wdl-app[data-route="hero"] .hr-card:not(#r5){height:100%!imp
 
 html body #wdl#wdl .wdl-app[data-route="hero"] .hr-card:not(#r5){animation:none!important}
 
-/* Slight overscan closes the transparent seam along the bottom stone edge. */
-html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background-size:100.8% 198%!important;background-position:50% 50%!important}
+/* Fit actual stone ink uniformly; transparent source margins do not determine its size. */
+html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background-size:contain!important;background-position:center bottom!important}
