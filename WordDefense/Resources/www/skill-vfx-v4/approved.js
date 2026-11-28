@@ -208,9 +208,8 @@ top(t) { const { T } = this, k = this.cur(t);
         const spike = (len, w, an, c0, c1) => { ctx.save(); ctx.rotate(an); const g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -w); ctx.quadraticCurveTo(len * 0.4, -w * 0.7, len, 0); ctx.quadraticCurveTo(len * 0.4, w * 0.7, 0, w); ctx.closePath(); ctx.fill(); ctx.restore(); };
         ctx.globalAlpha = a; spike(24 * sc, 6 * sc, 0, 'rgba(255,200,80,0.95)', 'rgba(255,120,30,0)'); spike(12 * sc, 3.6 * sc, -0.85, 'rgba(255,190,80,0.9)', 'rgba(255,120,30,0)'); spike(12 * sc, 3.6 * sc, 0.85, 'rgba(255,190,80,0.9)', 'rgba(255,120,30,0)');
         spike(15 * sc, 2.8 * sc, 0, 'rgba(255,255,240,1)', 'rgba(255,240,200,0)'); const g = ctx.createRadialGradient(1, 0, 0, 1, 0, 6 * sc); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,230,160,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(1, 0, 6 * sc, 0, 6.283); ctx.fill(); ctx.restore(); } });
-    // hit sparks + numbers
-    this.shots.forEach((s, i) => this.ms.forEach((m, j) => { const h = mid(m), th = s, q = seg(t, th, th + 0.16); if (q > 0 && q < 1) { const an = Math.atan2(h.y - T.y, h.x - T.x); P.bloom(h.x, h.y, 14 * (1 - q), '#ffe0a0', 0.8 * (1 - q)); P.sparks(h.x, h.y, 4, 400 + i * 13 + j, q, { a0: an, spread: 1.3, v: 70, len: 7, w: 1.8, col: '#ffd27a', g: 0 }); }
-      void 0; }));
+    // Showtime uses its authored gun-tip flashes; no travelling projectiles.
+
   }
 };
 S.archer_skill={

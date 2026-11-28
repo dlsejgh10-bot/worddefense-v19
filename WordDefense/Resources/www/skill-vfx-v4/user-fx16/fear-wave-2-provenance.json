@@ -1,0 +1,19 @@
+{
+  "source": "2D 게임 이펙트 팩.html",
+  "sha256": "5bd4d41509daf42ba2f1f59663c1cf97eb0ed0a3b82f62c0cf31025303985546",
+  "selection": 2,
+  "components": [
+    "three expanding wave fronts",
+    "hollow pressure gradient"
+  ],
+  "omitted": [
+    "smoke particles",
+    "centre white flash",
+    "demo enemy controls",
+    "overhead fear mark"
+  ],
+  "sound": "source fear recipe on native SFX bus, gain 0.30",
+  "wavePlaybackRate": 1.3,
+  "waveDuration": 1.0,
+  "status": "Separate newly requested orbiting fear glyphs above the enemy; wave itself remains smoke-free."
+}

@@ -36,3 +36,26 @@ html body #wd-acq.hr-acq .hr-acq-lines .hr-acq-arr{justify-content:center;text-a
 html body #wd-acq.hr-acq .acq-body{gap:calc(8*var(--cu));padding:calc(22*var(--cu)) 0;max-width:100%}
 html body #wd-acq.hr-acq .acq-tap{margin-top:calc(9*var(--cu))}
 html body #wd-acq.hr-acq .acq-band{margin-top:calc(var(--bh)*-.5)}
+
+/* Wave rewards: consistent compact item cells, original outer frame and buttons. */
+#wdl-stbar,#wdl .collection-head .kchip,#wdl .hr-skslot{box-sizing:border-box!important;min-width:0!important;flex-wrap:nowrap!important}
+#wdl-stbar b,#wdl .collection-head .kchip b,#wdl .hr-skslot b{display:block!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1!important;flex:0 0 auto!important;min-width:0!important}
+#wdl-stbar img,#wdl .collection-head .kchip img,#wdl .hr-skslot img{flex:none!important}
+html body #wdl .wdl-app[data-route="sword"] .view>.grid:not(#_r5){grid-auto-rows:max-content!important;align-content:start!important}
+html body #wdl .wdl-app[data-route="relic"] .rl-col>.rg-panel,
+html body #wdl .wdl-app[data-route="relic"] .rl-col>.rl-grid{flex:none!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpc{display:grid!important;grid-template-columns:calc(28*var(--u)) minmax(0,1fr) calc(60*var(--u))!important;align-items:center!important;gap:calc(4*var(--u))!important;min-height:calc(60*var(--u))!important;padding:calc(7*var(--u))!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpi{width:calc(28*var(--u))!important;height:calc(30*var(--u))!important;margin:0!important;grid-column:1!important;grid-row:1!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpl{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-column:2!important;grid-row:1!important;gap:calc(4*var(--u)) calc(8*var(--u))!important;align-items:center!important;justify-content:start!important;min-width:0!important;margin:0!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpl>span{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:calc(3*var(--u))!important;min-width:0!important;white-space:nowrap!important;font-size:calc(12*var(--u))!important;line-height:1.15!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpl>span img{width:calc(17*var(--u))!important;height:calc(17*var(--u))!important;object-fit:contain!important;flex:none!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpb{grid-column:3!important;grid-row:1!important;margin:0!important;justify-self:center!important;align-self:center!important}
+
+/* All eleven heroes fit in four rows; retain their original card aspect and badges. */
+html body #wdl#wdl .wdl-app[data-route="hero"] .hr-grid:not(#r5){overflow:hidden!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;grid-auto-rows:0!important;align-content:stretch!important;align-items:center!important;gap:calc(8*var(--u)) calc(9*var(--u))!important;padding:calc(8*var(--u)) calc(12*var(--u)) calc(10*var(--u))!important;box-sizing:border-box!important}
+html body #wdl#wdl .wdl-app[data-route="hero"] .hr-card:not(#r5){height:100%!important;width:auto!important;max-width:100%!important;max-height:100%!important;aspect-ratio:509/662!important;justify-self:center!important}
+
+html body #wdl#wdl .wdl-app[data-route="hero"] .hr-card:not(#r5){animation:none!important}
+
+/* Slight overscan closes the transparent seam along the bottom stone edge. */
+html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background-size:100.8% 198%!important;background-position:50% 50%!important}

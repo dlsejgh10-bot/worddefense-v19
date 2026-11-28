@@ -26,7 +26,7 @@
       const pm=live.map(m=>({m:cp(m),al:(m.x-M.x)*u.x+(m.y-M.y)*u.y})).filter(p=>p.al>=0&&p.al<=SK.V.sniper.len&&Math.abs((p.m.x-M.x)*u.y-(p.m.y-M.y)*u.x)<=11+(p.m.r||12));
       Object.assign(s,{M,N:point,u,Lr:SK.V.sniper.len,pm,shots:[-10,-9,-8,0],tc:-.3,dur:.65,soundAt:0,sound:'bang'});
     }
-    if(key==='miner')Object.assign(s,{R:trange(T)*(T.areaMult||1),vs:live.map(cp),ti:.14,actorDur:.46,HG:175,fl:point.x<T.x,soundAt:.14,sound:'minerCrush'});
+    if(key==='miner')Object.assign(s,{R:ROLES[T.role].range*(T.areaMult||1),vs:near(T.x,T.y,ROLES[T.role].range*(T.areaMult||1)).map(cp),ti:.14,actorDur:.46,HG:175,fl:point.x<T.x,soundAt:.14,sound:'minerCrush'});
     if(key==='artillery'){
       const flight=options.flight??Math.max(.35,Math.hypot(point.x-T.x,point.y-T.y)/(ROLES[T.role].speed||430));
       Object.assign(s,{Bp:{x:point.x,y:point.y},mz:{x:T.x+(point.x<T.x?-26:26),y:T.y-10},tf:.1,tl:.1+flight,tb:.1+flight+1,vic:near(point.x,point.y,SK.V.artillery.dudR).map(cp),dur:flight+2.1,soundAt:.1+flight+1,sound:'burst2'});
@@ -74,6 +74,20 @@
       };
     }
     if(key==='sniper'){s.top=()=>{};s.ground=()=>{};}
+    if(key==='rapid'){
+      s.soundAt=0;s.dur=Math.max(.7,Math.hypot(point.x-T.x,point.y-T.y)/(ROLES[T.role].speed||900)+.4);
+      s.top=function(t){
+        if(!this.tg[0])return;const hit=this.impactAt==null?null:G.t-this.impactAt;
+        if(hit!=null&&hit>=.28)return;
+        const m=this.targetRefs[0]||this.tg[0],sp=SPR.mobs[m.vis||m.type],x=m.x,y=m.y+6-(sp?.h||40)*.72,open=P.E.out3(P.cl(t/.10)),r=hit==null?23-9*open:14+3*Math.sin(Math.PI*P.cl(hit/.12)),fade=hit==null?Math.min(1,t/.025):1-P.cl(hit/.28);
+        api.renderElement(0,()=>{ctx.save();ctx.translate(x,y);ctx.globalAlpha=fade;ctx.lineCap='round';
+          for(const [w,col]of [[4,'#19202a'],[1.8,'#f14b45']]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+            if(hit==null){for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.moveTo(Math.cos(a+.25)*r,Math.sin(a+.25)*r);ctx.arc(0,0,r,a+.25,a+1.3);}}
+            else ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+            for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.65,Math.sin(a)*r*.65);ctx.lineTo(Math.cos(a)*r*1.3,Math.sin(a)*r*1.3);ctx.stroke();}
+          }ctx.restore();});
+      };
+    }
     if(key==='merchant')Object.assign(s,{O:{x:T.x,y:T.y-30},gy:T.y+16,tn:-10,tp:.12,soundAt:.12,sound:'coinChime'});
     if(key==='miner'){s.ground=()=>{};s.top=()=>{};}
     if(['sniper','artillery','mage'].includes(key))s.actorDur=.30;
@@ -101,7 +115,7 @@
         if(key==='mage'){
           const s=list().filter(s=>s.source===T&&s.key==='mage'&&!s.projectile&&!s.impacted).at(-1);
           if(s){s.projectile=p;s.dur=Infinity;mageScenes.set(p.T,s);}
-        }else p._passiveVfx4=1;
+        }else if(key!=='rapid')p._passiveVfx4=1;
       }
       if(key==='sniper'){for(const f of G.fx.slice(nf))if(f.k==='line'){f.col='#671f35';f.el=0;}}else if(key==='miner')G.fx=G.fx.filter((f,i)=>i<nf||f.k!=='slam');
     }
@@ -113,26 +127,29 @@
     if(!T||T._sk||!m||!G)return result;
     const key=ROLES[T.role]?.key;
 
+    if(key==='rapid'&&T._headshotShot){const owner=T._skillOwner||T,scene=list().filter(s=>s.key==='rapid'&&s.source===owner).at(-1);if(scene){scene.impactAt=G.t;scene.dur=G.t-scene.start+.28;}}
     if(key==='archer'&&was&&m.dead)T._rhythmVictim=cp(m);
     if(key==='mage'&&T._mageShot){const owner=T._skillOwner||T,s=mageScenes.get(T)||list().filter(s=>s.source===owner&&s.key==='mage'&&!s.impacted).at(-1);if(s){s.impacted=true;s.tb=G.t-s.start;s.C={x:m.x,y:m.y-10};s.impactR=s.projectile?.splash;s.dur=s.tb+.32;if(!s.sounded){s.sounded=true;SFX.approved('mageCrack',.38);}}}
     return result;
   };
   const oldDusk=api.dusk;api.dusk=function(a,b,col,el,T){const result=oldDusk.apply(this,arguments);if(result&&T&&SK.psLv(T)>0)passive(T,'warrior',findTarget(T,trange(T))||T);return result;};
-  const oldFear=window.WDShock;if(oldFear)window.WDShock=function(T,targets){const result=oldFear.apply(this,arguments);if(result)passive(T,'debuffer',targets?.[0]||T);return result;};
+  const oldFear=window.WDShock;if(oldFear)window.WDShock=function(T,targets){const result=oldFear.apply(this,arguments);if(result){api.ghostAttack(T,T.el,trange(T));SFX.approved('fearWave2',WDFearWave2.soundGain);passive(T,'debuffer',targets?.[0]||T);}return result;};
   const oldBuff=supBuffFx;supBuffFx=function(T,allies){const result=oldBuff.apply(this,arguments);if(allies.length&&SK.psLv(T)>0)passive(T,'buffer',T);return result;};
   const oldPay=payInterest;
   payInterest=function(){const before=new Map((G?.towers||[]).map(T=>[T,T.dblN||0]));const r=oldPay();for(const [T,n]of before)if((T.dblN||0)>n)passive(T,'merchant');return r;};
   const oldTower=drawTower;
   drawTower=function(T,x,y,sc,ghost,noTag){
     if(ghost||(G.skillVfxV4||[]).some(s=>!s.shadow&&s.source===T&&G.t-s.start<s.dur))return oldTower(T,x,y,sc,ghost,noTag);
+    if((G.skillBurstsV4||[]).some(b=>b.key==='duskSingle'&&b.T===T&&G.t-b.start<b.dur))return oldTower(T,x,y,sc,ghost,noTag);
     for(const s of list())if(s.source===T&&T.pend)s.actorDone=true;
     const s=list().filter(s=>s.source===T&&!s.actorDone&&G.t>=s.start&&G.t-s.start<(s.actorDur??s.dur)).at(-1);
     if(!s)return oldTower(T,x,y,sc,ghost,noTag);
     const t=G.t-s.start;Object.assign(s.T,T);P.t=t;s.followTargets?.(t);s.update?.(t);
-    if(s.key==='rapid'&&t>=s.tf-.05&&t<s.tf+.25)s.T.__spr={nm:'bar2',flip:s.u.x<0,H:340};
+    if(['rapid','sniper','merchant'].includes(s.key))return oldTower(T,x,y,sc,ghost,noTag);
+    if(s.key==='warrior'){s.T._passivePose=null;s.T.__spr={nm:'t5_16',flip:T.face<0,H:262};}
     if(s.key==='archer'&&t>=0&&t<s.th+.2)s.T.__spr={nm:'t5_12',flip:s.N.x<T.x,H:340};
     api.applyOwnPose(s.T,{key:s.key,t,impact:s.ti});
-    api.applyPassivePose?.(s.T,s.key,t,s.ti||0);
+    if(s.key!=='warrior')api.applyPassivePose?.(s.T,s.key,t,s.ti||0);
     return oldTower(s.T,x+s.T.x-T.x,y+s.T.y-T.y,sc,ghost,noTag);
   };
   function render(layer){
@@ -145,7 +162,7 @@
   }
   const oldGround=drawGround10;drawGround10=function(){oldGround();render('ground');};
   const oldFx=drawFx;drawFx=function(ui){oldFx(ui);if(!ui)render('top');};
-  const oldProj=drawProj6;drawProj6=function(p){if(p._passiveVfx4)return;return oldProj(p);};
+  const oldProj=drawProj6;drawProj6=function(p){if(p.headshot){const a=p.ang||Math.atan2(p.ty-p.y,p.tx-p.x),L=SK.V.warrior.len;return api.renderElement(p.T.el,()=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);UserSkillFX.draw(ctx,0,.46,{x:-L-10,y:34},[{x:-38,y:34}]);ctx.restore();});}if(p._passiveVfx4)return;return oldProj(p);};
   const oldUpdate=update;update=function(dt){oldUpdate(dt);if(G)G.passiveVfxV4=list().filter(s=>G.t-s.start<s.dur&&G.towers.includes(s.source)&&!(s.key==='mage'&&!s.impacted&&s.projectile&&!G.projs.includes(s.projectile)));};
   Object.assign(window.__wd,{fireAttack,hit,payInterest,drawFx,update});
 })();

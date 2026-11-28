@@ -1,0 +1,11 @@
+{
+  "source": "word-defense-skill-fx-16.zip",
+  "rendererSha256": "a0dc8d39cdb5b3ee023b8620098228ba47acfedd305bcf2ac36881eb950041c9",
+  "fearId": 6,
+  "slashId": 0,
+  "edits": [
+    "remove crow silhouettes as requested",
+    "attribute palette",
+    "native fear duration mark"
+  ]
+}

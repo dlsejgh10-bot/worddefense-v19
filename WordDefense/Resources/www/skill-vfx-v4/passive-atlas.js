@@ -4,7 +4,7 @@
   const images=new Map(),materials=new Map();let meta={};
   const palette=[null,[242,73,40],[35,126,241],[90,213,235],[246,204,44],[76,182,158],[178,125,68],[106,180,65],[232,206,117],[140,73,181]];
   api.passiveAtlasReady=fetch(new URL('meta.json',root)).then(r=>r.json()).then(async data=>{meta=data;await Promise.all(Object.entries(meta).map(async([tier,m])=>{const im=new Image();im.src=new URL(m.file,root);await im.decode();images.set(+tier,im);}));}).catch(e=>api.errors.push('Passive atlas: '+e.message));
-  api.applyPassivePose=(T,key,t,impact=0)=>{T._passivePose=null;if(meta[T.len]?.frames[key]&&images.has(T.len)&&(key!=='miner'||t>=impact))T._passivePose={key,element:T.el};};
+  api.applyPassivePose=(T,key,t,impact=0)=>{T._passivePose=null;if(['sniper','merchant'].includes(key))return;if(meta[T.len]?.frames[key]&&images.has(T.len)&&(key!=='miner'||t>=impact))T._passivePose={key,element:T.el};};
   function material(tier,key,element){
     const id=tier+':'+key+':'+element;if(materials.has(id))return materials.get(id);
     const f=meta[tier]?.frames[key],im=images.get(tier);if(!f||!im)return null;

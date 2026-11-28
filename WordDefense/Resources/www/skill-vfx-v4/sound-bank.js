@@ -182,6 +182,11 @@ X.ghostWave=(t,k)=>{noise(t,.19,{type:'bandpass',f:340,f2:1200,q:.65,v:.48*k,a:.
 X.iceCrack=(t,k)=>{for(let i=0;i<4;i++)noise(t+i*.031,.035,{type:'bandpass',f:2300+i*690,f2:1100,q:2,v:(.28-i*.04)*k,a:.0008});noise(t+.018,.16,{type:'highpass',f:4100,v:.12*k,a:.002});};
 X.iceShatter=(t,k)=>{noise(t,.018,{type:'highpass',f:5200,v:.34*k,a:.0008});noise(t+.008,.19,{type:'bandpass',f:3700,f2:1900,q:1.4,v:.29*k,a:.001});tone(t,2750,.14,{type:'triangle',v:.035*k,a:.001});for(let i=0;i<7;i++)noise(t+.018+i*.018,.015,{type:'highpass',f:4600+i*260,v:(.14-i*.013)*k,a:.0008});};
 X.mageCrack=(t,k)=>{for(let i=0;i<4;i++)noise(t+i*.019,.021,{type:'bandpass',f:2100-i*220,f2:900,q:1.2,v:(.30-i*.045)*k,a:.0015});noise(t+.018,.085,{type:'bandpass',f:1400,f2:650,q:.7,v:.15*k,a:.004});};
+X.fearWave2=(t,k)=>{
+ const voice=(f1,f2,d,type,v,delay=0)=>{const at=t+delay,o=oac.createOscillator(),g=oac.createGain();o.type=type;o.frequency.setValueAtTime(f1,at);o.frequency.exponentialRampToValueAtTime(Math.max(1,f2),at+d);g.gain.setValueAtTime(v*k,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g);g.connect(out);o.start(at);o.stop(at+d);o.onended=()=>{o.disconnect();g.disconnect();};};
+ voice(150,38,1.3,'sawtooth',.22);voice(158,40,1.3,'sawtooth',.18);voice(900,200,.8,'sine',.06,.1);
+ const d=1.1,s=oac.createBufferSource(),f=oac.createBiquadFilter(),g=oac.createGain();s.buffer=oac.createBuffer(1,Math.ceil(oac.sampleRate*d),oac.sampleRate);const data=s.buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;f.type='lowpass';f.Q.value=1;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(70,t+d);g.gain.setValueAtTime(.3*k,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(out);s.start(t,0,d);s.onended=()=>{s.disconnect();f.disconnect();g.disconnect();};
+};
 return X;
 
 };

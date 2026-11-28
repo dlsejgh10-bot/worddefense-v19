@@ -1,0 +1,960 @@
+{
+  "passed": true,
+  "layouts": [
+    {
+      "n": 2,
+      "hand": 0,
+      "panel": {
+        "x": 30,
+        "y": 1045,
+        "w": 660,
+        "h": 250
+      },
+      "minWidth": 96,
+      "overlap": false,
+      "bounds": true,
+      "clickable": true
+    },
+    {
+      "n": 2,
+      "hand": 6,
+      "panel": {
+        "x": 30,
+        "y": 949,
+        "w": 660,
+        "h": 346
+      },
+      "minWidth": 87.66666666666667,
+      "overlap": false,
+      "bounds": true,
+      "clickable": true
+    },
+    {
+      "n": 3,
+      "hand": 0,
+      "panel": {
+        "x": 30,
+        "y": 1045,
+        "w": 660,
+        "h": 250
+      },
+      "minWidth": 87.66666666666667,
+      "overlap": false,
+      "bounds": true,
+      "clickable": true
+    },
+    {
+      "n": 3,
+      "hand": 6,
+      "panel": {
+        "x": 30,
+        "y": 949,
+        "w": 660,
+        "h": 346
+      },
+      "minWidth": 87.66666666666667,
+      "overlap": false,
+      "bounds": true,
+      "clickable": true
+    },
+    {
+      "n": 4,
+      "hand": 0,
+      "panel": {
+        "x": 30,
+        "y": 949,
+        "w": 660,
+        "h": 346
+      },
+      "minWidth": 96,
+      "overlap": false,
+      "bounds": true,
+      "clickable": true
+    },
+    {
+      "n": 4,
+      "hand": 6,
+      "panel": {
+        "x": 30,
+        "y": 853,
+        "w": 660,
+        "h": 442
+      },
+      "minWidth": 87.66666666666667,
+      "overlap": false,
+      "bounds": true,
+      "clickable": true
+    },
+    {
+      "n": 5,
+      "hand": 0,
+      "panel": {
+        "x": 30,
+        "y": 949,
+        "w": 660,
+        "h": 346
+      },
+      "minWidth": 96,
+      "overlap": false,
+      "bounds": true,
+      "clickable": true
+    },
+    {
+      "n": 5,
+      "hand": 6,
+      "panel": {
+        "x": 30,
+        "y": 853,
+        "w": 660,
+        "h": 442
+      },
+      "minWidth": 87.66666666666667,
+      "overlap": false,
+      "bounds": true,
+      "clickable": true
+    }
+  ],
+  "poses": [
+    {
+      "len": 5,
+      "el": 0,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/01-physical.png#1",
+          "w": 350,
+          "h": 413
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/01-physical.png#6",
+          "w": 456,
+          "h": 393
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/01-physical.png#2",
+          "w": 434,
+          "h": 405
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/01-physical.png#5",
+          "w": 414,
+          "h": 409
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/01-physical.png#4",
+          "w": 391,
+          "h": 375
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/01-physical.png#6",
+          "w": 456,
+          "h": 393
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 1,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/02-fire.png#1",
+          "w": 353,
+          "h": 414
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/02-fire.png#6",
+          "w": 458,
+          "h": 394
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/02-fire.png#2",
+          "w": 436,
+          "h": 407
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/02-fire.png#5",
+          "w": 415,
+          "h": 410
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/02-fire.png#4",
+          "w": 392,
+          "h": 376
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/02-fire.png#6",
+          "w": 458,
+          "h": 394
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 2,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/03-water.png#1",
+          "w": 353,
+          "h": 413
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/03-water.png#6",
+          "w": 458,
+          "h": 394
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/03-water.png#2",
+          "w": 436,
+          "h": 408
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/03-water.png#5",
+          "w": 415,
+          "h": 411
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/03-water.png#4",
+          "w": 394,
+          "h": 377
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/03-water.png#6",
+          "w": 458,
+          "h": 394
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 3,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/06-ice.png#1",
+          "w": 353,
+          "h": 413
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/06-ice.png#6",
+          "w": 464,
+          "h": 392
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/06-ice.png#2",
+          "w": 438,
+          "h": 407
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/06-ice.png#5",
+          "w": 416,
+          "h": 411
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/06-ice.png#4",
+          "w": 394,
+          "h": 375
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/06-ice.png#6",
+          "w": 464,
+          "h": 392
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 4,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/04-lightning.png#1",
+          "w": 356,
+          "h": 415
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/04-lightning.png#6",
+          "w": 462,
+          "h": 395
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/04-lightning.png#2",
+          "w": 437,
+          "h": 408
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/04-lightning.png#5",
+          "w": 414,
+          "h": 410
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/04-lightning.png#4",
+          "w": 392,
+          "h": 376
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/04-lightning.png#6",
+          "w": 462,
+          "h": 395
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 5,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/08-wind.png#1",
+          "w": 351,
+          "h": 413
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/08-wind.png#6",
+          "w": 458,
+          "h": 394
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/08-wind.png#2",
+          "w": 437,
+          "h": 409
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/08-wind.png#5",
+          "w": 416,
+          "h": 410
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/08-wind.png#4",
+          "w": 393,
+          "h": 375
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/08-wind.png#6",
+          "w": 458,
+          "h": 394
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 6,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/09-earth.png#1",
+          "w": 356,
+          "h": 414
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/09-earth.png#6",
+          "w": 458,
+          "h": 394
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/09-earth.png#2",
+          "w": 436,
+          "h": 410
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/09-earth.png#5",
+          "w": 414,
+          "h": 413
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/09-earth.png#4",
+          "w": 393,
+          "h": 376
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/09-earth.png#6",
+          "w": 458,
+          "h": 394
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 7,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/05-poison.png#1",
+          "w": 351,
+          "h": 412
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/05-poison.png#6",
+          "w": 459,
+          "h": 394
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/05-poison.png#2",
+          "w": 438,
+          "h": 408
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/05-poison.png#5",
+          "w": 415,
+          "h": 412
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/05-poison.png#4",
+          "w": 393,
+          "h": 376
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/05-poison.png#6",
+          "w": 459,
+          "h": 394
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 8,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/07-light.png#1",
+          "w": 352,
+          "h": 414
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/07-light.png#6",
+          "w": 460,
+          "h": 394
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/07-light.png#2",
+          "w": 437,
+          "h": 408
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/07-light.png#5",
+          "w": 415,
+          "h": 410
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/07-light.png#4",
+          "w": 392,
+          "h": 377
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/07-light.png#6",
+          "w": 460,
+          "h": 394
+        }
+      ]
+    },
+    {
+      "len": 5,
+      "el": 9,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage-tier-5/10-dark.png#1",
+          "w": 351,
+          "h": 413
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/10-dark.png#6",
+          "w": 458,
+          "h": 394
+        },
+        {
+          "name": "bar2",
+          "key": "barrage-tier-5/10-dark.png#2",
+          "w": 436,
+          "h": 407
+        },
+        {
+          "name": "bar5",
+          "key": "barrage-tier-5/10-dark.png#5",
+          "w": 414,
+          "h": 412
+        },
+        {
+          "name": "bar4",
+          "key": "barrage-tier-5/10-dark.png#4",
+          "w": 395,
+          "h": 376
+        },
+        {
+          "name": "bar6",
+          "key": "barrage-tier-5/10-dark.png#6",
+          "w": 458,
+          "h": 394
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 0,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-01-physical.png#1",
+          "w": 345,
+          "h": 398
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-01-physical.png#6",
+          "w": 463,
+          "h": 396
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-01-physical.png#2",
+          "w": 431,
+          "h": 404
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-01-physical.png#5",
+          "w": 452,
+          "h": 392
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-01-physical.png#4",
+          "w": 395,
+          "h": 396
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-01-physical.png#6",
+          "w": 463,
+          "h": 396
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 1,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-02-fire.png#1",
+          "w": 347,
+          "h": 401
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-02-fire.png#6",
+          "w": 466,
+          "h": 398
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-02-fire.png#2",
+          "w": 434,
+          "h": 407
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-02-fire.png#5",
+          "w": 455,
+          "h": 397
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-02-fire.png#4",
+          "w": 397,
+          "h": 398
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-02-fire.png#6",
+          "w": 466,
+          "h": 398
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 2,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-03-water.png#1",
+          "w": 346,
+          "h": 401
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-03-water.png#6",
+          "w": 465,
+          "h": 397
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-03-water.png#2",
+          "w": 432,
+          "h": 408
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-03-water.png#5",
+          "w": 455,
+          "h": 394
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-03-water.png#4",
+          "w": 397,
+          "h": 399
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-03-water.png#6",
+          "w": 465,
+          "h": 397
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 3,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-06-ice.png#1",
+          "w": 347,
+          "h": 401
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-06-ice.png#6",
+          "w": 467,
+          "h": 397
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-06-ice.png#2",
+          "w": 433,
+          "h": 407
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-06-ice.png#5",
+          "w": 456,
+          "h": 395
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-06-ice.png#4",
+          "w": 397,
+          "h": 397
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-06-ice.png#6",
+          "w": 467,
+          "h": 397
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 4,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-04-lightning.png#1",
+          "w": 349,
+          "h": 399
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-04-lightning.png#6",
+          "w": 464,
+          "h": 397
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-04-lightning.png#2",
+          "w": 434,
+          "h": 406
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-04-lightning.png#5",
+          "w": 455,
+          "h": 394
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-04-lightning.png#4",
+          "w": 398,
+          "h": 397
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-04-lightning.png#6",
+          "w": 464,
+          "h": 397
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 5,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-08-wind.png#1",
+          "w": 346,
+          "h": 401
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-08-wind.png#6",
+          "w": 466,
+          "h": 397
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-08-wind.png#2",
+          "w": 431,
+          "h": 406
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-08-wind.png#5",
+          "w": 454,
+          "h": 395
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-08-wind.png#4",
+          "w": 397,
+          "h": 397
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-08-wind.png#6",
+          "w": 466,
+          "h": 397
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 6,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-09-earth.png#1",
+          "w": 346,
+          "h": 401
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-09-earth.png#6",
+          "w": 472,
+          "h": 396
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-09-earth.png#2",
+          "w": 434,
+          "h": 406
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-09-earth.png#5",
+          "w": 459,
+          "h": 395
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-09-earth.png#4",
+          "w": 396,
+          "h": 397
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-09-earth.png#6",
+          "w": 472,
+          "h": 396
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 7,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-05-poison.png#1",
+          "w": 345,
+          "h": 399
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-05-poison.png#6",
+          "w": 464,
+          "h": 397
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-05-poison.png#2",
+          "w": 432,
+          "h": 407
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-05-poison.png#5",
+          "w": 455,
+          "h": 394
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-05-poison.png#4",
+          "w": 396,
+          "h": 398
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-05-poison.png#6",
+          "w": 464,
+          "h": 397
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 8,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-07-light.png#1",
+          "w": 346,
+          "h": 401
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-07-light.png#6",
+          "w": 470,
+          "h": 399
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-07-light.png#2",
+          "w": 433,
+          "h": 407
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-07-light.png#5",
+          "w": 455,
+          "h": 397
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-07-light.png#4",
+          "w": 395,
+          "h": 399
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-07-light.png#6",
+          "w": 470,
+          "h": 399
+        }
+      ]
+    },
+    {
+      "len": 6,
+      "el": 9,
+      "frames": [
+        {
+          "name": "bar1",
+          "key": "barrage/barrage-10-dark.png#1",
+          "w": 346,
+          "h": 400
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-10-dark.png#6",
+          "w": 464,
+          "h": 397
+        },
+        {
+          "name": "bar2",
+          "key": "barrage/barrage-10-dark.png#2",
+          "w": 433,
+          "h": 408
+        },
+        {
+          "name": "bar5",
+          "key": "barrage/barrage-10-dark.png#5",
+          "w": 454,
+          "h": 395
+        },
+        {
+          "name": "bar4",
+          "key": "barrage/barrage-10-dark.png#4",
+          "w": 396,
+          "h": 399
+        },
+        {
+          "name": "bar6",
+          "key": "barrage/barrage-10-dark.png#6",
+          "w": 464,
+          "h": 397
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

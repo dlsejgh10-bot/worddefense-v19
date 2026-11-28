@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const P=window.P3, SK=window.__wd.WD_SKILL, V=SK.V;
-  for(const name of ['headshot','laser','fire','ice','dusk','punch','artillery','pistol','baldo','buffer','minerPassive','water'])SFX.preloadSample(name);
+  for(const name of ['headshot','laser','fire','ice','dusk','punch','artillery','pistol','baldo','buffer','minerPassive','water','ghostCrow'])SFX.preloadSample(name);
   const map={rapid:'ranger_skill',archer:'archer_skill',warrior:'warrior',miner:'miner_skill',artillery:'artillery_skill',mage:'mage_meteor',zone:'zone_energy_orb',buffer:'buffer'};
   const lead={rapid:.2,archer:0,sniper:.3,warrior:0,miner:.5,artillery:.1,mage:.25,zone:.35,buffer:.5,debuffer:0};
   const sprites=window.__spr=Object.create(null), errors=[], missingPoses=new Map();
@@ -84,30 +84,30 @@
   }
   function prepare(T,L){
     if(!api.ready||!G||T._dk2)return;const key=ROLES[T.role].key,pre=lead[key];if(!(pre>0)||T.skCd<=0||T.skCd>pre)return;
-    if(!SK.skCanCast(T,L)){T._skillCharging=false;G.skillVfxV4=list().filter(s=>!(s.prepared&&s.source===T));return;}
-    if(list().some(s=>s.prepared&&s.source===T))return;const s=create(key,T,L,G.t-(pre-T.skCd));if(s){s.prepared=true;T._skillCharging=true;T.pend=null;list().push(s);}
+    if(list().some(s=>s.prepared&&s.source===T))return;
+    if(!SK.skCanCast(T,L))return;const s=create(key,T,L,G.t-(pre-T.skCd));if(s){s.prepared=true;T._skillCommit={anchor:s.anchor};T._skillCharging=true;T.pend=null;list().push(s);}
   }
   for(const key of Object.keys(lead)){
     const original=SK.CAST[key];if(!original)continue;
     SK.CAST[key]=function(T,L){
       if(!api.ready)return original(T,L);
-      const previous=list().find(s=>s.prepared&&s.source===T),start=previous?previous.start:G.t-(lead[key]||0),s=create(key,T,L,start);
+      const previous=list().find(s=>s.prepared&&s.source===T),start=previous?previous.start:G.t-(lead[key]||0),s=create(key,T,L,start,previous);
       if(s){if(previous?.soundFired)s.soundFired=new Set(previous.soundFired);G.skillVfxV4=list().filter(q=>q!==previous);list().push(s);}
-      const result=original(T,L);if(result&&s){s.actorDur=Math.max(0,G.t-s.start)+(T.skPause||.3);soundStart(s);if(['miner','artillery','mage'].includes(key))s.quakeAt=key==='miner'?s.ti:s.tb;}else if(s)G.skillVfxV4=list().filter(q=>q!==s&&q.original!==s);return result;
+      let result;try{result=original(T,L);}finally{T._skillCommit=null;T._skillCharging=false;}if(result&&s){s.actorDur=Math.max(0,G.t-s.start)+(T.skPause||.3);soundStart(s);if(['miner','artillery','mage'].includes(key))s.quakeAt=key==='miner'?s.ti:s.tb;}else if(s)G.skillVfxV4=list().filter(q=>q!==s&&q.original!==s);return result;
     };
   }
   P.sprPt=(T,px,py)=>{const o=T.__spr,s=sprites[o.nm],height=o.H||(s.b-s.t),cx=o.cx??s.w/2,k=UNIT_H/height*(o.sc||1),f=o.flip?-1:1;return{x:T.x+f*(px-cx)*k,y:T.y+FOOT_DY+(py-s.b)*k,f,k};};
   const motionFiles=['01-physical','02-fire','03-water','06-ice','04-lightning','08-wind','09-earth','05-poison','07-light','10-dark'];
   const motionImages=new Map();let motionMeta={};
   api.motionLoaded=fetch(new URL('motions/meta.json',root)).then(r=>{if(!r.ok)throw Error('Motion metadata '+r.status);return r.json();}).then(m=>motionMeta=m).catch(e=>errors.push(String(e)));
-  function motionPath(T,barrage=false){if(T.len!==5&&T.len!==6)return null;const el=motionFiles[T.el];return barrage&&T.len===6?'barrage/barrage-'+el+'.png':'tiers/tier-'+T.len+'/tier-'+T.len+'-'+el+'.png';}
-  async function loadMotion(T){await api.motionLoaded;const paths=[motionPath(T),...(T.len===6&&ROLES[T.role]?.key==='rapid'?[motionPath(T,true)]:[])].filter(Boolean);await Promise.all(paths.map(path=>{if(motionImages.has(path))return motionImages.get(path).loading;const im=new Image(),entry={im,ready:false};entry.loading=new Promise((resolve,reject)=>{im.onload=()=>{entry.ready=true;resolve();};im.onerror=()=>{errors.push('Missing motion '+path);reject(Error(path));};});motionImages.set(path,entry);im.src=new URL('motions/'+path,root);return entry.loading;}));}
+  function motionPath(T,barrage=false){if(T.len!==5&&T.len!==6)return null;const el=motionFiles[T.el];return barrage?(T.len===5?'barrage-tier-5/'+el+'.png':'barrage/barrage-'+el+'.png'):'tiers/tier-'+T.len+'/tier-'+T.len+'-'+el+'.png';}
+  async function loadMotion(T){await api.motionLoaded;const paths=[motionPath(T),...([5,6].includes(T.len)&&ROLES[T.role]?.key==='rapid'?[motionPath(T,true)]:[])].filter(Boolean);await Promise.all(paths.map(path=>{if(motionImages.has(path))return motionImages.get(path).loading;const im=new Image(),entry={im,ready:false};entry.loading=new Promise((resolve,reject)=>{im.onload=()=>{entry.ready=true;resolve();};im.onerror=()=>{errors.push('Missing motion '+path);reject(Error(path));};});motionImages.set(path,entry);im.src=new URL('motions/'+path,root);return entry.loading;}));}
   api.loadMotion=loadMotion;
   function motionSource(T){
     const pose=T._skillPose;if(!pose)return null;
     const bar=/^bar([1-6])$/.exec(pose.nm),tier=/^t5_(\d+)$/.exec(pose.nm),path=motionPath(T,!!bar);
     const entry=path&&motionImages.get(path),metadata=path&&motionMeta[path];if(!entry?.ready||!metadata)return null;
-    if(bar&&T.len!==6)return null;
+    if(bar&&![5,6].includes(T.len))return null;
     const number=bar?+bar[1]:tier?+tier[1]:0;if(!number)return null;
     const f=metadata.frames[number-1];if(!f)return null;
     const crop=f.crop||{x:f.x,y:f.y,w:f.w,h:f.h},bounds=f.crop?[0,0,crop.w,crop.h]:f.bounds;
@@ -172,8 +172,8 @@
     if(shadow){wdSilOn(.45);try{const visual=pose(shadow);originalTower(visual,x+visual.x-T.x+18,y+visual.y-T.y-7,sc,true,true);}finally{wdSilOff();}}
 
     if(active){const visual=pose(active);return originalTower(visual,x+visual.x-T.x,y+visual.y-T.y,sc,ghost,noTag);}
-    const slash=bursts().filter(b=>['dusk','duskSingle','rhythm'].includes(b.key)&&b.T===T&&G.t-b.start>=0&&G.t-b.start<.3).at(-1);
-    if(slash){const visual={...T,__spr:null,_skillFrame:'a'};P.atk(visual,G.t-slash.start,0,.42);return originalTower(visual,x,y,sc,ghost,noTag);}
+    const slash=bursts().filter(b=>['dusk','duskSingle','rhythm'].includes(b.key)&&b.T===T&&G.t-b.start>=0&&G.t-b.start<(b.key==='duskSingle'?.42:.3)).at(-1);
+    if(slash){const age=G.t-slash.start,phase=slash.key==='duskSingle'?age%.065:age;const visual={...T,_passivePose:null,__spr:{nm:'t5_16',flip:T.face<0,H:262}};api.applyOwnPose(visual,{key:'warrior',t:phase});const recoil=slash.key==='duskSingle'?Math.sin(Math.PI*Math.min(1,phase/.065))*.07:0;ctx.save();ctx.translate(x,y);ctx.scale(1+recoil,1-recoil*.45);ctx.translate(-x,-y);try{return originalTower(visual,x,y,sc,ghost,noTag);}finally{ctx.restore();}}
     return originalTower(T,x,y,sc,ghost,noTag);
   };
   function draw(layer){
@@ -182,7 +182,7 @@
       const t=G.t-s.start;if(t<0||t>=s.dur||!G.towers.includes(s.source))continue;
       ctx.save();try{if(s.shadow){ctx.translate(18,-7);ctx.globalAlpha=.45;}const el=['buffer','debuffer','merchant'].includes(s.key)?0:s.source.el;palette(el,()=>{if(s.key==='debuffer'){if(layer==='top')markCast(s,t);}else{pose(s);if(s.key==='buffer')magicShield(s,t,layer);else if(s.key==='mage'&&s.source.el===3&&t>=s.tb&&window.WDElementFX)WDElementFX.drawIceImpact(s.C.x,s.C.y,s.R,t-s.tb,layer);else if(s.key==='artillery'&&t>=s.tb)energyExplosion(s,t,layer);else { if(s.key==='zone')s.vic=nearby(s.o.x,s.o.y,s.R).map(m=>({...m,_source:m})); s[layer]?.(t); }}},!!s.shadow);}catch(e){if(errors.length<20)errors.push(s.key+': '+e.message);console.error(e);}finally{ctx.restore();}
     }
-    if(layer==='top'){for(const b of bursts()){ctx.save();try{palette(['dusk','duskSingle'].includes(b.key)?b.el:0,()=>burst(b));}finally{ctx.restore();}}for(const m of G.mobs){if(m.nakinT>0&&!m.dead)brand(m);if(m.fearT>0&&!m.dead)fearMark(m);}}
+    if(layer==='top'){for(const b of bursts()){ctx.save();try{palette(['dusk','duskSingle'].includes(b.key)?b.el:0,()=>burst(b));}finally{ctx.restore();}}for(const m of G.mobs){if(m.fearT>0&&!m.dead)fearMark(m);if(m.nakinT>0&&!m.dead)brand(m);}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   }
   const originalGround=drawGround10;drawGround10=function(){originalGround();draw('ground');};
@@ -190,8 +190,8 @@
   const originalProj=drawProj6;drawProj6=function(p){if(api.ready&&p.T?._sk&&ROLES[p.T.role].key==='archer')return;return originalProj(p);};
   const originalAddFx=addFx;addFx=function(f){if(f?.k==='shadow'&&f.T&&G)G.fx=G.fx.filter(q=>q.k!=='shadow'||q.T!==f.T);return originalAddFx(f);};
   const originalUpdate=update;update=function(dt){originalUpdate(dt);if(!G)return;G.skillVfxV4=list().filter(s=>!G.over&&G.t-s.start<s.dur&&G.towers.includes(s.source));G.skillBurstsV4=bursts().filter(b=>!G.over&&G.t-b.start<b.dur);};
-  function ghostAttack(D,el,R){if(!api.ready)return false;bursts().push({key:'ghost',el,x:D.x,y:D.y,R,start:G.t,dur:1,col:el===4?'#8ad9ff':'#a93143'});for(const m of nearby(D.x,D.y,R))m._ghostVisualAt=G.t;return true;}
-  const originalGhost=dbBurst10;dbBurst10=function(D,el,R){if(ghostAttack(D,el,R)){SFX.approved('ghostWave',.7);return;}return originalGhost(D,el,R);};
+  function ghostAttack(D,el,R){if(!api.ready)return false;bursts().push({key:'ghost',el,x:D.x,y:D.y,R,start:G.t,dur:WDFearWave2.duration,col:el===4?'#8ad9ff':'#a93143'});for(const m of nearby(D.x,D.y,R))m._ghostVisualAt=G.t;return true;}
+  const originalGhost=dbBurst10;dbBurst10=function(D,el,R){if(api.ready){D._ghostPulse={el,R,at:G.t};return;}return originalGhost(D,el,R);};
   const originalDbHit=dbHitFx;dbHitFx=function(m,el){if(api.ready&&m._ghostVisualAt===G.t)return;return originalDbHit(m,el);};
   const originalHit=hit;hit=function(T,m,base){const stored=m?.nakinPool||0,result=originalHit(T,m,base);if(api.ready&&m?.nakinT>0&&(m.nakinPool||0)>stored)bursts().push({key:'markhit',el:m._markElement||0,x:m.x,y:m.y-12,start:G.t,dur:.18});return result;};
   function castEcho(T,event){
@@ -207,8 +207,9 @@
     if(last)bursts().push({...last,start:G.t+.08,col:'#29183e',el:9});
     addFx({k:'shadow',T,ox:18,oy:-7,aD:.3,life:.46});
   }
-  function dusk(a,b,col,el=0,T=null){if(!api.ready)return false;SFX.approved('duskSlash',.55);bursts().push({key:'dusk',a,b,col,el,T,start:G.t,dur:.36});return true;}
-  api.previewDuskSingle=(T,target)=>{if(!api.ready||!target)return false;SFX.approved('duskSlash',.55);bursts().push({key:'duskSingle',T,target,x:target.x,y:target.y,el:T.el,start:G.t,dur:.34,cutAnchors:[]});return true;};
+  function dusk(a,b,col,el=0,T=null){if(!api.ready)return false;SFX.approved('duskSlash',.55);bursts().push({key:'dusk',a,b,col,el,T,start:G.t,dur:.55});return true;}
+  api.duskSingle=(T,target)=>{if(!api.ready||!target)return false;SFX.approved('duskSlash',.55);bursts().push({key:'duskSingle',T,target,x:target.x,y:target.y,el:T.el,start:G.t,dur:.42,cutAnchors:[],cutSounds:[]});return true;};
+  api.previewDuskSingle=(T,target)=>window.WDWarriorFive?.(T,target,SK.psLv(T));
   function rhythm(T){if(api.ready)bursts().push({key:'rhythm',T,start:G.t,dur:.35});}
   api.buffAura=(B,targets)=>{
     for(const a of targets)bursts().push({key:'buffAura',x:a.x,y:a.y,start:G.t,dur:.42});
@@ -268,30 +269,28 @@
     if(b.key==='mark'){markFinish(b,t);return;}
     if(b.key==='dusk'){
       const dx=b.b.x-b.a.x,dy=b.b.y-b.a.y,L=Math.hypot(dx,dy)||1,angle=Math.atan2(dy,dx)+(Math.abs(dy)>Math.abs(dx)?.12:0);
-      const reach=P.E.out3(P.cl(t/.085)),fade=1-P.cl((t-.10)/.22);
-      ctx.save();ctx.translate((b.a.x+b.b.x)/2,(b.a.y+b.b.y)/2-12);ctx.rotate(angle);ctx.globalAlpha=fade;
-      zipBlade(-L*.5*reach,0,L*.5*reach,0,10,'#85efff','#fcffff');zipBlade(-L*.43*reach,5,L*.43*reach,5,2,'#85efff','#fcffff');ctx.restore();
+      ctx.save();ctx.translate((b.a.x+b.b.x)/2,(b.a.y+b.b.y)/2-12);ctx.rotate(angle);
+      UserSkillFX.draw(ctx,0,t+.27,{x:-L/2-10,y:34},[{x:L/2-38,y:34}]);ctx.restore();
     }
     if(b.key==='duskSingle'){
-      for(let i=0;i<5;i++){const u=t-i*.045;if(u<0||u>.12)continue;const anchor=b.cutAnchors[i]||(b.cutAnchors[i]={x:b.target.x,y:b.target.y});const q=P.E.out3(P.cl(u/.035));ctx.save();ctx.translate(anchor.x,anchor.y-16);ctx.rotate([-.7,.65,-.2,1.1,-.85][i]);ctx.globalAlpha=1-P.cl(u/.12);zipBlade(-23*q,0,23*q,0,4.2,'#85efff','#fcffff');ctx.restore();}
+      for(let i=0;i<5;i++){const u=t-i*.065-.025;if(u<0||u>.12)continue;const anchor=b.cutAnchors[i]||(b.cutAnchors[i]={x:b.target.x,y:b.target.y});if(i&&!b.cutSounds[i]){b.cutSounds[i]=true;SFX.approved('duskSlash',.35);}ctx.save();ctx.translate(anchor.x,anchor.y-(i===4?12:16));ctx.rotate(i===4?(anchor.angle||0)+(Math.abs(Math.sin(anchor.angle||0))>.7?.12:0):[-.7,.65,-.2,1.1][i]);const scale=i===4?1.3:.85;ctx.scale(scale,scale);ctx.globalAlpha=1-P.cl(u/.12);const L=V.warrior.len;UserSkillFX.draw(ctx,0,.27+u*2,{x:-L/2-10,y:34},[{x:L/2-38,y:34}]);ctx.restore();}
     }
   }
 
-  // Adapted from user ZIP skill-fx.js: fear variant 2, with all crow shapes removed.
-  const ghostPalettes=[['#c8c1b6','#fff8ec'],['#f48b4b','#fff0d2'],['#54b4e7','#d9f7ff'],['#94ddf0','#f0fdff'],['#f1ce55','#fff6ba'],['#7bcba5','#e1ffef'],['#c69a62','#fff0cd'],['#ab77d8','#f5dfff'],['#efd691','#fff9df'],['#8f6ac0','#e5d3ff']];
+  // User ZIP number 3, 까마귀 장막 (id 6); requested crow silhouettes removed.
+  const ghostPalettes=[['#c8c1b6','#fff8ec'],['#f48b4b','#fff0d2'],['#54b4e7','#d9f7ff'],['#94ddf0','#f0fdff'],['#f1ce55','#fff6ba'],['#7bcba5','#e1ffef'],['#c69a62','#fff0cd'],['#83b567','#e7f6d5'],['#efd691','#fff9df'],['#8f6ac0','#e5d3ff']];
   function zipShape(points,color){ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.fillStyle=color;ctx.fill();}
   // User ZIP slash-01/백섬 silhouette, scaled to native geometry.
   function zipBlade(x0,y0,x1,y1,width,accent,tip){const angle=Math.atan2(y1-y0,x1-x0),len=Math.hypot(x1-x0,y1-y0);if(len<.01)return;ctx.save();ctx.translate(x0,y0);ctx.rotate(angle);zipShape([[0,0],[len*.24,-width*.53],[len*.77,-width*.25],[len,0],[len*.38,width*.68]],accent);zipShape([[len*.06,0],[len*.42,-width*.21],[len*.98,0],[len*.34,width*.23]],tip);ctx.restore();}
   function spectralWave(b,t){
-    if(t<0||t>=1)return;const u=t,r=b.R*P.E.out3(P.cl(u/.64)),p=ghostPalettes[b.el]||ghostPalettes[0];
-    ctx.save();ctx.translate(b.x,b.y-8);ctx.globalAlpha=1-P.cl((u-.34)/.66);ctx.strokeStyle=p[0];ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,Math.max(.01,r),Math.max(.01,r*.58),0,u,u+4.3);ctx.stroke();ctx.restore();
+    WDFearWave2.draw(ctx,b.x,b.y-8,b.R,t,b.el?[ghostPalettes[b.el][1],ghostPalettes[b.el][0]]:null);
   }
-  // The ZIP's overhead fear mark follows only enemies with active native Fear.
+  // Native Fear status: the user's fear glyphs orbit above the live enemy's head.
   function fearMark(m){
-    const p=ghostPalettes[m.fearEl]||ghostPalettes[0],age=Math.max(0,G.t-(m.fearBorn||0)),sp=SPR.mobs[m.vis||m.type];
-    const scale=.72*P.E.out3(P.cl(age/.1)),fade=Math.min(1,m.fearT/.18);
-    ctx.save();ctx.translate(m.x,m.y-(sp?.h||42)-15-Math.sin(age*5)*1.8);ctx.scale(scale,scale);ctx.globalAlpha=fade;
-    for(const v of [-1,1])zipShape([[v*3,-5],[v*12,-10],[v*10,-2],[v*4,1]],p[1]);zipShape([[-3,3],[0,7],[3,3]],p[0]);ctx.restore();
+    const p=ghostPalettes[m.fearEl]||ghostPalettes[0],sp=SPR.mobs[m.vis||m.type],age=G.t-(m.fearBorn||0);
+    const x=m.x,y=m.y+6-(sp?.h||42)-12,fade=Math.min(1,m.fearT/.18);
+    for(let i=0;i<3;i++){const a=age*3.8+i*Math.PI*2/3;ctx.save();ctx.globalAlpha=fade*(.75+.25*Math.sin(a));ctx.translate(x+Math.cos(a)*14,y+Math.sin(a)*4);ctx.scale(.48,.48);
+      const o={x:0,y:74};UserSkillFX.draw(ctx,6,.18,o,[o],{removeCrows:true,markOnly:true,markAge:.3,palette:p});ctx.restore();}
   }
   // Mark uses narrow red seals and a local finishing slash, never the ghost wave.
   function markCast(s,t){
@@ -362,7 +361,7 @@
   function cue(s,id,at,name,gain=1,...args){if(at==null||at<0)return;const t=G.t-s.start;if(t<at)return;const fired=s.soundFired||(s.soundFired=new Set());if(fired.has(id))return;fired.add(id);SFX.approved(name,gain,...args);}
   function soundStart(s){soundFrame(s,G.t-s.start);}
   function soundFrame(s,t){
-    if(s.key==='debuffer'&&!s.shadow){cue(s,'wave',0,'ghostWave',.8);return;}if(s.key==='buffer'){cue(s,'shield',s.tb,'bufferShield',.65);return;}
+    if(s.key==='debuffer'&&!s.shadow){cue(s,'wave',0,'ghostCrow',.8);return;}if(s.key==='buffer'){cue(s,'shield',s.tb,'bufferShield',.65);return;}
     if(s.shadow){
       if(s.key==='rapid'){const fired=s.soundFired||(s.soundFired=new Set());for(let i=0;i<s.shots.length;i++)if(t>=s.shots[i]&&!fired.has('gun'+i)){fired.add('gun'+i);SFX.skillShot('gunR');}}
       if(s.key==='archer')for(let i=0;i<s.ts.length;i++)cue(s,'hit'+i,s.ts[i],'holyHit',.65);

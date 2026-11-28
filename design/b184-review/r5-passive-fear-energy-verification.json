@@ -1,0 +1,302 @@
+{
+  "passed": true,
+  "result": {
+    "native": [
+      {
+        "len": 5,
+        "el": 0,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 1,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 2,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 3,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 4,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 5,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 6,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 7,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 8,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 9,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 0,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 1,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 2,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 3,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 4,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 5,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 6,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 7,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 8,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 9,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 0,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 1,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 2,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 3,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 4,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 5,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 6,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 7,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 8,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 5,
+        "el": 9,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 0,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 1,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 2,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 3,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 4,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 5,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 6,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 7,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 8,
+        "generated": false,
+        "explicitRejected": true
+      },
+      {
+        "len": 6,
+        "el": 9,
+        "generated": false,
+        "explicitRejected": true
+      }
+    ],
+    "direction": {
+      "immediate": -1,
+      "lowSpeed": -1,
+      "movedBack": true
+    },
+    "firstOrbit": [
+      [
+        384.08601580449204,
+        790.7222207529661
+      ],
+      [
+        354.58932644561577,
+        794.0065188425314
+      ],
+      [
+        359.38274265436183,
+        785.0658366351051
+      ]
+    ],
+    "laterOrbit": [
+      [
+        376.65102534320033,
+        794.1792717905425
+      ],
+      [
+        347.82825575268413,
+        790.4383098886839
+      ],
+      [
+        373.5788436501322,
+        785.1769945513762
+      ]
+    ],
+    "jolt": -0.46103557202820866,
+    "settled": 0,
+    "ticks": [
+      {
+        "time": 5.238200000000003,
+        "duration": 0.04999999999999982
+      },
+      {
+        "time": 5.483199999999997,
+        "duration": 0.04999999999999982
+      },
+      {
+        "time": 5.733199999999992,
+        "duration": 0.04999999999999982
+      },
+      {
+        "time": 5.983199999999987,
+        "duration": 0.04999999999999982
+      }
+    ],
+    "errors": []
+  },
+  "errors": []
+}

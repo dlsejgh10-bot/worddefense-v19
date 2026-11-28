@@ -47,3 +47,17 @@ html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem
 
 /* Shrink the gem display as a unit, keeping the two native columns. */
 html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2:has(>.sc.k-gem){width:90%!important;max-width:90%!important;margin-left:auto!important;margin-right:auto!important;gap:calc(8.1*var(--u)) calc(7.2*var(--u))!important}
+
+/* r5: native buttons, single large name board, readable spacing and native fanfare in blue. */
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2:has(>.sc.k-gem):not(#r5){width:88%!important;max-width:88%!important;column-gap:calc(20*var(--u))!important;row-gap:calc(14*var(--u))!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#r5){background-image:url('assets/gem-shop-wood-large-name.png')!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem .sc-nm:not(#r5){left:15%!important;top:7.5%!important;width:70%!important;height:12%!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem .sc-name b:not(#r5){font-size:calc(15.5*var(--u))!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem .sc-slot:not(#r5){left:19%!important;top:38%!important;width:62%!important;height:32%!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem .sc-slot:not(#r5)::before{inset:auto!important;left:50%!important;top:44%!important;width:146%!important;height:auto!important;aspect-ratio:1!important;transform:translate(-50%,-50%)!important;border-radius:50%!important;background:repeating-conic-gradient(from 0deg,rgba(38,183,255,.85) 0deg 9deg,rgba(186,244,255,.88) 9deg 13deg,rgba(66,191,255,0) 13deg 30deg)!important;-webkit-mask:radial-gradient(circle,#000 22%,rgba(0,0,0,.8) 45%,transparent 70%)!important;mask:radial-gradient(circle,#000 22%,rgba(0,0,0,.8) 45%,transparent 70%)!important;opacity:.66!important;animation:attFanfare2 5s linear infinite!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem .sc-slot .sc-rb:not(.b):not(#r5){left:-9%!important;right:auto!important;top:-34%!important;transform:rotate(-6deg)!important;font-size:calc(11*var(--u))!important;z-index:4!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem .sc-slot .sc-rb.b:not(#r5){left:auto!important;right:-9%!important;top:-34%!important;transform:rotate(6deg)!important;z-index:4!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem .sc-buy:not(#r5){left:17%!important;top:80.5%!important;width:66%!important;height:13.5%!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid .sc .sc-pr:not(#r5){background:transparent var(--bc-bg,var(--wd-btnc-s-blue)) center / 100% 100% no-repeat!important;filter:none!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid .sc .sc-pr.ad:not(#r5){background-image:var(--wd-btnc-s-green)!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid .sc .sc-pr:disabled:not(#r5){background-image:var(--wd-btnc-s-gray)!important}

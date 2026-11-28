@@ -1,0 +1,187 @@
+{
+  "passed": true,
+  "wave": {
+    "boss": {
+      "ready": true,
+      "wave": 11,
+      "oldMobGone": true,
+      "pendingBlocked": true
+    },
+    "timerBoundary": {
+      "wave": 21,
+      "oldMobGone": true
+    },
+    "elite": {
+      "ready": true,
+      "wave": 71,
+      "oldMobGone": true,
+      "size": {
+        "count": 20,
+        "maxHeight": 56.4,
+        "bossHeight": 99.5,
+        "maxRadius": 22.8
+      }
+    },
+    "final": {
+      "win": true,
+      "remaining": 0
+    },
+    "miner": {
+      "range": 250,
+      "base": 125,
+      "area": 125,
+      "passiveArea": 125,
+      "primaryHit": true,
+      "outsideUnhit": true
+    },
+    "slams": 1
+  },
+  "resident": {
+    "initial": {
+      "done": 0,
+      "buffer": 0,
+      "merchant": 0,
+      "wave": 1,
+      "roster": [
+        "롱기누스의창"
+      ]
+    },
+    "font": "GWTT",
+    "loaded": true,
+    "wave5": [
+      {
+        "word": "롱기누스의창",
+        "merchant": false,
+        "buffer": false
+      },
+      {
+        "word": "공리주의",
+        "merchant": true,
+        "buffer": false
+      }
+    ],
+    "wave10": [
+      {
+        "word": "롱기누스의창",
+        "merchant": false,
+        "buffer": false
+      },
+      {
+        "word": "공리주의",
+        "merchant": true,
+        "buffer": false
+      },
+      {
+        "word": "결혼기념일",
+        "merchant": false,
+        "buffer": true
+      }
+    ]
+  },
+  "rewards": [
+    {
+      "w": 70,
+      "items": [
+        {
+          "kind": "coin",
+          "value": "4,000"
+        },
+        {
+          "kind": "gem",
+          "value": "120"
+        },
+        {
+          "kind": "key",
+          "value": "1"
+        }
+      ],
+      "height": 83,
+      "grid": "30.7282px minmax(0px, 1fr) 65.8462px",
+      "itemGrid": "63.3281px 52.7812px",
+      "itemWidths": [
+        {
+          "w": 63,
+          "scroll": 63,
+          "font": "13.1692px",
+          "icon": "18.6562px"
+        },
+        {
+          "w": 53,
+          "scroll": 53,
+          "font": "13.1692px",
+          "icon": "18.6562px"
+        },
+        {
+          "w": 63,
+          "scroll": 63,
+          "font": "13.1692px",
+          "icon": "18.6562px"
+        }
+      ],
+      "itemOverflow": [
+        0,
+        0,
+        0
+      ],
+      "overlap": false
+    },
+    {
+      "w": 75,
+      "items": [
+        {
+          "kind": "coin",
+          "value": "6,000"
+        },
+        {
+          "kind": "gem",
+          "value": "180"
+        },
+        {
+          "kind": "stone",
+          "value": "1"
+        },
+        {
+          "kind": "skst",
+          "value": "5"
+        }
+      ],
+      "height": 83,
+      "grid": "30.7282px minmax(0px, 1fr) 65.8462px",
+      "itemGrid": "63.3281px 52.7812px",
+      "itemWidths": [
+        {
+          "w": 63,
+          "scroll": 63,
+          "font": "13.1692px",
+          "icon": "18.6562px"
+        },
+        {
+          "w": 53,
+          "scroll": 53,
+          "font": "13.1692px",
+          "icon": "18.6562px"
+        },
+        {
+          "w": 63,
+          "scroll": 63,
+          "font": "13.1692px",
+          "icon": "18.6562px"
+        },
+        {
+          "w": 53,
+          "scroll": 53,
+          "font": "13.1692px",
+          "icon": "18.6562px"
+        }
+      ],
+      "itemOverflow": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "overlap": false
+    }
+  ],
+  "errors": []
+}

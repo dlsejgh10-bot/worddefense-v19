@@ -1,0 +1,1142 @@
+[
+  {
+    "name": "phone",
+    "width": 390,
+    "height": 844,
+    "route": "home",
+    "viewport": [
+      390,
+      844
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": []
+  },
+  {
+    "name": "phone",
+    "width": 390,
+    "height": 844,
+    "route": "sword",
+    "viewport": [
+      390,
+      844
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [
+      {
+        "bottom": 560.296875,
+        "textBottom": 552.34375
+      },
+      {
+        "bottom": 560.296875,
+        "textBottom": 552.34375
+      },
+      {
+        "bottom": 560.296875,
+        "textBottom": 552.34375
+      },
+      {
+        "bottom": 719.828125,
+        "textBottom": 711.875
+      },
+      {
+        "bottom": 719.828125,
+        "textBottom": 711.875
+      },
+      {
+        "bottom": 719.828125,
+        "textBottom": 711.875
+      },
+      {
+        "bottom": 879.359375,
+        "textBottom": 871.40625
+      },
+      {
+        "bottom": 879.359375,
+        "textBottom": 871.40625
+      },
+      {
+        "bottom": 879.359375,
+        "textBottom": 871.40625
+      }
+    ],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          285.484375,
+          110.015625,
+          57.515625,
+          11.65625
+        ],
+        "parent": [
+          260.546875,
+          99.375,
+          85.953125,
+          32.9375
+        ],
+        "font": "11.66px",
+        "whiteSpace": "nowrap",
+        "scroll": 58,
+        "client": 58
+      }
+    ]
+  },
+  {
+    "name": "phone",
+    "width": 390,
+    "height": 844,
+    "route": "relic",
+    "viewport": [
+      390,
+      844
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": {
+      "bottom": 406.296875,
+      "childrenBottom": 385.40625
+    },
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          281.59375,
+          103.0625,
+          56.796875,
+          11.515625
+        ],
+        "parent": [
+          258.015625,
+          93.75,
+          84.484375,
+          30.140625
+        ],
+        "font": "11.52px",
+        "whiteSpace": "nowrap",
+        "scroll": 57,
+        "client": 57
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          282.78125,
+          103.296875,
+          54.421875,
+          11.046875
+        ],
+        "parent": [
+          258.015625,
+          93.75,
+          84.484375,
+          30.140625
+        ],
+        "font": "11.05px",
+        "whiteSpace": "nowrap",
+        "scroll": 54,
+        "client": 54
+      }
+    ]
+  },
+  {
+    "name": "phone",
+    "width": 390,
+    "height": 844,
+    "route": "hero",
+    "viewport": [
+      390,
+      844
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          281.59375,
+          103.0625,
+          56.796875,
+          11.515625
+        ],
+        "parent": [
+          258.015625,
+          93.75,
+          84.484375,
+          30.140625
+        ],
+        "font": "11.52px",
+        "whiteSpace": "nowrap",
+        "scroll": 57,
+        "client": 57
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          282.78125,
+          103.296875,
+          54.421875,
+          11.046875
+        ],
+        "parent": [
+          258.015625,
+          93.75,
+          84.484375,
+          30.140625
+        ],
+        "font": "11.05px",
+        "whiteSpace": "nowrap",
+        "scroll": 54,
+        "client": 54
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          246.90625,
+          117.140625,
+          75.890625,
+          15.296875
+        ],
+        "parent": [
+          224.59375,
+          110.328125,
+          101.6875,
+          28.9375
+        ],
+        "font": "15.29px",
+        "whiteSpace": "nowrap",
+        "scroll": 76,
+        "client": 76
+      }
+    ]
+  },
+  {
+    "name": "phone",
+    "width": 390,
+    "height": 844,
+    "route": "shop",
+    "viewport": [
+      390,
+      844
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          288.171875,
+          78.234375,
+          62.515625,
+          12.65625
+        ],
+        "parent": [
+          263.078125,
+          68.28125,
+          91.265625,
+          32.5625
+        ],
+        "font": "12.65px",
+        "whiteSpace": "nowrap",
+        "scroll": 63,
+        "client": 63
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          292.21875,
+          79.03125,
+          54.421875,
+          11.046875
+        ],
+        "parent": [
+          263.078125,
+          68.28125,
+          91.265625,
+          32.5625
+        ],
+        "font": "11.05px",
+        "whiteSpace": "nowrap",
+        "scroll": 54,
+        "client": 54
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          249.71875,
+          97.59375,
+          82.71875,
+          16.640625
+        ],
+        "parent": [
+          226.265625,
+          90.34375,
+          109.5,
+          31.15625
+        ],
+        "font": "16.64px",
+        "whiteSpace": "nowrap",
+        "scroll": 83,
+        "client": 83
+      }
+    ]
+  },
+  {
+    "name": "tablet",
+    "width": 768,
+    "height": 1024,
+    "route": "home",
+    "viewport": [
+      768,
+      1024
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": []
+  },
+  {
+    "name": "tablet",
+    "width": 768,
+    "height": 1024,
+    "route": "sword",
+    "viewport": [
+      768,
+      1024
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [
+      {
+        "bottom": 678.125,
+        "textBottom": 668.484375
+      },
+      {
+        "bottom": 678.125,
+        "textBottom": 668.484375
+      },
+      {
+        "bottom": 678.125,
+        "textBottom": 668.484375
+      },
+      {
+        "bottom": 871.375,
+        "textBottom": 861.734375
+      },
+      {
+        "bottom": 871.375,
+        "textBottom": 861.734375
+      },
+      {
+        "bottom": 871.375,
+        "textBottom": 861.734375
+      },
+      {
+        "bottom": 1064.625,
+        "textBottom": 1054.984375
+      },
+      {
+        "bottom": 1064.625,
+        "textBottom": 1054.984375
+      },
+      {
+        "bottom": 1064.625,
+        "textBottom": 1054.984375
+      }
+    ],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          492.421875,
+          132.796875,
+          70.59375,
+          14.3125
+        ],
+        "parent": [
+          462.953125,
+          120.109375,
+          103.546875,
+          39.6875
+        ],
+        "font": "14.31px",
+        "whiteSpace": "nowrap",
+        "scroll": 71,
+        "client": 71
+      }
+    ]
+  },
+  {
+    "name": "tablet",
+    "width": 768,
+    "height": 1024,
+    "route": "relic",
+    "viewport": [
+      768,
+      1024
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": {
+      "bottom": 493.1875,
+      "childrenBottom": 467.109375
+    },
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          486.96875,
+          124.296875,
+          70.953125,
+          14.375
+        ],
+        "parent": [
+          459.890625,
+          113.34375,
+          101.734375,
+          36.296875
+        ],
+        "font": "14.38px",
+        "whiteSpace": "nowrap",
+        "scroll": 71,
+        "client": 71
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          489.484375,
+          124.796875,
+          65.9375,
+          13.390625
+        ],
+        "parent": [
+          459.890625,
+          113.34375,
+          101.734375,
+          36.296875
+        ],
+        "font": "13.39px",
+        "whiteSpace": "nowrap",
+        "scroll": 66,
+        "client": 66
+      }
+    ]
+  },
+  {
+    "name": "tablet",
+    "width": 768,
+    "height": 1024,
+    "route": "hero",
+    "viewport": [
+      768,
+      1024
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          486.96875,
+          124.296875,
+          70.953125,
+          14.375
+        ],
+        "parent": [
+          459.890625,
+          113.34375,
+          101.734375,
+          36.296875
+        ],
+        "font": "14.38px",
+        "whiteSpace": "nowrap",
+        "scroll": 71,
+        "client": 71
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          489.484375,
+          124.796875,
+          65.9375,
+          13.390625
+        ],
+        "parent": [
+          459.890625,
+          113.34375,
+          101.734375,
+          36.296875
+        ],
+        "font": "13.39px",
+        "whiteSpace": "nowrap",
+        "scroll": 66,
+        "client": 66
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          446.36578369140625,
+          141.4534454345703,
+          92.0115966796875,
+          18.546066284179688
+        ],
+        "parent": [
+          419.757568359375,
+          133.29754638671875,
+          122.49462890625,
+          34.85784912109375
+        ],
+        "font": "18.54px",
+        "whiteSpace": "nowrap",
+        "scroll": 92,
+        "client": 92
+      }
+    ]
+  },
+  {
+    "name": "tablet",
+    "width": 768,
+    "height": 1024,
+    "route": "shop",
+    "viewport": [
+      768,
+      1024
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          495.328125,
+          94.359375,
+          76.671875,
+          15.515625
+        ],
+        "parent": [
+          466.015625,
+          82.5,
+          109.96875,
+          39.234375
+        ],
+        "font": "15.51px",
+        "whiteSpace": "nowrap",
+        "scroll": 77,
+        "client": 77
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          500.6875,
+          95.421875,
+          65.9375,
+          13.390625
+        ],
+        "parent": [
+          466.015625,
+          82.5,
+          109.96875,
+          39.234375
+        ],
+        "font": "13.39px",
+        "whiteSpace": "nowrap",
+        "scroll": 66,
+        "client": 66
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          450.171875,
+          117.828125,
+          99.765625,
+          20.0625
+        ],
+        "parent": [
+          421.734375,
+          109.09375,
+          131.96875,
+          37.546875
+        ],
+        "font": "20.07px",
+        "whiteSpace": "nowrap",
+        "scroll": 100,
+        "client": 100
+      }
+    ]
+  },
+  {
+    "name": "tablet-landscape",
+    "width": 1024,
+    "height": 768,
+    "route": "home",
+    "viewport": [
+      346,
+      768
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": []
+  },
+  {
+    "name": "tablet-landscape",
+    "width": 1024,
+    "height": 768,
+    "route": "sword",
+    "viewport": [
+      346,
+      768
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [
+      {
+        "bottom": 499.375,
+        "textBottom": 492.28125
+      },
+      {
+        "bottom": 499.375,
+        "textBottom": 492.28125
+      },
+      {
+        "bottom": 499.375,
+        "textBottom": 492.28125
+      },
+      {
+        "bottom": 641.640625,
+        "textBottom": 634.546875
+      },
+      {
+        "bottom": 641.640625,
+        "textBottom": 634.546875
+      },
+      {
+        "bottom": 641.640625,
+        "textBottom": 634.546875
+      },
+      {
+        "bottom": 783.90625,
+        "textBottom": 776.8125
+      },
+      {
+        "bottom": 783.90625,
+        "textBottom": 776.8125
+      },
+      {
+        "bottom": 783.90625,
+        "textBottom": 776.8125
+      }
+    ],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          253.625,
+          98.125,
+          50.078125,
+          10.15625
+        ],
+        "parent": [
+          231.125,
+          88.59375,
+          76.234375,
+          29.21875
+        ],
+        "font": "10.16px",
+        "whiteSpace": "nowrap",
+        "scroll": 50,
+        "client": 50
+      }
+    ]
+  },
+  {
+    "name": "tablet-landscape",
+    "width": 1024,
+    "height": 768,
+    "route": "relic",
+    "viewport": [
+      346,
+      768
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": {
+      "bottom": 362.265625,
+      "childrenBottom": 343.546875
+    },
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          249.984375,
+          91.875,
+          50.1875,
+          10.1875
+        ],
+        "parent": [
+          228.859375,
+          83.609375,
+          74.90625,
+          26.71875
+        ],
+        "font": "10.19px",
+        "whiteSpace": "nowrap",
+        "scroll": 50,
+        "client": 50
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          250.8125,
+          92.03125,
+          48.515625,
+          9.859375
+        ],
+        "parent": [
+          228.859375,
+          83.609375,
+          74.90625,
+          26.71875
+        ],
+        "font": "9.86px",
+        "whiteSpace": "nowrap",
+        "scroll": 49,
+        "client": 49
+      }
+    ]
+  },
+  {
+    "name": "tablet-landscape",
+    "width": 1024,
+    "height": 768,
+    "route": "hero",
+    "viewport": [
+      346,
+      768
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          249.984375,
+          91.875,
+          50.1875,
+          10.1875
+        ],
+        "parent": [
+          228.859375,
+          83.609375,
+          74.90625,
+          26.71875
+        ],
+        "font": "10.19px",
+        "whiteSpace": "nowrap",
+        "scroll": 50,
+        "client": 50
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          250.8125,
+          92.03125,
+          48.515625,
+          9.859375
+        ],
+        "parent": [
+          228.859375,
+          83.609375,
+          74.90625,
+          26.71875
+        ],
+        "font": "9.86px",
+        "whiteSpace": "nowrap",
+        "scroll": 49,
+        "client": 49
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          220.171875,
+          104.515625,
+          65.3125,
+          13.171875
+        ],
+        "parent": [
+          199.296875,
+          98.28125,
+          90.1875,
+          25.65625
+        ],
+        "font": "13.17px",
+        "whiteSpace": "nowrap",
+        "scroll": 65,
+        "client": 65
+      }
+    ]
+  },
+  {
+    "name": "tablet-landscape",
+    "width": 1024,
+    "height": 768,
+    "route": "shop",
+    "viewport": [
+      346,
+      768
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          255.75,
+          69.75,
+          55.046875,
+          11.140625
+        ],
+        "parent": [
+          233.375,
+          60.890625,
+          80.953125,
+          28.875
+        ],
+        "font": "11.14px",
+        "whiteSpace": "nowrap",
+        "scroll": 55,
+        "client": 55
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          259.015625,
+          70.390625,
+          48.515625,
+          9.859375
+        ],
+        "parent": [
+          233.375,
+          60.890625,
+          80.953125,
+          28.875
+        ],
+        "font": "9.86px",
+        "whiteSpace": "nowrap",
+        "scroll": 49,
+        "client": 49
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          222.859375,
+          87.125,
+          71.140625,
+          14.3125
+        ],
+        "parent": [
+          200.765625,
+          80.46875,
+          97.140625,
+          27.640625
+        ],
+        "font": "14.32px",
+        "whiteSpace": "nowrap",
+        "scroll": 71,
+        "client": 71
+      }
+    ]
+  },
+  {
+    "name": "desktop",
+    "width": 2560,
+    "height": 1270,
+    "route": "home",
+    "viewport": [
+      572,
+      1270
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": []
+  },
+  {
+    "name": "desktop",
+    "width": 2560,
+    "height": 1270,
+    "route": "sword",
+    "viewport": [
+      572,
+      1270
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [
+      {
+        "bottom": 825.625,
+        "textBottom": 813.90625
+      },
+      {
+        "bottom": 825.625,
+        "textBottom": 813.90625
+      },
+      {
+        "bottom": 825.625,
+        "textBottom": 813.90625
+      },
+      {
+        "bottom": 1060.78125,
+        "textBottom": 1049.0625
+      },
+      {
+        "bottom": 1060.78125,
+        "textBottom": 1049.0625
+      },
+      {
+        "bottom": 1060.78125,
+        "textBottom": 1049.0625
+      },
+      {
+        "bottom": 1295.9375,
+        "textBottom": 1284.21875
+      },
+      {
+        "bottom": 1295.9375,
+        "textBottom": 1284.21875
+      },
+      {
+        "bottom": 1295.9375,
+        "textBottom": 1284.21875
+      }
+    ],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          417.453125,
+          161.96875,
+          86.453125,
+          17.515625
+        ],
+        "parent": [
+          382.078125,
+          146.578125,
+          126.015625,
+          48.296875
+        ],
+        "font": "17.52px",
+        "whiteSpace": "nowrap",
+        "scroll": 86,
+        "client": 86
+      }
+    ]
+  },
+  {
+    "name": "desktop",
+    "width": 2560,
+    "height": 1270,
+    "route": "relic",
+    "viewport": [
+      572,
+      1270
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": {
+      "bottom": 599.8125,
+      "childrenBottom": 568.484375
+    },
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          411.15625,
+          151.625,
+          86.796875,
+          17.59375
+        ],
+        "parent": [
+          378.359375,
+          138.34375,
+          123.828125,
+          44.171875
+        ],
+        "font": "17.59px",
+        "whiteSpace": "nowrap",
+        "scroll": 87,
+        "client": 87
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          414.453125,
+          152.28125,
+          80.21875,
+          16.296875
+        ],
+        "parent": [
+          378.359375,
+          138.34375,
+          123.828125,
+          44.171875
+        ],
+        "font": "16.3px",
+        "whiteSpace": "nowrap",
+        "scroll": 80,
+        "client": 80
+      }
+    ]
+  },
+  {
+    "name": "desktop",
+    "width": 2560,
+    "height": 1270,
+    "route": "hero",
+    "viewport": [
+      572,
+      1270
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          411.15625,
+          151.625,
+          86.796875,
+          17.59375
+        ],
+        "parent": [
+          378.359375,
+          138.34375,
+          123.828125,
+          44.171875
+        ],
+        "font": "17.59px",
+        "whiteSpace": "nowrap",
+        "scroll": 87,
+        "client": 87
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          414.453125,
+          152.28125,
+          80.21875,
+          16.296875
+        ],
+        "parent": [
+          378.359375,
+          138.34375,
+          123.828125,
+          44.171875
+        ],
+        "font": "16.3px",
+        "whiteSpace": "nowrap",
+        "scroll": 80,
+        "client": 80
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          361.15625,
+          172.4375,
+          112.96875,
+          22.765625
+        ],
+        "parent": [
+          329.46875,
+          162.609375,
+          149.078125,
+          42.421875
+        ],
+        "font": "22.76px",
+        "whiteSpace": "nowrap",
+        "scroll": 113,
+        "client": 113
+      }
+    ]
+  },
+  {
+    "name": "desktop",
+    "width": 2560,
+    "height": 1270,
+    "route": "shop",
+    "viewport": [
+      572,
+      1270
+    ],
+    "u": "calc(round(down,min(100vw,calc(100dvh*.46)),2px)/390)",
+    "cards": [],
+    "relicPanel": null,
+    "headers": [
+      {
+        "text": "1,000,002",
+        "rect": [
+          421.109375,
+          115.125,
+          94.453125,
+          19.09375
+        ],
+        "parent": [
+          385.828125,
+          100.796875,
+          133.84375,
+          47.75
+        ],
+        "font": "19.1px",
+        "whiteSpace": "nowrap",
+        "scroll": 94,
+        "client": 94
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          428.234375,
+          116.515625,
+          80.21875,
+          16.296875
+        ],
+        "parent": [
+          385.828125,
+          100.796875,
+          133.84375,
+          47.75
+        ],
+        "font": "16.3px",
+        "whiteSpace": "nowrap",
+        "scroll": 80,
+        "client": 80
+      },
+      {
+        "text": "1,000,002",
+        "rect": [
+          365.84375,
+          143.671875,
+          122.640625,
+          24.671875
+        ],
+        "parent": [
+          331.921875,
+          133.15625,
+          160.609375,
+          45.703125
+        ],
+        "font": "24.67px",
+        "whiteSpace": "nowrap",
+        "scroll": 123,
+        "client": 123
+      }
+    ]
+  }
+]

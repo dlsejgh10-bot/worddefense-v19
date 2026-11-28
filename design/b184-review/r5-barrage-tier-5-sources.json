@@ -1,0 +1,62 @@
+[
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\01-physical.png",
+    "asset": "barrage-tier-5/01-physical.png",
+    "sha256": "a283836962d1a2901689f8f7581d7dfa1926d05256f76ea4b6461bf03caa4252",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\02-fire.png",
+    "asset": "barrage-tier-5/02-fire.png",
+    "sha256": "04e5c56c00ba045cc9b0503feb50d1dae5709b1f92d698176456e8bc76d8c3fe",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\03-water.png",
+    "asset": "barrage-tier-5/03-water.png",
+    "sha256": "f57830aeb5686900be23e40e721542488dee9574b74a93dcdfd8854758463f12",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\04-lightning.png",
+    "asset": "barrage-tier-5/04-lightning.png",
+    "sha256": "cb9836e4a7440e111ffe4aefeba8ba2a77d7597376789d20323253a493e85672",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\05-poison.png",
+    "asset": "barrage-tier-5/05-poison.png",
+    "sha256": "5a296c87e64de3facbef9a3f9ade6f71614a448c5841ebbc61476f7bbc81674f",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\06-ice.png",
+    "asset": "barrage-tier-5/06-ice.png",
+    "sha256": "7210042f5152554ce7e4cc654875107d0173c5dc11143394fe10478151f12970",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\07-light.png",
+    "asset": "barrage-tier-5/07-light.png",
+    "sha256": "5f4ed18201717a305c788808aae702eed6b100bd114b2975c94728922230a2e2",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\08-wind.png",
+    "asset": "barrage-tier-5/08-wind.png",
+    "sha256": "fb06e468ddd15cf63bb9eb3daa905338b27f7526bb7be2276b874b104ba879e4",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\09-earth.png",
+    "asset": "barrage-tier-5/09-earth.png",
+    "sha256": "836107b52a751879ba353f3dac85beab75999454b1235a4cbbb8a045cd4b2162",
+    "byteIdentical": true
+  },
+  {
+    "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\dual-pistol-elements\\10-dark.png",
+    "asset": "barrage-tier-5/10-dark.png",
+    "sha256": "f110f2315dfa48e87d85bfb90e312b7d44abc1c254c63c8d17375cbdc5700a5a",
+    "byteIdentical": true
+  }
+]

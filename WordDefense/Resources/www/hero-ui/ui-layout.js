@@ -3,11 +3,36 @@
   let queued = false;
   const observed = new WeakSet();
   const resize = new ResizeObserver(schedule);
+  const measure = document.createElement('canvas').getContext('2d');
   function schedule() {
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
+      document.querySelectorAll('#wdl-stbar b,#wdl .collection-head .kchip b,#wdl .hr-skslot b').forEach(value => {
+        const host=value.parentElement;
+        if(!host.offsetWidth)return;
+        if(!observed.has(host)){observed.add(host);resize.observe(host);}
+        const icon=host.querySelector('img'),long=value.textContent.trim().length>=7;
+        if(long){
+          const size=host.clientHeight*.56;
+          host.style.setProperty('gap',(host.clientHeight*.09).toFixed(2)+'px','important');
+          host.style.setProperty('padding-left','2px','important');host.style.setProperty('padding-right','2px','important');
+          if(icon){icon.style.setProperty('width',size.toFixed(2)+'px','important');icon.style.setProperty('height',size.toFixed(2)+'px','important');}
+        }else{
+          for(const key of ['gap','padding-left','padding-right'])host.style.removeProperty(key);
+          if(icon){icon.style.removeProperty('width');icon.style.removeProperty('height');}
+        }
+        value.style.removeProperty('font-size');
+        const v=getComputedStyle(value),h=getComputedStyle(host);
+        const available=host.clientWidth-(parseFloat(h.paddingLeft)||0)-(parseFloat(h.paddingRight)||0)-(icon?.offsetWidth||0)-(parseFloat(h.columnGap)||0)-2;
+        if(available<=0)return;
+        const base=parseFloat(v.fontSize);measure.font=v.fontWeight+' '+base+'px '+v.fontFamily;
+        const width=measure.measureText(value.textContent.trim()).width;
+        const size=Math.min(base,base*available/Math.max(1,width));
+        value.style.setProperty('font-size',size.toFixed(2)+'px','important');
+      });
+      document.querySelectorAll('.wdl-app[data-route="hero"] .hr-grid').forEach(grid=>{grid.scrollTop=0;grid.scrollLeft=0;});
       document.querySelectorAll('#wdl .hr-stats .hr-vals').forEach(host => {
         if (!observed.has(host)) { observed.add(host); resize.observe(host); }
         const a = host.querySelector('.hr-rc'), b = host.querySelector('.hr-nx,.hr-nv'), arrow = host.querySelector('.hr-arw');

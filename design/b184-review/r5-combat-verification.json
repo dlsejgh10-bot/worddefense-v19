@@ -1,0 +1,217 @@
+{
+  "passed": true,
+  "result": {
+    "headshot": {
+      "projectiles": 1,
+      "nativeHeadshot": 1,
+      "hidden": false,
+      "duskProjectile": 1,
+      "nativeTraces": 0,
+      "addedHitSparks": 0,
+      "pose": {},
+      "redReticle": true
+    },
+    "showtime5": "barrage-tier-5/01-physical.png#2",
+    "showtimeTraces": 0,
+    "warriorPose": {
+      "frame": "t5_16",
+      "key": "tiers/tier-6/tier-6-01-physical.png#16"
+    },
+    "five": {
+      "poses": [
+        "t5_16",
+        "t5_16",
+        "t5_16",
+        "t5_16",
+        "t5_16",
+        "t5_16",
+        "t5_16",
+        "t5_16",
+        "t5_16",
+        "t5_16"
+      ],
+      "anchors": 5,
+      "ratio": 0.85,
+      "finalRatio": 1.3
+    },
+    "contacts": [
+      {
+        "el": 1,
+        "sounds": [
+          "sizzle"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 1,
+        "age": 0
+      },
+      {
+        "el": 2,
+        "sounds": [
+          "wsplash"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 2,
+        "age": 0
+      },
+      {
+        "el": 3,
+        "sounds": [
+          "frost"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 3,
+        "age": 0
+      },
+      {
+        "el": 4,
+        "sounds": [
+          "pajik"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 4,
+        "age": 0
+      },
+      {
+        "el": 5,
+        "sounds": [
+          "hWind"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 5,
+        "age": 0
+      },
+      {
+        "el": 6,
+        "sounds": [
+          "hEarth"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 6,
+        "age": 0
+      },
+      {
+        "el": 7,
+        "sounds": [
+          "hPoison"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 7,
+        "age": 0
+      },
+      {
+        "el": 8,
+        "sounds": [
+          "shine",
+          "hLight"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 8,
+        "age": 0
+      },
+      {
+        "el": 9,
+        "sounds": [
+          "hDark"
+        ],
+        "flinch": 0.09999999999999998,
+        "tint": 9,
+        "age": 0
+      }
+    ],
+    "held": true,
+    "resumed": true,
+    "bossImmune": true,
+    "miner": {
+      "committed": true,
+      "can": true,
+      "cast": true,
+      "hit": true,
+      "commitCleared": true
+    },
+    "fear": {
+      "noOrdinaryWave": true,
+      "proc": true,
+      "waves": 1,
+      "sounds": [
+        {
+          "n": "fearWave2",
+          "k": 0.3
+        }
+      ],
+      "waveOnly": true,
+      "duration": 1,
+      "statusGlyphs": 3
+    },
+    "actualFive": {
+      "hits": 5,
+      "flinches": [
+        0.10000000000000009,
+        0.10000000000000009,
+        0.10000000000000009,
+        0.10000000000000009,
+        0.10000000000000009
+      ],
+      "spacing": [
+        0.06499999999999861,
+        0.06499999999999861,
+        0.06499999999999861,
+        0.06499999999999861
+      ],
+      "total": 9979.199999999999,
+      "outOfRange": true
+    },
+    "exclusions": [
+      {
+        "key": "rapid",
+        "flags": {
+          "_passiveHit": 1
+        },
+        "held": true
+      },
+      {
+        "key": "mage",
+        "flags": {
+          "_passiveHit": 1
+        },
+        "held": true
+      },
+      {
+        "key": "artillery",
+        "flags": {
+          "_sk": 1,
+          "_passiveHit": 1
+        },
+        "held": true
+      },
+      {
+        "key": "zone",
+        "flags": {
+          "_passiveHit": 1
+        },
+        "held": false
+      },
+      {
+        "key": "zone",
+        "flags": {
+          "_sk": 1
+        },
+        "held": true
+      },
+      {
+        "key": "debuffer",
+        "flags": {
+          "_passiveHit": 1
+        },
+        "held": false
+      }
+    ],
+    "wind": {
+      "base": 118,
+      "before": 192,
+      "after": 310,
+      "added": 118
+    },
+    "errors": []
+  },
+  "errors": []
+}

@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "input": "hero-ui/assets/gem-shop-wood-frame.png",
+  "output": "hero-ui/assets/gem-shop-wood-large-name.png",
+  "transparent_background": true,
+  "prompt": "EDIT TARGET the original wooden shop frame. Make ONE tiny precise change: remove ONLY the SMALL INNER rounded rectangular plaque at top (the orange rounded inset occupying approximately x=245..817, y=115..268). Seamlessly fill this former inset with the same warm wood face material of its surrounding LARGE raised nameplate. The LARGE OUTER raised nameplate, its dark outline, curved crown, orange rim, full width and height MUST remain exactly in place. Do NOT remove the entire top nameplate. No new text. Preserve canvas, all outer wood posts, gold fittings, red burgundy backing, cushion shelf, yellow bottom button, shadows, 2D cartoon style and transparent exterior. Only the small innermost inset outline and panel are gone; a large single unified blank wooden name board remains."
+}
