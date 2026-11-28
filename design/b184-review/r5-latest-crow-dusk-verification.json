@@ -16,12 +16,12 @@
     },
     "soundLog": [
       "sample:fearRoseIntro",
-      "sample:baldo",
-      "sample:baldo",
-      "sample:baldo",
-      "sample:baldo",
-      "sample:baldo",
-      "sample:baldo"
+      "skill:slash",
+      "skill:slash",
+      "skill:slash",
+      "skill:slash",
+      "skill:slash",
+      "skill:slash"
     ],
     "repeat": [
       {

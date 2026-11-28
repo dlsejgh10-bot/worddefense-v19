@@ -1,0 +1,10 @@
+{
+  "effect": "어스름 / Dusk, including each hit of the five-cut passive",
+  "route": "SFX.approved('duskSlash') -> SFX.skillShot('slash') -> original N.slash through native SFX bus",
+  "originalRecipe": "slash: [0.06, t => noise(t, 0.09, { type: 'bandpass', f: 2400, f2: 6500, q: 1.5, v: 0.09 })]",
+  "historicalEvidence": "work/b184-vfx-analysis/script-25.js: warrior active original Q(tsp) calls SFX.play(slash); work/update-b184-latest.py records replacement by approved shaang",
+  "excluded": "baldo-dusk-fast.wav and approved shaang are not used for Dusk",
+  "note": "Native recipe and native volume/mute bus preserved; no new synthesis recipe or external sample substitution.",
+  "nativeRecipeVerifiedAgainst": "e9a0d5e^:WordDefense/Resources/www/index.html",
+  "nativeRecipeSha256": "4f38771950b6c1687d57f1b50615bc522a4f37385395e5308fb4f842e2be10ca"
+}

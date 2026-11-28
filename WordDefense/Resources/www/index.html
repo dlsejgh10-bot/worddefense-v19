@@ -7194,11 +7194,12 @@ const SFX = (() => {
   }
   let approvedBank=null,approvedContext=null;const approvedLast=Object.create(null);
   function approved(name, gain=1, ...args) {
+    if(name==='duskSlash')return skillShot('slash'); // Original pre-v4 Baldo cue, not the new Baldo WAV.
     if (!ac || !sfxBus || held || !SET.sfxOn || !window.WDApprovedSFXFactory) return false;
     if (approvedContext !== ac) { approvedContext=ac; approvedBank=window.WDApprovedSFXFactory(ac,sfxBus); }
-    const selected={fearWave2:'fearRoseIntro',headshotShot:'headshot',splash:'water',rail:'laser',fireboom:'fire',iceShatter:'ice',duskSlash:'baldo',shaang:'baldo',eboom:'punch',artilleryBurst:'artillery',minerCrush:'minerPassive',rackClick:'pistol',bufferShield:'buffer',bufferAura:'buffer',ghostCrow:'ghostCrow'}[name];
+    const selected={fearWave2:'fearRoseIntro',headshotShot:'headshot',splash:'water',rail:'laser',fireboom:'fire',iceShatter:'ice',shaang:'baldo',eboom:'punch',artilleryBurst:'artillery',minerCrush:'minerPassive',rackClick:'pistol',bufferShield:'buffer',bufferAura:'buffer',ghostCrow:'ghostCrow'}[name];
     if(selected==='fire')gain*=.5;if(selected==='water')gain*=.85;
-    const originalName=name;if(name==='ghostCrow')name='ghostWave';if(name==='headshotShot')name='bang';if(name==='artilleryBurst')name='burst2';if(name==='duskSlash')name='shaang';if(name==='bufferShield'||name==='bufferAura')name='orbOpen';if(name==='minerCrush')name='crunch';
+    const originalName=name;if(name==='ghostCrow')name='ghostWave';if(name==='headshotShot')name='bang';if(name==='artilleryBurst')name='burst2';if(name==='bufferShield'||name==='bufferAura')name='orbOpen';if(name==='minerCrush')name='crunch';
     if(selected==='fearRoseIntro'||selected==='baldo')return sample(selected,gain);
     if (!approvedBank[name]) return false;
     const gap={splash:.065,fireboom:.09,ghostWave:.16,iceCrack:.08,iceShatter:.08}[name]||0;if(gap&&ac.currentTime-(approvedLast[name]??-9)<gap)return false;approvedLast[name]=ac.currentTime;
