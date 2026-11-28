@@ -8,5 +8,5 @@
    UserCrowAuraFX.drawUnder(ctx,6,age*SPEED,{x:0,y:0},[]);
    ctx.restore();
  }
- window.WDFearWave2={draw,duration:DURATION,playbackRate:SPEED,soundGain:.20,source:'word-defense-skill-fx-v2-verified.zip · 까마귀 장막 · 오라만',waveOnly:true,auraOnly:true};
+ window.WDFearWave2={draw,duration:DURATION,playbackRate:SPEED,soundGain:.26,source:'word-defense-skill-fx-v2-verified.zip · 까마귀 장막 · 오라만',waveOnly:true,auraOnly:true};
 })();

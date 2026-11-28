@@ -7181,7 +7181,7 @@ const SFX = (() => {
     const fear=name==='fearRoseIntro',now=ac.currentTime;
     if(fear&&fearVoice?.context===ac&&now<fearVoice.until)return false;
     const source=ac.createBufferSource(),g=ac.createGain();source.buffer=entry.buffer;source.connect(g);
-    const at=now+.005,level=fear?Math.min(.20,Math.max(0,gain)):gain;
+    const at=now+.005,level=fear?Math.min(.26,Math.max(0,gain)):gain;
     let soften=null;
     if(fear){
       soften=ac.createBiquadFilter();soften.type='lowpass';soften.frequency.value=1800;soften.Q.value=.5;g.connect(soften);soften.connect(sfxBus);
