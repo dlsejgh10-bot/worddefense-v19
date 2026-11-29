@@ -1,0 +1,39 @@
+/* Selected WANTED poster; keep original reward and close button assets. */
+html body #wdl-ov .modal.bounty-poster{position:relative!important;width:min(calc(350*var(--u)),94vw,calc(91vh * .75))!important;max-height:94vh!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+.bty-sheet{position:relative;width:100%;aspect-ratio:3/4;font-family:var(--fd);text-align:center;color:#301b0f;isolation:isolate}
+.bty-frame{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:contain;pointer-events:none}
+.bty-sheet h2{position:absolute;left:22%;top:2.6%;width:56%;margin:0;font-size:calc(25*var(--u));line-height:1.2;color:white;-webkit-text-stroke:calc(3*var(--u)) #111823;paint-order:stroke fill}
+html body #wdl-ov .bty-sheet .bty-close{position:absolute!important;left:auto!important;right:2%!important;top:2.5%!important;width:calc(42*var(--u))!important;height:calc(42*var(--u))!important;transform:none!important;margin:0!important}
+.bty-wanted{position:absolute;left:14%;top:15.2%;width:72%;font:bold calc(40*var(--u))/1 Georgia,serif;letter-spacing:calc(1*var(--u));color:#30180c}
+.bty-rule{position:absolute;left:17%;top:23.9%;width:66%;height:calc(3*var(--u));background:#a7292b;transform:rotate(-.25deg)}
+.bty-portrait{position:absolute;left:25%;top:26.7%;width:50%;height:28%;border:calc(3*var(--u)) solid #172131;border-radius:calc(13*var(--u));background:linear-gradient(150deg,#465a78,#27364d);box-sizing:border-box}
+.bty-portrait>img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;transform-origin:50% 100%;animation:bounty-boss-breathe 2.8s ease-in-out infinite}
+@keyframes bounty-boss-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.028)}}
+.bty-stamp{position:absolute;right:-10%;bottom:2%;color:#2c415a;background:#fae8bc;border:calc(2*var(--u)) solid #2c415a;outline:calc(2*var(--u)) solid #fae8bc;border-radius:calc(3*var(--u));padding:calc(3*var(--u)) calc(6*var(--u));font-size:calc(17*var(--u));line-height:1.2;transform:rotate(-13deg);white-space:nowrap}
+.bty-name{position:absolute;left:50%;translate:-50% 0;top:57.6%;width:max-content;max-width:70%;padding:0 calc(13*var(--u));height:5.8%;display:grid;place-items:center;background:#273852;border-radius:calc(8*var(--u));color:white;font-size:calc(22*var(--u));line-height:1;white-space:nowrap;-webkit-text-stroke:calc(2*var(--u)) #111c2c;paint-order:stroke fill}
+.bty-progress{position:absolute;left:50%;translate:-50% 0;top:65.1%;width:max-content;padding:0 calc(10*var(--u));height:4.5%;display:grid;place-items:center;background:#30445d;color:#fff3df;border-radius:calc(6*var(--u));font-size:calc(16*var(--u));line-height:1;white-space:nowrap}
+.bty-sheet[data-final-boss="true"] .bty-portrait{border-color:#3b1721;background:linear-gradient(150deg,#953c49,#48202f)}
+.bty-sheet[data-final-boss="true"] .bty-progress{background:#8f303b}
+.bty-sheet[data-final-boss="true"] .bty-stamp{color:#a12b25;border-color:#a12b25}
+.bty-gold{position:absolute;left:21%;top:71.8%;width:58%;height:6.1%;display:flex;align-items:center;justify-content:center;gap:calc(6*var(--u));background:#b99b6c55;border-radius:calc(11*var(--u));font-size:calc(30*var(--u));line-height:1}
+.bty-gold img{width:calc(29*var(--u));height:calc(29*var(--u));object-fit:contain}
+.bty-time{position:absolute;left:24%;top:79.8%;width:52%;height:4.1%;display:flex;align-items:center;justify-content:center;gap:calc(5*var(--u));background:#bb9b6c44;border-radius:calc(20*var(--u));font-size:calc(14*var(--u));line-height:1;white-space:nowrap}
+html body #wdl-ov .bty-sheet .bty-claim{position:absolute!important;left:50%!important;translate:-50% 0!important;top:86.5%!important;width:60%!important;max-width:none!important;height:11%!important;min-height:0!important;margin:0!important;font-size:calc(25*var(--u))!important;line-height:1!important;padding:0!important}
+.bty-sheet[data-state="ready"] .bty-stamp{color:#2c6b35;border-color:#2c6b35}
+.bty-sheet[data-state="claimed"] .bty-stamp{color:#6c6659;border-color:#6c6659}
+html body #wdl .home .fside .sb[data-k="bounty"] .sbi>img{transform:scale(1.65);transform-origin:50% 50%;max-width:none;max-height:none}
+/* Keep the home label in its original lower slot, painted above the enlarged icon. */
+html body #wdl .home .fside .sb[data-k="bounty"]>b.ol{order:0;position:relative;z-index:20;margin:0;isolation:isolate}
+html body #wdl .home .fside .sb[data-k="bounty"]>.sbi{z-index:0}
+
+/* Optional daily skill stones sit beside the unchanged gold reward, inside its inset. */
+.bty-gold-main,.bty-bonus{display:flex;align-items:center;justify-content:center;gap:calc(4*var(--u));white-space:nowrap}
+.bty-bonus[hidden]{display:none}
+.bty-gold.with-bonus{gap:calc(10*var(--u));font-size:calc(26*var(--u))}
+.bty-gold .bty-bonus{font-size:calc(20*var(--u))}
+.bty-gold .bty-bonus img{width:calc(21*var(--u));height:calc(23*var(--u))}
+
+.bty-gold-main,.bty-gold .bty-bonus{display:flex;align-items:center;justify-content:center;gap:calc(4*var(--u));white-space:nowrap}
+.bty-gold .bty-bonus[hidden]{display:none}
+
+.bty-gold.with-bonus{left:18%;width:64%;gap:calc(12*var(--u))}

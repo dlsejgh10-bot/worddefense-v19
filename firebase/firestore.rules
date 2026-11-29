@@ -24,8 +24,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in ['dlsejgh10@gmail.com', 'kkb5768@gmail.com'];
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') in ['dlsejgh10@gmail.com', 'kkb5768@gmail.com'];
     }
     function kstDay() { return int((request.time.toMillis() + 32400000) / 86400000); }
     function utcMin() { return int(request.time.toMillis() / 60000); }
@@ -161,9 +161,10 @@ service cloud.firestore {
       allow delete: if isAdmin();
       allow create: if isAdmin()
         && request.resource.data.keys().hasAll(['uid', 'pid', 'rw', 'title', 'claimed', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['uid', 'pid', 'rw', 'title', 'body', 'reportId', 'claimed', 'createdAt', 'by'])
+        && request.resource.data.keys().hasOnly(['uid', 'pid', 'rw', 'title', 'body', 'reportId', 'claimed', 'createdAt', 'by', 'from'])
         && str(request.resource.data.uid, 1, 128) && str(request.resource.data.pid, 1, 64)
         && str(request.resource.data.title, 1, 40) && optStr(request.resource.data, 'body', 200)
+        && optStr(request.resource.data, 'from', 40)
         && request.resource.data.claimed == false
         && request.resource.data.createdAt == request.time
         && request.resource.data.rw is map
@@ -211,11 +212,12 @@ function validKnightSupply(gid) {
   return gid == 'knight_' + uid && exists(memberPath)
     && member.uid == uid && request.time >= member.endAt
     && d.keys().hasAll(['uid','claimed','title','body','rw','createdAt'])
-    && d.keys().hasOnly(['uid','claimed','title','body','rw','createdAt'])
+    && d.keys().hasOnly(['uid','claimed','title','body','rw','createdAt','from'])
+    && (!('from' in d) || d.from == '동네주민')
     && d.uid == uid && d.claimed == false && d.createdAt == request.time
     && d.title == string(member.cohort) + '기 결성 축하 보급'
     && d.body == '마감된 ' + string(member.cohort) + '기 기사단의 결성 축하 보급입니다.'
-    && d.rw == {'gem':1000,'key':5,'stone':3,'sk':30,'gold':50000};
+    && d.rw == {'gem':1000,'key':5,'stone':3,'sk':15,'gold':50000};
 }
 match /mail_grants_v2/{gid} {
   allow create: if request.auth != null && validKnightSupply(gid);
@@ -274,6 +276,24 @@ match /mail_grants_v2/{gid} {
         && d.updatedAt == request.time;
     }
 
+    // 동네주민 막타: 개인 점수와 분리된 기수당 1회 관리자 지원 기록.
+    match /wb_assists/{season} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['season','amount','by','from','note','at'])
+        && request.resource.data.keys().hasOnly(['season','amount','by','from','note','at'])
+        && request.resource.data.season is int
+        && request.resource.data.season >= 0 && request.resource.data.season <= 400
+        && season == 's' + string(request.resource.data.season)
+        && request.resource.data.amount is int
+        && request.resource.data.amount > 0 && request.resource.data.amount <= 500000000
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.from == '동네주민'
+        && request.resource.data.note == '월드 보스 막타 지원'
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+
     // ---------- 11/18 월드 보스 시즌 보상 1번만: wb_claims/{uid}_s{기수} (본인만 만들기, 바꾸기 불가) ----------
     match /wb_claims/{cid} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
@@ -283,7 +303,8 @@ match /mail_grants_v2/{gid} {
         && request.resource.data.k is string && request.resource.data.k.matches('s[0-9]{1,5}')
         && cid == request.auth.uid + '_' + request.resource.data.k
         && request.resource.data.at == request.time;
-      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      // Receipt deletion would allow the same season reward to be claimed again.
+      allow delete: if isAdmin();
     }
 
     // ---------- 11/21 b157 접속 통계: stats/{uid} (본인 문서만 쓰기, 한국 날짜 하루 1번만 갱신, 읽기는 관리자만) ----------

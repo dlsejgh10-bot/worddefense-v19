@@ -3,6 +3,7 @@
   'use strict';
   const P=window.P3,api=window.WDSkillVFX,SK=window.__wd.WD_SKILL;
   const mageScenes=new WeakMap();
+  SFX.preloadSample('minerEruptionImpact');SFX.preloadSample('minerGroundImpact');
   const list=()=>G?(G.passiveVfxV4||(G.passiveVfxV4=[])):[];
   const cp=m=>({...m}),near=(x,y,r)=>G.mobs.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r);
   const models={warrior:'native_passive_pose',zone:'native_passive_pose',buffer:'native_passive_pose',debuffer:'native_passive_pose',rapid:'ranger',archer:'archer',sniper:'sniper',miner:'miner_passive_death',artillery:'artillery',mage:'mage',merchant:'merchant'};
@@ -12,13 +13,9 @@
     const model=P.S[models[key]],s=Object.assign(Object.create(model),{key,source:T,T:cp(T),start:G.t,dur:model.dur,targets:[]});
     const CT=s.T,point=m?cp(m):cp(T),live=near(T.x,T.y,trange(T));
     if(key==='rapid'){
-      const M={x:T.x+(point.x<T.x?-27:27),y:T.y-3},dx=point.x-M.x,dy=point.y-18-M.y,d=Math.hypot(dx,dy)||1;
-      const targetRefs=options.targets||[m],tg=targetRefs.map(cp);
-      Object.assign(s,{M,u:{x:dx/d,y:dy/d},L:d+120,tf:.2,tg,targetRefs,hits:tg.map((_,i)=>.22+i*.02),soundAt:.2,sound:'headshotShot'});
-      s.followTargets=function(t){
-        this.targetRefs.forEach((live,i)=>{if(live&&this.tg[i]){this.tg[i].x=live.x;this.tg[i].y=live.y;}});
-        if(!this.aimLocked&&this.tg[0]){const dx=this.tg[0].x-this.M.x,dy=this.tg[0].y-18-this.M.y,d=Math.hypot(dx,dy)||1;this.u={x:dx/d,y:dy/d};this.L=d+120;if(t>=this.tf)this.aimLocked=true;}
-      };
+      const targetRefs=options.targets||[m];
+      Object.assign(s,{M:{x:T.x+(point.x<T.x?-27:27),y:T.y-3},targetRefs,tg:targetRefs.map(cp)});
+      s.followTargets=function(){this.targetRefs.forEach((m,i)=>{this.tg[i].x=m.x;this.tg[i].y=m.y;});};
     }
     if(key==='archer')Object.assign(s,{B:{x:T.x-22,y:T.y-10},N:point,V:cp(T._rhythmVictim||m),t1:-.2,t2:0,tc:.08,tr:.18,th:.28,soundAt:.28,sound:'holyHit'});
     if(key==='sniper'){
@@ -28,8 +25,9 @@
     }
     if(key==='miner')Object.assign(s,{R:ROLES[T.role].range*(T.areaMult||1),vs:near(T.x,T.y,ROLES[T.role].range*(T.areaMult||1)).map(cp),ti:.14,actorDur:.46,HG:175,fl:point.x<T.x,soundAt:.14,sound:'minerCrush'});
     if(key==='artillery'){
-      const flight=options.flight??Math.max(.35,Math.hypot(point.x-T.x,point.y-T.y)/(ROLES[T.role].speed||430));
-      Object.assign(s,{Bp:{x:point.x,y:point.y},mz:{x:T.x+(point.x<T.x?-26:26),y:T.y-10},tf:.1,tl:.1+flight,tb:.1+flight+1,vic:near(point.x,point.y,SK.V.artillery.dudR).map(cp),dur:flight+2.1,soundAt:.1+flight+1,sound:'burst2'});
+      const flight=options.flight??T._dudTiming?.flight??Math.max(.35,Math.hypot(point.x-T.x,point.y-T.y)/(ROLES[T.role].speed||430));
+      const fuse=options.fuse??T._dudTiming?.fuse??1;
+      Object.assign(s,{Bp:{x:point.x,y:point.y},mz:{x:T.x+(point.x<T.x?-26:26),y:T.y-10},tf:0,tl:flight,tb:flight+fuse,vic:near(point.x,point.y,SK.V.artillery.dudR).map(cp),dur:flight+fuse+1,soundAt:flight+fuse,sound:'burst2'});
     }
     if(key==='mage')Object.assign(s,{tg:[point],st:[],C:{x:point.x,y:point.y-10},S0:{x:T.x-16,y:T.y-36},tc:0,tl:0,tb:options.flight??Math.max(.12,Math.hypot(point.x-T.x,point.y-T.y)/(ROLES[T.role].speed||430)),dur:1.2});
     if(key==='artillery'){
@@ -50,46 +48,46 @@
       s.ground=function(t){if(t>=this.tb)approvedGround.call(this,t);};
     }
     if(key==='mage'){
-      s.ground=()=>{};
+      const originalTop=model.top;s.ground=()=>{};
       s.top=function(t){
-        if(!this.impacted){
-          // Restore the approved travelling magic orb on the native projectile position.
-          const p=this.projectile;if(!p||p.done)return;
-          const trail=(p.trail||[]).map(v=>Array.isArray(v)?{x:v[0],y:v[1]}:v);
-          if(trail.length>1)P.beamPath(trail,5.5,'#8a5cff','#e0d0ff',.85);
-          P.bloom(p.x,p.y,35,'#8a5cff',.8);P.bloom(p.x,p.y,12,'#ffffff',.9);
-          return;
-        }
-        const age=t-this.tb,q=P.cl(age/.30);if(age<0||q>=1)return;
-        const R=Math.max(16,this.impactR||this.projectile?.splash||ROLES[this.source.role].splash||30);
-        const open=P.E.out5(P.cl(age/.10)),fade=(1-q)**1.35,x=this.C.x,y=this.C.y;
-        ctx.save();
-        P.bloom(x,y,R*.48,'#83ccff',fade*.75);
-        P.bloom(x,y,R*.18*(1-q),'#e7f7ff',fade*.9);
-        // One bounded explosion ring, never a second range-sized ring or victim flashes.
-        ctx.strokeStyle=`rgba(122,202,255,${fade})`;ctx.lineWidth=2.5*(1-q)+.5;
-        ctx.beginPath();ctx.ellipse(x,y+6,R*.78*open,R*.78*open*.62,0,0,Math.PI*2);ctx.stroke();
-        for(let i=0;i<6;i++){const a=i*Math.PI/3+.23,r=R*.68*open,L=R*.19*(1-q);P.streak(x+Math.cos(a)*(r-L),y+Math.sin(a)*(r-L)*.7,x+Math.cos(a)*r,y+Math.sin(a)*r*.7,1.8,'#a5e5ff',fade,'#e2f9ff');}
-        ctx.restore();
+        if(this.impacted){originalTop.call(this,t);return;}
+        const p=this.projectile;if(!p||p.done)return;
+        // Draw the archived original orb, bolt and trail at the real native projectile.
+        // Only the trajectory/time adapter changes; the approved drawing method stays intact.
+        const history=(p.trail||[]).map(v=>Array.isArray(v)?{x:v[0],y:v[1]}:v).concat({x:p.x,y:p.y});
+        const q=Math.max(.001,Math.min(.999,p.d0?1-Math.hypot(p.tx-p.x,p.ty-p.y)/p.d0:.5));
+        const view=Object.assign(Object.create(this),{tl:0,tb:1,tg:[],st:[]});
+        view.op=u=>{const n=history.length-1,k=Math.max(0,Math.min(1,1-(q-u)/.36))*n,i=Math.min(n,Math.floor(k)),a=history[i],b=history[Math.min(n,i+1)],f=k-i;return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};};
+        originalTop.call(view,q);
       };
     }
     if(key==='sniper'){s.top=()=>{};s.ground=()=>{};}
     if(key==='rapid'){
-      s.soundAt=0;s.dur=Math.max(.7,Math.hypot(point.x-T.x,point.y-T.y)/(ROLES[T.role].speed||900)+.4);
+      const volley=options.volley;s.volley=volley;s.sound=null;s.update=()=>{};
+      s.dur=volley?volley.firstShot+s.targetRefs.length*volley.shotGap+1:1;
+      if(volley)volley.scene=s;
       s.top=function(t){
-        if(!this.tg[0])return;const hit=this.impactAt==null?null:G.t-this.impactAt;
-        if(hit!=null&&hit>=.28)return;
-        const m=this.targetRefs[0]||this.tg[0],sp=SPR.mobs[m.vis||m.type],x=m.x,y=m.y+6-(sp?.h||40)*.72,open=P.E.out3(P.cl(t/.10)),r=hit==null?23-9*open:14+3*Math.sin(Math.PI*P.cl(hit/.12)),fade=hit==null?Math.min(1,t/.025):1-P.cl(hit/.28);
-        api.renderElement(0,()=>{ctx.save();ctx.translate(x,y);ctx.globalAlpha=fade;ctx.lineCap='round';
-          for(const [w,col]of [[4,'#19202a'],[1.8,'#f14b45']]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
-            if(hit==null){for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.moveTo(Math.cos(a+.25)*r,Math.sin(a+.25)*r);ctx.arc(0,0,r,a+.25,a+1.3);}}
-            else ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
-            for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.65,Math.sin(a)*r*.65);ctx.lineTo(Math.cos(a)*r*1.3,Math.sin(a)*r*1.3);ctx.stroke();}
-          }ctx.restore();});
+        for(let i=0;i<this.targetRefs.length;i++){
+          const m=this.targetRefs[i],round=this.volley?.shots[i],age=t-i*(this.volley?.lockGap||.09);if(age<0)continue;
+          const impactAge=round?.impactAt==null?null:G.t-round.impactAt;
+          if(!m.dead||impactAge!=null)drawHeadshotTarget(m,age,impactAge,this.source.el);
+        }
       };
     }
     if(key==='merchant')Object.assign(s,{O:{x:T.x,y:T.y-30},gy:T.y+16,tn:-10,tp:.12,soundAt:.12,sound:'coinChime'});
-    if(key==='miner'){s.ground=()=>{};s.top=()=>{};}
+    if(key==='miner'){
+      const event=T._minerEruption;
+      if(!event)return false;
+      s.eruption=event;s.sound=null;s.update=()=>{};s.start=event.start;
+      s.ti=event.landAt-event.start;s.dur=s.ti+2/(window.WDMinerPassiveStyle?.speed||1.5);s.actorDur=s.ti+.88/1.5;
+      const paint=front=>()=>{
+        if(!event.landed)return;
+        const style=window.WDMinerPassiveStyle,age=(G.t-event.landedAt)*style.speed,scale=event.radius*style.scale/165;
+        ctx.save();ctx.translate(event.origin.x,event.origin.y+4);ctx.scale(scale,scale);
+        style.draw(ctx,style.index,age,0,0,front,s.shadow?9:s.source.el);ctx.restore();
+      };
+      s.ground=paint(false);s.top=paint(true);
+    }
     if(['sniper','artillery','mage'].includes(key))s.actorDur=.30;
     if(['warrior','zone','buffer','debuffer'].includes(key))s.actorDur=.30;
     CT.face=point.x<T.x?-1:1;
@@ -101,10 +99,15 @@
   api.rhythm=(T,m)=>m?passive(T,'archer',m):oldRhythm(T);
   const oldFire=fireAttack;
   fireAttack=function(T,m){
-    if(!T||T._sk||!G)return oldFire(T,m);
+    if(!T||T._sk||T._dk2||T._noPassiveProc||!G)return oldFire(T,m);
     const key=ROLES[T.role]?.key,n=G.projs.length,nf=G.fx.length,nz=G.zones.length,ready=key==='rapid'&&T.hsReady,counts=[T.shotN||0,T.crN||0,T.dudN||0,T.mstN||0];
+    const muzzleStart=MUZ11.length,impactStart=SNP13.length;
+    const isolated=key==='sniper'&&SK.psLv(T)>0&&window.WDSniperIsolation?.qualifies(m);
     const result=oldFire(T,m);
-    let shown=ready?passive(T,'rapid',m):false;
+    if(isolated)for(const f of G.fx.slice(nf))if(f.k==='line'){f.col='#671f35';f.el=0;f.sniperFourth=true;f.sniperIsolation=true;}
+    if(key==='rapid'&&!ready&&T.hsReady){T._headshotAim=m;T._headshotReadyAt=G.t;}
+    if(key==='sniper'&&T.shotN!==counts[0]){T._sniperLoaded=T.shotN%4===3;if(T._sniperLoaded){T._sniperLoadedAt=G.t;T.skPause=Math.max(T.skPause||0,.14);}}
+    let shown=ready?passive(T,'rapid',m,{targets:T._headshotVolley?.targets,volley:T._headshotVolley}):false;
     if(key==='sniper'&&(T.shotN||0)>counts[0]&&T.shotN%4===0)shown=passive(T,key,m);
     if(key==='miner'&&(T.crN||0)>counts[1])shown=passive(T,key,m);
     if(key==='artillery'&&(T.dudN||0)>counts[2])shown=passive(T,key,m);
@@ -114,22 +117,24 @@
     if(shown){for(const p of G.projs.slice(n))if(p.T===T||p.T?._skillOwner===T){
         if(key==='mage'){
           const s=list().filter(s=>s.source===T&&s.key==='mage'&&!s.projectile&&!s.impacted).at(-1);
-          if(s){s.projectile=p;s.dur=Infinity;mageScenes.set(p.T,s);}
+          if(s){s.projectile=p;p._passiveVfx4=1;p._magePassiveOrb=true;p.sp=Math.min(360,Math.max(40,Math.hypot(p.tx-p.x,p.ty-p.y)/.55));s.dur=Infinity;mageScenes.set(p.T,s);}
         }else if(key!=='rapid')p._passiveVfx4=1;
       }
-      if(key==='sniper'){for(const f of G.fx.slice(nf))if(f.k==='line'){f.col='#671f35';f.el=0;}}else if(key==='miner')G.fx=G.fx.filter((f,i)=>i<nf||f.k!=='slam');
+      if(key==='sniper'){for(const f of G.fx.slice(nf))if(f.k==='line'){f.col='#671f35';f.el=0;f.sniperFourth=true;}for(const f of MUZ11.slice(muzzleStart)){f.el=0;f.sniperFourth=true;}for(const f of SNP13.slice(impactStart)){f.el=0;f.sniperFourth=true;}}else if(key==='miner')G.fx=G.fx.filter((f,i)=>i<nf||f.k!=='slam');
     }
     return result;
   };
   const oldHit=hit;
   hit=function(T,m,base){
-    const count=T?.hsN||0,was=m&&!m.dead,result=oldHit(T,m,base);
-    if(!T||T._sk||!m||!G)return result;
+    const count=T?.hsN||0,wasReady=!!T?.hsReady,was=m&&!m.dead,result=oldHit(T,m,base);
+    if(!T||T._sk||T._dk2||T._noPassiveProc||!m||!G)return result;
     const key=ROLES[T.role]?.key;
 
-    if(key==='rapid'&&T._headshotShot){const owner=T._skillOwner||T,scene=list().filter(s=>s.key==='rapid'&&s.source===owner).at(-1);if(scene){scene.impactAt=G.t;scene.dur=G.t-scene.start+.28;}}
+    if(key==='sniper'&&!SK.V.sniper.isolationX&&T.shotN%4===0&&was&&T._sniperFourthCueAt!==G.t){T._sniperFourthCueAt=G.t;SFX.approved('sniperFourthHit',.35);}
+    if(key==='rapid'&&!wasReady&&T.hsReady){const owner=T._skillOwner||T;owner._headshotAim=m;owner._headshotReadyAt=G.t;}
+    if(key==='rapid'&&T._headshotShot){const round=T._headshotVolley?.shots[T._headshotIndex];if(round&&round.impactAt==null){round.impactAt=G.t;round.impactPoint={x:m.x,y:m.y-10};round.impactAngle=Math.atan2(m.y-10-round.ray.y1,m.x-round.ray.x1);api.headshotReference?.hit(round,T);}}
     if(key==='archer'&&was&&m.dead)T._rhythmVictim=cp(m);
-    if(key==='mage'&&T._mageShot){const owner=T._skillOwner||T,s=mageScenes.get(T)||list().filter(s=>s.source===owner&&s.key==='mage'&&!s.impacted).at(-1);if(s){s.impacted=true;s.tb=G.t-s.start;s.C={x:m.x,y:m.y-10};s.impactR=s.projectile?.splash;s.dur=s.tb+.32;if(!s.sounded){s.sounded=true;SFX.approved('mageCrack',.38);}}}
+    if(key==='mage'&&T._mageShot){const owner=T._skillOwner||T,s=mageScenes.get(T)||list().filter(s=>s.source===owner&&s.key==='mage'&&!s.impacted).at(-1);if(s){if(!s.impacted){s.impacted=true;s.tb=G.t-s.start;s.C={x:s.projectile?.tx??m.x,y:s.projectile?.ty??(m.y-10)};s.tg=[];s.st=[];s.dur=s.tb+.65;}if(!s.tg.some(v=>v.id===m.id))s.tg.push(cp(m));if(m.stunT>0&&s.st.length<2&&!s.st.some(v=>v.id===m.id))s.st.push(cp(m));if(!s.sounded){s.sounded=true;SFX.skillShot('pajik',6.12);}}}
     return result;
   };
   const oldDusk=api.dusk;api.dusk=function(a,b,col,el,T){const result=oldDusk.apply(this,arguments);if(result&&T&&SK.psLv(T)>0)passive(T,'warrior',findTarget(T,trange(T))||T);return result;};
@@ -145,24 +150,75 @@
     const s=list().filter(s=>s.source===T&&!s.actorDone&&G.t>=s.start&&G.t-s.start<(s.actorDur??s.dur)).at(-1);
     if(!s)return oldTower(T,x,y,sc,ghost,noTag);
     const t=G.t-s.start;Object.assign(s.T,T);P.t=t;s.followTargets?.(t);s.update?.(t);
-    if(['rapid','sniper','merchant'].includes(s.key))return oldTower(T,x,y,sc,ghost,noTag);
+    if(['rapid','sniper','merchant','mage'].includes(s.key))return oldTower(T,x,y,sc,ghost,noTag);
     if(s.key==='warrior'){s.T._passivePose=null;s.T.__spr={nm:'t5_16',flip:T.face<0,H:262};}
     if(s.key==='archer'&&t>=0&&t<s.th+.2)s.T.__spr={nm:'t5_12',flip:s.N.x<T.x,H:340};
-    api.applyOwnPose(s.T,{key:s.key,t,impact:s.ti});
-    if(s.key!=='warrior')api.applyPassivePose?.(s.T,s.key,t,s.ti||0);
+    if(s.key==='miner')s.T.__spr={nm:s.eruption.landed?'t5_14':'t5_6',flip:T.face<0,H:175};
+    api.applyOwnPose(s.T,{key:s.key,t,impact:s.key==='miner'&&!s.eruption.landed?Infinity:s.ti});
+    if(s.key!=='warrior'&&s.key!=='miner')api.applyPassivePose?.(s.T,s.key,t,s.ti||0);
+    if(s.key==='miner'&&s.eruption.landed){
+      const age=G.t-s.eruption.landedAt;
+      if(age>=0&&age<.1){
+        const fade=1-age/.1,dx=Math.sin(age*Math.PI*110)*1.2*fade,dy=Math.sin(age*Math.PI*150)*.55*fade;
+        return oldTower(s.T,x+s.T.x-T.x+dx,y+s.T.y-T.y+dy,sc,ghost,noTag);
+      }
+    }
     return oldTower(s.T,x+s.T.x-T.x,y+s.T.y-T.y,sc,ghost,noTag);
+  };
+  // Original S.ranger targeting geometry, isolated from its removed orange tracer/sparks.
+  function drawHeadshotTarget(m,age,impactAge,el=0){
+    const x=m.x,y=m.y-22,E=P.E,targetColour=AURA_COL[el]||EL_RECOLOR[el]||'#fff';
+    api.renderElement(0,()=>{ctx.save();ctx.translate(x,y);ctx.scale(.8,.8);ctx.lineCap='round';
+      if(impactAge==null){
+        const aq=P.cl(age/.15),k=E.out(aq),R=40-18*E.out3(aq);ctx.rotate((1-k)*1.6);ctx.globalAlpha=k;
+        for(const [lw,c]of [[7,P.INK],[3.4,targetColour]]){ctx.lineWidth=lw;ctx.strokeStyle=c;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(0,0,R,i*1.571+.3,i*1.571+1.27);ctx.stroke();ctx.save();ctx.rotate(i*1.571);ctx.beginPath();ctx.moveTo(R*.55,0);ctx.lineTo(R*1.25,0);ctx.stroke();ctx.restore();}}
+      }else if(impactAge<.32){
+        const c=P.cl(impactAge/.08),fade=1-P.cl((impactAge-.2)/.12),sc=1.6-.6*E.back(c),R=16*sc;ctx.globalAlpha=fade;
+        for(const [lw,col]of [[7,P.INK],[3.4,targetColour]]){ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);ctx.beginPath();ctx.moveTo(R*.45,0);ctx.lineTo(R*1.5,0);ctx.stroke();ctx.restore();}}
+      }ctx.restore();});
+  }
+  // Short, directional impact streaks; no lingering fire or smoke.
+  function drawHeadshotImpact(s,age){
+    if(age<0||age>=.17)return;const q=P.cl(age/.17),p=s.impactPoint,a=s.impactAngle||0;
+    P.bloom(p.x,p.y,17*(1-q),'#ffb844',.46*(1-q));
+    for(let i=0;i<7;i++){
+      const angle=a+(i-3)*.39+(i%2?.16:-.12),d=5+(18+(i%3)*6)*P.E.out3(q),len=(7+(i%3)*3)*(1-q);
+      const x=p.x+Math.cos(angle)*d,y=p.y+Math.sin(angle)*d;
+      P.streak(x,y,x-Math.cos(angle)*len,y-Math.sin(angle)*len,1.8*(1-q)+.5,i%2?'#ff9b38':'#ffd675',1-q,'#fff1c6');
+    }
+  }
+  function sniperLoaded(T){
+    if(SK.V.sniper.isolationX)return;
+    const age=G.t-T._sniperLoadedAt;if(age<0)return;
+    const x=T.x,y=T.y-25;P.bloom(x,y,31,'#671b32',.24+.035*Math.sin(age*4));
+    if(age<.14){const q=P.E.out3(P.cl(age/.14)),fade=1-q;P.ell(x,y,5+31*(1-q),4+25*(1-q),2,'#9b2a49',fade*.7,0);for(let i=0;i<5;i++){const a=i*Math.PI*2/5-.5,r=5+31*(1-q);P.streak(x+Math.cos(a)*r,y+Math.sin(a)*r*.7,x+Math.cos(a)*(r+12*fade),y+Math.sin(a)*(r+12*fade)*.7,2.2,'#a5314d',fade*.85,'#d36d85');}}
+  }
+  const originalUnitFx=drawUnitFx;
+  drawUnitFx=function(T,S,x,y,sx,sy,ghost){
+    originalUnitFx.apply(this,arguments);
+    if(ghost||!T._sniperLoaded||ROLES[T.role]?.key!=='sniper')return;
+    const age=Math.max(0,G.t-T._sniperLoadedAt),charge=1-P.cl(age/.14);
+    // Tint the exact native sprite and pose; never replace the character drawing.
+    ctx.save();ctx.globalAlpha=.21+charge*.12;ctx.filter='brightness(0) invert(.14) sepia(1) saturate(5) hue-rotate(310deg)';ctx.shadowColor='#a52a4a';ctx.shadowBlur=(6+charge*6)*VIEW.s*VIEW.dpr;drawUnitSrc(S,x,y,sx,sy);ctx.restore();
   };
   function render(layer){
     if(!G||!api.ready)return;
+    if(layer==='top')for(const T of G.towers){if(T.hsReady){let m=T._headshotAim;if(!m||m.dead)m=findTarget(T,trange(T));if(m)drawHeadshotTarget(m,G.t-(T._headshotReadyAt??G.t),null,T.el);}}
+    if(layer==='top')for(const T of G.towers)if(T._sniperLoaded)sniperLoaded(T);
     for(const s of list()){
       const t=G.t-s.start;if(t<0||t>=s.dur)continue;
       Object.assign(s.T,s.source);P.t=t;s.followTargets?.(t);
-      ctx.save();try{s.update?.(t);if(s.sound&&!s.sounded&&t>=s.soundAt){s.sounded=true;SFX.approved(s.sound,.35);}if(['rapid','archer','miner','mage','artillery'].includes(s.key))api.renderElement(s.source.el,()=>s[layer]?.(t),!!s.shadow);else s[layer]?.(t);}catch(e){if(api.errors.length<20)api.errors.push('passive '+s.key+': '+e.message);}finally{ctx.restore();}
+      ctx.save();try{s.update?.(t);if(s.sound&&!s.sounded&&t>=s.soundAt){s.sounded=true;SFX.approved(s.sound,s.key==='artillery'?.315:.35);}if(['rapid','archer','mage','artillery'].includes(s.key))api.renderElement(s.source.el,()=>s[layer]?.(t),!!s.shadow);else s[layer]?.(t);}catch(e){if(api.errors.length<20)api.errors.push('passive '+s.key+': '+e.message);}finally{ctx.restore();}
     }
   }
   const oldGround=drawGround10;drawGround10=function(){oldGround();render('ground');};
   const oldFx=drawFx;drawFx=function(ui){oldFx(ui);if(!ui)render('top');};
-  const oldProj=drawProj6;drawProj6=function(p){if(p.headshot){const a=p.ang||Math.atan2(p.ty-p.y,p.tx-p.x),L=SK.V.warrior.len;return api.renderElement(p.T.el,()=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(a);UserSkillFX.draw(ctx,0,.46,{x:-L-10,y:34},[{x:-38,y:34}]);ctx.restore();});}if(p._passiveVfx4)return;return oldProj(p);};
+  function drawHeadshotLaser(x,y,ray,fade=1){
+    const dx=ray.x2-ray.x1,dy=ray.y2-ray.y1,a=Math.atan2(dy,dx),L=Math.min(220,Math.hypot(x-ray.x1,y-ray.y1));if(L<1)return;
+    api.renderElement(ray.el,()=>{const col=ray.el?EC6[ray.el][0]:'#ffd16e';ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.lineCap='butt';
+      for(const [width,color,alpha]of [[4.4,'#152a39',.78],[2.4,col,.95],[.85,'#fff8e5',.98]]){ctx.lineWidth=width;ctx.strokeStyle=color;ctx.globalAlpha=fade*alpha;ctx.beginPath();ctx.moveTo(-L,0);ctx.lineTo(0,0);ctx.stroke();}ctx.restore();});
+  }
+  const oldProj=drawProj6;drawProj6=function(p){if(p.headshot)return drawHeadshotLaser(p.x,p.y,{x1:p.sxHead,y1:p.syHead,x2:p.tx,y2:p.ty,el:p.T.el});if(p._passiveVfx4)return;return oldProj(p);};
   const oldUpdate=update;update=function(dt){oldUpdate(dt);if(G)G.passiveVfxV4=list().filter(s=>G.t-s.start<s.dur&&G.towers.includes(s.source)&&!(s.key==='mage'&&!s.impacted&&s.projectile&&!G.projs.includes(s.projectile)));};
   Object.assign(window.__wd,{fireAttack,hit,payInterest,drawFx,update});
 })();

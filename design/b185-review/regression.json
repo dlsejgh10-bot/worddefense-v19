@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "verify-daily-skill-half",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-gaulbi-current-health",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-sniper-isolation",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-conditional-skills",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-dud-random",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-buffer-per-level",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-cheer-restored",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-wave-pass",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-nav-seam",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-miner-sleep",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-shared-bounty",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-latest-skill-tweaks",
+      "passed": true,
+      "exit": 0
+    },
+    {
+      "name": "verify-damage-number-layer",
+      "passed": true,
+      "exit": 0
+    }
+  ]
+}

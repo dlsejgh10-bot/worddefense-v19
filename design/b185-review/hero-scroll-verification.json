@@ -1,0 +1,161 @@
+{
+  "passed": true,
+  "reports": [
+    {
+      "name": "s23",
+      "before": {
+        "card": {
+          "x": 24.61725425720215,
+          "y": 180.63528442382812,
+          "width": 98.50506591796875,
+          "height": 128.10342407226562,
+          "top": 180.63528442382812,
+          "right": 123.1223201751709,
+          "bottom": 308.73870849609375,
+          "left": 24.61725425720215
+        },
+        "top": 0
+      },
+      "scroll": {
+        "top": 22,
+        "max": 22
+      },
+      "last": {
+        "bottom": 693.421875,
+        "nav": 708.140625,
+        "text": "Lv.1상인"
+      },
+      "opened": [
+        "archer",
+        "rapid",
+        "sniper",
+        "artillery",
+        "warrior",
+        "miner",
+        "zone",
+        "mage",
+        "buffer",
+        "debuffer",
+        "merchant"
+      ],
+      "errors": []
+    },
+    {
+      "name": "small",
+      "before": {
+        "card": {
+          "x": 20.28696060180664,
+          "y": 169.33499145507812,
+          "width": 102.32354736328125,
+          "height": 133.07525634765625,
+          "top": 169.33499145507812,
+          "right": 122.61050796508789,
+          "bottom": 302.4102478027344,
+          "left": 20.28696060180664
+        },
+        "top": 0
+      },
+      "scroll": {
+        "top": 164,
+        "max": 164
+      },
+      "last": {
+        "bottom": 556.09375,
+        "nav": 568.140625,
+        "text": "Lv.1상인"
+      },
+      "opened": [
+        "archer",
+        "rapid",
+        "sniper",
+        "artillery",
+        "warrior",
+        "miner",
+        "zone",
+        "mage",
+        "buffer",
+        "debuffer",
+        "merchant"
+      ],
+      "errors": []
+    },
+    {
+      "name": "iphone",
+      "before": {
+        "card": {
+          "x": 26.753969192504883,
+          "y": 196.00930786132812,
+          "width": 106.67874145507812,
+          "height": 138.74166870117188,
+          "top": 196.00930786132812,
+          "right": 133.432710647583,
+          "bottom": 334.7509765625,
+          "left": 26.753969192504883
+        },
+        "top": 0
+      },
+      "scroll": {
+        "top": 25,
+        "max": 25
+      },
+      "last": {
+        "bottom": 750.203125,
+        "nav": 766.140625,
+        "text": "Lv.1상인"
+      },
+      "opened": [
+        "archer",
+        "rapid",
+        "sniper",
+        "artillery",
+        "warrior",
+        "miner",
+        "zone",
+        "mage",
+        "buffer",
+        "debuffer",
+        "merchant"
+      ],
+      "errors": []
+    },
+    {
+      "name": "wide",
+      "before": {
+        "card": {
+          "x": 33.48713302612305,
+          "y": 244.26048278808594,
+          "width": 132.81248474121094,
+          "height": 172.72804260253906,
+          "top": 244.26048278808594,
+          "right": 166.29961776733398,
+          "bottom": 416.988525390625,
+          "left": 33.48713302612305
+        },
+        "top": 0
+      },
+      "scroll": {
+        "top": 2,
+        "max": 2
+      },
+      "last": {
+        "bottom": 963.4375,
+        "nav": 982.984375,
+        "text": "Lv.1상인"
+      },
+      "opened": [
+        "archer",
+        "rapid",
+        "sniper",
+        "artillery",
+        "warrior",
+        "miner",
+        "zone",
+        "mage",
+        "buffer",
+        "debuffer",
+        "merchant"
+      ],
+      "errors": []
+    }
+  ]
+}

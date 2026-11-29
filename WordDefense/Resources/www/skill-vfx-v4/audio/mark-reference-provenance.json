@@ -1,0 +1,21 @@
+{
+  "source": "C:/Users/fanta/Downloads/2D 게임 이펙트 팩.html",
+  "mode": "Exact original mark, slash and impact WebAudio recipes rendered offline; no normalization or additional oscillators.",
+  "report": [
+    {
+      "name": "mark",
+      "peak": 0.4354320764541626,
+      "sourceRecipeUnchanged": true
+    },
+    {
+      "name": "slash",
+      "peak": 0.7919556498527527,
+      "sourceRecipeUnchanged": true
+    },
+    {
+      "name": "kill",
+      "peak": 0.19623535871505737,
+      "sourceRecipeUnchanged": true
+    }
+  ]
+}

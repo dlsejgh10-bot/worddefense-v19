@@ -5,16 +5,14 @@ html body .pfav > .pfav-fr{z-index:2!important}
 html body .pfav > .pfav-sh{z-index:1!important}
 
 /* User-selected dimmer stone strip; native navigation icons and selected banner stay on top. */
-html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background:transparent url('assets/bottom-stone-dimmer.png') center / contain no-repeat!important;border:0!important;box-shadow:none!important}
+html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background:transparent url('assets/bottom-stone-user-cutout.png') 75% 49.09638554% / 100.18450185% 184.69387755% no-repeat!important;border:0!important;box-shadow:none!important}
 
 /* Large key counts stay on one line in the original banner currency inset. */
 html body #wdl#wdl #wdl-views#wdl-views .collection-head .shr .kchip{padding:0!important;gap:calc(3*var(--u))!important;min-width:0!important;flex-wrap:nowrap!important;width:100%!important;overflow:hidden!important}
 html body #wdl#wdl #wdl-views#wdl-views .collection-head .shr .kchip img{flex:none!important;width:calc(22*var(--u))!important;height:calc(22*var(--u))!important;margin:0!important}
 html body #wdl#wdl #wdl-views#wdl-views .collection-head .shr .kchip b{position:static!important;display:block!important;flex:0 1 auto!important;min-width:0!important;width:auto!important;max-width:100%!important;height:auto!important;margin:0!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-size:calc(min(20,100/var(--key-digits,9))*var(--u))!important;line-height:1!important;-webkit-text-stroke-width:calc(2.6*var(--u))!important}
 
-/* New transparent dance portrait: existing cream background and safe bust framing. */
-html body .pfav.pfav-dance > .pfav-window{background:var(--cream,#fff1d2)!important}
-html body .pfav.pfav-dance .pfav-window > img.pfav-pt:not(#avatar-boundary){box-sizing:border-box!important;padding:2% 4% 9%!important;object-fit:contain!important;object-position:center center!important}
+/* Transparent portrait: fixed backdrop, character-only native breathing. */
 
 /* Preserve the original right-aligned numeric anchors; measure only the arrow. */
 html body #wdl .hr-stats .hr-vals{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) calc(32*var(--u)) minmax(0,1fr)!important;gap:0!important}
@@ -44,18 +42,102 @@ html body #wd-acq.hr-acq .acq-band{margin-top:calc(var(--bh)*-.5)}
 html body #wdl .wdl-app[data-route="sword"] .view>.grid:not(#_r5){grid-auto-rows:max-content!important;align-content:start!important}
 html body #wdl .wdl-app[data-route="relic"] .rl-col>.rg-panel,
 html body #wdl .wdl-app[data-route="relic"] .rl-col>.rl-grid{flex:none!important}
-html body #wdl-ov .rpm .rpr:not(#_r5) .rpc{display:grid!important;grid-template-columns:calc(28*var(--u)) minmax(0,1fr) calc(60*var(--u))!important;align-items:center!important;gap:calc(4*var(--u))!important;min-height:calc(60*var(--u))!important;padding:calc(7*var(--u))!important}
+html body #wdl-ov .rpm .rpr:not(#_r5){padding:calc(4*var(--u)) calc(7*var(--u))!important;min-height:0!important}
+html body #wdl-ov .rpm .rpr.ready:not(#_r5){padding:0!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpc{display:grid!important;grid-template-columns:calc(28*var(--u)) minmax(0,1fr) calc(60*var(--u))!important;align-items:center!important;gap:calc(4*var(--u))!important;min-height:calc(40*var(--u))!important;padding:calc(4*var(--u))!important}
 html body #wdl-ov .rpm .rpr:not(#_r5) .rpi{width:calc(28*var(--u))!important;height:calc(30*var(--u))!important;margin:0!important;grid-column:1!important;grid-row:1!important}
 html body #wdl-ov .rpm .rpr:not(#_r5) .rpl{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-column:2!important;grid-row:1!important;gap:calc(4*var(--u)) calc(8*var(--u))!important;align-items:center!important;justify-content:start!important;min-width:0!important;margin:0!important}
 html body #wdl-ov .rpm .rpr:not(#_r5) .rpl>span{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:calc(3*var(--u))!important;min-width:0!important;white-space:nowrap!important;font-size:calc(12*var(--u))!important;line-height:1.15!important}
 html body #wdl-ov .rpm .rpr:not(#_r5) .rpl>span img{width:calc(17*var(--u))!important;height:calc(17*var(--u))!important;object-fit:contain!important;flex:none!important}
 html body #wdl-ov .rpm .rpr:not(#_r5) .rpb{grid-column:3!important;grid-row:1!important;margin:0!important;justify-self:center!important;align-self:center!important}
 
-/* All eleven heroes fit in four rows; retain their original card aspect and badges. */
-html body #wdl#wdl .wdl-app[data-route="hero"] .hr-grid:not(#r5){overflow:hidden!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;grid-auto-rows:0!important;align-content:stretch!important;align-items:center!important;gap:calc(8*var(--u)) calc(9*var(--u))!important;padding:calc(8*var(--u)) calc(12*var(--u)) calc(10*var(--u))!important;box-sizing:border-box!important}
-html body #wdl#wdl .wdl-app[data-route="hero"] .hr-card:not(#r5){height:100%!important;width:auto!important;max-width:100%!important;max-height:100%!important;aspect-ratio:509/662!important;justify-self:center!important}
+/* Wave-pass rewards: consistent quantity baselines and room for two reward rows. */
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpc{min-height:calc(44*var(--u))!important;padding:calc(6*var(--u)) calc(4*var(--u))!important}
+html body #wdl-ov .rpm .rpr.multi:not(#_r5) .rpc{min-height:calc(56*var(--u))!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpl{row-gap:calc(6*var(--u))!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpl>span{font-size:calc(13*var(--u))!important;line-height:1.2!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpl>span img{width:calc(18*var(--u))!important;height:calc(18*var(--u))!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rp-qty{font:inherit!important;font-variant-numeric:tabular-nums;line-height:1.2!important;white-space:nowrap!important}
+
+/* Keep native three-column card size; scroll instead of shrinking four rows. */
+html body #wdl#wdl .wdl-app[data-route="hero"] .hr-grid:not(#r5){overflow-y:auto!important;overflow-x:hidden!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;align-items:start!important;gap:calc(8*var(--u)) calc(9*var(--u))!important;padding:calc(8*var(--u)) calc(12*var(--u)) calc(10*var(--u))!important;box-sizing:border-box!important}
+html body #wdl#wdl .wdl-app[data-route="hero"] .hr-card:not(#r5){height:auto!important;width:100%!important;max-width:100%!important;max-height:none!important;aspect-ratio:509/662!important;justify-self:stretch!important}
 
 html body #wdl#wdl .wdl-app[data-route="hero"] .hr-card:not(#r5){animation:none!important}
 
-/* Fit actual stone ink uniformly; transparent source margins do not determine its size. */
-html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background-size:contain!important;background-position:center bottom!important}
+
+/* The tab bar already occupies its own row: do not reserve its height twice. */
+html body #wdl .wdl-app[data-route="relic"] #wdl-views .view{padding-bottom:calc(6*var(--u))!important}
+html body #wdl .wdl-app[data-route="relic"] .rl-col{scrollbar-width:none!important;-ms-overflow-style:none}
+html body #wdl .wdl-app[data-route="relic"] .rl-col::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Transparent portraits use fixed coded backgrounds; only the character breathes. */
+html body .pfav.pfav-hunter>.pfav-window{background:linear-gradient(145deg,#725166,#382d43)!important}
+html body .pfav.pfav-dance>.pfav-window{background:linear-gradient(145deg,#5a719c,#343d70)!important}
+html body .pfav:is(.pfav-hunter,.pfav-dance) .pfav-window>img.pfav-pt:not(#avatar-boundary){object-fit:cover!important;padding:0!important;transform-origin:50% 100%!important;animation:pfbr 2.8s ease-in-out infinite}
+html body #wdl-ov .ppm2 .pp-eqt{z-index:4;bottom:calc(4*var(--u));line-height:1.5;padding:calc(1*var(--u)) calc(5*var(--u))}
+
+/* Equipped label must paint above the portrait frame, rather than behind it. */
+html body #wdl-ov .ppm2 .pp-it>.pp-eqt{z-index:3;line-height:1.4;bottom:calc(4*var(--u));padding:calc(1*var(--u)) calc(5*var(--u))}
+
+html body #wdl .wdl-app[data-route="sword"] .view{scrollbar-width:none!important}
+html body #wdl .wdl-app[data-route="sword"] .view::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* The dance character sits lower inside the fixed portrait window. */
+html body .pfav.pfav-dance .pfav-window > img.pfav-pt:not(#avatar-boundary){translate:0 12%!important}
+
+/* Keep the sword collection scrollable without painting the browser scrollbar over the UI. */
+html body #wdl .wdl-app[data-route="sword"] .view>.grid{scrollbar-width:none!important}
+html body #wdl .wdl-app[data-route="sword"] .view>.grid::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* The description is a real second header row, not overflow above the first card. */
+html body #wdl#wdl .wdl-app[data-route="sword"] .sw2h:not(#_sw){height:auto!important;min-height:0!important;flex:0 0 auto!important;grid-template-rows:calc(212*var(--u)) auto!important;margin-bottom:calc(12*var(--u))!important}
+html body #wdl#wdl .wdl-app[data-route="sword"] .sw2h:not(#_sw) .sw2-d{line-height:1.4!important;margin-top:calc(8*var(--u))!important}
+/* Keep an end inset and scroll target clearance above the navigation banner. */
+html body #wdl#wdl .wdl-app[data-route="shop"] .view{padding-bottom:calc(32*var(--u))!important;scroll-padding-bottom:calc(20*var(--u))!important}
+html body #wdl#wdl .wdl-app[data-route="shop"] .sgrid.g2{content-visibility:visible!important;contain-intrinsic-size:none!important;scroll-margin-bottom:calc(20*var(--u))!important}
+html body #wdl#wdl .wdl-app[data-route="shop"] .sgrid.g2 .sc.k-gem{scroll-margin-bottom:calc(20*var(--u))!important}
+
+/* Native button focus must not draw a white rectangle around the illustrated tabs. */
+html body #wdl#wdl#wdl #wdl-tabs>.tab,html body #wdl#wdl#wdl #wdl-tabs>.tab:focus,html body #wdl#wdl#wdl #wdl-tabs>.tab:focus-visible{outline:0!important;outline-style:none!important;outline-width:0!important;outline-offset:0!important}
+
+/* Use the user PNG directly, with CSS compensation for its transparent canvas so the stone returns to the native tab bounds. */
+html body #wdl#wdl#wdl .wdl-app[data-route] #wdl-tabs.tabbar{background:transparent url('assets/bottom-stone-user-cutout.png') 75% 49.09638554% / 100.18450185% 184.69387755% no-repeat!important;border:0!important;border-image:none!important;outline:0!important;box-shadow:none!important}
+
+/* Let collection rows continue behind the transparent upper corners of the stone.
+   The navigation keeps its native bounds; scroll-end padding preserves item clearance. */
+html body #wdl#wdl#wdl .wdl-app:is([data-route="sword"],[data-route="relic"],[data-route="shop"]) #wdl-views.views{margin-bottom:calc(-32*var(--u))!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="sword"] .view>.grid{padding-bottom:calc(60*var(--u))!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="relic"] .rl-col{padding-bottom:calc(32*var(--u))!important;box-sizing:border-box!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="shop"] .view{padding-bottom:calc(64*var(--u))!important}
+
+/* User-supplied attribute frames retain the original hero card/body/name/level bounds. */
+html body #wdl#wdl .wdl-app[data-route="hero"] .hr-card{background-image:var(--hr-element-frame)!important;background-size:var(--hr-element-frame-size)!important;background-position:var(--hr-element-frame-position)!important;background-repeat:no-repeat!important}
+
+/* Keep the original large banner fully visible when either outside tab is selected. */
+html body #wdl#wdl#wdl #wdl-tabs>.tab:first-child.on{--tab-edge-shift:calc(39.5*var(--u) - 50%)}
+html body #wdl#wdl#wdl #wdl-tabs>.tab:last-child.on{--tab-edge-shift:calc(50% - 39.5*var(--u))}
+html body #wdl#wdl#wdl #wdl-tabs>.tab:first-child.on::before{left:calc(39.5*var(--u))!important}
+html body #wdl#wdl#wdl #wdl-tabs>.tab:last-child.on::before{left:calc(100% - 39.5*var(--u))!important}
+html body #wdl#wdl#wdl #wdl-tabs>.tab:is(:first-child,:last-child).on>.tab-art,html body #wdl#wdl#wdl #wdl-tabs>.tab:is(:first-child,:last-child).on>.tab-label{position:relative!important;left:var(--tab-edge-shift)!important}
+
+/* Wave pass: two reward columns, with enough height for 3–4 reward entries. */
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpc{min-height:calc(44*var(--u))!important;padding:calc(6*var(--u)) calc(4*var(--u))!important}
+html body #wdl-ov .rpm .rpr.multi:not(#_r5) .rpc{min-height:calc(58*var(--u))!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpl{row-gap:calc(6*var(--u))!important;column-gap:calc(7*var(--u))!important}
+html body #wdl-ov .rpm .rpr:not(#_r5) .rpl>span{line-height:1.3!important}
+html body #wdl-ov .rpm .rp-qty{font:inherit!important;display:block;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Recruitment sits immediately below settings without moving the settings button. */
+html body #wdl#wdl .home .sumtab [data-k="knight"]{position:absolute!important;right:0!important;top:calc(54*var(--u))!important}
+/* Sword collection uses the original full-page vertical scroll, with natural card size. */
+html body #wdl#wdl#wdl .wdl-app[data-route="sword"] .view:not(.wd-parked){display:block!important;overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="sword"] .view>.grid{flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;grid-auto-rows:max-content!important}
+
+/* Scroll the title and natural-size cards as one page. This removes the
+   rectangular inner scroll boundary through the first visible row. */
+html body #wdl#wdl#wdl .wdl-app[data-route="hero"] #wdl-views.views{margin-bottom:calc(-32*var(--u))!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-page{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;touch-action:pan-y;overscroll-behavior-y:contain}
+html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-grid:not(#r5){height:auto!important;max-height:none!important;overflow:visible!important;margin-top:0!important;padding-top:calc(8*var(--u))!important;padding-bottom:calc(42*var(--u))!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-head{position:relative!important;top:auto!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-page::-webkit-scrollbar{display:none!important}

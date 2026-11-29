@@ -1,0 +1,8 @@
+{
+  "tool": "built-in image_gen",
+  "source": "hero-ui/assets/gem-shop-crystal-frame-v1.png",
+  "asset": "hero-ui/assets/gem-shop-crystal-frame-v2.png",
+  "transparentBackground": true,
+  "effects": "Runtime layers; no aura baked into the display window",
+  "prompt": "Precise edit of the attached EMPTY gem shop frame asset, for layered game UI. Keep ALL frame geometry, all four cyan diamond corner ornaments, cream title plaque, purple low display pedestal, blank lavender price button, outlines, bevels and their exact positions and sizes unchanged. Change ONLY the large central product-display region between the title plaque and the purple pedestal: REMOVE every radial ray, every aura, all bloom, all glow and all background paint there. Make this entire central display window genuinely TRANSPARENT ALPHA so the game can draw animated effects BEHIND this foreground frame. The transparent window reaches from the bottom of the cream title plaque to the top surface of the purple pedestal, along the INNER edges of the existing white inset rim. Preserve the inner white rails and DON'T add new black frame outlines around this transparent window. Keep the pedestal fully opaque and remove any cyan glow painted on its upper face. Outside the entire card remains transparent alpha. Absolutely no gems, no characters, no text, no numbers, no badges. This is an empty reusable foreground frame image only."
+}

@@ -1,0 +1,19 @@
+{
+  "userSelection": "1 1; earlier sniper fourth hit3",
+  "gaulbi": {
+    "file": "gaulbi-v2-01-air.wav",
+    "gain": 0.42,
+    "hash": "5b92729d6c0a2ce282af52fc1f97268c335dd2295ad0fe253928f3218374827b"
+  },
+  "sniperActiveCharge": {
+    "file": "sniper-charge-01-low.wav",
+    "gain": 0.36,
+    "hash": "284c8cc02d132f0d65a7e30ce3ee1367548e16e400a5a612ac2ea7b1e8d61d6a"
+  },
+  "sniperFourthHit": {
+    "file": "sniper-fourth-pierce-v1.wav",
+    "gain": 0.35,
+    "hash": "2b5d1a13702b6cd4bbea3bbdd7a667f5b94191513743f44b0a8b381dcd170a0c"
+  },
+  "note": "Selected previews connected to existing SFX bus; four-option previews numerically checked, no human listening claim."
+}

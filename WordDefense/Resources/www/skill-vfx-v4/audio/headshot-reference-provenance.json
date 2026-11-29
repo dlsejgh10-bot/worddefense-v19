@@ -1,0 +1,21 @@
+{
+  "source": "C:/Users/fanta/Downloads/2D 게임 이펙트 팩 (1).html",
+  "mode": "Exact source WebAudio recipes rendered offline; no normalization or additional oscillators.",
+  "report": [
+    {
+      "name": "shot",
+      "peak": 0.6383165717124939,
+      "sourceRecipeUnchanged": true
+    },
+    {
+      "name": "hit",
+      "peak": 0.20103180408477783,
+      "sourceRecipeUnchanged": true
+    },
+    {
+      "name": "lock",
+      "peak": 0.08535186201334,
+      "sourceRecipeUnchanged": true
+    }
+  ]
+}

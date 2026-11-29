@@ -1,5 +1,5 @@
 {
-  "effect": "어스름 / Dusk, including each hit of the five-cut passive",
+  "effect": "Historical native original slash restoration; Gaulbi subsequently superseded by user-selected air-cut option1",
   "route": "SFX.approved('duskSlash') -> SFX.skillShot('slash') -> original N.slash through native SFX bus",
   "originalRecipe": "slash: [0.06, t => noise(t, 0.09, { type: 'bandpass', f: 2400, f2: 6500, q: 1.5, v: 0.09 })]",
   "historicalEvidence": "work/b184-vfx-analysis/script-25.js: warrior active original Q(tsp) calls SFX.play(slash); work/update-b184-latest.py records replacement by approved shaang",
@@ -7,6 +7,6 @@
   "note": "Native recipe and native volume/mute bus preserved; no new synthesis recipe or external sample substitution.",
   "nativeRecipeVerifiedAgainst": "e9a0d5e^:WordDefense/Resources/www/index.html",
   "nativeRecipeSha256": "4f38771950b6c1687d57f1b50615bc522a4f37385395e5308fb4f842e2be10ca",
-  "volumeGain": 1.2,
-  "volumeNote": "User requested slightly louder Dusk: native slash output gain +20%, original sound recipe unchanged."
+  "volumeGain": 2.7,
+  "volumeNote": "Archived native slash gain. Latest Gaulbi passive uses gaulbi-v2-01-air.wav at0.42 through the existing SFX bus; the user selected revised option1."
 }

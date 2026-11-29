@@ -1,0 +1,12 @@
+{
+  "mode": "built-in image_gen edit",
+  "source": "C:/Users/fanta/.codex/generated_images/01a16733-e28d-70f3-a6b2-c34b730d016e/exec-9805a604-ad28-47e5-87db-316e07c82253.png",
+  "references": [
+    "bottom-stone-original-regenerated-v2.png",
+    "C:/Users/fanta/AppData/Local/Temp/codex-clipboard-c568a449-8703-4af1-b282-7c140092f0bd.png"
+  ],
+  "asset": "bottom-stone-rim-v3.png",
+  "sha256": "3b9bca474a7cba2691720662b1c517aa2b9d561ee313eeb81f92d63c672ee12e",
+  "prompt": "bottom-stone-rim-v3-prompt.txt",
+  "applied": "Stone background only; original native tab/banner/icon geometry restored; uninterrupted raster rendering replaces spliced centre."
+}

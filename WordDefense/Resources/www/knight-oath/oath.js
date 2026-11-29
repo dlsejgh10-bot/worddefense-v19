@@ -36,9 +36,9 @@
     supplyBusy = true;
     try {
       const net = window.WDNet, id = 'knight_' + auth.uid;
-      const fields = net._.encF({uid:auth.uid,claimed:false,title:value.cohort+'기 결성 축하 보급',
+      const fields = net._.encF({uid:auth.uid,claimed:false,from:'동네주민',title:value.cohort+'기 결성 축하 보급',
         body:'마감된 '+value.cohort+'기 기사단의 결성 축하 보급입니다.',
-        rw:{gem:1000,key:5,stone:3,sk:30,gold:50000}});
+        rw:{gem:1000,key:5,stone:3,sk:15,gold:50000}});
       try {
         await net._.call(':commit',{writes:[{update:{name:net._.dn('mail_grants_v2',id),fields},updateTransforms:[net._.REQ('createdAt')],currentDocument:{exists:false}}]},'POST',auth);
       } catch (error) {
@@ -72,7 +72,7 @@
   }
   function rewardsHTML(cohort) {
     const img = lobby()._att.IMG;
-    const rewards = [['보석',1000,img.gem],['열쇠',5,img.key],['강화석',3,img.stone],['스킬석',30,asset('skill-stone')],['골드',50000,img.coin]];
+    const rewards = [['보석',1000,img.gem],['열쇠',5,img.key],['강화석',3,img.stone],['스킬석',15,asset('skill-stone')],['골드',50000,img.coin]];
     const items = rewards.map(([name,n,src]) => ({img:src,name:name==='골드'?'50,000':name,n:0,quantityLabel:name==='골드'?'':'×'+n.toLocaleString('ko-KR')}));
     return `<section class="ko-rewards"><h4>${cohort}기 결성 축하 보급</h4><div class="ko-items">${window.WDAcq.cardsHTML(items)}</div></section>`;
   }

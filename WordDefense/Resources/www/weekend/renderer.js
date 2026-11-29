@@ -158,11 +158,11 @@ function drawHUD(g,im,s,clock){
  hudGlow+=(target-hudGlow)*(1-Math.exp(-dt/response));
  if(hudGlow>.005){g.save();g.globalCompositeOperation='screen';g.globalAlpha=hudGlow*(reduced?.38:.98);g.drawImage(im['hud-glow-v54'],0,0);g.restore();}
 
- const hpWidth=146*clamp(s.hp/100);
+ const hpWidth=146*clamp(s.hp/window.RhythmRules.config.maxHealth);
  if(hpWidth>0){
   g.save();g.beginPath();g.rect(86,88,hpWidth,34);g.clip();
   g.beginPath();g.roundRect(86,88,146,34,15);g.clip();
-  if(s.hp<=25){const red=g.createLinearGradient(0,88,0,122);red.addColorStop(0,'#ffb0ad');red.addColorStop(.48,'#ff5061');red.addColorStop(1,'#b51938');g.fillStyle=red;g.fillRect(86,88,146,34);}
+  if(s.hp<=window.RhythmRules.config.lowHealth){const red=g.createLinearGradient(0,88,0,122);red.addColorStop(0,'#ffb0ad');red.addColorStop(.48,'#ff5061');red.addColorStop(1,'#b51938');g.fillStyle=red;g.fillRect(86,88,146,34);}
   else g.drawImage(im['hud-life-v53'],86,88);
   g.restore();
  }

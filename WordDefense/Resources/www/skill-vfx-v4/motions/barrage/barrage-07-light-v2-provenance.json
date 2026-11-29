@@ -1,0 +1,9 @@
+{
+  "tool": "built-in image_gen",
+  "generatedSource": "C:/Users/fanta/.codex/generated_images/01a16733-e28d-70f3-a6b2-c34b730d016e/exec-3757f156-bf51-4ad1-9e55-1ea43229288b.png",
+  "editTarget": "barrage-07-light.png",
+  "paletteReference": "../tiers/tier-6/tier-6-07-light.png",
+  "prompt": "barrage-07-light-v2-prompt.txt",
+  "scope": "six-letter light ranger barrage only; native pose, timing and crop geometry retained",
+  "sha256": "7b4359315d340e180182611777547ebe404e39e2bf9c9811dda14a51169ffa72"
+}

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "realWrites": 0,
+  "checks": [
+    "valid join",
+    "immutable deadline",
+    "no early supply",
+    "no missing-member supply",
+    "exact 15 skill stones",
+    "no inflated or extra currencies",
+    "one supply per UID",
+    "claim works once",
+    "receipt cannot be deleted"
+  ]
+}

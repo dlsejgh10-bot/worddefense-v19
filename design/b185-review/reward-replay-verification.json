@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "realWrites": 0,
+  "tests": [
+    {
+      "kind": "before",
+      "canDeleteAndRecreateClaim": true
+    },
+    {
+      "kind": "after",
+      "canDeleteAndRecreateClaim": false
+    }
+  ],
+  "mailChecks": [
+    "cannot alter reward",
+    "cannot claim another account",
+    "one false-to-true claim",
+    "cannot reset claimed",
+    "cannot claim twice",
+    "cannot delete own mail"
+  ]
+}

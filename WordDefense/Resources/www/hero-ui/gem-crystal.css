@@ -1,0 +1,52 @@
+/* User-selected gem card. Source alpha bounds:72,44–1058,1307 on1133×1388. */
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old){aspect-ratio:.72!important;background:none!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-nm{left:14.3%!important;top:10.3%!important;width:71.4%!important;height:13.4%!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-name b{font-size:calc(15.5*var(--u))!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-slot{left:17%!important;top:31%!important;width:66%!important;height:39.4%!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-slot::before{top:66%!important;width:120%!important;opacity:.20!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-slot::after{height:20%!important;bottom:-4%!important;opacity:.7!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-slot .sc-rb:not(.b):not(#r5){left:-10%!important;top:-9%!important;font-size:calc(11*var(--u))!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-slot .sc-rb.b:not(#r5){right:-10%!important;top:-9%!important;left:auto!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-buy{left:17%!important;top:78.5%!important;width:66%!important;height:12.5%!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-pr,
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-pr:not(#r5){background:none!important;font-size:calc(16*var(--u))!important;border:0!important;box-shadow:none!important}
+
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-old) .sc-pr:disabled:not(#r5){background:transparent var(--wd-btnc-s-gray) center / 100% 100% no-repeat!important}
+.shopv .sc.k-gem{--gem-frame-layer-version:2}
+
+/* The display window in v2 has true alpha. Effects are behind the frame and product. */
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer){background:none!important;isolation:isolate!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer)::before{content:''!important;display:block!important;position:absolute!important;inset:7% 8%!important;background:#e9eef1!important;border:0!important;box-shadow:none!important;border-radius:5%!important;z-index:0!important;pointer-events:none!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer)::after{content:''!important;display:block!important;position:absolute!important;inset:0!important;background:transparent url('assets/gem-shop-crystal-frame-v2.png') 50% 34.14634% / 114.32896% 109.72332% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;z-index:2!important;pointer-events:none!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot{z-index:auto!important;isolation:auto!important;overflow:visible!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot::before{content:''!important;display:block!important;z-index:1!important;top:55%!important;left:50%!important;width:140%!important;height:auto!important;aspect-ratio:1!important;opacity:.42!important;filter:blur(.35px)!important;animation:gem-crystal-aura 9s linear infinite!important;pointer-events:none!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot::after{content:''!important;display:block!important;position:absolute!important;left:50%!important;top:76%!important;bottom:auto!important;width:125%!important;height:42%!important;transform:translate(-50%,-50%)!important;background:radial-gradient(ellipse,rgba(74,209,255,.75),rgba(64,171,255,.35) 40%,transparent 72%)!important;filter:blur(1px)!important;border:0!important;z-index:1!important;animation:gem-crystal-glow 2.8s ease-in-out infinite!important;pointer-events:none!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-art{z-index:3!important;isolation:auto!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-nm,
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-buy{z-index:4!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot .sc-rb.b:not(#r5){display:none!important}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot .sc-rb:not(.b):not(#r5){z-index:5!important;top:-9%!important;left:-10%!important;transform:rotate(-6deg)!important}
+@keyframes gem-crystal-glow{0%,100%{opacity:.5;scale:.94}50%{opacity:.8;scale:1.06}}
+@media(prefers-reduced-motion:reduce){html body #wdl .shopv .sc.k-gem .sc-slot::before,html body #wdl .shopv .sc.k-gem .sc-slot::after{animation:none!important}}
+
+@keyframes gem-crystal-aura{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+@media(prefers-reduced-motion:reduce){html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot::before,html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot::after{animation:none!important}}
+
+/* A stationary window clips only the animated effects, preserving product/badge geometry. */
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot::before,
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer) .sc-slot::after{display:none!important;animation:none!important}
+html body #wdl .shopv .sc.k-gem>.gem-aura{position:absolute;display:block;left:12%;top:24%;width:76%;height:46.4%;z-index:1;overflow:hidden;pointer-events:none;font-style:normal}
+html body #wdl .shopv .sc.k-gem>.gem-aura::before{content:'';position:absolute;left:50%;top:72%;width:95%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(38,183,255,.85) 0deg 9deg,rgba(186,244,255,.88) 9deg 13deg,rgba(66,191,255,0) 13deg 30deg);-webkit-mask:radial-gradient(circle,#000 22%,rgba(0,0,0,.8) 45%,transparent 70%);mask:radial-gradient(circle,#000 22%,rgba(0,0,0,.8) 45%,transparent 70%);opacity:.42;filter:blur(.35px);animation:gem-crystal-aura 9s linear infinite}
+html body #wdl .shopv .sc.k-gem>.gem-aura::after{content:'';position:absolute;left:50%;top:95%;width:90%;height:20%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(74,209,255,.75),rgba(64,171,255,.35) 40%,transparent 72%);filter:blur(1px);animation:gem-crystal-glow 2.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){html body #wdl .shopv .sc.k-gem>.gem-aura::before,html body #wdl .shopv .sc.k-gem>.gem-aura::after{animation:none}}
+
+/* Product-only sizing; the alpha-aligned foot remains on the pedestal. */
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:nth-child(1),
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:nth-child(2){--gem-product-scale:70%}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:nth-child(3){--gem-product-scale:80%}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:nth-child(4){--gem-product-scale:90%}
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:nth-child(-n+4):not(#crystal-layer) .sc-art img{max-width:var(--gem-product-scale)!important;max-height:calc(var(--gem-product-scale) * .91995257)!important}
+
+/* Restoring the taller native card must not enlarge the separately sized product art. */
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer):not(#product-height) .sc-art img{max-height:calc(var(--gem-product-scale,100%) * .9199486166)!important}

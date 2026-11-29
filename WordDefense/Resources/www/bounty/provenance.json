@@ -1,0 +1,33 @@
+{
+  "source": "Built-in image generation in this conversation",
+  "selectedReference": "codex-clipboard-89f2bf60-7f2e-438d-8d6d-28ba28ebb320.png",
+  "assets": [
+    {
+      "file": "wanted-frame.png",
+      "generatedSource": "C:\\Users\\fanta\\.codex\\generated_images\\01a16733-e28d-70f3-a6b2-c34b730d016e\\exec-45d25814-27d6-49fd-a3c5-e214ddf16e65.png",
+      "sha256": "c8710c1dd8e71e0a82065d855b4b94235fa7a78ab99a7911186f764a8cdd6d0e"
+    },
+    {
+      "file": "bounty-icon.png",
+      "generatedSource": "C:\\Users\\fanta\\.codex\\generated_images\\01a16733-e28d-70f3-a6b2-c34b730d016e\\exec-90eafd56-b125-43a6-9de2-be4cd282acc4.png",
+      "sha256": "eb91da4ff962e143dba017e692d954697b6e326509592e60a597271c13ea7f1e"
+    },
+    {
+      "file": "hunter-avatar.png",
+      "generatedSource": "C:\\Users\\fanta\\.codex\\generated_images\\01a16733-e28d-70f3-a6b2-c34b730d016e\\exec-174b9d7d-27ce-42cb-a628-3f1ad89fc4d3.png",
+      "sha256": "82aa654e4561bce0e9d0821aa3c1aa9778b72b4bf5e728aa5df62697606fb4c9"
+    }
+  ],
+  "unlockCount": 10,
+  "mouth": "Closed, user-selected second hunter concept edited to remove open mouth",
+  "breathing": "Native profile canvas breathing plus scoped CSS breathing; boss feet anchored at portrait bottom",
+  "hunterAvatarV2": {
+    "file": "assets/hunter-avatar-v2.png",
+    "source": "Built-in image_gen edit",
+    "generatedSource": "C:/Users/fanta/.codex/generated_images/01a16733-e28d-70f3-a6b2-c34b730d016e/exec-5972cffa-539d-4cd0-9681-9f806145020a.png",
+    "sha256": "9a7e2a75871d71563c058ef3231d7e2e297a78388c66b5270e97690acf912ce3",
+    "prompt": "hunter-avatar-v2-prompt.txt",
+    "background": "Transparent source; fixed code-painted background in DOM and canvas",
+    "breathing": "Character only, native profile animation"
+  }
+}

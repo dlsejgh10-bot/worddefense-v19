@@ -1,0 +1,21 @@
+{
+  "source": "C:\\Users\\fanta\\Documents\\Codex\\2026-10-10\\new-chat\\outputs\\miner-groundbreak\\START.html",
+  "selection": "이중 분출",
+  "embeddedAudioIndex": 3,
+  "sourceAudioSha256": "471cb234658dcc290eb9930cf1f83ea7119371b16d364153bac545242d0d5ff9",
+  "cropSeconds": [
+    0.985,
+    1.205
+  ],
+  "processing": "Two 700 Hz low-pass biquads; 2 ms onset and 18 ms release. No lead-in, first impact or later chime. No normalization.",
+  "peak": 0.612148418766421,
+  "playbackRate": 1,
+  "visualPlaybackRate": 1.5,
+  "secondHitAfterFirst": 0.32666666666666666,
+  "rendererSource": "C:/Users/fanta/Documents/Codex/2026-10-10/new-chat/outputs/miner-groundbreak/groundbreak.js",
+  "rendererSha256": "eec3e8df4bdee8e3ae4abe80b10434084a4ab33b49062a8bf7985c6220e2a36e",
+  "passiveStunSeconds": {
+    "level1": 1,
+    "level10": 2
+  }
+}

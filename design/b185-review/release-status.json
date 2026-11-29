@@ -1,0 +1,23 @@
+{
+  "build": "b185",
+  "iosBuild": 58,
+  "androidPracticeBuild": 57,
+  "scope": [
+    "hero natural card sizing and whole-page scroll; removed QA button",
+    "lobby combat pause",
+    "sticky sword content clip",
+    "miner sleep and selected effects/sound",
+    "skill balance, descriptions, attribute art",
+    "daily shop and wave rewards",
+    "shared daily bounty",
+    "world boss admin finisher",
+    "knight recruitment",
+    "world boss claim receipt replay denied"
+  ],
+  "tests": "local Chromium, Firestore emulator; native builds pending",
+  "remainingRisks": [
+    "Client-controlled opaque saves and world-boss score submissions still lack authoritative server validation. Rules alone do not prove earned currency or combat damage.",
+    "No S23 physical device is attached; screen dimensions and synthetic touch were verified."
+  ],
+  "storeUploaded": false
+}

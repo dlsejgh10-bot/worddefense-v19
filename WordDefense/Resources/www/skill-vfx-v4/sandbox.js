@@ -20,9 +20,9 @@
   }
   if(query.get('wdcombat')!=='1')return;
   const names={archer:'사수',rapid:'레인저',sniper:'저격수',artillery:'포병',warrior:'전사',miner:'마이너',zone:'장판술사',mage:'메이지',buffer:'버퍼',debuffer:'유령',merchant:'상인'};
-  let selected='all',paused=false,element=0,elementMax=true,moveMobs=true,tier=[4,5,6].includes(+query.get('wdlen'))?+query.get('wdlen'):6,mode='both';
+  let selected='all',paused=false,element=0,elementMax=true,moveMobs=true,tier=[4,5,6].includes(+query.get('wdlen'))?+query.get('wdlen'):6,mode='both',heroMax=true;
   function start(){
-    newGame();const g=G;g.skillSandbox=true;g.qaElementMax=elementMax;g.waveT=9999;g.banner=null;g.spawnQ=[];g.partnerQ=[];g.mobs=[];g.towers=[];
+    newGame();const g=G;g.skillSandbox=true;g.qaHeroMax=heroMax;g.qaElementMax=elementMax;g.waveT=9999;g.banner=null;g.spawnQ=[];g.partnerQ=[];g.mobs=[];g.towers=[];
     for(const side of ['me','partner'])g.grid[side].forEach(row=>row.fill(null));
     const slots=[[0,0],[0,1],[0,2],[0,3],[2,0],[2,1],[2,2],[2,3],[1,2],[1,0],[1,4]],words=Object.keys(DICT);
     for(let i=0;i<ROLES.length;i++){
@@ -47,7 +47,7 @@
   // This viewer opens without the paid-run lobby gate. Own the QA loop so freshly
   // decoded unit images keep rendering, and never advance twice via the normal loop.
   let previousTime=0;
-  function frame(ts){requestAnimationFrame(frame);if(!G?.skillSandbox)return;const dt=previousTime?Math.min(.05,(ts-previousTime)/1000):0;previousTime=ts;if(!paused&&!window.__wdOMPause){G.waveT=9999;G.partnerQ=[];G.spawnQ=[];nativeUpdate(dt);for(const m of G.mobs){m.hp=m.maxHp;m.speed=moveMobs?m._qaSpeed:0;}}render();}
+  function frame(ts){requestAnimationFrame(frame);const lobby=document.getElementById('wdl');if(!G?.skillSandbox||(lobby&&!lobby.hidden)){previousTime=ts;return;}const dt=previousTime?Math.min(.05,(ts-previousTime)/1000):0;previousTime=ts;if(!paused&&!window.__wdOMPause){G.waveT=9999;G.partnerQ=[];G.spawnQ=[];nativeUpdate(dt);for(const m of G.mobs){m.hp=m.maxHp;m.speed=moveMobs?m._qaSpeed:0;}}render();}
   const panel=document.createElement('div');panel.id='wd-skill-sandbox';panel.innerHTML='<strong data-test-heading>전투 테스트</strong><select aria-label="테스트 글자 수"><option value="4">4글자</option><option value="5">5글자</option><option value="6">6글자</option></select><select aria-label="테스트 구분"><option value="both">평타 + 액티브 + 패시브</option><option value="passive">평타 + 패시브만</option></select><select aria-label="테스트 직업"><option value="all">전체 직업</option>'+Object.entries(names).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select><button data-recast>스킬 다시 보기</button><button data-pause>일시정지</button><button data-exit>나가기</button>';
   panel.insertAdjacentHTML('beforeend','<br><select aria-label="테스트 속성">'+['물리','화염','물','얼음','번개','바람','대지','독','빛','어둠'].map((n,i)=>`<option value="${i}">${n}</option>`).join('')+'</select><label><input type="checkbox" data-element-max checked> 속성 만렙</label><button data-passive>패시브 발동</button>');
   function title(){panel.querySelector('[data-test-heading]').textContent=tier+'글자 · 패시브 Lv.10'+(tier<5?' · 액티브 없음':' / 액티브 Lv.15');panel.querySelector('[data-recast]').disabled=tier<5||mode==='passive';}
@@ -59,12 +59,15 @@
   panel.querySelector('[aria-label="테스트 속성"]').onchange=e=>{element=+e.target.value;start();recast();};
   panel.insertAdjacentHTML('beforeend','<label><input type="checkbox" data-mob-move checked> 몹 이동</label>');
   panel.querySelector('[data-mob-move]').onchange=e=>{moveMobs=e.target.checked;for(const m of G?.mobs||[])if(m._qaDummy)m.speed=moveMobs?m._qaSpeed:0;};
+  const heroToggle=document.createElement('label');heroToggle.innerHTML='<input type="checkbox" data-hero-max checked> 영웅 Lv.30';panel.appendChild(heroToggle);
+  panel.querySelector('[data-hero-max]').onchange=e=>{heroMax=e.target.checked;G.qaHeroMax=heroMax;updateSupport(0);render();title();};
   panel.querySelector('[data-element-max]').onchange=e=>{elementMax=e.target.checked;G.qaElementMax=elementMax;calcElLv10();updateSupport(0);};
-  panel.insertAdjacentHTML('beforeend','<button data-dusk-single>어스름 단일 5연격 시안</button>');
+  panel.insertAdjacentHTML('beforeend','<button data-dusk-single>가을비 단일 연격</button>');
   panel.querySelector('[data-dusk-single]').onclick=()=>{const T=G?.towers.find(t=>ROLES[t.role].key==='warrior'),m=T&&findTarget(T,trange(T));if(T&&m)window.WDSkillVFX?.previewDuskSingle(T,m);};
   panel.querySelector('[data-passive]').onclick=()=>{
     if(!G?.skillSandbox)return;
     for(const T of G.towers){if(selected!=='all'&&ROLES[T.role].key!==selected)continue;T.skCd=9999;const key=ROLES[T.role].key,m=findTarget(T,trange(T));
+      if(key==='miner'){T.skPause=0;T._skillCharging=false;window.WDMinerSleep?.sleep(T);window.WDMinerSleep?.upgradeFx(T);continue;}
       if(key==='merchant'){G.gold=Math.max(G.gold,1000);T._qaPassive=true;payInterest();continue;}
       if(key==='debuffer'){window.WDShock?.(T,mobsIn(T.x,T.y,trange(T)));dbBurst10(T,T.el,trange(T));continue;}
       if(key==='buffer'||key==='zone'){updateSupport(.3);continue;}
