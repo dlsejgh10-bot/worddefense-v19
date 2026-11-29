@@ -6180,7 +6180,7 @@ function heroFxOf(k, kind, lv) {
   if (k === 'artillery') return { story: `${skPct(v.dudP)} 확률로 불발탄을 남긴다.<br>10초 안에 무작위로 폭발하여 주변 적에게 ${skPct(v.dudX(L))} 피해를 준다`, cmp: `${skPct(v.dudP)} 확률 · ${skPct(v.dudX(L))} 피해 · 10초 내 폭발` };
   if (k === 'mage') return { story: `평타 시 ${skPct(v.stP(L))} 확률로 충격포를 발사해<br>피해가 ${skPct(v.amp(L))} 증가하고 ${skSec(v.stDur(L))} 기절시킨다`, cmp: `발동 확률 ${skPct(v.stP(L))} · 추가 피해 +${skPct(v.amp(L))} · 기절 ${skSec(v.stDur(L))}` };
   if (k === 'zone') return { story: `장판 위 적의 이동 속도를 ${skPct(v.slow(L))} 낮춘다`, cmp: `둔화 ${skPct(v.slow(L))}` };
-  if (k === 'debuffer') return { story: `공격 시 ${skPct(v.boltP(L))} 확률로 적에게 ${skSec(v.boltS(L))} 공포를 건다`, cmp: `확률 ${skPct(v.boltP(L0))} · 공포 ${skSec(v.boltS(L0))}` };
+  if (k === 'debuffer') return { story: `공격 시 적에게 ${skSec(v.boltS(L))} 공포를 건다`, cmp: `공포 ${skSec(v.boltS(L0))}` };
   if (k === 'buffer') return { story: `버프 받은 아군의 스킬 공격력이<br>${skPct(heroBuffAmp(L))} 증가한다`, cmp: `스킬 공격력 +${skPct(heroBuffAmp(L0))}` };
   if (k === 'merchant') return { story: `골드 이자를 받을 때 ${skPct(v.dbl(L))} 확률로 한 번 더 받는다`, cmp: `${skPct(v.dbl(L))} 확률` };
   return empty;
@@ -7852,6 +7852,25 @@ const noUpg = role => ROLES[role].key === 'merchant';   /* v24: 상인은 직군
 function dbSpd(T) { return T.aspd > 0 ? T.aspd : (T.side === 'me' ? 1 + (ROLES[T.role].type === 'debuff' ? CFG.UPG_GHOST_ASPD : ROLES[T.role].type === 'buff' ? CFG.UPG_BUFF_ASPD : CFG.UPG_ASPD) * upgLv(T.role) : 1) * grK(T); }   // 디버퍼 공속 = T.aspd (강화 레벨 + 센/존나센 + 버프/가속). 주기 = 기본주기 / 공속
 function grK(T) { const g = (DICT[T.word] && DICT[T.word][2]) || 0; return g >= 2 ? 1.2 : g >= 1 ? 1.1 : 1; }
 function supK(T) { return SUPPORT_MULT[T.len] * (T.side === 'me' ? 1 + CFG.UPG_SUPPORT * upgLv(T.role) : 1); }
+function ghostAtRoad(T) {
+  if (!T || T.walk) return false;
+  const path = G?.wb && T.side === 'me' ? PATHS.wb : PATHS[T.side === 'partner' ? 'top' : 'bot'];
+  if (!path) return false;
+  const rc = cellRect(T.side, T.r, T.c), eps = .01;
+  return path.segs.some(s => {
+    const horizontal = Math.abs(s.a.y - s.b.y) < eps;
+    const along = horizontal ? rc.cx : rc.cy, road = horizontal ? s.a.y : s.a.x;
+    if (along < Math.min(horizontal ? s.a.x : s.a.y, horizontal ? s.b.x : s.b.y) - eps || along > Math.max(horizontal ? s.a.x : s.a.y, horizontal ? s.b.x : s.b.y) + eps) return false;
+    const d = (horizontal ? rc.cy : rc.cx) - road;
+    for (let i = 0; i < (horizontal ? ROWS : COLS); i++) {
+      const r = horizontal ? i : T.r, c = horizontal ? T.c : i, other = cellRect(T.side, r, c);
+      if (!cellAt(T.side, other.cx, other.cy)) continue;
+      const od = (horizontal ? other.cy : other.cx) - road;
+      if (od * d >= 0 && Math.abs(od) + eps < Math.abs(d)) return false;
+    }
+    return true;
+  });
+}
 function ghostOwnStunBonus(T) { return T.el===4 ? (SUPPORT_MULT[Math.min(6,T.len)]||0)/SUPPORT_MULT[6] : 0; }
 function supBaseEffK(T) { return supK(T)*grK(T); }
 function heroBuffEffect(T) { return T?.side==='me'&&ROLES[T.role]?.type==='buff'?(window.WDHero?.bonus('buffer')?.buff||0):0; }
@@ -8515,7 +8534,7 @@ function updateSupport(dt) {
     if (ROLES[T.role].type === 'debuff' && T.el === 5) T.rangeMult = SUP.BOLT_RADIUS_CELLS / SUP.RADIUS_CELLS; // 번개 debuffer: 2-cell radius
   }
   const buffers = G.towers.filter(T => ROLES[T.role].type === 'buff' && !T.walk);
-  const debuffers = G.towers.filter(T => ROLES[T.role].type === 'debuff' && !T.walk);
+  const debuffers = G.towers.filter(T => ROLES[T.role].type === 'debuff' && ghostAtRoad(T));
   // buffers CAST: every SUP.PERIOD s (first cast shortly after placement) they give their buff to the allies standing in the 8 adjacent cells;
   // each buffed ally keeps it for SUP.DUR s (even if it moves away), then it expires until the next cast.
   const BB = new Map();
@@ -8534,7 +8553,7 @@ function updateSupport(dt) {
     if (B.el === 8) B.lightAdj = adj;
     if (adj.length) { B.bset = null; B.motCd = 0; supBuffFx(B, adj); }
   }
-  const buffSources=new Map(buffers.map(B=>[B.id,B]));
+  const buffSources=new Map(G.towers.filter(B=>ROLES[B.role].type==='buff').map(B=>[B.id,B]));
   for (const T of G.towers) { if (!T.bufs) continue; for (const id in T.bufs) { const e=T.bufs[id],source=buffSources.get(+id);
       if(source){e.k=supEffK(source);const duration=SUP.DUR*(1+heroBuffDuration(source));if(e.duration!=null)e.t+=duration-e.duration;e.duration=duration;}
       e.t -= dt; if (e.t <= 0) { delete T.bufs[id]; continue; }
@@ -11954,7 +11973,7 @@ const LBC10 = '#f4dc98';
 function drawBeams10() {
   const tt = G.t, BY = -10, FADE = 0.1; // beam anchors at the torso (not the head); drawn on the ground layer BEHIND every unit; alpha fades along the length
   for (const B of G.towers) {
-    if (B.el !== 8 || ROLES[B.role].type !== 'buff' || B.walk || !B.lightAdj || !B.lightAdj.length) continue; if (B.hideUntil && performance.now() < B.hideUntil) continue;
+    if (B.el !== 8 || ROLES[B.role].type !== 'buff' || !B.lightAdj || !B.lightAdj.length) continue; if (B.hideUntil && performance.now() < B.hideUntil) continue;
     const x0 = B.x, y0 = B.y + BY;
     for (const T of B.lightAdj) {
       if (!G.towers.includes(T)) continue; if (T.hideUntil && performance.now() < T.hideUntil) continue;
@@ -11977,7 +11996,7 @@ function drawBeams10() {
 drawShk11 = function () {
   SHK11.length = 0;
   for (const T of G.towers) {
-    if (T.hideUntil && performance.now() < T.hideUntil || T.walk) continue; const e = starBuff10(T); if (!e) continue; const bRem = e.t;
+    if (T.hideUntil && performance.now() < T.hideUntil) continue; const e = starBuff10(T); if (!e) continue; const bRem = e.t;
     const col = AURA_COL[e.el] || '#ffffff', fa = Math.min(1, bRem / 0.35) * Math.min(1, (SUP.DUR - bRem) / 0.15 + 0.15);
     const cx = T.x, cy = T.y - 24, rx = 30, ry = 12, hd = -Math.PI * 0.75 + (G.t / 0.8) * Math.PI * 2, tl = 1.9, N = 14; // same phase for every unit (G.t only)
     ctx.save(); ctx.lineCap = 'round';
@@ -12283,18 +12302,15 @@ window.__wdCloverDropTest = function (opts) {
 };
 
 
-/* ===== v10f (11/4): 버퍼 이동/판매/합성 시 남아있던 버프(수치+이펙트) 즉시 제거 =====
-   원인: 버프는 시전 때 아군에게 { t: SUP.DUR } 로 저장되고 DUR 동안 유지됨. 빛 버퍼는 매 프레임 시전(항상 켜짐)이라, 버퍼를 옮기거나 팔아도,
-   또 아군이 빛 버퍼 왼쪽 칸에서 벗어나도 이전 버프가 DUR초 동안 남았음. 매 프레임 updateSupport 직전에 낡은 버프를 지움:
-   (1) 버퍼가 사라짐(판매/합성) (2) 버퍼가 움직이는 중이거나 시전 당시 칸(br,bc)에서 옮겨짐 (3) 빛 버퍼: 지금 버퍼 바로 왼쪽 칸에 있지 않음. */
+/* Timed buffs survive source/recipient movement until expiry. Removed sources are cleared. Light links follow movement and recheck the left-hand cell on arrival. */
 const _updateSupportF = updateSupport;
 updateSupport = function (dt) {
   const byId = new Map(); for (const B of G.towers) if (ROLES[B.role].type === 'buff') byId.set(B.id, B);
   for (const T of G.towers) {
     if (!T.bufs) continue;
     for (const id in T.bufs) {
-      const e = T.bufs[id], B = byId.get(+id); let stale = !B || B.walk || (e.br !== undefined && (B.r !== e.br || B.c !== e.bc)) || (B && B.side !== T.side);
-      if (!stale && e.el === 8) { const cell = cellAt(T.side, T.x, T.y) || { r: T.r, c: T.c }; stale = !(cell.r === B.r && cell.c === B.c - 1); }
+      const e = T.bufs[id], B = byId.get(+id); let stale = !B || B.side !== T.side;
+      if (!stale && e.el === 8 && !B.walk) { const cell = cellAt(T.side, T.x, T.y) || { r: T.r, c: T.c }; stale = !(cell.r === B.r && cell.c === B.c - 1); }
       if (stale) delete T.bufs[id];
     }
   }
@@ -25659,7 +25675,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     artillery: { p: L => 3.45 * 1.2 * f3(L), fly: 0.6, R: 90, stun: L => lin(1,3,Math.max(1,Math.min(15,L))), delay: 1, dudP: 0.15, dudX: L => pv(1.3, 3.9, L) * (4/3) * 2, dudMinFuse: 1, dudMaxDelay: 10, dudR: 70, cd: 10 },
     mage:      { p: L => 6.325 * 1.3 * f3(L), R: 101, rangeMul: L => 1 + Math.floor(Math.min(15, Math.max(0, L)) / 5) / 3, fall: 0.5, stun: L => lin(1,2,Math.max(1,Math.min(15,L))), stP: L => pv(.10, .30, L), stDur: L => pv(1, 3, L), amp: L => pv(.10, 1.00, L), cd: 11 },
     zone:      { dur: L => lin(3, 5, L), per: L => 18 * 1.3 * f3(L) / Math.round(lin(3, 5, L) / 0.25), R: 65.1, tick: 0.25, ccBonus: L => lin(.10,.30,Math.max(1,Math.min(15,L))), slow: L => pv(0.18, 0.40, L), cd: 9 },
-    debuffer:  { kb: L => lin(40, 80, L), vuln: L => lin(0.20, 0.36, L), dur: L => lin(3, 5, L), markDur: L => 10, markPct: L => lin(0.20, 0.50, L), boltP: L => L <= 0 ? 0 : pv(0.30, 1.0, L), boltS: L => L <= 0 ? 0 : pv(2, 5, L), cd: L => 20 - Math.floor(Math.min(15, Math.max(1, L)) / 3) },   /* 낙인 지속 10초 확정. N% = lin(20%→50%, 액티브 Lv1–15). 번개 유령 패시브 boltP/boltS 그대로 */
+    debuffer:  { kb: L => lin(40, 80, L), vuln: L => lin(0.20, 0.36, L), dur: L => lin(3, 5, L), markDur: L => 10, markPct: L => lin(0.20, 0.50, L), boltP: L => L <= 0 ? 0 : 1, boltS: L => L <= 0 ? 0 : pv(0.6, 4, L), cd: L => 20 - Math.floor(Math.min(15, Math.max(1, L)) / 3) },   /* 낙인 10초. 공포는 공격마다 확정, 지속시간 0.6→4초. */
     buffer:    { skAmp: L => L <= 0 ? 0 : pv(0.15, 1.50, L), psDur: L => L <= 0 ? 0 : pv(0.075, 0.50, L), cd: 20, blessDur: L => (L <= 0 ? 0 : lin(5, 10, L)), blessCut: L => (L <= 0 ? 0 : lin(0.35, 0.75, L)) },   /* 응원: 버프 받은 아군 스킬 공격력 +15%~+150% (psDur는 영웅 기본 지속시간 곡선에만 사용) · 축복: 지속 5→10초, CC 감소 35%→75% (스킬 레벨) */
     merchant:  { dbl: L => pv(0.033, 0.10, L) },
   };
@@ -26004,10 +26020,10 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   };
   /* ---- 오라 패시브 + 공포 받는 피해 + 버퍼 스킬 피해 ---- */
   let SUPDT = 0, INSUP = 0;
-  // 충격: 유령의 실제 공격/오라 펄스마다 레벨 확률로 판정. 실패는 다음 확률을 바꾸지 않는다.
+  // Roadside attacks always apply Fear; passive level controls duration.
   function ghostShock(D, targets) {
     const P = psLv(D);
-    if (!D || D.len < 4 || P <= 0 || !targets.length || rand() >= V.debuffer.boltP(P)) return false;
+    if (!D || D.len < 4 || P <= 0 || !targets.length || !ghostAtRoad(D)) return false;
     // Lightning modifies only this ghost's own Fear; six letters = +100% duration.
     const ownBonus = ghostOwnStunBonus(D);
     let applied=0;
@@ -26174,7 +26190,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       if (k === 'artillery') o.p = pctTxt(v.dudP) + ' 확률 ' + pctTxt(v.dudX(P));
       if (k === 'mage') o.p = '발동 ' + pctTxt(v.stP(P)) + ', 피해 +' + pctTxt(v.amp(P)) + ', 기절 ' + (+v.stDur(P).toFixed(1)) + '초';
       if (k === 'zone') o.p = '둔화 ' + pctTxt(v.slow(P));
-      if (k === 'debuffer') o.p = pctTxt(v.boltP(P)) + ' 확률 공포 ' + (Math.round(v.boltS(P) * 10) / 10) + '초';
+      if (k === 'debuffer') o.p = '공포 ' + (Math.round(v.boltS(P) * 10) / 10) + '초';
       if (k === 'buffer') o.p = '스킬 공격력 +' + pctTxt(v.skAmp(P));
       if (k === 'merchant') o.p = pctTxt(v.dbl(P)) + ' 확률';
     }
@@ -26209,7 +26225,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 })();
 </script>
 <script src="skill-vfx-v4/miner-dream-level3.js?v=20261129-r1"></script>
-<script src="skill-vfx-v4/miner-sleep.js?v=20261130-zzz-r23"></script>
+<script src="skill-vfx-v4/miner-sleep.js?v=20261130-stagger-r24"></script>
 <script id="wd-coop-net">
 /* 11/18 같이하기 인터넷 매칭 + 협동 동기화 (Firebase Realtime Database REST/스트리밍, 별도 서버 없음)
    매칭: mq/{uid} 대기열 (작은 uid 쪽이 큰 uid 를 잡음, 잡기는 규칙상 1번만) · 친구 = codes/{4자리} → rooms/{rid}

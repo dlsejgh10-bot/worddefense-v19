@@ -101,8 +101,12 @@
       drawUnitFx(idle,S,0,0,sc*(1.06-.025*b)*motion.x,sc*(.64+.025*b)*motion.y,false);
     }
     ctx.restore();
-    const q=((G.t-(T.sleepZAt??0))%8)/1.8;
-    if(q>=0&&q<1){ctx.save();ctx.globalAlpha=.85*Math.sin(Math.PI*q);text('Zzz',x+27*sc+q*9*sc,fy-(55+q*15)*sc,16*sc,'#fff4da',{stroke:'#3c302b',lw:3});ctx.restore();}
+    const cycle=((G.t-(T.sleepZAt??0))%8+8)%8;
+    for(let i=0;i<3;i++){
+      const age=cycle-i*.4;if(age<0||age>=1.4)continue;
+      const q=age/1.4;ctx.save();ctx.globalAlpha=.85*Math.sin(Math.PI*q);
+      text('z',x+(22+i*10+q*12)*sc,fy-(37+i*10+q*24)*sc,(14+i*4+q*4)*sc,'#fff4da',{stroke:'#3c302b',lw:3});ctx.restore();
+    }
     return true;
   }
   const act=towerAct;towerAct=function(T,dt){if(tick(T,dt))return;return act(T,dt);};
