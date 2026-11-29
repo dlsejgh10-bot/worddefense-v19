@@ -4,6 +4,7 @@ Run only from the manual release workflow after TestFlight processing succeeds.
 Never logs review credentials or modifies pricing, availability or user data.
 """
 import json
+import time
 import os
 from pathlib import Path
 import urllib.request
@@ -40,6 +41,25 @@ try:
             'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']
     vid=existing['id'];status['versionId']=vid
     state=existing['attributes'].get('appStoreState')
+    if state in ('WAITING_FOR_REVIEW','IN_REVIEW'):
+        attached=api('GET',f'appStoreVersions/{vid}/relationships/build').get('data')
+        if attached and attached['id']!=BUILD:
+            subs=api('GET',f'apps/{APP}/reviewSubmissions?limit=50')['data']
+            matches=[]
+            for sub in subs:
+                if sub['attributes'].get('state') not in ('WAITING_FOR_REVIEW','IN_REVIEW'): continue
+                items=api('GET',f'reviewSubmissions/{sub["id"]}/items?limit=200')['data']
+                if len(items)==1 and items[0].get('relationships',{}).get('appStoreVersion',{}).get('data',{}).get('id')==vid:
+                    matches.append(sub)
+            assert len(matches)==1, 'Cannot safely replace an unrelated or ambiguous submission'
+            sid=matches[0]['id']
+            api('PATCH',f'reviewSubmissions/{sid}',{'data':{'type':'reviewSubmissions','id':sid,'attributes':{'canceled':True}}})
+            status['replacedSubmissionId']=sid
+            for _ in range(12):
+                state=api('GET',f'appStoreVersions/{vid}')['data']['attributes'].get('appStoreState')
+                if state=='DEVELOPER_REJECTED':break
+                time.sleep(5)
+            assert state=='DEVELOPER_REJECTED', 'Review cancellation has not completed'
     if state not in ('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED','METADATA_REJECTED'):
         status['state']=state
         status['alreadySubmitted']=True
@@ -49,9 +69,7 @@ try:
         assert locs, 'Store version has no inherited localization. Manual metadata review required.'
         for loc in locs:
             locale=loc['attributes']['locale']
-            text=('영웅 및 상점 화면의 배치와 스크롤을 개선했습니다. 전투 이펙트와 효과음, 보상 지급 오류를 수정했습니다. 불타는 주말의 해상도를 복구하고 렌더링을 개선했으며, 이미지 품질을 유지하면서 앱 용량을 줄였습니다.'
-                if locale.startswith('ko') else
-                'Improved hero and shop layouts and scrolling. Fixed combat effects, sound effects, and reward issues. Restored Burning Weekend visual resolution, improved rendering, and reduced app size without reducing image quality.')
+            text=('화면 표시 및 게임 오류 수정, 성능 개선' if locale.startswith('ko') else 'Fixed display and gameplay issues and improved performance.')
             api('PATCH',f'appStoreVersionLocalizations/{loc["id"]}',{'data':{'type':'appStoreVersionLocalizations','id':loc['id'],'attributes':{'whatsNew':text}}})
         subs=api('GET',f'apps/{APP}/reviewSubmissions?limit=50')['data']
         # Only reuse a draft already containing this exact version. Never submit unrelated items.

@@ -60,7 +60,12 @@
       const auth = await net._.token();
       const changed = account !== auth.uid;
       account = auth.uid;
-      if (changed) { ready = false; autoShown = false; supplyKnown = ''; applyMembership(null); }
+      if (changed) {
+        ready = false; autoShown = false; supplyKnown = '';
+        // Keep this account's confirmed cohort while its server read retries.
+        // A different account must never inherit the previous member's cohort.
+        if (member()?.uid !== auth.uid) applyMembership(null);
+      }
       let value = null;
       try { value = decode(await net._.call('/knight_members/' + encodeURIComponent(auth.uid), null, 'GET', auth)); }
       catch (error) { if (error.status !== 404) throw error; }
@@ -154,7 +159,7 @@
     stage.id = 'ko-split-stage'; stage.append(...halves); document.body.appendChild(stage);
     setTimeout(() => stage.remove(),950);
     window.WDAcq.show([{img:asset('wax-seal'),name:''}],{
-      kind:'knightOath',title:'서약완료!',message:'마감 후 보급품이 우편으로 지급돼요',tap:'탭하여 닫기'
+      kind:'knightOath',title:member().cohort+'기 배정 완료!',message:'마감 후 보급품이 우편으로 지급돼요',tap:'탭하여 닫기'
     });
   }
 
@@ -169,7 +174,6 @@
     }
     document.querySelectorAll('[data-knight-cohort]').forEach(el => { el.textContent = member() ? member().cohort+'기' : '없음'; });
     document.querySelectorAll('.sb[data-k="knight"]').forEach(el => { el.hidden = !recruitmentVisible(); });
-    if (ready && !autoShown && !member() && lobby().open && lobby()._b146.route()==='home' && lobby().state.nick && !window.WDAcq?.open && !window.WDTut?.open && !document.querySelector('.mback')) open();
   }
   window.WDKnightOath = { open, sync, season, recruitmentVisible, get ready(){return ready;} };
   setInterval(tick,1000);

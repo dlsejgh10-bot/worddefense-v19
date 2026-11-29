@@ -141,3 +141,8 @@ html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-page{display:block!import
 html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-grid:not(#r5){height:auto!important;max-height:none!important;overflow:visible!important;margin-top:0!important;padding-top:calc(8*var(--u))!important;padding-bottom:calc(42*var(--u))!important}
 html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-head{position:relative!important;top:auto!important}
 html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-page::-webkit-scrollbar{display:none!important}
+
+/* Hero banner stays outside the scrolling card list. */
+html body #wdl#wdl#wdl .wdl-app[data-route="hero"] #wdl-views.views{margin-bottom:0!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-page{display:flex!important;flex-direction:column!important;overflow:hidden!important;min-height:0!important}
+html body #wdl#wdl#wdl .wdl-app[data-route="hero"] .hr-grid:not(#r5){flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding-top:calc(8*var(--u))!important;padding-bottom:calc(14*var(--u))!important}
