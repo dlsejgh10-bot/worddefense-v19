@@ -26,6 +26,8 @@ def api(method, path, data=None):
             return json.loads(body) if body else {}
     except urllib.error.HTTPError as error:
         errors=json.loads(error.read()).get('errors',[])
+        if 'status' in globals():
+            status['appleErrors']=errors
         raise RuntimeError(f'App Store HTTP {error.code}: '+ '; '.join(e.get('detail',e.get('title','')) for e in errors)) from None
 
 status={'appId':APP,'version':VERSION,'buildNumber':os.environ['WD_BUILD_NUMBER'],'buildId':BUILD}

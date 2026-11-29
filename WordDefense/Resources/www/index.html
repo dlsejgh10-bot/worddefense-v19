@@ -2395,6 +2395,7 @@ html body #wdl .wd-skill-badge::before,html body #wdl .wd-skill-badge::after{con
 <link rel="stylesheet" href="hero-ui/gem-crystal.css?v=20261129r73">
 
 <script defer src="hero-ui/ui-layout.js?v=20261129-webkit-card-height-r6"></script>
+<link rel="stylesheet" href="lobby-tabs/tabs.css?v=20261130-r3">
 </head>
 <body>
 <link rel="stylesheet" href="startup/loading.css?v=20261130-r28">
@@ -12783,7 +12784,7 @@ const IQ_QB = { x: 14, y: SPD_BTN.y + 2, w: 86, h: 44 };   /* 11/16b: 퀘스트 
 const IQ_IC = new Image(); function iqIc() { if (!IQ_IC.src) { const u = (window.__V19A || {})['k3_ic_qst.webp'] || (typeof IMG !== 'undefined' && IMG && IMG.sd_qst) || ''; if (u) IQ_IC.src = u; } return IQ_IC; }
 const IQP = { x: 8, y: 150 + EXT1, w: 704, h: 838 }, IQX = { x: IQP.x + IQP.w - 60, y: IQP.y - 10, w: 54, h: 54 };
 const IQ_DEF = [
-  { id: 'bro', name: '피를나눈형제', desc: '5웨이브 안에 동시에 따봉 보내기', need: 2, rw: { gold: 500 } },
+  { id: 'bro', name: '피를나눈형제', desc: '5웨이브 안에 동시에 따봉 보내기', need: 2, rw: { stone: 1 } },
   { id: 'sac', name: '제물', desc: '유닛 3번 판매하기', need: 3, rw: { gold: 1000 } },
   { id: 'spd', name: '스피드런', desc: '첫 보스를 나온 뒤 20초 안에 처치', need: 1, rw: { stone: 5 } },
   { id: 'late', name: '지각생', desc: '필드에 몬스터 90마리 이상 동시에', need: 90, rw: { stone: 2 } },
@@ -26853,6 +26854,6 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>
 <script src="skill-vfx-v4/ghost-mark-user.js?v=20261130-r40"></script>
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
-<script src="combat-hud/wood.js?v=20261130-r4"></script>
+<script src="combat-hud/wood.js?v=20261130-r5"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
 </html>

@@ -2,9 +2,9 @@
 (() => {
   'use strict';
   const root=new URL('.',document.currentScript.src),images={};
-  const api=window.WDWoodHUD={ready:false,errors:[],scale:1.03};
+  const api=window.WDWoodHUD={ready:false,errors:[],scale:1};
   api.baseHUD=JSON.parse(JSON.stringify(HUD));
-  // Grow the footer toward the field, anchored to the screen's bottom centre.
+  // Preserve the original footer size and native input geometry.
   // Native input uses these same rectangles; no separate visual-only scaling.
   const gain=api.scale;
   for(const [name,b] of Object.entries(HUD)){
