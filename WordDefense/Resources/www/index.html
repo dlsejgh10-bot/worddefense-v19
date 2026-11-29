@@ -23538,7 +23538,7 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
   function say(lines, onDone) { if (cur) { const c = cur; c.abort(); } show({ id: 'OMX', lines: lines.join(' / '), norw: 1, onDone }); }
   /* b145: 유물 광고 보기 첫 탭 → 대사 'rlad' 를 대기열에 넣고, 대사가 끝나면 go() (원래 광고 보기 그대로). 이미 봤으면 false */
   function adFirst(go) { if (!tut() || get('rlad') === 3) return false; BY.rlad.onDone = () => { BY.rlad.onDone = null; try { go(); } catch (e) {} }; if (get('rlad') === 0) setSt('rlad', 1); try { pump(); } catch (e) {} return true; }
-  window.WDTut = { say, fire, get, TUT, adFirst, purchase, iapRefund, buyBonus, get intro() { return get('intro'); }, reset() { const t = tut(); if (t) { for (const k in t) delete t[k]; save(); } }, get open() { return !!cur; } };
+  window.WDTut = { say, bounty(lines,id) { if(cur || !tut() || !/^BQ\d+_[0-9a-f]{8}$/.test(id) || get(id)===3 || !Array.isArray(lines) || lines.length!==2) return false; rwOf(id); save(); show({id,lines:lines.join(' / ')}); return true; }, fire, get, TUT, adFirst, purchase, iapRefund, buyBonus, get intro() { return get('intro'); }, reset() { const t = tut(); if (t) { for (const k in t) delete t[k]; save(); } }, get open() { return !!cur; } };
   function boot() { hookBack(); setInterval(() => { try { hookBack(); watch(); } catch (e) { console.warn('tut', e); } }, 400); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 600)); else setTimeout(boot, 600);
 })();
@@ -26694,7 +26694,8 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/chain-options.js"></script>
 <script src="skill-vfx-v4/chain-b.js?v=20261129r56"></script>
 <link rel="stylesheet" href="bounty/bounty.css?v=20261129r70">
-<script src="bounty/bounty.js?v=20261129-shared-target"></script>
+<script src="bounty/dialogues.ko.js?v=20261130-r2"></script>
+<script src="bounty/bounty.js?v=20261130-account-r3"></script>
 <script src="skill-vfx-v4/card-locks.js"></script>
 <script src="skill-vfx-v4/headshot-reference.js?v=20261129r56"></script>
 <script src="skill-vfx-v4/blessing-user-source.js?v=20261129b"></script>
