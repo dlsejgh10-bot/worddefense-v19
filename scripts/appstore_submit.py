@@ -45,10 +45,11 @@ try:
         attached=api('GET',f'appStoreVersions/{vid}/relationships/build').get('data')
         if attached and attached['id']!=BUILD:
             subs=api('GET',f'apps/{APP}/reviewSubmissions?limit=50')['data']
+            status['existingSubmissions']=[{'id':sub['id'],'state':sub['attributes'].get('state')} for sub in subs]
             matches=[]
             for sub in subs:
                 if sub['attributes'].get('state') not in ('WAITING_FOR_REVIEW','IN_REVIEW'): continue
-                items=api('GET',f'reviewSubmissions/{sub["id"]}/items?limit=200')['data']
+                items=api('GET',f'reviewSubmissions/{sub["id"]}/items?limit=200&include=appStoreVersion')['data']
                 if len(items)==1 and items[0].get('relationships',{}).get('appStoreVersion',{}).get('data',{}).get('id')==vid:
                     matches.append(sub)
             assert len(matches)==1, 'Cannot safely replace an unrelated or ambiguous submission'
@@ -76,7 +77,7 @@ try:
         submission=None
         for sub in subs:
             if sub['attributes'].get('state')!='READY_FOR_REVIEW':continue
-            items=api('GET',f'reviewSubmissions/{sub["id"]}/items?limit=200')['data']
+            items=api('GET',f'reviewSubmissions/{sub["id"]}/items?limit=200&include=appStoreVersion')['data']
             if len(items)==1 and items[0].get('relationships',{}).get('appStoreVersion',{}).get('data',{}).get('id')==vid:
                 submission=sub;break
         if not submission:
