@@ -16,6 +16,10 @@ on:
         description: "Verify the existing TestFlight build without uploading again"
         type: boolean
         default: false
+      diagnostics_only:
+        description: "Build the simulator and run the iPhone 11 layout diagnostics only"
+        type: boolean
+        default: false
       submit_review:
         description: "Submit the verified uploaded version for App Store review and release after approval"
         type: boolean
@@ -85,6 +89,7 @@ jobs:
           echo "simulator app: $(du -sh dist/WordDefense-simulator.app | awk '{print $1}')"
 
       - name: Archive unsigned device build
+        if: ${{ !inputs.diagnostics_only }}
         run: |
           set -euo pipefail
           # Prefer a real .xcarchive. If signing infrastructure still blocks archive,
@@ -124,7 +129,7 @@ jobs:
           fi
 
       - name: Screenshot the game on a simulator
-        if: github.event.inputs.upload_appstore != 'true'
+        if: github.event.inputs.upload_appstore != 'true' && !inputs.diagnostics_only
         timeout-minutes: 20
         run: |
           set -euo pipefail

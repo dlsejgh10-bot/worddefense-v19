@@ -61,6 +61,7 @@
   }
   tap(tabEl('상점')); await sl(1500);
   log({ shop: [...document.querySelectorAll('#wdl .sgrid .sc')].slice(0, 6).map(e => R(e)[1]), tabs: R(document.querySelector('#wdl-tabs')), app: R(document.querySelector('#wdl .wdl-app')), view: R(document.querySelector('#wdl .view.on') || document.querySelector('#wdl .view')) });
+  const dailyHeights=[...document.querySelectorAll('.shop-daily>.sc')].map(c=>c.getBoundingClientRect().height);log({dailyHeights});if(dailyHeights.length!==6||dailyHeights.some(h=>h<100))throw new Error('Daily shop card collapsed');
   await shot('shop');
   tap(tabEl('유물')); await sl(1500);
   log({ relic: [...document.querySelectorAll('#wdl .rl-grid > *, #wdl .grid .rcell')].slice(0, 6).map(e => R(e)[1]) });
