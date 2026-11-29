@@ -2394,7 +2394,7 @@ html body #wdl .wd-skill-badge::before,html body #wdl .wd-skill-badge::after{con
 <link rel="stylesheet" href="hero-ui/ui-boundary-fixes.css?v=20261130-recruit-r22">
 <link rel="stylesheet" href="hero-ui/gem-crystal.css?v=20261129r73">
 
-<script defer src="hero-ui/ui-layout.js?v=20261129-webkit-card-height-r6"></script>
+<script defer src="hero-ui/ui-layout.js?v=20261130-active-layout-r7"></script>
 </head>
 <body>
 <link rel="stylesheet" href="startup/loading.css?v=20261130-r28">
@@ -4258,6 +4258,32 @@ function imgBlobs() {
 }
 function build(r) { try { imgBlobs(); } catch (e) {} return V[r](); }
 const viewCache = Object.create(null), viewDirty = Object.create(null); window.__wdViewCache = viewCache; window.__wdViewDirty = viewDirty;
+function setViewContent(el, r) {
+  if(el._wdShopDeferred){el._wdShopDeferred.io?.disconnect();el._wdShopDeferred.pending.clear();el._wdShopDeferred=null;el._wdShopHydrate=null;}
+  const markup=build(r);
+  if(r!=='shop'||typeof IntersectionObserver!=='function'||!window.CSS?.supports('content-visibility','auto')){el.innerHTML=markup;return;}
+  // Keep offscreen product sections inert until they approach the viewport.
+  // The existing intrinsic section sizes reserve exactly the same scroll layout.
+  const template=document.createElement('template');template.innerHTML=markup;
+  const pending=new Map();
+  for(const section of template.content.querySelectorAll('.sh-defer')){
+    const fragment=document.createDocumentFragment();while(section.firstChild)fragment.appendChild(section.firstChild);
+    section.style.setProperty('min-height','calc('+(section.classList.contains('g2')?654:section.classList.contains('vipc')?136:166)+'*var(--u))','important');
+    pending.set(section,fragment);
+  }
+  el.replaceChildren(template.content);
+  const state=el._wdShopDeferred={pending,io:null};let queued=false;
+  const hydrate=sections=>{if(el._wdShopDeferred!==state)return;for(const section of sections){const fragment=pending.get(section);if(!fragment)continue;pending.delete(section);state.io?.unobserve(section);section.style.removeProperty('min-height');fragment.querySelectorAll('.st').forEach(n=>{n.style.animation='none';});section.replaceChildren(fragment);}if(!pending.size)state.io?.disconnect();};
+  const visible=()=>{
+    queued=false;if(el._wdShopDeferred!==state||route!=='shop'||!el.isConnected)return;
+    const root=el.getBoundingClientRect(),near=[];
+    for(const section of pending.keys()){const box=section.getBoundingClientRect();if(box.bottom>=root.top-160&&box.top<=root.bottom+160)near.push(section);}
+    hydrate(near);
+  };
+  el._wdShopHydrate=()=>{if(!queued){queued=true;requestAnimationFrame(visible);}};
+  state.io=new IntersectionObserver(entries=>{if(route!=='shop')return;hydrate(entries.filter(e=>e.isIntersecting).map(e=>e.target));},{root:el,rootMargin:'160px 0px'});
+  for(const section of pending.keys())state.io.observe(section);
+}
 function go(r, o) {
   o = o || {};
   if (r === route && !o.force) { if (cur) cur.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -4274,12 +4300,7 @@ function go(r, o) {
     el.style.setProperty('--dir', dir); el.style.display = '';
     if (anim) { el.classList.remove('enter'); el.classList.add('enter'); }
     if (el.parentNode !== views) views.appendChild(el);
-    el.innerHTML = build(r); viewDirty[r] = false; rebuilt = true;
-    if (r === 'shop') {
-      const delayed = [...el.querySelectorAll('.sh-defer')];
-      delayed.forEach(n => { n.setAttribute('data-wd-html', n.innerHTML); n.innerHTML = ''; });
-      requestAnimationFrame(() => { delayed.forEach(n => { const h = n.getAttribute('data-wd-html'); if (h != null) { n.innerHTML = h; n.removeAttribute('data-wd-html'); } }); });
-    }
+    setViewContent(el, r); viewDirty[r] = false; rebuilt = true;
   } else {
     el.style.setProperty('--dir', dir); el.style.display = '';
     el.classList.remove('wd-parked', 'leave'); el.removeAttribute('aria-hidden');
@@ -4288,6 +4309,7 @@ function go(r, o) {
     if (el.parentNode !== views) views.appendChild(el);
   }
   cur = el;
+  if(r==='shop')el._wdShopHydrate?.();
   if (r === 'home') { if (rebuilt || !el.querySelector('#wdl-rtrack')) renderTrack(false); showVipToast(); try { window.__wdSpdSync && window.__wdSpdSync(); } catch (e) {} try { window.WDWeekendHost && window.WDWeekendHost.refreshBtn && window.WDWeekendHost.refreshBtn(); } catch (e) {} }
   if (r === 'worldBoss') setTimeout(wbFailPop, 60);
   if (old && old !== el) {
@@ -4303,10 +4325,10 @@ function go(r, o) {
   window.__wdLastGo = { r, ms: +(performance.now() - __goT0).toFixed(2), rebuilt, anim };
 }
 function refresh() {
-  if (!cur) return; renderTop(); const top = cur.scrollTop; cur.innerHTML = build(route); viewCache[route] = cur; viewDirty[route] = false;
+  if (!cur) return; renderTop(); const top = cur.scrollTop; setViewContent(cur, route); viewCache[route] = cur; viewDirty[route] = false;
   for (const k in viewCache) if (k !== route) viewDirty[k] = true;
   if (route === 'home') renderTrack(false); try { t1Logo(); } catch (e) {}
-  $$('.st', cur).forEach(e => { e.style.animation = 'none'; }); cur.scrollTop = top;
+  $$('.st', cur).forEach(e => { e.style.animation = 'none'; }); cur.scrollTop = top;if(route==='shop')cur._wdShopHydrate?.();
   try { if (route === 'home' && window.WDWeekendHost && window.WDWeekendHost.refreshBtn) window.WDWeekendHost.refreshBtn(); } catch (e) {}
 }
 
@@ -5892,24 +5914,24 @@ function heroElRgb() {
 function heroElRgbStyle() { const rgb = heroElRgb(); return rgb ? '--hr-el-rgb:' + rgb : ''; }
 function heroElAuraHtml() { return '<i class="hr-aura" aria-hidden="true"></i><canvas class="hr-starlight" aria-hidden="true"></canvas>'; }
 const _hrBodyX = {};
+const _hrBodyCenters=new Map();
 function heroApplyBodyCenter(root) {
   try {
     (root || document).querySelectorAll('#wdl .hr-art img, #wdl .hr-range img.hr-unit').forEach(img => {
       const art = img.closest('.hr-art, .hr-range'); if (!art) return;
       const apply = () => {
         try {
-          const cv = document.createElement('canvas'), w = img.naturalWidth, h = img.naturalHeight; if (!w || !h) return;
-          cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
-          const im = x.getImageData(0, 0, w, h).data;
-          const y0 = Math.floor(h * 0.32), y1 = Math.floor(h * 0.62);
-          let sw = 0, sm = 0;
-          for (let y = y0; y < y1; y++) for (let i = 0; i < w; i++) {
-            const a = im[(y * w + i) * 4 + 3]; if (a < 16) continue; sw += i * a; sm += a;
+          const source=img.currentSrc||img.src,w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;
+          let ratio=_hrBodyCenters.get(source);
+          if(ratio===undefined){
+            const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+            const x=cv.getContext('2d');x.drawImage(img,0,0);const im=x.getImageData(0,0,w,h).data;
+            const y0=Math.floor(h*.32),y1=Math.floor(h*.62);let sw=0,sm=0;
+            for(let y=y0;y<y1;y++)for(let i=0;i<w;i++){const a=im[(y*w+i)*4+3];if(a<16)continue;sw+=i*a;sm+=a;}
+            if(sm<1)return;ratio=((w-1)/2-sw/sm)/w;_hrBodyCenters.set(source,ratio);
           }
-          if (sm < 1) return;
-          const cx = sw / sm, mid = (w - 1) / 2, dx = mid - cx;
           const box = art.getBoundingClientRect(), iw = img.getBoundingClientRect().width || box.width;
-          const px = (dx / w) * iw;
+          const px = ratio * iw;
           art.style.setProperty('--hr-body-x', px.toFixed(2) + 'px');
         } catch (e) {}
       };
@@ -5918,17 +5940,27 @@ function heroApplyBodyCenter(root) {
   } catch (e) {}
 }
 let _hrStarRAF = 0, _hrStarT0 = 0;
+const _hrStarLayout = new WeakMap();
+const _hrStarResize = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
+  for (const e of entries) { const m = _hrStarLayout.get(e.target); if (m) { m.w = e.target.clientWidth; m.h = e.target.clientHeight; } }
+}) : null;
 function heroStarlightTick(ts) {
   _hrStarRAF = requestAnimationFrame(heroStarlightTick);
+  if (document.hidden || document.getElementById('wdl-app')?.dataset.route !== 'hero') return;
   if (!_hrStarT0) _hrStarT0 = ts;
   const t = (ts - _hrStarT0) / 1000;
   try {
-    document.querySelectorAll('#wdl canvas.hr-starlight').forEach(cv => {
+    document.querySelectorAll('#wdl .view:not(.wd-parked) canvas.hr-starlight').forEach(cv => {
       const art = cv.parentElement; if (!art) return;
-      const w = art.clientWidth, h = art.clientHeight; if (w < 4 || h < 4) return;
+      let layout = _hrStarLayout.get(art);
+      if (!layout) { layout = {w:art.clientWidth,h:art.clientHeight,style:null,rgb:''}; _hrStarLayout.set(art,layout); _hrStarResize?.observe(art); }
+      if (!_hrStarResize) { layout.w=art.clientWidth; layout.h=art.clientHeight; }
+      const w = layout.w, h = layout.h; if (w < 4 || h < 4) return;
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, w, h);
-      const rgb = (getComputedStyle(art).getPropertyValue('--hr-el-rgb') || '255,230,160').trim() || '255,230,160';
+      const styleKey=art.style.cssText+'|'+art.className;
+      if(layout.style!==styleKey){layout.style=styleKey;layout.rgb=(getComputedStyle(art).getPropertyValue('--hr-el-rgb')||'255,230,160').trim()||'255,230,160';}
+      const rgb = layout.rgb;
       const cx = w * 0.5 + (parseFloat(art.style.getPropertyValue('--hr-body-x')) || 0), cy = h * 0.55;
       // soft glow
       const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, Math.max(w, h) * 0.55);
@@ -6082,9 +6114,11 @@ let heroSel = null, heroLast = null, heroSub = null;
 function heroArtVars() {
   if (heroArtVars.done) return; heroArtVars.done = 1;
   const r = document.documentElement.style, m = { bg: 'bgCastle', range: 'bgRange', fgray: 'frameGray', fgold: 'frameGold', banner: 'banner', floor: 'bgFloor', btny: 'btnBevel', btnr: 'btnBevelRed', btnskb: 'btnSkBlue', btnlv: 'btnLv', btnsk: 'btnSk', plblue: 'plBlue', plgreen: 'plGreen', plsteel: 'plSteel', plgray: 'plGray', detail: 'btnDetail', cw: 'cloudW', cs: 'cloudS', stat: 'statPanel', statrow: 'statRow', btn2: 'btn2', nmbadge: 'nmBadge' };
-  for (const k in m) r.setProperty('--hr-' + k, 'url("' + HERO_ART[m[k]] + '")');
+  const artURL=key=>{const src=HERO_ART[key];return window.__wdBlobOf&&src?.startsWith('data:')?window.__wdBlobOf(src):src;};
+  for(const k in m)r.setProperty('--hr-'+k,'url("'+artURL(m[k])+'")');
   try { IMG.skst = HERO_ART.skst; } catch (e) {}
-  try { r.setProperty('--hr-stat-orig', 'url("' + HERO_ART.statPanel + '")'); r.setProperty('--hr-stat-frame', 'url("' + HERO_ART.statPanel + '")'); } catch (e) {}
+  try { const stat='url("'+artURL('statPanel')+'")';r.setProperty('--hr-stat-orig',stat);r.setProperty('--hr-stat-frame',stat); } catch (e) {}
+
 }
 function heroClouds() {   // 성 배경 하늘 구름 (영웅 탭에서만 보임, 오른쪽으로 천천히 흘러 화면 밖 → 왼쪽에서 다시)
   if (!app || $('#wdl-hcl', app)) return;
@@ -10031,11 +10065,11 @@ function drawTile(t) {
   else {
     text(t.ch, 0, 3, Math.round(Math.min(h, w * 1.05) * 0.64), t.red > 0 ? '#5a1408' : t.ch === WILD ? '#7a3fc0' : COL.ink);
     if (t.fromHand) { ctx.beginPath(); ctx.arc(w / 2 - 12, -h / 2 + 12, 6, 0, 6.283); ctx.fillStyle = '#4f8fe0'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.ink; ctx.stroke(); }
-    if (t.ch === WILD) { starPath(-w / 2 + 14, -h / 2 + 14, 7); ctx.fillStyle = '#c49ae8'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.ink; ctx.stroke(); } if (false) { ctx.beginPath(); ctx.arc(-w / 2 + 12, -h / 2 + 12, 6, 0, 6.283); ctx.fillStyle = '#e5533c'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.ink; ctx.stroke(); }
+    if (false) { ctx.beginPath(); ctx.arc(-w / 2 + 12, -h / 2 + 12, 6, 0, 6.283); ctx.fillStyle = '#e5533c'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = COL.ink; ctx.stroke(); }
   }
   ctx.restore();
 }
-function dashedSlot(r) { ctx.setLineDash([9, 7]); ctx.lineWidth = 3; ctx.strokeStyle = '#8a6a45'; rr(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 12); ctx.stroke(); ctx.setLineDash([]); }
+function dashedSlot(r) { ctx.save(); ctx.setLineDash([9, 7]); ctx.lineDashOffset = -G.t * 12; ctx.lineWidth = 3; ctx.strokeStyle = '#8a6a45'; rr(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 12); ctx.stroke(); ctx.restore(); }
 // center word row (normal cards and merge picks) with a soft dark backdrop strip
 function drawCenter() {
   const a = G.rowA || 0;
@@ -21551,6 +21585,8 @@ html body #wdl-ov .modal.bpq2:not(#_p):not(#_x) > .x{top:calc(94*var(--u))!impor
 #wdl #wdl-tabs:not(#_t):not(#_z) .tab .tab-label{margin-top:calc(-4*var(--u))!important}
 #wdl #wdl-tabs:not(#_t):not(#_z) .tab.on::before{height:calc(100% + 4*var(--u))!important}
 #wdl #wdl-tabs:not(#_t):not(#_z) .tab.on::before{background:var(--wdimg3) center top / 100% 100% no-repeat!important}
+/* 11/30: bring the six native tab centres 4% closer; preserve icon and flag size. */
+#wdl #wdl-tabs:not(#_t):not(#_z):not(#_k):not(#_compact){padding-left:2%!important;padding-right:2%!important}
 /* 11/17f BP 칸 '받기' 버튼 없앰 → 받을 수 있는 칸 자체를 누르면 받음. 받을 수 있는 칸 = 노란 테두리 빛 (깜빡임, opacity 만) */
 .bpq2 .bpr > .bpc.s-ready{cursor:pointer}
 .bpq2 .bpr > .bpc.s-ready::after{content:"";position:absolute;inset:calc(-1*var(--u));border:calc(3*var(--u)) solid #ffe34d;border-radius:calc(9*var(--u));box-shadow:0 0 calc(9*var(--u)) #ffd21f,inset 0 0 calc(7*var(--u)) rgba(255,226,77,.75);pointer-events:none;z-index:3;animation:bpRdy 1s ease-in-out infinite alternate}
@@ -22575,26 +22611,43 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
   const PRICE = '.sc-pr:is(.cash,.gold,.gems):not(.ad):not(.off):not(.stock-out):not(:disabled)';
   const SKIP_SELF = '.bpw,.x,.wd-x,.sc-pr,.kb,.sh-sign,.sc-name,.tab,.qt,.sb,.dp,.wb-trigger,.wb-back,.cell,[class*="hit"],#wdl-exit';
   const SKIP_IN = '.shopv,.vip-pass,#wdl-top,#wdl-tabs,.tabbar';
-  const ro = ('ResizeObserver' in window) ? new ResizeObserver((es) => es.forEach((e) => apply(e.target))) : null;
+  const ro = ('ResizeObserver' in window) ? new ResizeObserver((es) => es.forEach((e) => kick(e.target))) : null;
   const seen = new WeakSet();
-  function apply(b) {
-    const isPrice = b.matches(PRICE);
-    if (!isPrice && (b.matches(SKIP_SELF) || b.closest(SKIP_IN))) { if (b.hasAttribute('data-bc')) { b.removeAttribute('data-bc'); b.style.removeProperty('--bc-bg'); b._bcU = ''; } return; }
-    if (!(b.textContent || '').trim() && !b.classList.contains('btn-play')) return;
+  function measureButton(b) {
+    const view=b.closest('.view[data-vr]');
+    if(view && (view.classList.contains('wd-parked') || view.dataset.vr!==document.getElementById('wdl-app')?.dataset.route))return {inactive:true};
+    const isPrice=b.matches(PRICE), skip=!isPrice&&(b.matches(SKIP_SELF)||b.closest(SKIP_IN));
+    const tx=(b.textContent||'').trim(), empty=!tx&&!b.classList.contains('btn-play');
+    if(skip||empty)return {isPrice,skip,empty,tx};
+    const w=b.offsetWidth,h=b.offsetHeight;if(!w||!h)return {isPrice,tx,w,h};
+    const css=getComputedStyle(b),rect=b.getBoundingClientRect();
+    let col=colOf((css.getPropertyValue('--bc-col')||'').trim()||'green');
+    if(isPrice){const im=b.querySelector('img'),I=window.WDLobby?._att?.IMG||{},src=im&&im.getAttribute('src');col=!b.classList.contains('cash')&&src&&I.coin&&src===I.coin?'orange':'blue';}
+    return {isPrice,tx,w,h,rect,col,color:css.color,display:css.display};
+  }
+  function applyButtons(buttons) {
+    // Every read completes before the first class/style write in this group.
+    const plans=Array.from(buttons,b=>({b,metrics:measureButton(b)}));
+    for(const row of plans)apply(row.b,row.metrics);
+  }
+  function apply(b, metrics) {
+    const info = metrics || measureButton(b), isPrice = info.isPrice;
+    if(info.inactive)return;
+    if (info.skip) { if (b.hasAttribute('data-bc')) { b.removeAttribute('data-bc'); b.style.removeProperty('--bc-bg'); b._bcU = ''; } return; }
+    if (info.empty) return;
     if (ro && !seen.has(b)) { seen.add(b); ro.observe(b); }
-    const w = b.offsetWidth, h = b.offsetHeight; if (!w || !h) return;
+    const w = info.w, h = info.h; if (!w || !h) return;
     /* never longer than 중간 (4.05:1): cap over-long buttons to the plate's aspect instead of stretching the art */
     /* 11/14: 결과 창 '광고로 보상' 은 줄 너비 꽉 채움 (가운데 평평한 열만 늘어나서 양끝 캡은 그대로) */
-    if (!b.classList.contains('btn-play') && !b.matches('.rsx-btns > [data-rs]') && w / h > (575 / 142) * 1.04) { const mw = Math.floor(h * (575 / 142)) + 'px'; if (b.style.maxWidth !== mw) { b.style.setProperty('max-width', mw, 'important'); b.style.setProperty('margin-left', 'auto', 'important'); b.style.setProperty('margin-right', 'auto', 'important'); b.style.setProperty('align-self', 'center', 'important'); const d = getComputedStyle(b).display; if (d.startsWith('inline-')) b.style.setProperty('display', d.slice(7), 'important'); } return; }
-    let col = colOf((getComputedStyle(b).getPropertyValue('--bc-col') || '').trim() || 'green');
+    if (!b.classList.contains('btn-play') && !b.matches('.rsx-btns > [data-rs]') && w / h > (575 / 142) * 1.04) { const mw = Math.floor(h * (575 / 142)) + 'px'; if (b.style.maxWidth !== mw) { b.style.setProperty('max-width', mw, 'important'); b.style.setProperty('margin-left', 'auto', 'important'); b.style.setProperty('margin-right', 'auto', 'important'); b.style.setProperty('align-self', 'center', 'important'); const d = info.display; if (d.startsWith('inline-')) b.style.setProperty('display', d.slice(7), 'important'); } return; }
+    let col = info.col;
     /* 11/13c: 모든 확인 = 노랑 누끼, 주무기 해제 = 회색 누끼(색만 회색, 눌리는 버튼 그대로). 글자 흰색 + 먹선 */
-    const tx = (b.textContent || '').trim();
+    const tx = info.tx;
     /* classList.add 는 이미 있어도 class 속성을 다시 써서 MutationObserver 무한 루프 -> contains 로 막음 */
     const addC = (c) => { if (!b.classList.contains(c)) b.classList.add(c); };
     /* 11/16b (사용자): 상점에서 골드로 사는 것 = 노랑 판, 현질(원화 가격) = 파랑 판. 보석 등 다른 화폐는 그대로 (파랑).
        골드 가격 = 가격 아이콘이 골드 동전 그림 (클래스 .gold 는 '골드 상품'에도 붙어서 아이콘으로 가림) */
-    if (isPrice) { const pim = b.querySelector('img'), LI = (window.WDLobby && window.WDLobby._att && window.WDLobby._att.IMG) || {}, ps = pim && pim.getAttribute('src');
-      col = (!b.classList.contains('cash') && ps && LI.coin && ps === LI.coin) ? 'orange' : 'blue'; addC('bc-ink'); }   /* 11/16 (사용자): 골드 구매 = 주황 판 */
+    if (isPrice) { addC('bc-ink'); }
     else if (tx === '확인' && !b.disabled) { col = 'yellow'; addC('bc-ink'); }
     else if (tx === '주무기 해제') { col = 'gray'; addC('bc-ink'); addC('bc-unequip'); }
     const L = b.classList.contains('wdp-ok-xxs') ? 'xs' : pickLen(w / h), key = L + '-' + col;
@@ -22606,14 +22659,14 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
     /* 11/16b 흐림 원인: 창/버튼이 나타나는 애니메이션(pop-in·view-in·모달 scale 0.9→1) 도중에 화면상 크기(getBoundingClientRect)로
        판 그림을 그려서 작게(예: 게임 시작 562x179 → 필요 696x222 @DPR3) 만들어진 채 남았음. 레이아웃 크기는 안 변하니 다시 그리지 않았고,
        누르면 다시 그려져서 선명해졌던 것. → 변형(scale) 중이면 레이아웃 크기(offsetWidth/Height)로 그림 + 애니메이션 끝나면 다시 훑음 */
-    const dpr = window.devicePixelRatio || 1, r = b.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1, r = info.rect;
     let rw = r.width || w, rh = r.height || h; if (Math.abs(rw - w) > 1.01 || Math.abs(rh - h) > 1.01) { rw = w; rh = h; }
     const W = Math.max(2, Math.round(rw * dpr)), H = Math.max(2, Math.round(rh * dpr));
     const u = render(L, col, W, H);
     if (u) { const v = 'url("' + u + '")'; if (b._bcU !== v) { b._bcU = v; b.style.setProperty('--bc-bg', v); } }
     else { const im = imgs['btn_c_' + L + '_' + col]; if (im && !im._bcw) { im._bcw = 1; im.addEventListener('load', () => kick()); } }
     /* dark label on a coloured plate (cream/gold/confirm .btn) -> game label style: white + ink stroke */
-    if (!b.classList.contains('bc-ink')) { const m = getComputedStyle(b).color.match(/\d+(\.\d+)?/g); if (m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 140) b.classList.add('bc-ink'); }
+    if (!b.classList.contains('bc-ink')) { const m = info.color.match(/\d+(\.\d+)?/g); if (m && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 140) b.classList.add('bc-ink'); }
     const cr = (h * 0.2).toFixed(2) + 'px';
     if (b.style.getPropertyValue('--bc-r') !== cr) b.style.setProperty('--bc-r', cr);
   }
@@ -22621,7 +22674,7 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
      → 탭 한 번에 30~40번 전체 훑기. 이제 바뀐 부분 안의 버튼(+그 부분을 품은 버튼)만 다시 봄. 버튼 하나를 보는 방법(apply)은 그대로라 모양 같음.
      창 크기 바뀜 / 그림 로드 / 바깥에서 부르는 __wdBtnCScan 은 예전처럼 전체 */
   let q = false, full = false; const dirty = new Set();
-  function scan() { q = false; full = false; dirty.clear(); document.querySelectorAll(TARGET).forEach(apply); }
+  function scan() { q = false; full = false; dirty.clear(); applyButtons(document.querySelectorAll(TARGET)); }
   function flush() {
     if (full) { scan(); return; }
     q = false; const roots = Array.from(dirty); dirty.clear(); const set = new Set();
@@ -22633,9 +22686,9 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
     }
     if (!set.size) return;
     const list = Array.from(set); if (list.length > 1) list.sort((x, y) => (x.compareDocumentPosition(y) & 2) ? 1 : -1);
-    list.forEach(apply);
+    applyButtons(list);
   }
-  function kick(root) { if (root && root.nodeType === 1) dirty.add(root); else full = true; if (!q) { q = true; Promise.resolve().then(flush); } }
+  function kick(root) { if (root && root.nodeType === 1) dirty.add(root); else full = true; if (!q) { q = true; requestAnimationFrame(flush); } }
   window.__wdBtnCScan = scan;
   ['animationend', 'transitionend'].forEach(k => document.addEventListener(k, (e) => kick(e.target && e.target.nodeType === 1 ? e.target : document.body), true));   /* 11/16b 나타나기 애니메이션 끝 → 실제 크기로 다시 (같은 크기면 그대로) — 끝난 요소 안의 버튼만 */
   function boot() {
@@ -25290,23 +25343,24 @@ window.WDFly = function (list) {
 <script id="v19-shop-name-fit">
 (function(){
   function fit(){
-    var list=document.querySelectorAll('#wdl .shopv .sc:not(.k-gem) .sc-name .pl-t');
+    var list=document.querySelectorAll('#wdl .shopv .sc:not(.k-gem) .sc-name .pl-t'), changes=[];
+    // Read all untransformed layout sizes before any style write.
     for(var i=0;i<list.length;i++){
-      var el=list[i];
-      el.style.transform='';
-      var wrap=el.closest('.sc-name')||el.parentElement;
+      var el=list[i],wrap=el.closest('.sc-name')||el.parentElement;
       if(!wrap) continue;
-      var avail=wrap.clientWidth, need=el.scrollWidth;
-      if(need>avail+0.5 && need>0){
-        el.style.transformOrigin='center center';
-        el.style.transform='scale('+(avail/need)+')';
-      }
+      var avail=wrap.clientWidth,need=el.scrollWidth;
+      changes.push({el:el,value:need>avail+0.5&&need>0?'scale('+(avail/need)+')':''});
+    }
+    for(var i=0;i<changes.length;i++){
+      var row=changes[i];
+      if(row.value&&row.el.style.transformOrigin!=='center center')row.el.style.transformOrigin='center center';
+      if(row.el.style.transform!==row.value)row.el.style.transform=row.value;
     }
   }
   function whenShop(fn){
     var app=document.querySelector('#wdl .wdl-app')||document.querySelector('#wdl-app');
     if(!app){ setTimeout(function(){ whenShop(fn); }, 200); return; }
-    var run=function(){ if(app.getAttribute('data-route')==='shop') requestAnimationFrame(fn); };
+    var queued=false,run=function(){ if(queued||app.getAttribute('data-route')!=='shop')return;queued=true;requestAnimationFrame(function(){queued=false;if(app.getAttribute('data-route')==='shop')fn();}); };
     new MutationObserver(run).observe(app,{attributes:true,attributeFilter:['data-route']});
     var views=document.querySelector('#wdl-views')||document.querySelector('#wdl .views');
     if(views) new MutationObserver(run).observe(views,{childList:true,subtree:true});
@@ -26853,6 +26907,6 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>
 <script src="skill-vfx-v4/ghost-mark-user.js?v=20261130-r40"></script>
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
-<script src="combat-hud/wood.js?v=20261130-r5"></script>
+<script src="combat-hud/wood.js?v=20261130-r15"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
 </html>

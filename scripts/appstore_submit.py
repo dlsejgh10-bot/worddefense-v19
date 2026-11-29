@@ -17,6 +17,8 @@ APP = asc.app
 BUILD = asc.build['id']
 
 def api(method, path, data=None):
+    if 'status' in globals():
+        status['lastRequest']={'method':method,'path':path}
     body = None if data is None else json.dumps(data).encode()
     req = urllib.request.Request(asc.API+path, data=body, method=method,
         headers={'Authorization':'Bearer '+asc.token(),'Content-Type':'application/json'})
@@ -77,13 +79,20 @@ try:
         subs=api('GET',f'apps/{APP}/reviewSubmissions?limit=50')['data']
         # Only reuse a draft already containing this exact version. Never submit unrelated items.
         submission=None
+        empty_drafts=[]
         for sub in subs:
             if sub['attributes'].get('state')!='READY_FOR_REVIEW':continue
             items=api('GET',f'reviewSubmissions/{sub["id"]}/items?limit=200&include=appStoreVersion')['data']
             if len(items)==1 and items[0].get('relationships',{}).get('appStoreVersion',{}).get('data',{}).get('id')==vid:
                 submission=sub;break
+            if not items and sub['attributes'].get('platform') in (None,'IOS'):
+                empty_drafts.append(sub)
         if not submission:
-            submission=api('POST','reviewSubmissions',{'data':{'type':'reviewSubmissions','relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']
+            # A prior failed item validation may leave an empty draft. Reuse
+            # that exact app's empty draft instead of creating another one.
+            assert len(empty_drafts)<=1, 'Multiple empty review drafts require inspection'
+            submission=empty_drafts[0] if empty_drafts else api('POST','reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']
+            status['submissionId']=submission['id']
             api('POST','reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems','relationships':{
                 'reviewSubmission':{'data':{'type':'reviewSubmissions','id':submission['id']}},
                 'appStoreVersion':{'data':{'type':'appStoreVersions','id':vid}}}}})

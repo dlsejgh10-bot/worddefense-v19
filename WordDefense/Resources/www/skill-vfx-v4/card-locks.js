@@ -9,10 +9,11 @@
    const r=homeRect(i),fresh=G.cardLockIndex===i,t=fresh?Math.max(0,G.t-(G.cardLockAt??-10)):10;
    const drop=Math.min(1,t/.14)**3,bounce=t>=.14&&t<.30?-Math.sin((t-.14)/.16*Math.PI)*3:0;
    if(fresh&&t>=.14&&G.cardLockSoundAt!==G.cardLockAt){G.cardLockSoundAt=G.cardLockAt;SFX.play('wbthud');}
-   ctx.save();rr(r.x+2,r.y+2,r.w-4,r.h-4,7);ctx.clip();
-   ctx.fillStyle='#414850';ctx.strokeStyle='#7f8993';ctx.lineWidth=2;rr(r.x+3,r.y+2,r.w-6,r.h-4,6);ctx.fill();ctx.stroke();
+   ctx.save();
+   if(!window.WDWoodHUD?.drawLockedFace?.(r)){ctx.fillStyle='#292f39';ctx.strokeStyle='#454d58';ctx.lineWidth=2;rr(r.x+1,r.y-7,r.w-2,r.h+10,14);ctx.fill();ctx.stroke();}
+   rr(r.x+2,r.y-6,r.w-4,r.h+8,13);ctx.clip();
    ctx.translate(0,-(1-drop)*(r.h+4)+bounce);
-   const cx=r.x+r.w/2,cy=r.y+r.h/2;ctx.translate(cx,cy);
+   const centre=window.WDWoodHUD?.faceCenter?.(r)||{x:r.x+r.w/2,y:r.y+r.h/2},cx=centre.x,cy=centre.y;ctx.translate(cx,cy);
    if(lockImage.complete&&lockImage.naturalWidth){const size=Math.min(r.w*.78,r.h*.82);ctx.drawImage(lockImage,-size/2,-size/2,size,size);}
    ctx.restore();
   }

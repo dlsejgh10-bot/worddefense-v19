@@ -2,7 +2,9 @@
 (() => {
   let queued = false;
   const observed = new WeakSet();
+  const fittedValues = new WeakMap(), gemFootprints = new Map();
   const resize = new ResizeObserver(schedule);
+  const inactive = node => {const view=node.closest('.view[data-vr]');return view && (view.classList.contains('wd-parked') || view.dataset.vr!==document.getElementById('wdl-app')?.dataset.route);};
   const measure = document.createElement('canvas').getContext('2d');
   function schedule() {
     if (queued) return;
@@ -28,9 +30,12 @@
       });
       document.querySelectorAll('#wdl-stbar b,#wdl .collection-head .kchip b,#wdl .hr-skslot b').forEach(value => {
         const host=value.parentElement;
-        if(!host.offsetWidth)return;
+        if(inactive(host)||!host.offsetWidth)return;
         if(!observed.has(host)){observed.add(host);resize.observe(host);}
         const icon=host.querySelector('img'),long=value.textContent.trim().length>=7;
+        const signature=[host.clientWidth,host.clientHeight,value.textContent,icon?.src||'',host.className,value.className,innerWidth,document.fonts?.status].join('|');
+        if(fittedValues.get(value)===signature)return;
+        fittedValues.set(value,signature);
         if(long){
           const size=host.clientHeight*.56;
           host.style.setProperty('gap',(host.clientHeight*.09).toFixed(2)+'px','important');
@@ -51,6 +56,7 @@
       });
 
       document.querySelectorAll('#wdl .hr-stats .hr-vals').forEach(host => {
+        if(inactive(host))return;
         if (!observed.has(host)) { observed.add(host); resize.observe(host); }
         const a = host.querySelector('.hr-rc'), b = host.querySelector('.hr-nx,.hr-nv'), arrow = host.querySelector('.hr-arw');
         if (!a || !b || !arrow || !host.offsetWidth) return;
@@ -59,13 +65,15 @@
         if (scale > 0) arrow.style.left = (((x.right + y.left) / 2 - h.left) / scale) + 'px';
       });
       document.querySelectorAll('#wdl .sc.k-gem .sc-art img').forEach(im => {
-        if (im.dataset.footAligned || !im.complete || !im.naturalWidth) return;
+        if (inactive(im) || im.dataset.footAligned || !im.complete || !im.naturalWidth) return;
+        const source=im.currentSrc||im.src,cached=gemFootprints.get(source);
+        if(cached!==undefined){im.style.setProperty('--gem-foot-inset',cached);im.dataset.footAligned='1';return;}
         try {
           const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
           const g = c.getContext('2d'); g.drawImage(im, 0, 0);
           const rgba = g.getImageData(0, 0, c.width, c.height).data; let bottom = 0;
           for (let i = 3; i < rgba.length; i += 4) if (rgba[i] > 160) bottom = Math.max(bottom, Math.floor((i - 3) / 4 / c.width) + 1);
-          im.style.setProperty('--gem-foot-inset', ((1 - bottom / c.height) * 100) + '%'); im.dataset.footAligned = '1';
+          const inset=((1-bottom/c.height)*100)+'%';gemFootprints.set(source,inset);im.style.setProperty('--gem-foot-inset',inset);im.dataset.footAligned='1';
         } catch (_) {}
       });
       document.querySelectorAll('#wd-acq.hr-acq .acq-body').forEach(body => {
