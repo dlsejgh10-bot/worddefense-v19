@@ -41,7 +41,7 @@
   const tap = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true };
     el.dispatchEvent(new PointerEvent('pointerdown', o)); try { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t] })); } catch (e) {}
     el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new MouseEvent('click', o)); };
-  try { WDLobby.go('hero'); await sl(1200); await shot('herotop'); const grid=document.querySelector('.hr-page'); if(grid){grid.scrollTop=grid.scrollHeight;await sl(600);await shot('heroend');log({heroCards:document.querySelectorAll('.hr-card').length,heroScroll:grid.scrollTop,heroTestButtons:document.querySelectorAll('.hr-qa-combat').length});} WDLobby.go('home');await sl(500); } catch(e){log('hero error '+e);}
+  try { WDLobby.go('hero'); await sl(1200); await shot('herotop'); const grid=document.querySelector('.hr-grid'); if(grid){grid.scrollTop=grid.scrollHeight;await sl(600);await shot('heroend');log({heroCards:document.querySelectorAll('.hr-card').length,heroScroll:grid.scrollTop,heroTestButtons:document.querySelectorAll('.hr-qa-combat').length});} WDLobby.go('home');await sl(500); } catch(e){log('hero error '+e);}
   const seq = ['상점', '유물', '속성검', '상점', '전투', '유물', '전투', '속성검', '상점', '전투'];
   const res = [];
   for (let round = 0; round < 2; round++) for (const n of seq) {
