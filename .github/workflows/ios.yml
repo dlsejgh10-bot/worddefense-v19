@@ -8,6 +8,10 @@ on:
     branches: [ios]
   workflow_dispatch:
     inputs:
+      store_metadata_only:
+        description: "Read current App Store version and screenshot metadata without modifying it"
+        type: boolean
+        default: false
       upload_appstore:
         description: "Sign the bundled game and upload this build for TestFlight (needs existing signing secrets)."
         type: boolean
@@ -34,9 +38,30 @@ permissions:
   contents: read
 
 jobs:
+  store-metadata:
+    if: ${{ inputs.store_metadata_only }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read App Store metadata
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/private_keys"
+          printf '%s\n' "$ASC_KEY_P8" | sed 's/\\n/\n/g' > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          python3 scripts/appstore_metadata.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worddefense-store-metadata
+          path: dist/store-metadata.json
+          if-no-files-found: error
   build:
     name: Unsigned simulator + device
-    if: github.event_name != 'push' && github.event.inputs.upload_appstore != 'true'
+    if: github.event_name != 'push' && github.event.inputs.upload_appstore != 'true' && !inputs.store_metadata_only
     runs-on: macos-latest
     steps:
       - name: Check out iOS branch
