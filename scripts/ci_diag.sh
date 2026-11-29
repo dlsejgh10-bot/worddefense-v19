@@ -17,13 +17,13 @@ LP=$!
 seen=""
 for i in $(seq 1 3500); do
   sleep 0.3
-  while read -r name; do
-    case " $seen " in *" $name "*) continue;; esac
-    seen="$seen $name"; xcrun simctl io "$UDID" screenshot "$OUT/$name.png" </dev/null >/dev/null 2>&1; echo "shot $name $(date +%T)"
-  done < <(grep -o 'WDDIAG SHOT [a-z0-9]*' "$OUT/console.log" 2>/dev/null | awk '{print $3}')
   grep -q 'WDDIAG DONE' "$OUT/console.log" 2>/dev/null && break
+  grep -q 'WDDIAG ERROR' "$OUT/console.log" 2>/dev/null && break
 done
 grep 'WDDIAG' "$OUT/console.log" | tee "$OUT/diag.log"
+DATA=$(xcrun simctl get_app_container "$UDID" com.wordgame.worddefense data)
+cp "$DATA"/Documents/diag-shots/*.png "$OUT/" 2>/dev/null || true
 kill $LP 2>/dev/null || true
 xcrun simctl shutdown "$UDID" || true
-exit 0
+grep -q 'WDDIAG DONE' "$OUT/console.log" || exit 1
+for name in lobby herotop heroend shop relic battle; do test -s "$OUT/$name.png" || exit 1; done

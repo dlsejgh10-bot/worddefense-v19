@@ -77,6 +77,21 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, ASAuthorizationContr
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == Self.handlerName else { return }
         #if DEBUG
+        if let body = message.body as? [String: Any], (body["method"] as? String) == "diagShot",
+           let name = body["name"] as? String, name.range(of: "^[a-z0-9]{1,32}$", options: .regularExpression) != nil {
+            webView?.takeSnapshot(with: nil) { [weak self] image, error in
+                var ok = false
+                if let data = image?.pngData(), let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent("diag-shots") {
+                    do {
+                        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                        try data.write(to: directory.appendingPathComponent(name + ".png"), options: .atomic)
+                        ok = true
+                    } catch { fputs("WDDIAG snapshot write failed\n", stderr) }
+                }
+                self?.webView?.evaluateJavaScript("window.__wdDiagShotDone && window.__wdDiagShotDone('\(name)', \(ok ? "true" : "false"))", completionHandler: nil)
+            }
+            return
+        }
         if let body = message.body as? [String: Any], (body["method"] as? String) == "diagLog" {
             fputs("WDDIAG " + (body["msg"] as? String ?? "") + "\n", stderr); fflush(stderr)
             return

@@ -11,12 +11,21 @@
   } catch (e) { log('seed err ' + e); }
   for (let i = 0; i < 300 && !(window.WDLobby && document.querySelector('#wdl-tabs .tab')); i++) await sl(200);
   await sl(6000);
-  const clean = () => document.querySelectorAll('#wdl-ov .mback').forEach(e => e.remove());
-  clean(); try { WDLobby.go('home'); } catch (e) {} await sl(1500); clean();
+  const clean = () => document.querySelectorAll('#wdl-ov .mback').forEach(e => WDLobby.closeModal(e));
+  for(const t of (window.WDTut?.TUT||[]))WDLobby.state.tut[t.id]=3;
+  clean(); try { WDLobby.go('home',{force:true});document.querySelector('#wdl').hidden=false; } catch (e) {} await sl(1500); clean();
   const R = el => { if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; };
   const cs = getComputedStyle(document.documentElement);
   log({ ua: navigator.userAgent, inner: [innerWidth, innerHeight], dpr: devicePixelRatio, cls: document.documentElement.className, wst: cs.getPropertyValue('--wst'), wsb: cs.getPropertyValue('--wsb'), q: location.search });
-  const shot = async n => { log('SHOT ' + n); await sl(2500); };
+  const shot = async n => {
+    await sl(300);
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('Snapshot timed out '+n)),30000);
+      window.__wdDiagShotDone=(name,ok)=>{if(name!==n)return;clearTimeout(timer);ok?resolve():reject(new Error('Snapshot failed '+n));};
+      window.webkit.messageHandlers.WDNative.postMessage({method:'diagShot',name:n});
+    });
+    log('SAVED '+n);
+  };
   await shot('lobby');
   try {
     document.querySelector('.wd-weekend-trigger')?.click();
@@ -63,4 +72,4 @@
   await sl(4500); clean();
   await shot('battle');
   log('DONE');
-})();
+})().catch(e=>{try{window.webkit.messageHandlers.WDNative.postMessage({method:'diagLog',id:'0',msg:'ERROR '+String(e.stack||e)})}catch(_){}});
