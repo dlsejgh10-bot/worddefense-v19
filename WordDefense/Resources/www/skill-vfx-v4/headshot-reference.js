@@ -23,10 +23,12 @@ function tracer(x1,y1,x2,y2){fx.push({t:0,life:.16,draw(p,t){const h=eo(clamp(t/
 
 const physical={ora:C.ora.slice(),yel:C.yel.slice()};
 function setPalette(el){element=el||0;const colour=EC6[el]?.[0];if(!el||!colour){C.ora=physical.ora;C.yel=physical.yel;return;}const h=colour.replace('#','');C.ora=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));C.yel=C.ora.map(v=>Math.round(v+(255-v)*.58));}
+const shotSound=()=>SFX.sample('refHeadshotShot',.315);
 api.headshotReference={
+ shotSound,
  source:'2D 게임 이펙트 팩 (1).html · 권총',
  lock(){SFX.sample('refHeadshotLock',.1875);},
- shoot(round,T){setPalette(T.el);const r=round.ray,a=Math.atan2(r.y2-r.y1,r.x2-r.x1);muzzle(r.x1,r.y1,a);tracer(r.x1,r.y1,r.x2,r.y2);const sd=Math.cos(a)>=0?-1:1;pt({k:'rock',x:T.x+Math.cos(a)*12,y:T.y-20,vx:sd*rnd(60,110),vy:-rnd(120,200),g:900,l:.7,s:3,c:'#e6b44a',rot:rnd(0,6),vr:rnd(-20,20),d:.3});SFX.sample('refHeadshotShot',.315);},
+ shoot(round,T){setPalette(T.el);const r=round.ray,a=Math.atan2(r.y2-r.y1,r.x2-r.x1);muzzle(r.x1,r.y1,a);tracer(r.x1,r.y1,r.x2,r.y2);const sd=Math.cos(a)>=0?-1:1;pt({k:'rock',x:T.x+Math.cos(a)*12,y:T.y-20,vx:sd*rnd(60,110),vy:-rnd(120,200),g:900,l:.7,s:3,c:'#e6b44a',rot:rnd(0,6),vr:rnd(-20,20),d:.3});shotSound();},
  hit(round,T){setPalette(T.el);hitFx(round.impactPoint.x,round.impactPoint.y,round.impactAngle,false);SFX.sample('refHeadshotHit',.45);}
 };
 for(const name of ['refHeadshotLock','refHeadshotShot','refHeadshotHit'])SFX.preloadSample(name);

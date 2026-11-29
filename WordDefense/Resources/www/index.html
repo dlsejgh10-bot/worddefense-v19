@@ -7049,7 +7049,7 @@ const SFX = (() => {
   };
   const SFXEX = new Set(['warp', 'wbthud', 'wburst', 'bolt4', 'bolt5', 'bolt6', 'pajikH', 'alarm', 'wave', 'win', 'lose', 'horn', 'bossdie', 'fan2', 'fan3', 'fan4', 'fan5', 'fan6', 'fanS', 'fanJ', 'success', 'merge', 'tap', 'back', 'click', 'deal', 'chime', 'chime4', 'coin', 'coinJ', 'shopPour', 'stone', 'place', 'boxland', 'boxpop', 'rattle', 'suck', 'scatter', 'fail', 'vanish']);
   const VL = {}, GL = [];
-  const SFXVOL = {'fanJ': 0.33, 'boxpop6': 0.205, 'fanS': 0.52, 'fan6': 0.54, 'boxpop5': 0.295, 'boxpop4': 0.5, 'boxpop3': 0.5, 'boxpop2': 0.5, 'boxpop': 0.5, 'win': 0.66, 'merge': 0.68, 'coinJ': 0.4};
+  const SFXVOL = {'minerDreamLevel3': 0.9, 'fanJ': 0.33, 'boxpop6': 0.205, 'fanS': 0.52, 'fan6': 0.54, 'boxpop5': 0.295, 'boxpop4': 0.5, 'boxpop3': 0.5, 'boxpop2': 0.5, 'boxpop': 0.5, 'win': 0.66, 'merge': 0.68, 'coinJ': 0.4};
   /* b148: 게임 시작 누를 때 '띠리링'(chimeG)·클로버 획득(chimeC) = 같은 chime 소리를 절반 크기(-6dB)로. 다른 곳 chime 은 그대로 */
   N.chimeG = N.chime; N.chimeC = N.chime; SFXEX.add('chimeG'); SFXEX.add('chimeC'); SFXVOL.chimeG = 0.5; SFXVOL.chimeC = 0.5;
   /* b148: 상자 까기 소리 = 절반 (전투 상자: 떨어짐·흔들림·열림 / 로비 상자 열기: 덜컹·펑·쾅 별칭). 같은 소리를 쓰는 다른 곳(검 강화·획득 창 등)은 그대로 */
@@ -8604,7 +8604,10 @@ function dkShadowOld(f, p) {
 }
 function fireAttack(T, tgt) {
   const R = ROLES[T.role], range = trange(T);
-  if (T.el === 9 && R.dmg && !T._dk2 && (!T._passiveHit || T._mageShot) && rand() < ELV.darkP[Math.min(3, T.elLv | 0)]) { const A = anim3(T) || ANIM[T.role], dur = T.animDur > 0 ? T.animDur : 0.36, rt = A && A.relT != null ? A.relT : 0.5, ox = -(T.face || 1) * 18, oy = -7; addFx({ k: 'shadow', T, ox, oy, aD: dur, life: dur + 0.16 }); (G.dk2 || (G.dk2 = [])).push({ T:T._skillOwner||T, mageShot:!!T._mageShot, tgt, t: Math.max(0.12, rt * dur), ox, oy }); }   /* 11/16k 어둠: 한 번 더 공격 */ if(!T._passiveHit&&!(R.key==='archer'&&T.lhX>1)) SFX.play(R.key === 'miner' && T.el === 3 ? 'slamIce' : ROLE_SFX[R.key],R.key==='miner'?1.2:1);
+  if (T.el === 9 && R.dmg && !T._dk2 && (!T._passiveHit || T._mageShot) && rand() < ELV.darkP[Math.min(3, T.elLv | 0)]) { const A = anim3(T) || ANIM[T.role], dur = T.animDur > 0 ? T.animDur : 0.36, rt = A && A.relT != null ? A.relT : 0.5, ox = -(T.face || 1) * 18, oy = -7; addFx({ k: 'shadow', T, ox, oy, aD: dur, life: dur + 0.16 }); (G.dk2 || (G.dk2 = [])).push({ T:T._skillOwner||T, mageShot:!!T._mageShot, tgt, t: Math.max(0.12, rt * dur), ox, oy }); }   /* 11/16k 어둠: 한 번 더 공격 */ if(!T._passiveHit&&!(R.key==='archer'&&T.lhX>1)) {
+    const sharedShot=R.key==='sniper'&&window.__wd?.WD_SKILL?.psLv(T)>0&&window.WDSniperIsolation?.qualifies(tgt)&&window.WDSkillVFX?.headshotReference?.shotSound;
+    if(sharedShot)sharedShot();else SFX.play(R.key === 'miner' && T.el === 3 ? 'slamIce' : ROLE_SFX[R.key],R.key==='miner'?1.2:1);
+  }
   let dmg = R.dmg * TIER_MULT[T.len], wb = false; const ec = EFX[T.el];
   if (T.el === 2 && R.dmg && R.type !== 'zone') { T.wHit = (T.wHit || 0) + 1; if (T.wHit % 3 === 0) { dmg *= ELV.waterX[T.elLv | 0]; wb = true; } }   /* 물: 3타마다 피해 x1.5 (레벨 x2/2.5/3) (공격 1회 기준, 투사체/범위 전체) */
   switch (R.type) {
@@ -26893,7 +26896,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/runtime.js?v=20261130-orb-ticks-r41"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
-<script src="skill-vfx-v4/passive-runtime.js?v=20261130-sniper-target-r17"></script>
+<script src="skill-vfx-v4/passive-runtime.js?v=20261130-sniper-target-r18"></script>
 <script src="skill-vfx-v4/element-fx.js"></script>
 <script src="skill-vfx-v4/chain-options.js"></script>
 <script src="skill-vfx-v4/chain-b.js?v=20261129r56"></script>
@@ -26901,7 +26904,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="bounty/dialogues.ko.js?v=20261130-r2"></script>
 <script src="bounty/bounty.js?v=20261130-account-r3"></script>
 <script src="skill-vfx-v4/card-locks.js"></script>
-<script src="skill-vfx-v4/headshot-reference.js?v=20261129r56"></script>
+<script src="skill-vfx-v4/headshot-reference.js?v=20261130-shared-shot-r57"></script>
 <script src="skill-vfx-v4/blessing-user-source.js?v=20261129b"></script>
 <script src="skill-vfx-v4/basic-blessing-41.js?v=20261130-moving-r24"></script>
 <script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>

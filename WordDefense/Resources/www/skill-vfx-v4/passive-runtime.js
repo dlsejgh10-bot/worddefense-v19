@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const P=window.P3,api=window.WDSkillVFX,SK=window.__wd.WD_SKILL;
-  const mageScenes=new WeakMap();
+  const mageScenes=new WeakMap(),isolationLockHold=.4,isolationCueLife=isolationLockHold+.32;
   SFX.preloadSample('minerEruptionImpact');SFX.preloadSample('minerGroundImpact');
   const list=()=>G?(G.passiveVfxV4||(G.passiveVfxV4=[])):[];
   const cp=m=>({...m}),near=(x,y,r)=>G.mobs.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r);
@@ -104,8 +104,9 @@
       for(const f of G.fx.slice(nf))if(f.k==='line'){f.col='#671f35';f.el=0;f.sniperFourth=true;f.sniperIsolation=true;fired=true;}
       if(fired){
         const cues=G.sniperIsolationTargets||(G.sniperIsolationTargets=[]);
-        G.sniperIsolationTargets=cues.filter(s=>s.target!==m&&G.t-s.start<.47);
+        G.sniperIsolationTargets=cues.filter(s=>s.target!==m&&G.t-s.start<isolationCueLife);
         G.sniperIsolationTargets.push({target:m,point:{x:m.x,y:m.y},start:G.t,el:T.el});
+        api.headshotReference?.lock();
       }
     }
     if(key==='rapid'&&!ready&&T.hsReady){T._headshotAim=m;T._headshotReadyAt=G.t;}
@@ -207,10 +208,10 @@
   function render(layer){
     if(!G||!api.ready)return;
     if(layer==='top'&&G.sniperIsolationTargets?.length){
-      G.sniperIsolationTargets=G.sniperIsolationTargets.filter(s=>G.t>=s.start&&G.t-s.start<.47);
+      G.sniperIsolationTargets=G.sniperIsolationTargets.filter(s=>G.t>=s.start&&G.t-s.start<isolationCueLife);
       for(const s of G.sniperIsolationTargets){
         const age=G.t-s.start,point=!s.target.dead?s.target:s.point;
-        drawIsolationTarget(point,age,age<.15?null:age-.15,s.el);
+        drawIsolationTarget(point,age,age<isolationLockHold?null:age-isolationLockHold,s.el);
       }
     }
     if(layer==='top')for(const T of G.towers)if(T._sniperLoaded)sniperLoaded(T);
