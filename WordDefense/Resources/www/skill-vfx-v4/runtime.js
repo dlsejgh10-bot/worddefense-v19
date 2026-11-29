@@ -81,7 +81,7 @@
     }
     if(key==='artillery')Object.assign(s,{Bp:{x:tg.x,y:tg.y},mz:{x:T.x+30,y:T.y-10},tf:.1,tl:.1+V.artillery.fly,tb:.1+V.artillery.fly+V.artillery.delay,tfire:.08,tret:.48,HA:300,R:V.artillery.R*V.rangeMul(L),vic:nearby(tg.x,tg.y,V.artillery.R*V.rangeMul(L)).map(cp)});
     if(key==='mage')Object.assign(s,{C:{x:tg.x,y:tg.y},R:V.mage.R*V.mage.rangeMul(L),t0:.25,fall:V.mage.fall,tb:.25+V.mage.fall,S0:{x:tg.x+150,y:tg.y-420},vic:nearby(tg.x,tg.y,V.mage.R*V.mage.rangeMul(L)).map(cp)});
-    if(key==='zone'){const D=V.zone.dur(L);Object.assign(s,{tg:cp(tg),o:{x:tg.x,y:tg.y},R:V.zone.R,t0:.35,D,TK:V.zone.tick,ticks:Array.from({length:Math.ceil(D/V.zone.tick)+1},(_,i)=>.35+i*V.zone.tick),vic:nearby(tg.x,tg.y,V.zone.R).map(cp),dur:.35+D+.4});}
+    if(key==='zone'){const D=V.zone.dur(L);Object.assign(s,{tg:cp(tg),o:{x:tg.x,y:tg.y},R:V.zone.R,t0:.35,D,TK:V.zone.tick,ticks:Array.from({length:V.zone.n(L)},(_,i)=>.35+i*V.zone.tick),vic:nearby(tg.x,tg.y,V.zone.R).map(cp),dur:.35+D+.4});}
     if(key==='buffer'){
       const al=SK.blessTargets(T).map(cp),dur=V.buffer.blessDur(L)*(1+V.buffer.psDur(SK.psLv(T)));
       Object.assign(s,{al,C:{x:T.x,y:T.y+8},tb:.5,Rm:190,dur:.5+dur});s.ti=al.map(a=>.5+.05+.45*Math.pow(Math.hypot(a.x-T.x,(a.y-T.y)/.62)/190,1.6));

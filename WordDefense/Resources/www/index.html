@@ -25826,7 +25826,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     miner:     { p: L => 4.8 * 1.4 * f3(L), R: 70, stun: L => L >= 10 ? 3 : L >= 5 ? 2 : 1, sleepP: .01, sleepAtk: L => L<=0?0:pv(.05,.10,L), cd: 8 },   /* 진심 펀치: 대상+주변 R70 (포병 폭발 범위와 같음) · 기절 1/2/3초 (Lv1~4/5~9/10+) */
     artillery: { p: L => 3.45 * 1.2 * f3(L), fly: 0.6, R: 90, stun: L => lin(1,3,Math.max(1,Math.min(15,L))), delay: 1, dudP: 0.15, dudX: L => pv(1.3, 3.9, L) * (4/3) * 2, dudMinFuse: 1, dudMaxDelay: 10, dudR: 70, cd: 10 },
     mage:      { p: L => 6.325 * 1.3 * f3(L), R: 101, rangeMul: L => 1 + Math.floor(Math.min(15, Math.max(0, L)) / 5) / 3, fall: 0.5, stun: L => lin(1,2,Math.max(1,Math.min(15,L))), stP: L => pv(.10, .30, L), stDur: L => pv(1, 3, L), amp: L => pv(.10, 1.00, L), cd: 11 },
-    zone:      { dur: L => lin(3, 5, L), per: L => 18 * 1.3 * f3(L) / Math.round(lin(3, 5, L) / 0.25), R: 65.1, tick: 0.25, ccBonus: L => lin(.10,.30,Math.max(1,Math.min(15,L))), slow: L => pv(0.18, 0.40, L), cd: 9 },
+    zone:      { dur: L => lin(3, 5, L), n: L => Math.ceil(lin(3,5,L)/.25-1e-9), per: L => 18 * 1.3 * f3(L) / Math.ceil(lin(3,5,L)/.25-1e-9), R: 65.1, tick: 0.25, ccBonus: L => lin(.10,.30,Math.max(1,Math.min(15,L))), slow: L => pv(0.18, 0.40, L), cd: 9 },
     debuffer:  { kb: L => lin(40, 80, L), vuln: L => lin(0.20, 0.36, L), dur: L => lin(3, 5, L), markDur: L => 5, markPct: L => lin(0.40, 1.00, L), markStun: L => lin(0.5, 2, L), boltP: L => L <= 0 ? 0 : 1, boltS: L => L <= 0 ? 0 : pv(0.6, 4, L), cd: L => 20 },   /* 낙인 5초. 공포는 공격마다 확정, 지속시간 0.6→4초. */
     buffer:    { skAmp: L => L <= 0 ? 0 : pv(0.15, 1.50, L), psDur: L => L <= 0 ? 0 : pv(0.075, 0.50, L), cd: 20, blessDur: L => (L <= 0 ? 0 : lin(5, 10, L)), blessCut: L => (L <= 0 ? 0 : lin(0.35, 0.75, L)) },   /* 응원: 버프 받은 아군 스킬 공격력 +15%~+150% (psDur는 영웅 기본 지속시간 곡선에만 사용) · 축복: 지속 5→10초, CC 감소 35%→75% (스킬 레벨) */
     merchant:  { dbl: L => pv(0.033, 0.10, L) },
@@ -25983,7 +25983,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     },
     zone(T, L) {   /* 에너지 구: 시전한 자리에 고정, 0.25초마다 아래로 지지직 (대상을 따라가지 않음) */
       const v = V.zone, tg = front(T, trange(T)); if (!tg) return false;
-      (G.sko || (G.sko = [])).push({ T, tg: null, fixed: 1, x: tg.x, y: tg.y, t: 0, dur: v.dur(L), tick: 0, per: v.per(L), ccBonus: v.ccBonus(L), R: v.R, event: window.WDSkillElements?.context });
+      (G.sko || (G.sko = [])).push({ T, tg: null, fixed: 1, x: tg.x, y: tg.y, t: 0, dur: v.dur(L), tick: 0, maxTicks:v.n(L), per: v.per(L), ccBonus: v.ccBonus(L), R: v.R, event: window.WDSkillElements?.context });
       return true;
     },
     buffer(T, L) {   /* 축복: blessDur(L)초 동안 같은 편 유닛이 받는 CC 지속 -blessCut(L) (이미 걸린 것 포함). 유닛 CC = 월드보스 번개 기절(wbStun)뿐 */
@@ -26252,7 +26252,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (G.skq && G.skq.length) { const run = []; for (const q of G.skq) { q.t -= dt; if (q.t <= 0) run.push(q); } if (run.length) { G.skq = G.skq.filter(q => q.t > 0); for (const q of run) { try { q.fn(); } catch (e) {} } } }
     if (G.sko && G.sko.length) { for (const o of G.sko) { o.t += dt; if (!o.fixed && o.tg && o.tg.dead) { let b = null, bd = 1e9; for (const m of mobsIn(o.x, o.y, o.R * 2)) { const d = dist2(o.x, o.y, m.x, m.y); if (d < bd) { bd = d; b = m; } } o.tg = b; }
         if (o.tg) { const dx = o.tg.x - o.x, dy = o.tg.y - o.y, d = Math.hypot(dx, dy), st = 160 * dt; if (d > 1) { o.x += dx / d * Math.min(d, st); o.y += dy / d * Math.min(d, st); } }
-        o.tick -= dt; if (o.tick <= 0 && o.t <= o.dur + 1e-6) { o.tick += V.zone.tick; o.waterTicks=(o.waterTicks||0)+1; if (G.towers.includes(o.T)) for (const m of mobsIn(o.x, o.y, o.R)) { pHit(o.T, m, o.per*(1+(skillTargetHasCC(m)?o.ccBonus||0:0)), 1, o.waterTicks-1, o.event); castVisualFx({ k: 'line', x1: o.x + (Math.random() - 0.5) * 10, y1: o.y - 70, x2: m.x, y2: m.y - 10, col: '#cfeeff', life: 0.12, w: 3 }); } } }
+        o.tick -= dt; while(o.tick<=1e-9&&(o.waterTicks||0)<(o.maxTicks??Math.ceil(o.dur/V.zone.tick-1e-9))) { o.tick += V.zone.tick; o.waterTicks=(o.waterTicks||0)+1; if (G.towers.includes(o.T)) for (const m of mobsIn(o.x, o.y, o.R)) { pHit(o.T, m, o.per*(1+(skillTargetHasCC(m)?o.ccBonus||0:0)), 1, o.waterTicks-1, o.event); castVisualFx({ k: 'line', x1: o.x + (Math.random() - 0.5) * 10, y1: o.y - 70, x2: m.x, y2: m.y - 10, col: '#cfeeff', life: 0.12, w: 3 }); } } }
       G.sko = G.sko.filter(o => o.t < o.dur); }
     for (const m of G.mobs) if (m.fearT > 0) m.fearT = Math.max(0,m.fearT-dt);
     for(const m of G.mobs)if(m.nakinMarks&&!m.dead){
@@ -26890,7 +26890,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261130-ghost-pose-r40"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261130-orb-ticks-r41"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
 <script src="skill-vfx-v4/passive-runtime.js?v=20261129-local-r16"></script>
@@ -26907,7 +26907,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>
 <script src="skill-vfx-v4/ghost-mark-user.js?v=20261130-r40"></script>
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
-<script src="combat-hud/tiles.js?v=20261130-r6"></script>
+<script src="combat-hud/tiles.js?v=20261130-r7"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
 </html>
