@@ -66,13 +66,8 @@
       const volley=options.volley;s.volley=volley;s.sound=null;s.update=()=>{};
       s.dur=volley?volley.firstShot+s.targetRefs.length*volley.shotGap+1:1;
       if(volley)volley.scene=s;
-      s.top=function(t){
-        for(let i=0;i<this.targetRefs.length;i++){
-          const m=this.targetRefs[i],round=this.volley?.shots[i],age=t-i*(this.volley?.lockGap||.09);if(age<0)continue;
-          const impactAge=round?.impactAt==null?null:G.t-round.impactAt;
-          if(!m.dead||impactAge!=null)drawHeadshotTarget(m,age,impactAge,this.source.el);
-        }
-      };
+      // The native volley still owns muzzle, tracer, hit effects and audio.
+      s.top=()=>{};
     }
     if(key==='merchant')Object.assign(s,{O:{x:T.x,y:T.y-30},gy:T.y+16,tn:-10,tp:.12,soundAt:.12,sound:'coinChime'});
     if(key==='miner'){
@@ -104,7 +99,15 @@
     const muzzleStart=MUZ11.length,impactStart=SNP13.length;
     const isolated=key==='sniper'&&SK.psLv(T)>0&&window.WDSniperIsolation?.qualifies(m);
     const result=oldFire(T,m);
-    if(isolated)for(const f of G.fx.slice(nf))if(f.k==='line'){f.col='#671f35';f.el=0;f.sniperFourth=true;f.sniperIsolation=true;}
+    if(isolated){
+      let fired=false;
+      for(const f of G.fx.slice(nf))if(f.k==='line'){f.col='#671f35';f.el=0;f.sniperFourth=true;f.sniperIsolation=true;fired=true;}
+      if(fired){
+        const cues=G.sniperIsolationTargets||(G.sniperIsolationTargets=[]);
+        G.sniperIsolationTargets=cues.filter(s=>s.target!==m&&G.t-s.start<.47);
+        G.sniperIsolationTargets.push({target:m,point:{x:m.x,y:m.y},start:G.t,el:T.el});
+      }
+    }
     if(key==='rapid'&&!ready&&T.hsReady){T._headshotAim=m;T._headshotReadyAt=G.t;}
     if(key==='sniper'&&T.shotN!==counts[0]){T._sniperLoaded=T.shotN%4===3;if(T._sniperLoaded){T._sniperLoadedAt=G.t;T.skPause=Math.max(T.skPause||0,.14);}}
     let shown=ready?passive(T,'rapid',m,{targets:T._headshotVolley?.targets,volley:T._headshotVolley}):false;
@@ -165,8 +168,8 @@
     }
     return oldTower(s.T,x+s.T.x-T.x,y+s.T.y-T.y,sc,ghost,noTag);
   };
-  // Original S.ranger targeting geometry, isolated from its removed orange tracer/sparks.
-  function drawHeadshotTarget(m,age,impactAge,el=0){
+  // Original ranger reticle, now triggered only by a sniper's isolated shot.
+  function drawIsolationTarget(m,age,impactAge,el=0){
     const x=m.x,y=m.y-22,E=P.E,targetColour=AURA_COL[el]||EL_RECOLOR[el]||'#fff';
     api.renderElement(0,()=>{ctx.save();ctx.translate(x,y);ctx.scale(.8,.8);ctx.lineCap='round';
       if(impactAge==null){
@@ -203,7 +206,13 @@
   };
   function render(layer){
     if(!G||!api.ready)return;
-    if(layer==='top')for(const T of G.towers){if(T.hsReady){let m=T._headshotAim;if(!m||m.dead)m=findTarget(T,trange(T));if(m)drawHeadshotTarget(m,G.t-(T._headshotReadyAt??G.t),null,T.el);}}
+    if(layer==='top'&&G.sniperIsolationTargets?.length){
+      G.sniperIsolationTargets=G.sniperIsolationTargets.filter(s=>G.t>=s.start&&G.t-s.start<.47);
+      for(const s of G.sniperIsolationTargets){
+        const age=G.t-s.start,point=!s.target.dead?s.target:s.point;
+        drawIsolationTarget(point,age,age<.15?null:age-.15,s.el);
+      }
+    }
     if(layer==='top')for(const T of G.towers)if(T._sniperLoaded)sniperLoaded(T);
     for(const s of list()){
       const t=G.t-s.start;if(t<0||t>=s.dur)continue;
