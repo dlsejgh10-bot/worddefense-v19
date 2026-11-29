@@ -99,7 +99,7 @@
   api.rhythm=(T,m)=>m?passive(T,'archer',m):oldRhythm(T);
   const oldFire=fireAttack;
   fireAttack=function(T,m){
-    if(!T||T._sk||T._dk2||T._noPassiveProc||!G)return oldFire(T,m);
+    if(!T||T._sk||(T._dk2&&!T._mageShot)||(T._noPassiveProc&&!T._mageShot)||!G)return oldFire(T,m);
     const key=ROLES[T.role]?.key,n=G.projs.length,nf=G.fx.length,nz=G.zones.length,ready=key==='rapid'&&T.hsReady,counts=[T.shotN||0,T.crN||0,T.dudN||0,T.mstN||0];
     const muzzleStart=MUZ11.length,impactStart=SNP13.length;
     const isolated=key==='sniper'&&SK.psLv(T)>0&&window.WDSniperIsolation?.qualifies(m);
@@ -111,7 +111,7 @@
     if(key==='sniper'&&(T.shotN||0)>counts[0]&&T.shotN%4===0)shown=passive(T,key,m);
     if(key==='miner'&&(T.crN||0)>counts[1])shown=passive(T,key,m);
     if(key==='artillery'&&(T.dudN||0)>counts[2])shown=passive(T,key,m);
-    if(key==='mage'&&(T.mstN||0)>counts[3])shown=passive(T,key,m);
+    if(key==='mage'&&((T.mstN||0)>counts[3]||T._dk2&&T._mageShot))shown=passive(T,key,m);
     if(key==='zone'&&SK.psLv(T)>0&&G.zones.length>nz)passive(T,key,m);
     if(key==='archer'&&list().some(s=>s.source===T&&s.key==='archer'&&G.t-s.start<.01))shown=true;
     if(shown){for(const p of G.projs.slice(n))if(p.T===T||p.T?._skillOwner===T){
@@ -127,14 +127,14 @@
   const oldHit=hit;
   hit=function(T,m,base){
     const count=T?.hsN||0,wasReady=!!T?.hsReady,was=m&&!m.dead,result=oldHit(T,m,base);
-    if(!T||T._sk||T._dk2||T._noPassiveProc||!m||!G)return result;
+    if(!T||T._sk||(T._dk2&&!T._mageShot)||(T._noPassiveProc&&!T._mageShot)||!m||!G)return result;
     const key=ROLES[T.role]?.key;
 
     if(key==='sniper'&&!SK.V.sniper.isolationX&&T.shotN%4===0&&was&&T._sniperFourthCueAt!==G.t){T._sniperFourthCueAt=G.t;SFX.approved('sniperFourthHit',.35);}
     if(key==='rapid'&&!wasReady&&T.hsReady){const owner=T._skillOwner||T;owner._headshotAim=m;owner._headshotReadyAt=G.t;}
     if(key==='rapid'&&T._headshotShot){const round=T._headshotVolley?.shots[T._headshotIndex];if(round&&round.impactAt==null){round.impactAt=G.t;round.impactPoint={x:m.x,y:m.y-10};round.impactAngle=Math.atan2(m.y-10-round.ray.y1,m.x-round.ray.x1);api.headshotReference?.hit(round,T);}}
     if(key==='archer'&&was&&m.dead)T._rhythmVictim=cp(m);
-    if(key==='mage'&&T._mageShot){const owner=T._skillOwner||T,s=mageScenes.get(T)||list().filter(s=>s.source===owner&&s.key==='mage'&&!s.impacted).at(-1);if(s){if(!s.impacted){s.impacted=true;s.tb=G.t-s.start;s.C={x:s.projectile?.tx??m.x,y:s.projectile?.ty??(m.y-10)};s.tg=[];s.st=[];s.dur=s.tb+.65;}if(!s.tg.some(v=>v.id===m.id))s.tg.push(cp(m));if(m.stunT>0&&s.st.length<2&&!s.st.some(v=>v.id===m.id))s.st.push(cp(m));if(!s.sounded){s.sounded=true;SFX.approved('mageCrack',.5472);}}}
+    if(key==='mage'&&T._mageShot){const owner=T._skillOwner||T,s=mageScenes.get(T)||list().filter(s=>s.source===owner&&s.key==='mage'&&!s.impacted).at(-1);if(s){if(!s.impacted){s.impacted=true;s.tb=G.t-s.start;s.C={x:s.projectile?.tx??m.x,y:s.projectile?.ty??(m.y-10)};s.tg=[];s.st=[];s.dur=s.tb+.65;}if(!s.tg.some(v=>v.id===m.id))s.tg.push(cp(m));if(m.stunT>0&&s.st.length<2&&!s.st.some(v=>v.id===m.id))s.st.push(cp(m));if(!s.sounded){s.sounded=true;SFX.approved('mageCrack',.65664);}}}
     return result;
   };
   const oldDusk=api.dusk;api.dusk=function(a,b,col,el,T){const result=oldDusk.apply(this,arguments);if(result&&T&&SK.psLv(T)>0)passive(T,'warrior',findTarget(T,trange(T))||T);return result;};

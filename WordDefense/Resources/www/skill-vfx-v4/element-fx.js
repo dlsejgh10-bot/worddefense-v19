@@ -49,10 +49,11 @@
   fx.impact=(T,m)=>{
     if(!G||!T||!m)return;m._elementImpactAt=G.t;m._elementImpactEl=T.el;
     // Native per-attribute hit recipes, independent of class/skill voice suppression.
-    const sound=contactSounds[T.el];if(sound)SFX.skillShot(sound);
+    const sound=contactSounds[T.el];if(sound)SFX.skillShot(sound,ROLES[T.role]?.key==='mage'&&!T._sk&&!T._mageShot?1.3:1);
     list().push({k:'contact',el:T.el,x:m.x,y:mobCY13(m),start:G.t,dur:.13,seed:(m.id||1)*17+(T.id||0)});
   };
   fx.drawContact=(c,el,x,y,t,seed=1)=>{
+    if(el===5||el===8)return; // Original native impact renderer restored for wind/light.
     if(t<0||t>=.13)return;const q=t/.13,e=1-(1-q)**3,f=(1-q)**1.4,col=contactColours[el]||contactColours[0];
     c.save();c.translate(x,y);c.globalAlpha=f*.85;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.25;c.lineCap='butt';
     const line=(pts)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();};
@@ -72,7 +73,8 @@
     c.restore();
   };
   // Supersede the old large repeated impact flowers; damage numbers remain native.
-  drawHit13=function(){HIT13.length=0;};
+  const originalHit13=drawHit13;
+  drawHit13=function(){HIT13=HIT13.filter(h=>h.el===5||h.el===8);return originalHit13();};
   fx.drawBurn=(m,sp,bob,appear)=>{
     const x=m.x,y=m.y+5+bob,w=Math.min(23,sp.w*.56),h=Math.min(17,sp.h*.38);ctx.save();
     for(let i=0;i<3;i++){

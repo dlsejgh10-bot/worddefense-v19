@@ -415,7 +415,7 @@
     if(s.key==='rapid')cue(s,'rack',0,'rackClick');
     if(s.key==='artillery'){cue(s,'launch',s.tf,'launch2',.7);cue(s,'fly',s.tf,'whistle2',.7);if(s.shadow)cue(s,'land',s.tl,'embed2');cue(s,'tension',s.tl,'tension',.65,s.tb-s.tl);}
     if(s.key==='mage')cue(s,'fall',s.t0,'roar',.9);
-    if(s.key==='zone'){cue(s,'open',s.t0,'orbOpen',.7);for(let i=0;i<s.ticks.length;i++)cue(s,'tick'+i,s.ticks[i],'orbTick',.5);}
+    if(s.key==='zone'){cue(s,'open',s.t0,'orbOpen',.63);for(let i=0;i<s.ticks.length;i++)cue(s,'tick'+i,s.ticks[i],'orbTick',.5);}
   }
 
   Object.assign(window.__wd,{unitSrc,drawFx,update,hit});

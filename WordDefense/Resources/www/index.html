@@ -6174,7 +6174,7 @@ function heroFxOf(k, kind, lv) {
   }
   if (k === 'rapid') return { story: `공격 시 ${skPct(v.hsP)} 확률로 적 ${v.hsN(L)}마리 조준 후<br>각각 ${skPct(v.hsX(L))} 피해를 입힌다`, cmp: `${skPct(v.hsP)} 확률 · 적 ${v.hsN(L)}마리 · ${skPct(v.hsX(L))} 피해` };
   if (k === 'archer') return { story: `적을 처치하면<br>즉시 ${skPct(v.lhX(L))} 피해를 입힌다`, cmp: `즉시 ${skPct(v.lhX(L))} 피해` };
-  if (k === 'sniper') return { story: `대상 주변에 다른 적이 2마리 이하일 때<br>가하는 피해가 ${skPct(v.isolationX(L))} 증가한다`, cmp: `고립 대상 피해 +${skPct(v.isolationX(L))}` };
+  if (k === 'sniper') return { story: `대상 주변에 다른 적이 2마리 이하일 때<br>공격 피해의 ${skPct(v.isolationX(L))}를 추가 고정피해로 입힌다`, cmp: `추가 고정피해 ${skPct(v.isolationX(L))}` };
   if (k === 'warrior') return { story: `평타 시 ${skPct(v.duskP(L))} 확률로 슬래시 경로의 적을 ${v.duskN(L)}번 베어<br>적 현재 체력의 ${skPct(v.duskHp(L))} 피해를 준다. 마지막 베기는 더 길게 관통한다`, cmp: `발동 확률 ${skPct(v.duskP(L0))} · ${v.duskN(L0)}타 · 현재 체력 ${skPct(v.duskHp(L0))}` };
   if (k === 'miner') return { story: '깊이 잠들어 힘을 모은다.<br>낮은 확률로 힘이 쎄진다.', cmp: ['쎄진다','약간 더 쎄진다','더 쎄진다','제법 쎄진다','꽤 쎄진다','많이 쎄진다','훨씬 쎄진다','엄청 쎄진다','무지막지하게 쎄진다','말도 안 되게 쎄진다'][Math.max(0,Math.min(9,L-1))] };
   if (k === 'artillery') return { story: `${skPct(v.dudP)} 확률로 불발탄을 남긴다.<br>10초 안에 무작위로 폭발하여 주변 적에게 ${skPct(v.dudX(L))} 피해를 준다`, cmp: `${skPct(v.dudP)} 확률 · ${skPct(v.dudX(L))} 피해 · 10초 내 폭발` };
@@ -6968,7 +6968,7 @@ const SFX = (() => {
       if ((last[name] != null && t - last[name] < gap) || a.length >= 2 || GL.length >= 4) ok = 0; else { a.push(t); GL.push(t); } }
     else if (last[name] != null && t - last[name] < gap) ok = 0;
     if (window.__sfxlog) window.__sfxlog(name, ok);
-    if (!ok) return; last[name] = t; if(name==='zap'&&sample('artillery',.22))return; const vg=(name==='wsplash'?(SFXVOL[name]||1)*.7225:(SFXVOL[name]??1))*(combatRoleMix[name]??1)*level;
+    if (!ok) return; last[name] = t; const vg=(name==='wsplash'?(SFXVOL[name]||1)*.7225:(SFXVOL[name]??1))*(combatRoleMix[name]??1)*level;
     if (vg) { const keep = sfxBus, g = ac.createGain(); g.gain.value = vg; g.connect(keep); sfxBus = g; try { N[name][1](t + 0.005); } catch (e) {} sfxBus = keep; return; }
     try { N[name][1](t + 0.005); } catch (e) {}
   }
@@ -7243,9 +7243,9 @@ const SFX = (() => {
   let approvedBank=null,approvedContext=null;const approvedLast=Object.create(null);
   // Match authored combat cues to the native hit bus, preserving their sound recipes.
   const skillMix={bang:.65,burst2:.50,rail:.65,shaang:1.3,eboom:.95,embed2:.13,artilleryBurst:1.35,ghostCrow:.25,orbOpen:.30,orbTick:1.6,bufferShield:.65,rackClick:.45,launch2:.22,whistle2:.60,roar:.65,fireboom:1.2,splash:1.25,minerCrush:2.3};
-  const combatRoleMix={bow:3.2,rapid:1.9,gun:.40,thump:.45,slam:1,zone:2.5,zap:.89};
+  const combatRoleMix={bow:2.38,rapid:1.9,gun:.40,thump:.45,slam:1,zone:2.5,zap:1.157};
   const contactMix={sizzle:1.38,hWind:1.25,hEarth:.50,hPoison:1.33,hDark:.71};
-  const sampleMix={gaulbiAir:.72,refHeadshotLock:1.4875,refHeadshotShot:1.1475,refHeadshotHit:1.7,basicBlessing41:.5,refMarkSlash:1.8,refMarkHit:1.65};
+  const sampleMix={gaulbiAir:.612,refHeadshotLock:1.4875,refHeadshotShot:.7803,refHeadshotHit:1.7,basicBlessing41:.5,refMarkSlash:1.8,refMarkHit:1.65};
   const nativeContacts=new Set(['sizzle','wsplash','frost','pajik','hWind','hEarth','hPoison','hLight','hDark','shine']);
   const authoredContacts=new Set(['sniperFourthHit','holyHit','cutHit2','mageCrack','iceCrack','iceShatter','orbTick']);
   let contactContext=null,contactVoices=[];const contactLast=Object.create(null);
@@ -7901,7 +7901,7 @@ function poolRect(k) {
 }
 const M_OK = { x: 366, y: 934 + EXT, w: 270, h: 66 }, M_CANCEL = { x: 84, y: 934 + EXT, w: 270, h: 66 };
 function startMerge(A, B) {
-  if(A.sleeping||B.sleeping){toast('잠든 마이너는 먼저 깨워야 해요');return;}
+  if(A.sleeping){toast('잠든 마이너는 먼저 깨워야 해요');return;}
   if (A.len >= CFG.MAX_LEN) { toast(`${CFG.MAX_LEN}글자는 더 합성할 수 없어요`); return; }
   const src = shuffle([...A.word].map(ch => ({ ch, U: A })).concat([...B.word].map(ch => ({ ch, U: B }))));
   // + my live, unused hand cards (blue); used ones are consumed only on success
@@ -8466,7 +8466,7 @@ function dkShadowOld(f, p) {
 }
 function fireAttack(T, tgt) {
   const R = ROLES[T.role], range = trange(T);
-  if (T.el === 9 && R.dmg && !T._dk2 && !T._passiveHit && rand() < ELV.darkP[Math.min(3, T.elLv | 0)]) { const A = anim3(T) || ANIM[T.role], dur = T.animDur > 0 ? T.animDur : 0.36, rt = A && A.relT != null ? A.relT : 0.5, ox = -(T.face || 1) * 18, oy = -7; addFx({ k: 'shadow', T, ox, oy, aD: dur, life: dur + 0.16 }); (G.dk2 || (G.dk2 = [])).push({ T, tgt, t: Math.max(0.12, rt * dur), ox, oy }); }   /* 11/16k 어둠: 한 번 더 공격 */ if(!T._passiveHit&&!(R.key==='archer'&&T.lhX>1)) SFX.play(R.key === 'miner' && T.el === 3 ? 'slamIce' : ROLE_SFX[R.key],R.key==='miner'?1.2:1);
+  if (T.el === 9 && R.dmg && !T._dk2 && (!T._passiveHit || T._mageShot) && rand() < ELV.darkP[Math.min(3, T.elLv | 0)]) { const A = anim3(T) || ANIM[T.role], dur = T.animDur > 0 ? T.animDur : 0.36, rt = A && A.relT != null ? A.relT : 0.5, ox = -(T.face || 1) * 18, oy = -7; addFx({ k: 'shadow', T, ox, oy, aD: dur, life: dur + 0.16 }); (G.dk2 || (G.dk2 = [])).push({ T:T._skillOwner||T, mageShot:!!T._mageShot, tgt, t: Math.max(0.12, rt * dur), ox, oy }); }   /* 11/16k 어둠: 한 번 더 공격 */ if(!T._passiveHit&&!(R.key==='archer'&&T.lhX>1)) SFX.play(R.key === 'miner' && T.el === 3 ? 'slamIce' : ROLE_SFX[R.key],R.key==='miner'?1.2:1);
   let dmg = R.dmg * TIER_MULT[T.len], wb = false; const ec = EFX[T.el];
   if (T.el === 2 && R.dmg && R.type !== 'zone') { T.wHit = (T.wHit || 0) + 1; if (T.wHit % 3 === 0) { dmg *= ELV.waterX[T.elLv | 0]; wb = true; } }   /* 물: 3타마다 피해 x1.5 (레벨 x2/2.5/3) (공격 1회 기준, 투사체/범위 전체) */
   switch (R.type) {
@@ -8694,7 +8694,7 @@ function update(dt) {
     }
   }
   G.projs = G.projs.filter(p => !p.done);
-  if (G.dk2 && G.dk2.length) { for (const q of G.dk2) { q.t -= dt; if (q.t > 0) continue; q.done = 1; const T = q.T; if (!G.towers.includes(T)) continue; let tg = q.tgt; if (!tg || tg.dead) tg = findTarget(T, trange(T)); if (!tg) continue; T.face = tg.x < T.x ? -1 : 1; const np = G.projs.length, nz = G.zones.length, nf = G.fx.length; const shadow=Object.assign(Object.create(T),{_dk2:1,_noPassiveProc:1,_skillOwner:T,_passiveHit:0,_headshotShot:false,_mageShot:false,lhX:0});fireAttack(shadow,tg); for (let i = np; i < G.projs.length; i++) { const pp = G.projs[i]; pp.dk = 1; if (pp.k === 'shell') { pp.sx += q.ox; pp.sy += q.oy; } else { pp.x += q.ox; pp.y += q.oy; } } for (let i = nz; i < G.zones.length; i++) { const z = G.zones[i]; z.dk = 1; z.dox = q.ox * 1.4; z.doy = 10; } for (let i = nf; i < G.fx.length; i++) { const f = G.fx[i]; f.dk = 1; if (f.k === 'line') { f.x1 += q.ox; f.y1 += q.oy; } } G.dk2n = (G.dk2n | 0) + 1; } G.dk2 = G.dk2.filter(q => !q.done); }   /* 11/16k 어둠 추가 공격 */
+  if (G.dk2 && G.dk2.length) { for (const q of G.dk2) { q.t -= dt; if (q.t > 0) continue; q.done = 1; const T = q.T; if (!G.towers.includes(T)) continue; let tg = q.tgt; if (!tg || tg.dead) tg = findTarget(T, trange(T)); if (!tg) continue; T.face = tg.x < T.x ? -1 : 1; const np = G.projs.length, nz = G.zones.length, nf = G.fx.length; const shadow=Object.assign(Object.create(T),{_dk2:1,_noPassiveProc:1,_skillOwner:T,_passiveHit:0,_headshotShot:false,_mageShot:!!q.mageShot,lhX:0});fireAttack(shadow,tg); for (let i = np; i < G.projs.length; i++) { const pp = G.projs[i]; pp.dk = 1; if (pp.k === 'shell') { pp.sx += q.ox; pp.sy += q.oy; } else { pp.x += q.ox; pp.y += q.oy; } } for (let i = nz; i < G.zones.length; i++) { const z = G.zones[i]; z.dk = 1; z.dox = q.ox * 1.4; z.doy = 10; } for (let i = nf; i < G.fx.length; i++) { const f = G.fx[i]; f.dk = 1; if (f.k === 'line') { f.x1 += q.ox; f.y1 += q.oy; } } G.dk2n = (G.dk2n | 0) + 1; } G.dk2 = G.dk2.filter(q => !q.done); }   /* 11/16k 어둠 추가 공격 */
   // zones
   for (const z of G.zones) {
     z.t += dt; z.tick -= dt;
@@ -10070,7 +10070,7 @@ function onDown(e) {
   { const mb = mobAt(q); if (mb) G.insp = mb; }   /* 11/11: 적 누르면 작은 정보 창 (멈춤 없음) */
 }
 // unit under a drag point that the dragged unit could merge with
-function mergeTarget(d) { const cell = cellAt('me', d.x, d.y); if (!cell) return null; const o = G.grid.me[cell.r][cell.c]; return o && o !== d.T && !o.sleeping && !d.T.sleeping && !o.walk && !o.fuse && !d.T.fuse && o.len === d.T.len && o.len < CFG.MAX_LEN ? o : null; }
+function mergeTarget(d) { const cell = cellAt('me', d.x, d.y); if (!cell) return null; const o = G.grid.me[cell.r][cell.c]; return o && o !== d.T && !d.T.sleeping && !o.walk && !o.fuse && !d.T.fuse && o.len === d.T.len && o.len < CFG.MAX_LEN ? o : null; }
 function onMove(e) {
   if (!G.drag) return; e.preventDefault();
   const p = fzS(toLocal(e)); G.drag.x = p.x; G.drag.y = p.y;
@@ -10199,7 +10199,7 @@ function fuseDecide(A, B, force) {
 }
 const FUSE_FLY = 0.28, FUSE_TIME = 0.7, FAIL_TIME = 0.3;
 function startFuse(side, A, B, force) {
-  if(A.sleeping||B.sleeping){toast('잠든 마이너는 먼저 깨워야 해요');return null;}
+  if(A.sleeping){toast('잠든 마이너는 먼저 깨워야 해요');return null;}
   if (!G.fuses) G.fuses = [];
   if (A.fuse || B.fuse || A === B || A.len !== B.len || A.len >= CFG.MAX_LEN) return null;
   const F = { side, A, B, t: 0, x0: A.x, y0: A.y, ...fuseDecide(A, B, force) };
@@ -25650,7 +25650,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     archer:    { total: L => 16.5 * f3(L), n: shots, gap: 0.1, lhX: L => pv(3, 6, L), cd: 11 },
     sniper:    { p: L => 2.4 * f3(L), aim: 1.0, len: 800, w: 22, isolationX: L => L<=0?0:pv(.10,1.00,L), isolationR: 150, isolationOthers: 2, cd: 12 },
     warrior:   { p: L => 6.48 * 2 * 0.75 * 0.75 * f3(L), finishBonus: L => lin(.10,.50,Math.max(1,Math.min(15,L))), R: 150, len: 236, w: 50, wind: 0.2, duskP: L => L <= 0 ? 0 : 0.15, duskHp: L => L <= 0 ? 0 : pv(.03,.15,L), duskN: L => L <= 0 ? 0 : L >= 10 ? 4 : L >= 5 ? 3 : 2, duskR: 70, cd: 12 },   /* 발도 판정·연출 = 자기 중심 360° 베기 (passive_mock/v4 sc4a.js), 기준 반경 150. len/w 는 가을비 직선 전용 */
-    miner:     { p: L => 4.8 * 1.4 * f3(L), R: 70, stun: L => L >= 10 ? 3 : L >= 5 ? 2 : 1, sleepP: .01, sleepAtk: L => L<=0?0:pv(.01,.05,L), cd: 8 },   /* 진심 펀치: 대상+주변 R70 (포병 폭발 범위와 같음) · 기절 1/2/3초 (Lv1~4/5~9/10+) */
+    miner:     { p: L => 4.8 * 1.4 * f3(L), R: 70, stun: L => L >= 10 ? 3 : L >= 5 ? 2 : 1, sleepP: .01, sleepAtk: L => L<=0?0:pv(.05,.10,L), cd: 8 },   /* 진심 펀치: 대상+주변 R70 (포병 폭발 범위와 같음) · 기절 1/2/3초 (Lv1~4/5~9/10+) */
     artillery: { p: L => 3.45 * 1.2 * f3(L), fly: 0.6, R: 90, stun: L => lin(1,3,Math.max(1,Math.min(15,L))), delay: 1, dudP: 0.15, dudX: L => pv(1.3, 3.9, L) * (4/3) * 2, dudMinFuse: 1, dudMaxDelay: 10, dudR: 70, cd: 10 },
     mage:      { p: L => 6.325 * 1.3 * f3(L), R: 101, rangeMul: L => 1 + Math.floor(Math.min(15, Math.max(0, L)) / 5) / 3, fall: 0.5, stun: L => lin(1,2,Math.max(1,Math.min(15,L))), stP: L => pv(.10, .30, L), stDur: L => pv(1, 3, L), amp: L => pv(.10, 1.00, L), cd: 11 },
     zone:      { dur: L => lin(3, 5, L), per: L => 18 * 1.3 * f3(L) / Math.round(lin(3, 5, L) / 0.25), R: 65.1, tick: 0.25, ccBonus: L => lin(.10,.30,Math.max(1,Math.min(15,L))), slow: L => pv(0.18, 0.40, L), cd: 9 },
@@ -25890,12 +25890,13 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   function withMul(T, mul, f) { const d0 = T.dmgMult, oldPassive = T._passiveHit, api = window.WDSkillElements, prev = api?.context; T.dmgMult = d0 * mul; if (mul !== 1 && !T._sk) { T._passiveHit = 1; if (api && !prev) api.context = api.create(T, 'passive'); } NEST++; try { return f(); } finally { T.dmgMult = d0; T._passiveHit = oldPassive; if (api) api.context = prev; NEST--; } }
   const _hitSK = hit;
   hit = function (T, m, base) {
+    if(T?._dk2&&T._mageShot&&m&&!m.dead&&G){const P=psLv(T),result=withMul(T,1+V.mage.amp(P),()=>_hitSK(T,m,base));if(!m.dead)stun(m,V.mage.stDur(P));return result;}
     if (!T || T._dk2 || T._noPassiveProc || NEST || !m || m.dead || !G) return _hitSK(T, m, base);
     const R = ROLES[T.role], P = psLv(T);
     const mageAmp = (R && R.key === 'mage' && P && T._mageShot && !T._sk) ? (1 + V.mage.amp(P)) : 1;
-    const isolationAmp=(R?.key==='sniper'&&P&&sniperIsolated(m))?1+V.sniper.isolationX(P):1;
-    const amp=mageAmp*isolationAmp;
-    const deal = () => amp !== 1 ? withMul(T, amp, () => _hitSK(T, m, base)) : _hitSK(T, m, base);
+    const isolationFixed=(R?.key==='sniper'&&P&&sniperIsolated(m))?base*T.dmgMult*(T.el===0?EL.PHYS_DMG:1)*V.sniper.isolationX(P):0;
+    const amp=mageAmp;
+    const deal = () => {const result=amp!==1?withMul(T,amp,()=>_hitSK(T,m,base)):_hitSK(T,m,base);if(isolationFixed>0&&!m.dead)damageFixed(m,isolationFixed,'#e9b9bd',true,false,Object.assign(Object.create(T),{_passiveHit:1}));return result;};
     if (T._sk || !P || !R) return deal();
     const key = R.key;
     if (key === 'rapid' && T._headshotShot) { // One committed victim per round; no piercing or collateral hits.
@@ -25940,7 +25941,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       T.face=cut.x<T.x?-1:1;
       const ms=lineMobs(cut.x-ux*cut.len/2,cut.y-uy*cut.len/2,ux,uy,cut.len,cut.width);
       for(const m of ms){
-        if(!trueParts.has(m))trueParts.set(m,Math.max(0,m.hp)*fraction/count);
+        if(!trueParts.has(m))trueParts.set(m,Math.max(Math.max(0,m.hp)*fraction/count,ROLES[T.role].dmg*TIER_MULT[T.len]*T.dmgMult*(T.el===0?EL.PHYS_DMG:1)));
         const src=Object.assign(Object.create(T),{_sk:1,_passiveHit:1,_skillOwner:T,_noPassiveProc:1,_gaulbiTrue:1});
         damageFixed(m,trueParts.get(m),'#f2e5d7',true,false,src);
       }
@@ -26162,7 +26163,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (P) {
       if (k === 'rapid') o.p = pctTxt(v.hsP) + ' 확률로 적 ' + v.hsN(P) + '마리 조준 후 각각 ' + pctTxt(v.hsX(P)) + ' 피해';
       if (k === 'archer') o.p = '처치 시 즉시 ' + pctTxt(v.lhX(P)) + ' 피해';
-      if (k === 'sniper') o.p = '대상 주변의 다른 적 2마리 이하일 때 피해 +' + pctTxt(v.isolationX(P));
+      if (k === 'sniper') o.p = '대상 주변의 다른 적 2마리 이하일 때 추가 고정피해 ' + pctTxt(v.isolationX(P));
       if (k === 'warrior') o.p = '평타 시 ' + pctTxt(v.duskP(P)) + ' 확률로 적 현재 체력의 ' + pctTxt(v.duskHp(P)) + ' 피해';
       if (k === 'miner') o.p = '깊이 잠들어 힘을 모은다. 낮은 확률로 힘이 쎄진다.';
       if (k === 'artillery') o.p = pctTxt(v.dudP) + ' 확률 ' + pctTxt(v.dudX(P));
@@ -26203,7 +26204,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 })();
 </script>
 <script src="skill-vfx-v4/miner-dream-level3.js?v=20261129-r1"></script>
-<script src="skill-vfx-v4/miner-sleep.js?v=20261129-counter-r10"></script>
+<script src="skill-vfx-v4/miner-sleep.js?v=20261129-compound-r17"></script>
 <script id="wd-coop-net">
 /* 11/18 같이하기 인터넷 매칭 + 협동 동기화 (Firebase Realtime Database REST/스트리밍, 별도 서버 없음)
    매칭: mq/{uid} 대기열 (작은 uid 쪽이 큰 uid 를 잡음, 잡기는 규칙상 1번만) · 친구 = codes/{4자리} → rooms/{rid}
@@ -26680,10 +26681,10 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261129r91"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261129-local-r16"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
-<script src="skill-vfx-v4/passive-runtime.js?v=20261129-mage-r11"></script>
+<script src="skill-vfx-v4/passive-runtime.js?v=20261129-local-r16"></script>
 <script src="skill-vfx-v4/element-fx.js"></script>
 <script src="skill-vfx-v4/chain-options.js"></script>
 <script src="skill-vfx-v4/chain-b.js?v=20261129r56"></script>
