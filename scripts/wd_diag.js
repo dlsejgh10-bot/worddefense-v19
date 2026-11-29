@@ -6,6 +6,7 @@
   try {
     if (!localStorage.getItem('wd_diag_seed')) {
       const S = { nick: '배고픈여우', gold: 50000, gems: 5000, tut: { intro: 3, lobby: 3, battle: 3, defeat: 3, draw: 3, sword: 3, relic: 3, inbox: 3, wb: 3, bp: 3, win1: 3 } };
+      const gd=Math.floor((Date.now()+9*3600e3)/86400e3);S.tut['G'+Math.floor((gd+3)/7)+'_'+((gd+3)%7+7)%7]=3;
       localStorage.clear(); localStorage.setItem('wd_main_v1', JSON.stringify(S)); localStorage.setItem('wd_diag_seed', '1'); log('seeded, reloading'); location.reload(); return;
     }
   } catch (e) { log('seed err ' + e); }

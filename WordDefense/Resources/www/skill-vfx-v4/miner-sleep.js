@@ -13,7 +13,7 @@
     // Do not interrupt an already committed active skill or its delayed damage.
     if(T._skillCharging||T.skPause>0||G.stones<5)return false;
     G.stones-=5;
-    T.sleeping=true;T.sleepClock=0;T.sleepSnore=0;T.pend=null;T.animT=-1;T.tgt=null;
+    T.sleeping=true;T.sleepClock=0;T.sleepSnore=0;T.sleepZAt=G.t;T.pend=null;T.animT=-1;T.tgt=null;
     T._minerEruption=null;T._qaPassive=false;SFX.play('click');return true;
   }
   function wake(T){
@@ -21,6 +21,7 @@
     T.sleeping=false;T.sleepClock=0;T.sleepSnore=0;T.pend=null;T.animT=-1;T.cd=0;
     SFX.play('click');return true;
   }
+  function upgrade(T){T.sleepLevel=levelOf(T)+1;upgradeFx(T);}
   function upgradeFx(T){
     T.sleepUpgradeAt=G.t;
     // The permanent counter below shows the current level; no transient duplicate number.
@@ -34,7 +35,7 @@
     T.sleepClock=(T.sleepClock||0)+dt;
     while(T.sleepClock+1e-9>=1){
       T.sleepClock=Math.max(0,T.sleepClock-1);
-      if(rand()<V.sleepP){T.sleepLevel=Math.max(0,Math.floor(Number(T.sleepLevel)||0))+1;upgradeFx(T);}
+      if(rand()<V.sleepP)upgrade(T);
     }
     T.sleepSnore=(T.sleepSnore||0)-dt;
     if(T.sleepSnore<=0){T.sleepSnore+=3;SFX.play('minerSnore',.51);}
@@ -42,9 +43,9 @@
   }
   function buttons(T,r=infoRect(T)){
     if(!unlocked(T))return null;
-    const L=infoLayout(T,infoText(T)),w=(r.w-2*L.pad-L.gap)/2;
+    const L=infoLayout(T,infoText(T)),available=r.w-2*L.pad-L.gap,w=available/2;
     const y=r.y+r.h-L.pad-2*L.btnH-L.gap;
-    return [{x:r.x+L.pad,y,w,h:L.btnH},{x:r.x+L.pad+w+L.gap,y,w,h:L.btnH}];
+    return [{x:r.x+L.pad,y,w,h:L.btnH},{x:r.x+L.pad+w+L.gap,y,w:available-w,h:L.btnH}];
   }
   function canSleep(T){return !T.sleeping&&!T.walk&&!(T.wbStun>0)&&!(T.skPause>0)&&!T._skillCharging&&G.stones>=5;}
   function drawButtons(T,r){
@@ -53,13 +54,21 @@
       const enabled=!G.over&&(i?T.sleeping:canSleep(T));
       const color=enabled?(i?'green':'blue'):'gray',key='btn_w_'+color+'.webp';
       const cache=window.__wdWP16||(window.__wdWP16={});let im=cache[key];
-      if(!im&&window.__V19A?.[key]){im=cache[key]=new Image();im.src=__V19A[key];}
+      let source=window.__V19A?.[key];if(!source)try{source=parent.__V19A?.[key];}catch(e){}
+      if(!im&&source){im=cache[key]=new Image();im.src=source;}
       if(im?.complete&&im.naturalWidth)ctx.drawImage(im,b.x,b.y,b.w,b.h);
       else panel(b.x,b.y,b.w,b.h,{r:9,lw:2,fill:enabled?'#345976':'#99918a'});
-      const fs=Math.min(ifs(15),b.h*.36);
-      if(!i){text(T.sleeping?'자는 중':'재우기',b.x+b.w/2,b.y+b.h*.31,fs,'#fff8ec',{stroke:'#30251c',lw:3});
-        stoneIcon(b.x+b.w/2-15,b.y+b.h*.73,fs*.36);text('5',b.x+b.w/2+9,b.y+b.h*.73,fs,'#fff8ec',{stroke:'#30251c',lw:3});}
-      else text('깨우기',b.x+b.w/2,b.y+b.h/2,fs,'#fff8ec',{stroke:'#30251c',lw:3});
+      const fs=Math.min(ifs(18),b.h*.50);
+      const style={stroke:'#30251c',lw:3};
+      if(i||T.sleeping)text(i?'깨우기':'자는 중',b.x+b.w/2,b.y+b.h/2,fs,'#fff8ec',style);
+      else{
+        ctx.font=canvasFont(fs);const label='재우기',cost='5',gap=ifs(5),icon=fs*1.15;
+        const labelW=ctx.measureText(label).width,costW=ctx.measureText(cost).width,total=labelW+costW+icon+gap*2;
+        const x=b.x+(b.w-total)/2,y=b.y+b.h/2;
+        text(label,x,y,fs,'#fff8ec',{...style,align:'left'});
+        stoneIcon(x+labelW+gap+icon/2,y,icon/2.7);
+        text(cost,x+labelW+gap*2+icon,y,fs,'#fff8ec',{...style,align:'left'});
+      }
     });
   }
   function tap(p){
@@ -92,11 +101,13 @@
       drawUnitFx(idle,S,0,0,sc*(1.06-.025*b)*motion.x,sc*(.64+.025*b)*motion.y,false);
     }
     ctx.restore();
+    const q=((G.t-(T.sleepZAt??0))%8)/1.8;
+    if(q>=0&&q<1){ctx.save();ctx.globalAlpha=.85*Math.sin(Math.PI*q);text('Zzz',x+27*sc+q*9*sc,fy-(55+q*15)*sc,16*sc,'#fff4da',{stroke:'#3c302b',lw:3});ctx.restore();}
     return true;
   }
   const act=towerAct;towerAct=function(T,dt){if(tick(T,dt))return;return act(T,dt);};
   const attack=fireAttack;fireAttack=function(T,tgt){if(T?.sleeping&&isMiner(T))return;return attack(T,tgt);};
-  const support=updateSupport;updateSupport=function(dt){support(dt);if(G)for(const T of G.towers)if(isMiner(T))T.dmgMult*=1+bonus(T);};
+  const support=updateSupport;updateSupport=function(dt){support(dt);if(G)for(const T of G.towers)if(isMiner(T)){T._sleepAppliedMul=1+bonus(T);T.dmgMult*=T._sleepAppliedMul;}};
   const cast=SK.CAST.miner;SK.CAST.miner=function(T,L){if(T.sleeping)return false;return cast(T,L);};
   const move=moveTower;moveTower=function(T,r,c){
     const other=G?.grid?.[T.side]?.[r]?.[c];
@@ -105,14 +116,15 @@
   };
   const mergeBeforeSleep=doMerge;
   doMerge=function(side,A,B,word){
-    const level=Math.max(levelOf(A),levelOf(B)),sleeping=!!B.sleeping,clock=B.sleepClock||0,snore=B.sleepSnore||0;
+    const level=Math.max(levelOf(A),levelOf(B)),sleeping=!!B.sleeping,clock=B.sleepClock||0,snore=B.sleepSnore||0,zAt=B.sleepZAt;
     const result=mergeBeforeSleep(side,A,B,word);
-    if(result&&isMiner(result)){result.sleepLevel=level;result.sleeping=sleeping;result.sleepClock=clock;result.sleepSnore=snore;}
+    if(result&&isMiner(result)){result.sleepLevel=level;result.sleeping=sleeping;result.sleepClock=clock;result.sleepSnore=snore;result.sleepZAt=zAt;}
     else if(result){delete result.sleepLevel;delete result.sleeping;}
     return result;
   };
   window.__wd.doMerge=doMerge;
-  const drawFxBeforeDream=drawFx;drawFx=function(ui){const result=drawFxBeforeDream.apply(this,arguments);if(!ui&&G)for(const T of G.towers)if(T.sleepUpgradeAt!=null)window.WDMinerDreamLevel3?.draw(ctx,T,G.t-T.sleepUpgradeAt);if(ui&&G)for(const T of G.towers)if(isMiner(T)){const level=Math.max(0,Math.floor(Number(T.sleepLevel)||0));if(level>0)text('+'+level+' ['+(1+bonus(T)).toFixed(2)+']',T.x,T.y-(T.sleeping?62:80),22,'#fff1c6',{stroke:'#211b18',lw:5});}return result;};
-  window.WDMinerSleep={unlocked,bonus,sleep,wake,tick,upgradeFx,upgradeStretch,buttons,drawButtons,tap,draw};
+  const drawFxBeforeDream=drawFx;drawFx=function(ui){const result=drawFxBeforeDream.apply(this,arguments);if(!ui&&G)for(const T of G.towers)if(T.sleepUpgradeAt!=null)window.WDMinerDreamLevel3?.draw(ctx,T,G.t-T.sleepUpgradeAt);return result;};
+  const drawFieldBeforeSleep=drawField;drawField=function(){const result=drawFieldBeforeSleep.apply(this,arguments);if(G)for(const T of G.towers)if(isMiner(T)&&levelOf(T)>0)text('+'+levelOf(T),T.x,T.y-(T.sleeping?62:60),22,'#fff1c6',{stroke:'#211b18',lw:5});return result;};
+  window.WDMinerSleep={unlocked,bonus,sleep,wake,tick,upgrade,upgradeFx,upgradeStretch,buttons,drawButtons,tap,draw};
   Object.assign(window.__wd,{towerAct,fireAttack,updateSupport});
 })();

@@ -2391,7 +2391,7 @@ html body #wdl .wd-skill-badge::before,html body #wdl .wd-skill-badge::after{con
 #wdl .hr-stats .hr-vals{flex:0 0 calc(148*var(--u));width:calc(148*var(--u));grid-template-columns:minmax(0,1fr) calc(32*var(--u)) minmax(0,1fr)}
 #wdl .hr-stats .hr-rc{justify-self:end}#wdl .hr-stats .hr-nx,#wdl .hr-stats .hr-nv{justify-self:end}
 </style><link rel="stylesheet" href="hero-ui/daily-stall.css?v=20261129-webkit-size-r6">
-<link rel="stylesheet" href="hero-ui/ui-boundary-fixes.css?v=20261129-banner-r9">
+<link rel="stylesheet" href="hero-ui/ui-boundary-fixes.css?v=20261130-recruit-r22">
 <link rel="stylesheet" href="hero-ui/gem-crystal.css?v=20261129r73">
 
 <script defer src="hero-ui/ui-layout.js?v=20261129-webkit-card-height-r6"></script>
@@ -8959,7 +8959,8 @@ function infoRich(line, x, y, size, el) {
 function dmgFmt(v) { return v >= 100 ? '' + Math.round(v) : v >= 10 ? '' + (+v.toFixed(1)) : '' + (+v.toFixed(2)); }
 function unitStats(T) { // Only hero growth joins native base stats; game upgrades, relics and received buffs stay in the bonus.
   const R=ROLES[T.role],sw=T.swordMul||1,hero=T.side==='me'?(window.WDHero?.bonus(R.key)||{}):{};
-  const ab=R.dmg*TIER_MULT[T.len]*grK(T)*(1+(hero.atk||0)),an=R.dmg*TIER_MULT[T.len]*T.dmgMult/sw;
+  const sleepMul=1+(window.WDMinerSleep?.bonus(T)||0);
+  const ab=R.dmg*TIER_MULT[T.len]*grK(T)*(1+(hero.atk||0)),an=R.dmg*TIER_MULT[T.len]*T.dmgMult/sw/(T._sleepAppliedMul||1)*sleepMul;
   const ownAspd=grK(T)*(1+(hero.aspd||0)),sb=ownAspd/R.rate,sn=T.aspd/R.rate,cb=CFG.CRIT_BASE,rn=trange(T),rb=R.range;
   return [
     {k:'공격',v:Number(dmgFmt(ab)).toLocaleString('en-US',{maximumFractionDigits:2}),b:an-ab>.5?'+'+Number(dmgFmt(an-ab)).toLocaleString('en-US',{maximumFractionDigits:2}):'',s:sw>1.001?'[x'+sw.toFixed(1)+']':''},
@@ -23207,8 +23208,11 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
     { id: 'bp',     lines: '꾸준히 하면 보따리가 커진다네 / 레벨을 올리면 칸마다 선물이 있지 / 매일 들르게나' },
     { id: 'rlad',   lines: '광고 보려고? / 사실 광고같은건 없다네 촤하하! / 오픈기념 써비쓰! 나중에 추가할걸세', norw: 1 },   /* b145 유물 탭 광고 보기 첫 탭 (계정당 1번, 보상 없음). 유물 첫 대사가 남아 있으면 그 뒤에 (TUT 순서) */   /* 배틀패스 화면이 생기면 WDTut.fire('bp') */
   ];
-  /* 11/16 출석 인사 (보상 없음): 출석 받기를 할 때마다 하나 (무작위, 고른 번호는 상태와 같이 저장 → 다시 열어도 같은 대사).
-     상태 = S.tut['G'+주차+'_'+요일] (1 대기 · 2 보는 중 · 3 끝), 고른 줄 = S.tutRw['G…'] = { g: 번호 } */
+  /* Daily resident greeting: KST midnight reset, independent of attendance claims.
+     Keep G+week_day IDs so a greeting already completed today is not repeated. */
+  const greetingId = () => { const day=typeof kstDay==='function'?kstDay():Math.floor((Date.now()+9*3600e3)/86400e3); return 'G'+Math.floor((day+3)/7)+'_'+((day+3)%7+7)%7; };
+  const isGreeting = id => /^G\d+_\d$/.test(id);
+  let dailyIdleSince = 0;
   /* 11/16b 월보 로비 재방문 대사 (사용자 승인 10세트). 무작위 하나, 바로 전에 나온 세트는 빼고 (S.wbLast). 보상 없음 */
   const WB_POOL = [
     '또 왔구만, 저 덩치 / 이번엔 왼쪽 턱을 노리게 / 오른쪽은 지난번에 내가 쳐놨네',
@@ -23395,7 +23399,12 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
     if (document.getElementById('wdl-res') || document.getElementById('wd-acq') || document.querySelector('#wdl-play.searching')) return false;
     const w = document.getElementById('wdl-wipe'); if (w && (w.className || getComputedStyle(w).pointerEvents !== 'none')) return false;
     const ms = [...document.querySelectorAll('#wdl-ov .mback')].filter(vis);
-    if (/^G\d+_\d$/.test(id)) { const AT = '.atm, .att-grid'; return ms.length === 1 && !!(ms[0].matches(AT) || ms[0].querySelector(AT)); }   /* 11/17 출석 인사 = 출석 창이 열려 있을 때만 */
+    if (isGreeting(id)) {
+      const blocked=ms.length || (LB()._b146&&!LB()._b146.loaded()) || !LB().state.nick || get('intro')===1 || get('intro')===2 || [...document.querySelectorAll('#bb3, #ko-split-stage, [role="dialog"], [aria-modal="true"]')].some(vis);
+      if(blocked){dailyIdleSince=0;return false;}
+      if(!dailyIdleSince)dailyIdleSince=performance.now();
+      return performance.now()-dailyIdleSince>=800;
+    }
     if (!ms.length) return true;
     const ok = MODAL_OK[id] || (id[0] === 'G' ? MODAL_OK.inbox : null); return !!ok && ms.length === 1 && !!ms[0].querySelector(ok) || (!!ok && ms.length === 1 && ms[0].matches(ok));
   }
@@ -23489,10 +23498,10 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
     wbPrev = route;
   }
   function pump() {
-    if (cur || !tut()) return;
-    if (introTick()) return;
+    if (cur || !tut()) { dailyIdleSince=0; return; }
+    if (introTick()) { dailyIdleSince=0; return; }
     const ids = TUT.map(t => t.id).filter(k => k !== 'intro').concat(Object.keys(tut()).filter(k => /^([WDGPB]|KP|KQ)[\d_]+$/.test(k)).sort((a, b) => a.slice(1) - b.slice(1)));
-    for (const id of ids) { const s = get(id), t = evOf(id); if (t && (s === 1 || s === 2) && safeFor(id)) { show(t); return; } }
+    for (const id of ids.filter(k=>!isGreeting(k)).concat(ids.filter(isGreeting))) { if(isGreeting(id)&&id!==greetingId())continue; const s = get(id), t = evOf(id); if (t && (s === 1 || s === 2) && safeFor(id)) { dailyIdleSince=0;show(t); return; } }
   }
   /* ---- 처음 한 번 이벤트 감지 ---- */
   let base = null;
@@ -23508,11 +23517,7 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
     if (((S.stats && S.stats.drawR) | 0) > base.draw) fire('draw');
     if (swSum(S) > base.sw) fire('sword');
     if (document.querySelector('#wdl-ov .mback .modal.qm, #wdl-ov .mback .mbx, #wdl-ov .mback .atm, #wdl-ov .mback.atm, #wdl-ov .mback .att-grid')) fire('inbox');
-    /* 출석 받기 감지: 이번 주에 새로 '받음' 이 된 날 → 인사 하나 (여러 날 한꺼번이면 마지막 날 하나만). 처음 보는 저장은 기준만 잡음 */
-    const att = S.att; if (att && att.days && att.wk != null) { const t = tut(), cl = [];
-      for (let d = 0; d < 7; d++) if (att.days[d] && att.days[d].claimed) cl.push('G' + att.wk + '_' + d);
-      const fresh = cl.filter(k => !t[k]);
-      if (fresh.length) { const first = !S.tutAttB; S.tutAttB = 1; fresh.forEach((k, i) => { t[k] = (!first && i === fresh.length - 1) ? 1 : 3; }); save(); } else if (!S.tutAttB) { S.tutAttB = 1; save(); } }
+    if (on && S.nick) fire(greetingId());
     const res = document.getElementById('wdl-res');
     if (res && !res._tutCnt && (res.classList.contains('lose') || res.classList.contains('win'))) {   /* 결과 화면 1개 = 1번 (같은 화면 두 번 안 셈) */
       res._tutCnt = 1; const win = res.classList.contains('win'), key = win ? 'tutWin' : 'tutLoss', t = tut();
@@ -26204,7 +26209,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 })();
 </script>
 <script src="skill-vfx-v4/miner-dream-level3.js?v=20261129-r1"></script>
-<script src="skill-vfx-v4/miner-sleep.js?v=20261129-compound-r17"></script>
+<script src="skill-vfx-v4/miner-sleep.js?v=20261130-zzz-r23"></script>
 <script id="wd-coop-net">
 /* 11/18 같이하기 인터넷 매칭 + 협동 동기화 (Firebase Realtime Database REST/스트리밍, 별도 서버 없음)
    매칭: mq/{uid} 대기열 (작은 uid 쪽이 큰 uid 를 잡음, 잡기는 규칙상 1번만) · 친구 = codes/{4자리} → rooms/{rid}
@@ -26697,5 +26702,5 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>
 <script src="skill-vfx-v4/ghost-mark-user.js?v=20261129r85"></script>
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
-<script src="skill-vfx-v4/sandbox.js?v=20261129r60"></script>
+<script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
 </html>

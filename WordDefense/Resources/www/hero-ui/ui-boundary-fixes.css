@@ -129,7 +129,7 @@ html body #wdl-ov .rpm .rpr:not(#_r5) .rpl>span{line-height:1.3!important}
 html body #wdl-ov .rpm .rp-qty{font:inherit!important;display:block;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* Recruitment sits immediately below settings without moving the settings button. */
-html body #wdl#wdl .home .sumtab [data-k="knight"]{position:absolute!important;right:0!important;top:calc(54*var(--u))!important}
+html body #wdl#wdl .home .sumtab [data-k="knight"]{position:absolute!important;right:calc(2.5*var(--u))!important;top:calc(46*var(--u))!important}
 /* Sword collection uses the original full-page vertical scroll, with natural card size. */
 html body #wdl#wdl#wdl .wdl-app[data-route="sword"] .view:not(.wd-parked){display:block!important;overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important}
 html body #wdl#wdl#wdl .wdl-app[data-route="sword"] .view>.grid{flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;grid-auto-rows:max-content!important}

@@ -67,7 +67,7 @@
   panel.querySelector('[data-passive]').onclick=()=>{
     if(!G?.skillSandbox)return;
     for(const T of G.towers){if(selected!=='all'&&ROLES[T.role].key!==selected)continue;T.skCd=9999;const key=ROLES[T.role].key,m=findTarget(T,trange(T));
-      if(key==='miner'){T.skPause=0;T._skillCharging=false;window.WDMinerSleep?.sleep(T);window.WDMinerSleep?.upgradeFx(T);continue;}
+      if(key==='miner'){T.skPause=0;T._skillCharging=false;window.WDMinerSleep?.sleep(T);if(T.sleeping)window.WDMinerSleep?.upgrade(T);continue;}
       if(key==='merchant'){G.gold=Math.max(G.gold,1000);T._qaPassive=true;payInterest();continue;}
       if(key==='debuffer'){window.WDShock?.(T,mobsIn(T.x,T.y,trange(T)));dbBurst10(T,T.el,trange(T));continue;}
       if(key==='buffer'||key==='zone'){updateSupport(.3);continue;}
