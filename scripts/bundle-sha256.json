@@ -61,7 +61,7 @@
   "hero-ui/relic-stone.css": "adb1ecfd46a3bd267f73201b60af2735cf63d1be2611e12cb9e295ec0825bc2e",
   "hero-ui/ui-boundary-fixes.css": "88177735685d82928d9065a7236b16208f1dbedbcf4420c23a549e538265b045",
   "hero-ui/ui-layout.js": "3575d28e8ad85306d4b744937f87cb3243a868efb1802f864fd8deac9bf34dd5",
-  "index.html": "56b876a38e1e1ed0e0a634da4164d73b0e36ed067b3ed9d29796858e8c2b7cc0",
+  "index.html": "0e367e085622133478a606ffbce1913ae4c7f53193b3fc36d758377ebd43de30",
   "knight-oath/assets/banner.png": "9a066895473804d3526f776e88d19fd4e9ff85f70c47d69d214c8bc1d0e7eb97",
   "knight-oath/assets/crossed-swords.png": "05bd77d05fb3b89be4db2a1c504f2ef7a66a4734f0c6daa61d71e26338e251dc",
   "knight-oath/assets/gold-button.png": "67c7fca0d775431f5e358c25dea79d4bb99d91bb8af1c1b5c74c4f58766c92c8",
@@ -455,9 +455,5 @@
   "combat-hud/provenance.json": "00028b19d2dbb92bc4be7fd76ed85f0edeea8538d94c766bb49b444d08daa2f7",
   "combat-hud/tile.webp": "f73d21963d54700fcae6f23f0a4f9ac3919f8abc571c8e99b5d78b95f113e331",
   "combat-hud/wild.webp": "9278cd7b1d18c8ebff58be9315be1d5a9cba6c956f55281e3a1b42e68725f3b9",
-  "combat-hud/wood.js": "68991b65f72bbf1407f91a659ff30f92d0d6402dbdbaf52b4b96ca00fa37f104",
-  "lobby-tabs/normal.webp": "85ec884f3bfb6048921dd55e9648609cd9af9770bb24a633d2932e8dc20505c9",
-  "lobby-tabs/provenance.json": "2e9d93632055645334d4f19e0172b260e21c5f995b48df39a02aaff9e106d746",
-  "lobby-tabs/selected.webp": "8e614ea0841aa4a91bdabebd15e449b94a709ef34601115e7a6f2636e3498b45",
-  "lobby-tabs/tabs.css": "572d8eb24ab4e10d6f8b717056acd53914751bd6e2689431436fe0b65eb40ccc"
+  "combat-hud/wood.js": "68991b65f72bbf1407f91a659ff30f92d0d6402dbdbaf52b4b96ca00fa37f104"
 }
