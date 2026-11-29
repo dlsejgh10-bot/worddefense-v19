@@ -16,6 +16,10 @@ on:
         description: "Verify the existing TestFlight build without uploading again"
         type: boolean
         default: false
+      submit_review:
+        description: "Submit the verified uploaded version for App Store review and release after approval"
+        type: boolean
+        default: false
       build_number:
         description: "New iOS build number, greater than the last uploaded build"
         type: string
@@ -318,3 +322,19 @@ jobs:
           name: worddefense-testflight-status
           path: dist/testflight-status.json
           if-no-files-found: error
+
+      - name: Submit requested App Store update
+        if: ${{ inputs.submit_review }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          WD_BUILD_NUMBER: ${{ inputs.build_number || '58' }}
+        run: python3 scripts/appstore_submit.py
+
+      - name: Save App Store submission status
+        if: ${{ always() && inputs.submit_review }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: worddefense-appstore-submission
+          path: dist/appstore-submission.json
+          if-no-files-found: warn

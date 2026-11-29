@@ -3351,7 +3351,7 @@ const sideDot = k => k === 'bounty' ? !!(window.WDBounty?.state()?.done&&!window
 IMG.bountyIcon='bounty/assets/bounty-icon.png';
 IMG.koOath='knight-oath/assets/oath-icon-01.png';
 IMG.koSkillStone='knight-oath/assets/skill-stone.png';
-const sideBtn = ([k, label, img]) => k==='knight'&&S.knightMembership&&Date.now()>=S.knightMembership.end?'': k === 'nue' && (S.nueOff || nueAllGot()) ? '' : `<button class="sb" data-act="side" data-k="${k}" data-press aria-label="${label}"><span class="sbi"><img src="${IMG[img] || L6[img]}" alt="">${k === 'mail' ? mbBadge() : sideDot(k) ? '<i class="ndot"></i>' : ''}</span><b class="ol">${label}</b></button>`;
+const sideBtn = ([k, label, img]) => k==='knight'&&S.knightMembership&&Date.now()>=S.knightMembership.end?'': k === 'nue' && (S.nueOff || nueAllGot()) ? '' : `<button class="sb" data-act="side" data-k="${k}" data-press aria-label="${label}"><span class="sbi"><img src="${(k === 'nue' && (window.__V19A || {})['k3_ic_nue.webp']) || IMG[img] || L6[img] || ''}" alt="">${k === 'mail' ? mbBadge() : sideDot(k) ? '<i class="ndot"></i>' : ''}</span><b class="ol">${label}</b></button>`;
 const rewState = (r, d) => (wkEnsure(), S.claimed[d] || []).includes(r.w) ? 'done' : bestOf(d) >= r.w ? 'ready' : 'lock';
 const rewItems = r => [r.gold ? ['coin', num(r.gold)] : null, r.gem ? ['gem', num(r.gem)] : null, r.stone ? ['stone', num(r.stone)] : null, r.key ? ['key', num(r.key)] : null, r.sk ? ['skst', num(r.sk)] : null].filter(Boolean);
 const RIC_V19A = { r_bag1: 'shop_gold_s.webp', r_bag2: 'shop_gold_m.webp', r_gem1: 'shop_gem_s.webp', r_gem2: 'shop_gem_m.webp' }, RIC_V19I = { r_chest1: 'ch0', r_chest2: 'ch1' };

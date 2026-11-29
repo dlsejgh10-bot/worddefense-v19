@@ -1,0 +1,76 @@
+"""Submit the verified uploaded build for the explicitly requested store update.
+
+Run only from the manual release workflow after TestFlight processing succeeds.
+Never logs review credentials or modifies pricing, availability or user data.
+"""
+import json
+import os
+from pathlib import Path
+import urllib.request
+import urllib.error
+import urllib.parse
+import testflight_status as asc
+
+VERSION = '1.0.36'
+APP = asc.app
+BUILD = asc.build['id']
+
+def api(method, path, data=None):
+    body = None if data is None else json.dumps(data).encode()
+    req = urllib.request.Request(asc.API+path, data=body, method=method,
+        headers={'Authorization':'Bearer '+asc.token(),'Content-Type':'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            body=response.read()
+            return json.loads(body) if body else {}
+    except urllib.error.HTTPError as error:
+        errors=json.loads(error.read()).get('errors',[])
+        raise RuntimeError(f'App Store HTTP {error.code}: '+ '; '.join(e.get('detail',e.get('title','')) for e in errors)) from None
+
+status={'appId':APP,'version':VERSION,'buildNumber':os.environ['WD_BUILD_NUMBER'],'buildId':BUILD}
+out=Path('dist/appstore-submission.json')
+try:
+    train=api('GET',f'builds/{BUILD}/preReleaseVersion')['data']['attributes']['version']
+    assert train==VERSION, f'Uploaded version {train} does not match {VERSION}'
+    versions=api('GET',f'apps/{APP}/appStoreVersions?limit=30')['data']
+    existing=next((v for v in versions if v['attributes']['versionString']==VERSION),None)
+    if not existing:
+        existing=api('POST','appStoreVersions',{'data':{'type':'appStoreVersions',
+            'attributes':{'platform':'IOS','versionString':VERSION,'releaseType':'AFTER_APPROVAL'},
+            'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']
+    vid=existing['id'];status['versionId']=vid
+    state=existing['attributes'].get('appStoreState')
+    if state not in ('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED','METADATA_REJECTED'):
+        status['state']=state
+        status['alreadySubmitted']=True
+    else:
+        api('PATCH',f'appStoreVersions/{vid}/relationships/build',{'data':{'type':'builds','id':BUILD}})
+        locs=api('GET',f'appStoreVersions/{vid}/appStoreVersionLocalizations?limit=200')['data']
+        assert locs, 'Store version has no inherited localization. Manual metadata review required.'
+        for loc in locs:
+            locale=loc['attributes']['locale']
+            text=('영웅 및 상점 화면의 배치와 스크롤을 개선했습니다. 전투 이펙트와 효과음, 보상 지급 오류를 수정했습니다. 불타는 주말의 해상도를 복구하고 렌더링을 개선했으며, 이미지 품질을 유지하면서 앱 용량을 줄였습니다.'
+                if locale.startswith('ko') else
+                'Improved hero and shop layouts and scrolling. Fixed combat effects, sound effects, and reward issues. Restored Burning Weekend visual resolution, improved rendering, and reduced app size without reducing image quality.')
+            api('PATCH',f'appStoreVersionLocalizations/{loc["id"]}',{'data':{'type':'appStoreVersionLocalizations','id':loc['id'],'attributes':{'whatsNew':text}}})
+        subs=api('GET',f'apps/{APP}/reviewSubmissions?limit=50')['data']
+        # Only reuse a draft already containing this exact version. Never submit unrelated items.
+        submission=None
+        for sub in subs:
+            if sub['attributes'].get('state')!='READY_FOR_REVIEW':continue
+            items=api('GET',f'reviewSubmissions/{sub["id"]}/items?limit=200')['data']
+            if len(items)==1 and items[0].get('relationships',{}).get('appStoreVersion',{}).get('data',{}).get('id')==vid:
+                submission=sub;break
+        if not submission:
+            submission=api('POST','reviewSubmissions',{'data':{'type':'reviewSubmissions','relationships':{'app':{'data':{'type':'apps','id':APP}}}}})['data']
+            api('POST','reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems','relationships':{
+                'reviewSubmission':{'data':{'type':'reviewSubmissions','id':submission['id']}},
+                'appStoreVersion':{'data':{'type':'appStoreVersions','id':vid}}}}})
+        sid=submission['id'];status['submissionId']=sid
+        result=api('PATCH',f'reviewSubmissions/{sid}',{'data':{'type':'reviewSubmissions','id':sid,'attributes':{'submitted':True}}})['data']
+        status['state']=result['attributes'].get('state')
+        status['releaseType']='AFTER_APPROVAL'
+    out.write_text(json.dumps(status,indent=2))
+    print(json.dumps(status),flush=True)
+except Exception as error:
+    status['error']=str(error);out.write_text(json.dumps(status,indent=2));raise
