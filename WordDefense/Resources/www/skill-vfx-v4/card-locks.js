@@ -11,7 +11,7 @@
    if(fresh&&t>=.14&&G.cardLockSoundAt!==G.cardLockAt){G.cardLockSoundAt=G.cardLockAt;SFX.play('wbthud');}
    ctx.save();
    if(!window.WDWoodHUD?.drawLockedFace?.(r)){ctx.fillStyle='#292f39';ctx.strokeStyle='#454d58';ctx.lineWidth=2;rr(r.x+1,r.y-7,r.w-2,r.h+10,14);ctx.fill();ctx.stroke();}
-   rr(r.x+2,r.y-6,r.w-4,r.h+8,13);ctx.clip();
+   rr(r.x+2,r.y+2,r.w-4,r.h-4,13);ctx.clip();
    ctx.translate(0,-(1-drop)*(r.h+4)+bounce);
    const centre=window.WDWoodHUD?.faceCenter?.(r)||{x:r.x+r.w/2,y:r.y+r.h/2},cx=centre.x,cy=centre.y;ctx.translate(cx,cy);
    if(lockImage.complete&&lockImage.naturalWidth){const size=Math.min(r.w*.78,r.h*.82);ctx.drawImage(lockImage,-size/2,-size/2,size,size);}

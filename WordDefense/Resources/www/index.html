@@ -9971,7 +9971,7 @@ function drawHud() {
   ctx.fillStyle = '#00000035'; rr(tr.x + 3, tr.y + 3, tr.w - 6, 10, 8); ctx.fill();
   for (let i = 0; i < CFG.TILE_COUNT; i++) { const h = homeRect(i); rr(h.x, h.y + 3, h.w, h.h, 13); ctx.fillStyle = '#2c1b0f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#6e4a2c'; ctx.stroke(); }
   }
-  for (const t of G.tiles) if (t.state === 'row' || t.state === 'fail') { const h = homeRect(t.i); ctx.save(); ctx.setLineDash([8, 6]); ctx.lineDashOffset = -G.t * 12; ctx.lineWidth = 2.5; ctx.strokeStyle = '#c9a26b'; rr(h.x + 4, h.y + 7, h.w - 8, h.h - 8, 11); ctx.stroke(); ctx.restore(); }
+  for (const t of G.tiles) if (t.state === 'row' || t.state === 'fail') { const h=homeRect(t.i); if(!window.WDWoodHUD?.drawEmptySlot?.(h)){ctx.save();ctx.setLineDash([8,6]);ctx.lineDashOffset=-G.t*12;ctx.lineWidth=2.5;ctx.strokeStyle='#c9a26b';rr(h.x+4,h.y+4,h.w-8,h.h-8,13);ctx.stroke();ctx.restore();} }
   if (G.tileT <= 0 && !G.tiles.some(t => t.state === 'hand' || t.state === 'deal')) text(`다음 카드까지 ${Math.ceil(G.waveT + (CFG.DEAL_EVERY - 1 - (G.wave - 1) % CFG.DEAL_EVERY) * CFG.WAVE_TIME)}초`, W / 2, tr.y + tr.h / 2, 28, '#e8cf9c', { stroke: COL.ink, lw: 5 });
   timerBar();
   // deal fail pips (2 fails in one deal wipes the hand)
@@ -10069,7 +10069,7 @@ function drawTile(t) {
   }
   ctx.restore();
 }
-function dashedSlot(r) { ctx.save(); ctx.setLineDash([9, 7]); ctx.lineDashOffset = -G.t * 12; ctx.lineWidth = 3; ctx.strokeStyle = '#8a6a45'; rr(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 12); ctx.stroke(); ctx.restore(); }
+function dashedSlot(r) { if(window.WDWoodHUD?.drawEmptySlot?.(r))return;ctx.save(); ctx.setLineDash([9, 7]); ctx.lineDashOffset = -G.t * 12; ctx.lineWidth = 3; ctx.strokeStyle = '#8a6a45'; rr(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 12); ctx.stroke(); ctx.restore(); }
 // center word row (normal cards and merge picks) with a soft dark backdrop strip
 function drawCenter() {
   const a = G.rowA || 0;
@@ -10077,7 +10077,7 @@ function drawCenter() {
     ctx.globalAlpha = a;
     const cy = CENTER.y; ctx.fillStyle = 'rgba(30,20,14,0.18)'; ctx.fillRect(0, cy - 78, W, 156); ctx.fillStyle = 'rgba(30,20,14,0.22)'; ctx.fillRect(0, cy - 64, W, 128);
     const n = rowCap(); ctx.setLineDash([9, 7]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,246,226,0.55)';
-    for (let i = 0; i < n; i++) { const r = rowRect(i, n); rr(r.x + 4, r.y + 4, r.w - 8, r.h - 8, 12); ctx.stroke(); }
+    for(let i=0;i<n;i++){const r=rowRect(i,n);if(!window.WDWoodHUD?.drawEmptySlot?.(r,'rgba(255,246,226,0.55)')){rr(r.x+4,r.y+4,r.w-8,r.h-8,12);ctx.stroke();}}
     ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
   for (const t of G.tiles) if (t.state === 'row' || t.state === 'fail' || t.state === 'pop') drawTile(t);
@@ -10091,7 +10091,7 @@ function drawMergePanel() {
   text(`${M.A.word} + ${M.B.word}  —  유닛 글자와 내 카드에서 ${M.n + 1}장을 순서대로`, W / 2, P.y + 52, 17, '#8a6a45');
   const total = M.cards.length;
   if (M.cards.some(c => c.fromHand)) { text('내 카드', MPANEL.x + 62, MPANEL.y + 176, 15, '#3c66a3'); }
-  for (const c of M.cards) { const r = poolRect(c.k); rr(r.x, r.y + 3, r.w, r.h, 13); ctx.fillStyle = '#e2cfa6'; ctx.fill(); if (c.state === 'row' || c.state === 'fail' || c.state === 'pop') dashedSlot(r); }
+  for (const c of M.cards) { const r = poolRect(c.k); if(!window.WDWoodHUD?.drawSlot?.(r,true)){rr(r.x,r.y,r.w,r.h,13);ctx.fillStyle='#e2cfa6';ctx.fill();} if (c.state === 'row' || c.state === 'fail' || c.state === 'pop') dashedSlot(r); }
   for (const c of M.cards) if (c.state === 'hand' || c.state === 'deal') drawTile(c);
   bevelButton('mcancel', M_CANCEL, '취소', null, '#cfc5b2', true, null, 32);
   bevelButton('mok', M_OK, '확인', null, '#5fb84a', M.sel.length === M.n + 1, null, 32);
@@ -10783,7 +10783,7 @@ function drawMergePanel() {
   ctx.fillStyle = '#00000050'; ctx.fillRect(0, 0, W, H);
   panel(P.x, P.y, P.w, P.h, { r: 18, lw: 5, fill: COL.cream, depth: 6, depthCol: COL.cream2 });
   text(`합성 · ${M.n+1}글자`,W/2,P.y+27,25,COL.ink);
-  for (const c of M.cards) { const r = poolRect(c.k); rr(r.x, r.y + 3, r.w, r.h, 13); ctx.fillStyle = '#e2cfa6'; ctx.fill(); if (c.state === 'row' || c.state === 'fail' || c.state === 'pop') dashedSlot(r); }
+  for (const c of M.cards) { const r = poolRect(c.k); if(!window.WDWoodHUD?.drawSlot?.(r,true)){rr(r.x,r.y,r.w,r.h,13);ctx.fillStyle='#e2cfa6';ctx.fill();} if (c.state === 'row' || c.state === 'fail' || c.state === 'pop') dashedSlot(r); }
   for (const c of M.cards) if (c.state === 'hand' || c.state === 'deal') drawTile(c);
   if (mPlate17('mcancel', M_CANCEL, 'red')) text('취소', M_CANCEL.x + M_CANCEL.w / 2, M_CANCEL.y + (G.press.mcancel > 0 ? 3 : 0) + M_CANCEL.h * 0.45, 32, '#fff', { stroke: KIT.ink, lw: 6 });
   else bevelButton('mcancel', M_CANCEL, '취소', null, '#cfc5b2', true, null, 32);
@@ -26907,6 +26907,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>
 <script src="skill-vfx-v4/ghost-mark-user.js?v=20261130-r40"></script>
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
-<script src="combat-hud/wood.js?v=20261130-r15"></script>
+<script src="combat-hud/tiles.js?v=20261130-r5"></script>
+<script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
 </html>
