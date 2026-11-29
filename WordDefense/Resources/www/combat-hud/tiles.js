@@ -23,9 +23,9 @@
   }
   api.loaded=Promise.all(['tile','wild'].map(async key=>{
     const im=new Image();im.src=new URL(key+'.webp?v=4',root).href;await im.decode();images[key]=im;
-  })).then(()=>{for(const key of ['locked','slot','red'])images[key]=shade(images.tile,key);api.ready=true;}).catch(e=>{api.errors.push(String(e));console.warn('Letter card art unavailable',e);});
+  })).then(()=>{for(const key of ['locked','red'])images[key]=shade(images.tile,key);api.ready=true;}).catch(e=>{api.errors.push(String(e));console.warn('Letter card art unavailable',e);});
   function face(key,r){if(!api.ready)return false;ctx.drawImage(images[key],r.x,r.y,r.w,r.h);return true;}
-  api.drawSlot=(r,pool=false)=>{if(!api.ready)return false;if(!pool)return face('slot',r);ctx.save();rr(r.x,r.y,r.w,r.h,Math.min(r.w,r.h)*.2);ctx.fillStyle='#e2cfa6';ctx.fill();ctx.restore();return true;};
+  api.drawSlot=(r,pool=false)=>{if(!api.ready)return false;if(!pool)return false;ctx.save();rr(r.x,r.y,r.w,r.h,Math.min(r.w,r.h)*.2);ctx.fillStyle='#e2cfa6';ctx.fill();ctx.restore();return true;};
   api.drawLockedFace=r=>face('locked',r);
   api.faceCenter=r=>({x:r.x+r.w/2,y:r.y+r.h*121.5/259});
   api.drawEmptySlot=function(r,color='#c9a26b'){
@@ -36,7 +36,9 @@
     if(!api.ready)return false;
     panel(tr.x,tr.y,tr.w,tr.h,{r:16,lw:4,fill:'#3e2717'});
     ctx.fillStyle='#00000035';rr(tr.x+3,tr.y+3,tr.w-6,10,8);ctx.fill();
-    for(let i=0;i<CFG.TILE_COUNT;i++)api.drawSlot(homeRect(i));
+    ctx.save();ctx.strokeStyle='#6e4a2c';ctx.lineWidth=2;
+    for(let i=1;i<CFG.TILE_COUNT;i++){const r=homeRect(i),x=r.x-TILE.gap/2;ctx.beginPath();ctx.moveTo(x,tr.y+4);ctx.lineTo(x,tr.y+tr.h-4);ctx.stroke();}
+    ctx.restore();
     return true;
   };
   const oldTile=drawTile;
