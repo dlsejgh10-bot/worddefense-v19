@@ -101,7 +101,7 @@
     if(T.sleeping||other?.sleeping){toast('잠든 마이너는 깨워야 옮길 수 있어요');return false;}
     return move(T,r,c);
   };
-  const drawFxBeforeDream=drawFx;drawFx=function(ui){const result=drawFxBeforeDream.apply(this,arguments);if(!ui&&G)for(const T of G.towers)if(T.sleepUpgradeAt!=null)window.WDMinerDreamLevel3?.draw(ctx,T,G.t-T.sleepUpgradeAt);if(ui&&G)for(const T of G.towers)if(isMiner(T)&&T.sleepLevel>0)text('+'+T.sleepLevel,T.x,T.y-104,22,'#fff1c6',{stroke:'#211b18',lw:5});return result;};
+  const drawFxBeforeDream=drawFx;drawFx=function(ui){const result=drawFxBeforeDream.apply(this,arguments);if(!ui&&G)for(const T of G.towers)if(T.sleepUpgradeAt!=null)window.WDMinerDreamLevel3?.draw(ctx,T,G.t-T.sleepUpgradeAt);if(ui&&G)for(const T of G.towers)if(isMiner(T)&&T.sleepLevel>0)text('+'+T.sleepLevel,T.x,T.y-(T.sleeping?82:90),22,'#fff1c6',{stroke:'#211b18',lw:5});return result;};
   window.WDMinerSleep={unlocked,bonus,sleep,wake,tick,upgradeFx,upgradeStretch,buttons,drawButtons,tap,draw};
   Object.assign(window.__wd,{towerAct,fireAttack,updateSupport});
 })();

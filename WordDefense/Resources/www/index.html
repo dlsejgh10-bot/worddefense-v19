@@ -7665,6 +7665,8 @@ async function loadAll() {
     // Uniform scale only; center the top/bottom road pair on native route bounds.
     const mapScale=(ROAD.right-ROAD.left)/(874.5-208.5);
     const mapX=ROAD.left-208.5*mapScale,mapY=(ROAD.top+ROAD.bot)/2-751.5*mapScale;
+    // Fill the exposed top edge with mirrored original art, keeping road coordinates unchanged.
+    if(mapY>0){b.save();b.beginPath();b.rect(0,0,W,mapY);b.clip();b.translate(0,mapY);b.scale(1,-1);b.drawImage(IMG.mapTall,mapX,0,IMG.mapTall.naturalWidth*mapScale,IMG.mapTall.naturalHeight*mapScale);b.restore();}
     b.drawImage(IMG.mapTall,mapX,mapY,IMG.mapTall.naturalWidth*mapScale,IMG.mapTall.naturalHeight*mapScale);
     for(const portal of [PORTAL_TOP,PORTAL_BOT])b.drawImage(IMG.caveBot,portal.x-49.5,portal.y-42,112,94);
   }   /* 11/10r: 넓은 판 */
