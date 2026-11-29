@@ -178,7 +178,7 @@ public class MainActivity extends AppCompatActivity {
         public void startUpdate() {
             runOnUiThread(() -> {
                 String url = getPackageName().endsWith(".practice")
-                    ? "https://github.com/dlsejgh10-bot/worddefense-v19/releases/tag/test57-b185"
+                    ? "https://github.com/dlsejgh10-bot/worddefense-v19/releases/tag/test58-b185"
                     : "https://play.google.com/store/apps/details?id=" + getPackageName();
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                 catch (Exception ignored) { }

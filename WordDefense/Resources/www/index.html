@@ -11911,7 +11911,7 @@ function ghostFaces10(b,t,LIFE){
   for (let i = 0; i < NG; i++) {
     const p = Math.max(0, Math.min(1, (t - 0.04 * i) / 0.82)); if (p <= 0 || p >= 1) continue;
     const a0 = sd + i * 6.2832 / NG + (hsh(sd + i * 7.3) - 0.5) * 0.6, ep = 1 - Math.pow(1 - p, 2), a = a0 + Math.sin(p * 5 + i) * 0.1, rw = b.R * (0.42 + 0.72 * ep), s = 15 + 6 * hsh(sd + i * 1.9);
-    const gx = b.x + Math.cos(a) * rw, gy = b.y + Math.sin(a) * rw * 0.9 - p * 10, al = Math.pow(Math.sin(p * 3.1416), 0.8) * 0.95 * (0.6 + 0.4 * fa);
+    const gx = b.x + Math.cos(a) * rw, gy = b.y + Math.sin(a) * rw * 0.9 - p * 10, al = Math.pow(Math.max(0, Math.sin(p * Math.PI)), 0.8) * 0.95 * (0.6 + 0.4 * fa);
     ctx.save(); ctx.translate(gx, gy); ctx.rotate(Math.cos(a) * 0.28 + Math.sin(t * 6 + i) * 0.08); ctx.scale(1 + 0.25 * p, 1 + 0.25 * p);
     const bg = ctx.createLinearGradient(0, -s, 0, s * 1.5); bg.addColorStop(0, P(al, 0.55)); bg.addColorStop(1, P(0, 0.1)); ctx.fillStyle = bg;
     ctx.beginPath(); ctx.moveTo(-s * 0.62, s * 0.3); ctx.bezierCurveTo(-s * 0.7, -s * 0.9, s * 0.7, -s * 0.9, s * 0.62, s * 0.3);
