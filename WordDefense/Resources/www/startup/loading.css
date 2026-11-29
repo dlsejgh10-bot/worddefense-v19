@@ -1,0 +1,15 @@
+#wd-startup{position:fixed;inset:0;z-index:2147483000;background:#211b29;overflow:hidden;display:grid;place-items:center;isolation:isolate}
+#wd-startup[hidden]{display:none!important}
+#wd-startup .start-scene{position:relative;height:100%;width:min(100%,75vh);overflow:hidden;background:#332d43}
+#wd-startup .start-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#wd-startup .start-logo{position:absolute;top:16%;left:23%;width:54%;height:auto}
+#wd-startup .start-actors{position:absolute;left:20%;bottom:27%;width:60%;height:23%;display:flex;align-items:flex-end;justify-content:center;gap:0}
+#wd-startup .start-knight{width:57%;height:auto;transform-origin:50% 96%;animation:start-breathe 2.8s ease-in-out infinite}
+#wd-startup .start-miner{width:43%;height:auto;transform-origin:50% 96%;animation:start-breathe 3.3s ease-in-out -.9s infinite}
+#wd-startup .start-label{position:absolute;bottom:11.5%;left:5%;width:90%;margin:0;text-align:center;color:#fff;font-family:GWTT,'Apple SD Gothic Neo',sans-serif;font-size:clamp(16px,3.3vh,29px);line-height:1.4;font-weight:900;paint-order:stroke fill;-webkit-text-stroke:4px #271308;text-shadow:0 3px #271308}
+#wd-startup .start-track{position:absolute;bottom:7.5%;left:25%;width:50%;height:2.6%;min-height:12px;border:3px solid #31190f;border-radius:999px;background:#44261b;overflow:hidden;box-shadow:0 1px 0 #a27852,inset 0 2px 3px #211108}
+#wd-startup .start-fill{height:100%;width:0;background:linear-gradient(#ffe86a,#ffc01a 55%,#ffaf00);border-radius:999px;box-shadow:inset 0 2px 0 #fff3ad;transition:width .15s linear}
+#wd-startup .start-retry{position:absolute;bottom:3%;left:32%;width:36%;border:2px solid #301b11;border-radius:12px;padding:10px;background:#ffc52d;color:#301b11;font-weight:900;font-size:18px}
+@keyframes start-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.035)}}
+@media(min-aspect-ratio:3/4){#wd-startup .start-logo{top:16%}#wd-startup .start-actors{bottom:27%}}
+@media(prefers-reduced-motion:reduce){#wd-startup .start-knight,#wd-startup .start-miner{animation:none}#wd-startup .start-fill{transition:none}}

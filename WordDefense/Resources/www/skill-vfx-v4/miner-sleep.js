@@ -128,7 +128,7 @@
   };
   window.__wd.doMerge=doMerge;
   const drawFxBeforeDream=drawFx;drawFx=function(ui){const result=drawFxBeforeDream.apply(this,arguments);if(!ui&&G)for(const T of G.towers)if(T.sleepUpgradeAt!=null)window.WDMinerDreamLevel3?.draw(ctx,T,G.t-T.sleepUpgradeAt);return result;};
-  const drawFieldBeforeSleep=drawField;drawField=function(){const result=drawFieldBeforeSleep.apply(this,arguments);if(G)for(const T of G.towers)if(isMiner(T)&&levelOf(T)>0)text('+'+levelOf(T),T.x,T.y-(T.sleeping?62:60),22,'#fff1c6',{stroke:'#211b18',lw:5});return result;};
+  const drawFieldBeforeSleep=drawField;drawField=function(){const result=drawFieldBeforeSleep.apply(this,arguments);if(G)for(const T of G.towers)if(isMiner(T)&&levelOf(T)>0)text('+'+levelOf(T),T.x,T.y-(T.sleeping?50:48),22,'#fff1c6',{stroke:'#211b18',lw:5});return result;};
   window.WDMinerSleep={unlocked,bonus,sleep,wake,tick,upgrade,upgradeFx,upgradeStretch,buttons,drawButtons,tap,draw};
   Object.assign(window.__wd,{towerAct,fireAttack,updateSupport});
 })();

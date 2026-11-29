@@ -1,0 +1,16 @@
+{
+  "source": "User-approved walnut HUD image, 2026-11-30",
+  "imageTool": "Built-in image generation for blank frame and tile cleanup and subtle darker six-slot variant; alpha-preserving sprite packaging.",
+  "layout": "Six sockets baked at runtime homeRect positions, footer geometry enlarged 1.03 around bottom centre. Existing action button renderer and behavior retained.",
+  "assets": {
+    "frame-slots.webp": "Slightly darker wood, six empty recessed sockets; outer alpha",
+    "tile.webp": "Blank ivory face; runtime character",
+    "wild.webp": "Lavender face; runtime question mark and star",
+    "plate.webp": "Rounded counter background extracted from selected image"
+  },
+  "prompts": [
+    "Keep selected frame identity, remove content, preserve transparent outer contour.",
+    "Extract a clean blank ivory letter tile, preserve contour, bevel and glint.",
+    "Lower brown wood brightness about 4 percent, preserve gold rim, add exactly six dark recessed sockets, no letters or buttons."
+  ]
+}

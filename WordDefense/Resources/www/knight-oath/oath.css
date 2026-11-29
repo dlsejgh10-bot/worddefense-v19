@@ -66,6 +66,7 @@
 #wd-acq.acq-oath .acq-tap{font-size:calc(14*var(--cu))!important;line-height:1.2!important;margin:0!important;color:#dfd1b3!important}
 /* Thin, centered glyph stroke. No offset text shadow. */
 .ko-popup .ko-header h3,.ko-popup .ko-countdown,.ko-popup .ko-rewards h4,.ko-popup .ko-items .acq-nm b,.ko-popup .ko-items .acq-q{-webkit-text-stroke:calc(2*var(--u)) #000!important;paint-order:stroke fill!important;text-shadow:none!important}
+.ko-popup .ko-header h3{-webkit-text-stroke:calc(2.6*var(--u)) #000!important}
 .ko-popup .ko-countdown b{-webkit-text-stroke:0!important;text-shadow:none!important}
 #wd-acq.acq-oath .acq-t,#wd-acq.acq-oath .acq-message,#wd-acq.acq-oath .acq-tap{-webkit-text-stroke:calc(2*var(--cu)) #000!important;paint-order:stroke fill!important;text-shadow:none!important}
 #wdl .fside.l{display:flex!important;flex-direction:column!important;gap:calc(6*var(--u));align-items:center;justify-content:flex-start!important}

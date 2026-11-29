@@ -153,6 +153,7 @@
   function pose(s){const t=G.t-s.start;Object.assign(s.T,s.source);for(const [original,c]of s.copies||[])Object.assign(c,original);if(s.key==='sniper'&&!s.aimLocked){s.M=api.sniperMuzzle(s.source,s.aimTarget);const dx=s.aimTarget.x-s.M.x,dy=s.aimTarget.y-10-s.M.y,d=Math.hypot(dx,dy)||1;s.u={x:dx/d,y:dy/d};const ray=s.source._skillRay;if(ray&&ray.time>=s.start){s.u={x:ray.ux,y:ray.uy};s.M={x:ray.x,y:ray.y};s.aimLocked=true;}else if(t>=s.tf)s.aimLocked=true;}P.t=t;s.update?.(t);
     if(s.key==='sniper')s.T.face=s.u.x<0?-1:1;
     api.applyOwnPose(s.T,{key:s.key,t,impact:s.ti});
+    if(s.key==='debuffer'){s.T._skillPose=null;s.T._skillFrame=t<.10?'w':t<.50?'a':'i';s.T.y-=Math.sin(Math.PI*Math.min(1,t/.65))*5;}
 
     soundFrame(s,t);if(s.quakeAt!=null&&!s.quaked&&t>=s.quakeAt){s.quaked=true;G.shake7={t0:nowMs(),a:1.6};}return s.T;}
   const muzzlePoints=new WeakMap();
@@ -175,7 +176,7 @@
     if(!api.ready)return originalTower(T,x,y,sc,ghost,noTag);
     if(ghost){if(list().some(s=>s.shadow&&s.source===T&&G.t<(s.actorUntil??s.start+.5)))return;return originalTower(T,x,y,sc,ghost,noTag);}
     for(const s of list())if(s.source===T&&!s.prepared&&T.pend)s.actorDone=true;
-    const active=list().filter(s=>!s.shadow&&!s.actorDone&&s.source===T&&s.key!=='debuffer'&&G.t-s.start<(s.actorDur??s.dur)).at(-1);
+    const active=list().filter(s=>!s.shadow&&!s.actorDone&&s.source===T&&G.t-s.start<(s.actorDur??s.dur)).at(-1);
     const shadow=list().filter(s=>s.shadow&&s.source===T&&G.t>=s.start&&G.t<(s.actorUntil??s.start+.5)&&G.t-s.start<s.dur).at(-1);
     if(shadow){wdSilOn(.45);try{const visual=pose(shadow);originalTower(visual,x+visual.x-T.x+18,y+visual.y-T.y-7,sc,true,true);}finally{wdSilOff();}}
 
@@ -191,7 +192,7 @@
       ctx.save();try{if(s.shadow){ctx.translate(18,-7);ctx.globalAlpha=.45;}const el=['buffer','debuffer','merchant'].includes(s.key)?0:s.source.el;palette(el,()=>{if(s.key==='debuffer'){if(layer==='top')markCast(s,t);}else{pose(s);if(s.key==='buffer')magicShield(s,t,layer);else if(s.key==='mage'&&s.source.el===3&&t>=s.tb&&window.WDElementFX)WDElementFX.drawIceImpact(s.C.x,s.C.y,s.R,t-s.tb,layer);else if(s.key==='artillery'&&t>=s.tb)energyExplosion(s,t,layer);else { if(s.key==='zone')s.vic=nearby(s.o.x,s.o.y,s.R).map(m=>({...m,_source:m})); s[layer]?.(t); }}},!!s.shadow);}catch(e){if(errors.length<20)errors.push(s.key+': '+e.message);console.error(e);}finally{ctx.restore();}
     }
     if(layer==='ground')for(const b of bursts())if(b.key==='ghost'){ctx.save();try{burst(b);}finally{ctx.restore();}}
-    if(layer==='top'){for(const b of bursts()){if(b.key==='ghost'){spectralWave(b,G.t-b.start,'top');continue;}ctx.save();try{palette(['dusk','duskSingle'].includes(b.key)?b.el:0,()=>burst(b));}finally{ctx.restore();}}for(const m of G.mobs){/* Fear body-aura options are under review; no orbiting head markers. */if(m.nakinT>0&&!m.dead)brand(m);}}
+    if(layer==='top'){for(const b of bursts()){if(b.key==='ghost'){spectralWave(b,G.t-b.start,'top');continue;}ctx.save();try{palette(['dusk','duskSingle'].includes(b.key)?b.el:0,()=>burst(b));}finally{ctx.restore();}}for(const m of G.mobs){/* Fear body-aura options are under review; no orbiting head markers. */if((m.nakinT>0||m._markCutVisual)&&!m.dead)brand(m);}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   }
   const originalGround=drawGround10;drawGround10=function(){originalGround();draw('ground');};
@@ -199,7 +200,7 @@
   const originalProj=drawProj6;drawProj6=function(p){if(api.ready&&p.T?._sk&&ROLES[p.T.role].key==='archer')return;return originalProj(p);};
   const originalAddFx=addFx;addFx=function(f){if(f?.k==='shadow'&&f.T&&G)G.fx=G.fx.filter(q=>q.k!=='shadow'||q.T!==f.T);return originalAddFx(f);};
   const originalUpdate=update;update=function(dt){originalUpdate(dt);if(!G)return;G.skillVfxV4=list().filter(s=>!G.over&&G.t-s.start<s.dur&&G.towers.includes(s.source));G.skillBurstsV4=bursts().filter(b=>!G.over&&G.t-b.start<b.dur);};
-  function ghostAttack(D,el,R){if(!api.ready)return false;const warp=bursts().filter(b=>b.key==='ghost'&&b.warp&&G.t-b.start<b.dur).length<4;bursts().push({key:'ghost',el,x:D.x,y:D.y,R,start:G.t,dur:WDFearWave2.duration,warp,col:el===4?'#8ad9ff':'#a93143'});for(const m of nearby(D.x,D.y,R))m._ghostVisualAt=G.t;return true;}
+  function ghostAttack(D,el,R){if(!api.ready)return false;const warp=bursts().filter(b=>b.key==='ghost'&&b.warp&&G.t-b.start<b.dur).length<4;bursts().push({key:'ghost',el,x:D.x,y:D.y,R,start:G.t,dur:WDFearWave2.duration,warp,warpGain:.5,col:el===4?'#8ad9ff':'#a93143'});for(const m of nearby(D.x,D.y,R))m._ghostVisualAt=G.t;return true;}
   const originalGhost=dbBurst10;dbBurst10=function(D,el,R){if(api.ready){D._ghostPulse={el,R,at:G.t};return;}return originalGhost(D,el,R);};
   const originalDbHit=dbHitFx;dbHitFx=function(m,el){if(api.ready&&m._ghostVisualAt===G.t)return;return originalDbHit(m,el);};
   const originalHit=hit;hit=function(T,m,base){const stored=m?.nakinPool||0,result=originalHit(T,m,base);if(api.ready&&m?.nakinT>0&&(m.nakinPool||0)>stored)bursts().push({key:'markhit',el:m._markElement||0,x:m.x,y:m.y-12,start:G.t,dur:.18});return result;};
@@ -242,7 +243,7 @@
       ctx.restore();
     }
   }
-  function markBurst(m){window.WDTempGhostMark?.burstSound(m);if(api.ready)bursts().push({key:'mark',el:m._markElement||0,x:m.x,y:m.y-12,R:80,start:G.t,dur:.5,col:'#e32c49'});}
+  function markBurst(m,mark=null){window.WDTempGhostMark?.burstSound(m);if(api.ready)bursts().push({key:'mark',el:mark?.el??m._markElement??0,x:m.x,y:m.y-(SPR.mobs[m.vis||m.type]?.h||42)*.45,R:80,start:G.t,dur:.5,col:'#e32c49'});}
   function wave(x,y,t,R,col){
     const q=P.cl(t/.38),fade=(1-q)**1.7,r=8+R*P.E.out5(q);if(fade<=0)return;
     ctx.save();ctx.globalCompositeOperation='lighter';
@@ -294,6 +295,7 @@
   function zipShape(points,color){ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.fillStyle=color;ctx.fill();}
   // User ZIP slash-01/백섬 silhouette, scaled to native geometry.
   function zipBlade(x0,y0,x1,y1,width,accent,tip){const angle=Math.atan2(y1-y0,x1-x0),len=Math.hypot(x1-x0,y1-y0);if(len<.01)return;ctx.save();ctx.translate(x0,y0);ctx.rotate(angle);zipShape([[0,0],[len*.24,-width*.53],[len*.77,-width*.25],[len,0],[len*.38,width*.68]],accent);zipShape([[len*.06,0],[len*.42,-width*.21],[len*.98,0],[len*.34,width*.23]],tip);ctx.restore();}
+  api.markPressure=(b,t)=>spectralWave(b,t,'top');
   function spectralWave(b,t,layer='ground'){
     if(layer==='ground'){WDFearWave2.draw(ctx,b.x,b.y-8,b.R,t,ghostPalettes[b.el||0]);return;}
     // Selected study 2: refract the live scene through a circular travelling pressure wave.
@@ -314,7 +316,7 @@
         ctx.clip('evenodd');ctx.globalAlpha=.95*pulse;
         for(let j=0;j<rows;j++){
           const v=(j+.5)/rows*2-1,envelope=Math.max(0,1-v*v),sy=j*step,sh=Math.min(step,size-sy);
-          const shift=Math.min(4.5,b.R*.035)*Math.sin(age*22-v*7)*envelope*pulse;
+          const shift=Math.min(4.5,b.R*.035)*Math.sin(age*22-v*7)*envelope*pulse*(b.warpGain??1);
           ctx.drawImage(patch,0,sy,size,sh,x+shift,y+sy/size*side,side,sh/size*side+.35);
         }
         ctx.restore();
