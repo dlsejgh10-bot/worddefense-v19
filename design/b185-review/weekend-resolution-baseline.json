@@ -1,0 +1,239 @@
+[
+  {
+    "name": "s23",
+    "home": {
+      "render": {
+        "scale": 0.5,
+        "logical": [
+          1080,
+          2396
+        ],
+        "backing": [
+          540,
+          1198
+        ],
+        "worldH": 1520
+      },
+      "rect": {
+        "x": 0,
+        "y": -81.65625,
+        "width": 360,
+        "height": 798.65625,
+        "top": -81.65625,
+        "right": 360,
+        "bottom": 717,
+        "left": 0
+      },
+      "viewport": [
+        360,
+        717,
+        3
+      ],
+      "assets": {
+        "event-title": [
+          2019,
+          434
+        ],
+        "background-wall-only-s25": [
+          1080,
+          2340
+        ]
+      }
+    },
+    "game": {
+      "canvas": [
+        852,
+        1846
+      ],
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 780,
+        "top": 0,
+        "right": 360,
+        "bottom": 780,
+        "left": 0
+      },
+      "viewport": [
+        360,
+        780,
+        3
+      ],
+      "scale": 1,
+      "fit": {
+        "width": 360,
+        "height": 780,
+        "logicalHeight": 1846,
+        "safeTop": 0,
+        "safeBottom": 0,
+        "timelineVisible": false,
+        "layout": "anchored-header-flexible-lanes-anchored-keys"
+      }
+    },
+    "perf": {
+      "frames": 180,
+      "averageMs": 1.9016666659050518,
+      "p95Ms": 2.600000023841858
+    },
+    "errors": []
+  },
+  {
+    "name": "iphone",
+    "home": {
+      "render": {
+        "scale": 0.5416666666666666,
+        "logical": [
+          1080,
+          2391
+        ],
+        "backing": [
+          585,
+          1295
+        ],
+        "worldH": 1520
+      },
+      "rect": {
+        "x": 0,
+        "y": -88.46875,
+        "width": 390,
+        "height": 863.40625,
+        "top": -88.46875,
+        "right": 390,
+        "bottom": 774.9375,
+        "left": 0
+      },
+      "viewport": [
+        390,
+        775,
+        3
+      ],
+      "assets": {
+        "event-title": [
+          2019,
+          434
+        ],
+        "background-wall-only-s25": [
+          1080,
+          2340
+        ]
+      }
+    },
+    "game": {
+      "canvas": [
+        585,
+        1266
+      ],
+      "rect": {
+        "x": 0.015625,
+        "y": 0.015625,
+        "width": 389.953125,
+        "height": 843.96875,
+        "top": 0.015625,
+        "right": 389.96875,
+        "bottom": 843.984375,
+        "left": 0.015625
+      },
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "scale": 0.6866197183098591,
+      "fit": {
+        "width": 389.96,
+        "height": 844,
+        "logicalHeight": 1844,
+        "safeTop": 0,
+        "safeBottom": 0,
+        "timelineVisible": false,
+        "layout": "anchored-header-flexible-lanes-anchored-keys"
+      }
+    },
+    "perf": {
+      "frames": 181,
+      "averageMs": 2.4265193354688295,
+      "p95Ms": 3.4000000059604645
+    },
+    "errors": []
+  },
+  {
+    "name": "wide",
+    "home": {
+      "render": {
+        "scale": 0.45,
+        "logical": [
+          1080,
+          2454
+        ],
+        "backing": [
+          486,
+          1104
+        ],
+        "worldH": 1520
+      },
+      "rect": {
+        "x": 0,
+        "y": -110.25,
+        "width": 486,
+        "height": 1104.296875,
+        "top": -110.25,
+        "right": 486,
+        "bottom": 994.046875,
+        "left": 0
+      },
+      "viewport": [
+        486,
+        994,
+        1
+      ],
+      "assets": {
+        "event-title": [
+          2019,
+          434
+        ],
+        "background-wall-only-s25": [
+          1080,
+          2340
+        ]
+      }
+    },
+    "game": {
+      "canvas": [
+        852,
+        1893
+      ],
+      "rect": {
+        "x": 0,
+        "y": 0.09375,
+        "width": 486,
+        "height": 1079.796875,
+        "top": 0.09375,
+        "right": 486,
+        "bottom": 1079.890625,
+        "left": 0
+      },
+      "viewport": [
+        486,
+        1080,
+        1
+      ],
+      "scale": 1,
+      "fit": {
+        "width": 486,
+        "height": 1079.8098591549297,
+        "logicalHeight": 1893,
+        "safeTop": 0,
+        "safeBottom": 0,
+        "timelineVisible": false,
+        "layout": "anchored-header-flexible-lanes-anchored-keys"
+      }
+    },
+    "perf": {
+      "frames": 181,
+      "averageMs": 2.023756906637171,
+      "p95Ms": 2.7999999821186066
+    },
+    "errors": []
+  }
+]

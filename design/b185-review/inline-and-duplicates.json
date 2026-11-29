@@ -1,0 +1,385 @@
+{
+  "inlineBefore": 53078361,
+  "inlineAfter": 52613933,
+  "pngs": [
+    {
+      "before": 70,
+      "after": 70,
+      "size": [
+        1,
+        1
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 231935,
+      "after": 227807,
+      "size": [
+        509,
+        662
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 231219,
+      "after": 227105,
+      "size": [
+        509,
+        662
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 161014,
+      "after": 160240,
+      "size": [
+        415,
+        392
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 1085966,
+      "after": 1000732,
+      "size": [
+        931,
+        1690
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 778151,
+      "after": 760671,
+      "size": [
+        1983,
+        793
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 176614,
+      "after": 172217,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 192181,
+      "after": 185871,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 187705,
+      "after": 180855,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 168250,
+      "after": 161876,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 189569,
+      "after": 182283,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 179054,
+      "after": 172191,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 170451,
+      "after": 162118,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 173159,
+      "after": 167067,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 180913,
+      "after": 174442,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 173851,
+      "after": 168331,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 169959,
+      "after": 164671,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 179913,
+      "after": 173881,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 171954,
+      "after": 166233,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 184614,
+      "after": 178376,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 187542,
+      "after": 180878,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 84470,
+      "after": 78406,
+      "size": [
+        509,
+        154
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 947560,
+      "after": 879965,
+      "size": [
+        2104,
+        705
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 149350,
+      "after": 136660,
+      "size": [
+        687,
+        250
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 93782,
+      "after": 85902,
+      "size": [
+        931,
+        160
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 131647,
+      "after": 119372,
+      "size": [
+        687,
+        250
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 88880,
+      "after": 85271,
+      "size": [
+        367,
+        295
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 82743,
+      "after": 77723,
+      "size": [
+        327,
+        347
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 94897,
+      "after": 89491,
+      "size": [
+        368,
+        311
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 168579,
+      "after": 162380,
+      "size": [
+        418,
+        418
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 213522,
+      "after": 206088,
+      "size": [
+        387,
+        384
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 200410,
+      "after": 192431,
+      "size": [
+        387,
+        381
+      ],
+      "pixelExact": true
+    },
+    {
+      "before": 70,
+      "after": 70,
+      "size": [
+        1,
+        1
+      ],
+      "pixelExact": true
+    }
+  ],
+  "unusedIdenticalFiles": [
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-01.png",
+      "bytes": 191936,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-01.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-02.png",
+      "bytes": 274487,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-02.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-03.png",
+      "bytes": 231892,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-03.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-04.png",
+      "bytes": 232779,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-04.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-05.png",
+      "bytes": 242223,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-05.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-06.png",
+      "bytes": 190691,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-06.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-07.png",
+      "bytes": 181662,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-07.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-08.png",
+      "bytes": 182234,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-08.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-09.png",
+      "bytes": 303663,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-09.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-10.png",
+      "bytes": 158882,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-10.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-11.png",
+      "bytes": 260052,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-11.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-12.png",
+      "bytes": 192397,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-12.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-13.png",
+      "bytes": 178344,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-13.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-14.png",
+      "bytes": 157209,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-14.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-15.png",
+      "bytes": 242710,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-15.png"
+    },
+    {
+      "path": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-16.png",
+      "bytes": 171510,
+      "canonical": "weekend/assets/dance-poses/unit-hip-grandpa/pose-16.png"
+    }
+  ]
+}

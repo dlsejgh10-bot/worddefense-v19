@@ -73,6 +73,12 @@ internal_state=details.get('internalBuildState')
 print('Internal TestFlight state: '+str(internal_state),flush=True)
 assert internal_state in ['READY_FOR_BETA_TESTING','IN_BETA_TESTING'], internal_state
 summary={'appId':app,'buildNumber':BUILD,'buildId':build['id'],'processingState':'VALID','internalGroups':len(internal),'internalBuildState':internal_state}
+try:
+    versions=request(f'apps/{app}/appStoreVersions?limit=10')['data']
+    summary['storeVersions']=[{'id':v['id'],'version':v['attributes'].get('versionString'),'state':v['attributes'].get('appStoreState'),'releaseType':v['attributes'].get('releaseType')} for v in versions]
+except RuntimeError as error:
+    summary['storeStatusError']=str(error)
+
 Path('dist').mkdir(exist_ok=True)
 Path('dist/testflight-status.json').write_text(json.dumps(summary,indent=2))
 print(json.dumps(summary),flush=True)

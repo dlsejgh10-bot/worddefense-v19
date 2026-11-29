@@ -163,6 +163,28 @@ public class MainActivity extends AppCompatActivity {
 
     private class NativeBridge {
         @JavascriptInterface
+        public String appInfo() {
+            JSONObject info = new JSONObject();
+            try {
+                android.content.pm.PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0);
+                info.put("platform", "android");
+                info.put("build", p.versionCode);
+                info.put("version", p.versionName);
+                info.put("channel", getPackageName().endsWith(".practice") ? "practice" : "store");
+            } catch (Exception ignored) { }
+            return info.toString();
+        }
+        @JavascriptInterface
+        public void startUpdate() {
+            runOnUiThread(() -> {
+                String url = getPackageName().endsWith(".practice")
+                    ? "https://github.com/dlsejgh10-bot/worddefense-v19/releases/tag/test57-b185"
+                    : "https://play.google.com/store/apps/details?id=" + getPackageName();
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                catch (Exception ignored) { }
+            });
+        }
+        @JavascriptInterface
         public void googleSignIn(final String id) { runOnUiThread(() -> startGoogleSignIn(id)); }
         @JavascriptInterface
         public void iapBuy(final String id, final String sku) { runOnUiThread(() -> startBuy(id, sku)); }

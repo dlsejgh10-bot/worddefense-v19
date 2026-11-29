@@ -1,0 +1,3027 @@
+{
+  "method": "Lossless PNG encoding; original dimensions and all visible RGBA pixels preserved; audio untouched",
+  "beforeBytes": 228499692,
+  "afterBytes": 181939308,
+  "results": [
+    {
+      "file": "bounty/assets/bounty-icon.png",
+      "before": 926034,
+      "after": 746364,
+      "size": [
+        1312,
+        1199
+      ],
+      "rgbaSHA256": "1e6be86070b8e70b82668467ec6c95296d181aee2eb3e459a6a5d72b9851cd30",
+      "pixelExact": true
+    },
+    {
+      "file": "bounty/assets/hunter-avatar-v2.png",
+      "before": 1103988,
+      "after": 869355,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "55ea5051a2c4b73f2231dc95c317f6e165a7648702682b2751e6062219e2c93b",
+      "pixelExact": true
+    },
+    {
+      "file": "bounty/assets/hunter-avatar.png",
+      "before": 1177444,
+      "after": 935800,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "312c0649940b15213aecacf6df35044340711721c1f7f99526ef7b378739df63",
+      "pixelExact": true
+    },
+    {
+      "file": "bounty/assets/wanted-frame.png",
+      "before": 1685018,
+      "after": 1383469,
+      "size": [
+        1086,
+        1448
+      ],
+      "rgbaSHA256": "41cc07c95b33809e43ef50702799f768448cf561bfcd096c2d3776ac86f41d8c",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/bottom-preview-01-warm-sand.png",
+      "before": 1009894,
+      "after": 703801,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "621bbd058f2bbef6206fe69a0384a7d249f13701a160d204be5aa0096ebcd1db",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/bottom-preview-02-blue-slate.png",
+      "before": 1031776,
+      "after": 759912,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "d0b28435cdf7e0c31f694766914eb37e27cffd3cd0d2e2060e482caa2f143a5d",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/bottom-stone-dimmer.png",
+      "before": 1013008,
+      "after": 733491,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "3ba905b7eb4bfb0cb70d42a6198adb477b3cdf9dc7f3e748dfb88d9191e439ae",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/bottom-stone-original-regenerated-v2.png",
+      "before": 1030463,
+      "after": 746112,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "17599c2ee7e683ff2c545a5a45b2d28f9e9382d1b3e2811dc4fe3d3071f4bd96",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/bottom-stone-rim-v3.png",
+      "before": 1044803,
+      "after": 743382,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "01748d317f6f5bea439541117e8f1331d1aa58cc28f6f6e47819b91209089cc6",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/bottom-stone-user-cutout.png",
+      "before": 1044803,
+      "after": 743382,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "01748d317f6f5bea439541117e8f1331d1aa58cc28f6f6e47819b91209089cc6",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/card-lock-cartoon-v1.png",
+      "before": 736637,
+      "after": 549761,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "091e5c03754e7d0ef771736c75d479dc7f7b70b668252337cfa9117824d0fdb0",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/daily-button-blue.png",
+      "before": 988823,
+      "after": 645042,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "fdee23819567a5e478a37b8a99b022b4b2d42e81b19525d54c56eafa3fe67d4d",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/daily-button-disabled.png",
+      "before": 789959,
+      "after": 518546,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "813ddb25909e0576d912923cbf1ee3d3d3fa4b6d1a4d5fa25fa9ba973c14f976",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/daily-button-gold.png",
+      "before": 930900,
+      "after": 598424,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "6bb7d0433df3b73b33ffae706b71a9970b1f427012c0156489c7c6da45f241d2",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/daily-stall-frame.png",
+      "before": 1389260,
+      "after": 1027621,
+      "size": [
+        1086,
+        1448
+      ],
+      "rgbaSHA256": "1049559db11799527afd35ccf8fc40afe426cefe50bc0dcb05dfc598294e48e6",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/dance-s-avatar-02.png",
+      "before": 1158086,
+      "after": 943293,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "20e88e11b639df8db14eaf17a4699bba391b3552a6d3c4b54c8636fbe8a981a0",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/gem-shop-crystal-frame-v1.png",
+      "before": 1444852,
+      "after": 1158036,
+      "size": [
+        1133,
+        1388
+      ],
+      "rgbaSHA256": "57205a7771df59823d583a760c239fbb7c8964566ed7c1a0843b22c9c52e86db",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/gem-shop-crystal-frame-v2.png",
+      "before": 979760,
+      "after": 812541,
+      "size": [
+        1133,
+        1388
+      ],
+      "rgbaSHA256": "baa99b22b7cf6fdff91a3d3e2af75e114c39474617ef1d70236ae9b2c74fbee3",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/gem-shop-wood-frame.png",
+      "before": 1495232,
+      "after": 1099777,
+      "size": [
+        1064,
+        1478
+      ],
+      "rgbaSHA256": "6b268c11024494660739c52f9f83b6c59f4bc06b810f7b52841b54d628d4f16f",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/gem-shop-wood-large-name.png",
+      "before": 1646325,
+      "after": 1242528,
+      "size": [
+        1064,
+        1478
+      ],
+      "rgbaSHA256": "479a5b045a868db3a8e637f78db4c74e362189bc9328987655a947480b2752d8",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/gem-shop-wood-no-name.png",
+      "before": 1455461,
+      "after": 1065021,
+      "size": [
+        1064,
+        1478
+      ],
+      "rgbaSHA256": "c810d4b4f633accc6fa324ebddf082a099acfa7981282cab97b61e254a71dcd8",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/relic-stone-blank.png",
+      "before": 1202191,
+      "after": 846160,
+      "size": [
+        1086,
+        1448
+      ],
+      "rgbaSHA256": "8de70db41b978d45e15b976481ea216f81ca60851f9f3fc23ae5ad12889eff64",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/relic-wood-flat-v2.png",
+      "before": 1177409,
+      "after": 822595,
+      "size": [
+        1086,
+        1448
+      ],
+      "rgbaSHA256": "2d96c978cc1fb25419a21a343c419807f9282998bae323c501f1cade10c408a8",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/relic-wood-flat.png",
+      "before": 1171924,
+      "after": 837778,
+      "size": [
+        1086,
+        1448
+      ],
+      "rgbaSHA256": "103cff1042394c55d5e5aa072853c61b9f713a8ee70f3418b099d3eb7d4e4377",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/relic-wood-selected.png",
+      "before": 1454199,
+      "after": 1019849,
+      "size": [
+        1086,
+        1448
+      ],
+      "rgbaSHA256": "0c333f94b508b0d0d13cdaf0bf22a0b1385a11caa3e1af1ad5a2a6e8b4180999",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/relic-wood-soft-bevel.png",
+      "before": 1548154,
+      "after": 1094868,
+      "size": [
+        1086,
+        1448
+      ],
+      "rgbaSHA256": "7fd2ad7c63a6ac8831f0ef5a69c0380d896b16758da57d08693d5da90bd0c0a3",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/skill-active-artillery-blue.png",
+      "before": 1586962,
+      "after": 1302325,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "357e1ccfbe8e4c923935ac149769c324151c88ef19a257f0beea7833bcd714d8",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/skill-active-buffer.png",
+      "before": 1455480,
+      "after": 1185235,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "e6f7376edfe06ca1e802e44b66469cafa819eaa85eaf09e91586f732055a124b",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/skill-passive-miner-selected-3-cutout.png",
+      "before": 1879014,
+      "after": 1433531,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "bb4d925f16d3b4a40df990b47b3d4ade04044df2d310a83d120876e6caf684d8",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/skill-passive-miner-selected-3.png",
+      "before": 212630,
+      "after": 165719,
+      "size": [
+        385,
+        405
+      ],
+      "rgbaSHA256": "57f6dd67926f078e4eb9f91e94bb2a635f4b33c4588345178eb14db4f7ad79ed",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/skill-passive-miner-sleep-v1.png",
+      "before": 1722245,
+      "after": 1389066,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "e2a1f6943363f0d0584b1c4dcaba17475dfbf594e39f3d66af3c1fd826c8b31e",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/skill-passive-sniper-isolation-5.png",
+      "before": 1723909,
+      "after": 1292002,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "e7f26f4844387ef280f7fe3242dcea0eef775175d5950e8fe9a855e521fe469a",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/skill-passive-sniper-selected-3-cutout.png",
+      "before": 1849159,
+      "after": 1410155,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "968de61b0d05756f15709f86619b4804e81f3c79ebb303322608a96d3fca6ce6",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/skill-passive-sniper-selected-3.png",
+      "before": 224216,
+      "after": 162406,
+      "size": [
+        384,
+        383
+      ],
+      "rgbaSHA256": "13c26c8c0bd5e852e7bcd8e14a6860926c92398650407ae4e5b397ae87fc6ab5",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/winter-battle-3x4-reference.png",
+      "before": 1850161,
+      "after": 1659148,
+      "size": [
+        1086,
+        1448
+      ],
+      "rgbaSHA256": "ec0a203ffe102287c98c90f1db3494d44969bcd8deb8c0f06daa44e6007b3f8b",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/winter-battle-native-route-v2.png",
+      "before": 1612692,
+      "after": 1350521,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "c6fbf1b3d62040f411440d058195d4dfaa9294511ede06aa8016f5c52f5ad0be",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/winter-battle-native-route.png",
+      "before": 2280927,
+      "after": 2138327,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "f0c82e008a24799753f6de9b084abe1e77eaabe2247edea26bf6b85904451741",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/winter-battle-square-no-tunnels.png",
+      "before": 1860308,
+      "after": 1665706,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "c7c025f2558834c933b860b357403f7bd19edacf201985f7b28a721eece9a814",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/winter-castle-square-banners.png",
+      "before": 1828188,
+      "after": 1578555,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "56a9e197c5ecf339b243d1be1b4e21fbd45c4e5c177a89bbc24836d12f539380",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/winter-castle-square.png",
+      "before": 1860473,
+      "after": 1616536,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "ae3aca2443987e2118b9761c4d5d6da87c9f4735c8717ad58e2419b672ee5ea5",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/winter-cloud.png",
+      "before": 521049,
+      "after": 379781,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "1ff9f7e286e165d01097f834f8ce021ba9a45de99bd3da93bdc8d4ac880942a4",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/gold-user/source.png",
+      "before": 1424659,
+      "after": 1004058,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "7621387b298ce0fd3cd6cc2aa9b00e96c357db128c47f68380faa9768b200842",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/01-physical.png",
+      "before": 819901,
+      "after": 577901,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "279cf1849068d8d2c8fef50d50ce2e2423654fe7330bafaf49cfc574978c93b7",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/02-fire.png",
+      "before": 833985,
+      "after": 588600,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "7d08a34007ff48a1f3d186c222e6ada8e51bdc1123cebcc4d36015c8d7647ae7",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/03-water.png",
+      "before": 819093,
+      "after": 574818,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "99712dae0d76869d9c9c7269183b1381463dfc248ed03c6cc82741cdf86185da",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/04-lightning.png",
+      "before": 853803,
+      "after": 611940,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "dfa7b09dbdb48bf3ce406cbf1d683c1b5b79e8a10f8be7eb25f6477ed93643cd",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/05-poison.png",
+      "before": 825202,
+      "after": 585608,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "d9f6ff9b6df8a70c74fa0e51380850b2caa585f476a9d6206d1b2aa4c83100b2",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/06-ice.png",
+      "before": 912910,
+      "after": 666750,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "4568348614dcbb4c4b5a3bd13a03c2dda7782e7133e9965a939e2c37091e1cd4",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/07-light.png",
+      "before": 819454,
+      "after": 580866,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "8d4caef93a9fd07d951cc0b308105afcdf3f0468917afbfc25d6f829d162de44",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/08-wind.png",
+      "before": 838600,
+      "after": 597423,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "763afe8e053d6e8a18e3366f4adb472df4249a6c481d5ea90df59c6de177c84a",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/09-earth.png",
+      "before": 821418,
+      "after": 586266,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "664fdde33be61c9f2c26bbb3c9258ef0ee54160037a34e430b23ca2bbf187805",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/hero-element-frames/10-dark.png",
+      "before": 792717,
+      "after": 551678,
+      "size": [
+        1402,
+        1122
+      ],
+      "rgbaSHA256": "347fb1eca9d763a3e00dad4199b5b78d73e292362add1b0ded12495fb35410dd",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/banner.png",
+      "before": 1112793,
+      "after": 819087,
+      "size": [
+        2159,
+        583
+      ],
+      "rgbaSHA256": "70658d7e6a58edb3be851713048f33960f7fa4ac1e0043c6b9cc581eb7d138c2",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/crossed-swords.png",
+      "before": 739464,
+      "after": 597275,
+      "size": [
+        1029,
+        876
+      ],
+      "rgbaSHA256": "d1c4a399dd8dfa8d7ebb759cf9850fd05969bcf4ccf1b5e844c3fabdc96e94ad",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/gold-button.png",
+      "before": 911531,
+      "after": 738451,
+      "size": [
+        2036,
+        479
+      ],
+      "rgbaSHA256": "656870473f008a1f294d26853073b2b72c16766ecd60497163edf8ebc9af2d20",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/helmet.png",
+      "before": 517181,
+      "after": 406298,
+      "size": [
+        904,
+        747
+      ],
+      "rgbaSHA256": "cb8702fde7c3b6608a03abbd902d6a43088f9fe7d26873a88552c41f9dd2ac41",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/oath-icon-01.png",
+      "before": 276400,
+      "after": 193198,
+      "size": [
+        396,
+        463
+      ],
+      "rgbaSHA256": "0a89db4fffca6ff1fe59455757af9ea93dc3dabbc4f08094ac5cdaec91aa1c5b",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/parchment.png",
+      "before": 1650199,
+      "after": 1235832,
+      "size": [
+        1005,
+        1533
+      ],
+      "rgbaSHA256": "55caec4d5a56be3b93a5d2db58822657cee1e8bc0a93155385a3e0984ea2d2eb",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/reward-ribbon.png",
+      "before": 594939,
+      "after": 435014,
+      "size": [
+        2098,
+        353
+      ],
+      "rgbaSHA256": "cbeff975230911f6ed845ef202e753bc5d3a8880266eafdbf6b239431c5a54ea",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/ribbon.png",
+      "before": 724406,
+      "after": 546956,
+      "size": [
+        2011,
+        514
+      ],
+      "rgbaSHA256": "6fc6af5b6ab9a12e42ebdb2f297388e37dd6390d1cabc70290b608a1c941e524",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/skill-stone.png",
+      "before": 227512,
+      "after": 175506,
+      "size": [
+        410,
+        540
+      ],
+      "rgbaSHA256": "7b923e3073464266fba6823b05534b873be5acfc58c80055edb085b6513644b8",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/timer.png",
+      "before": 719734,
+      "after": 536156,
+      "size": [
+        2124,
+        385
+      ],
+      "rgbaSHA256": "41a70e77f91d09a30799ce4ac4f70b963991f659dacb49ecd430e60022994e6e",
+      "pixelExact": true
+    },
+    {
+      "file": "knight-oath/assets/wax-seal.png",
+      "before": 601833,
+      "after": 446531,
+      "size": [
+        793,
+        810
+      ],
+      "rgbaSHA256": "f056747a0841371d48bd75629ff10845733b94f14d6ea48464b93c641d991a37",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/assets/ghost-curse-eye-v1.png",
+      "before": 907529,
+      "after": 818123,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "2498ba82123c5d19d703387dbfbad66c7927d8cf48948c98e57f421bfd1ee102",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/miner-sleep-4-elements.png",
+      "before": 1061405,
+      "after": 930898,
+      "size": [
+        1983,
+        793
+      ],
+      "rgbaSHA256": "b44e921d16ceec2fcb335e8e1954a58d7ab0a3121191b24caddbb42451ceafca",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/miner-sleep-5-elements.png",
+      "before": 1126664,
+      "after": 1002375,
+      "size": [
+        1983,
+        793
+      ],
+      "rgbaSHA256": "ebddd74877215d3038c9c36709e3d572ce14b77b25a592efc012d96eb7632782",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/miner-sleep-6-elements.png",
+      "before": 1319688,
+      "after": 1194615,
+      "size": [
+        1983,
+        793
+      ],
+      "rgbaSHA256": "2503595570021ebcbac09299cce72e343d3f18d35a8ba63a29b77b4616c2d6f3",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/miner-sleep-snore.png",
+      "before": 1806709,
+      "after": 1659703,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "105de95037136148bd79a9b030f0076f586e46fe4631caf164c226ccfdb73145",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-01-physical.png",
+      "before": 1725327,
+      "after": 1582413,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "fe423650728bead006928b12034071fe4f4e311a60c853a32a845227173e6663",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-02-fire.png",
+      "before": 1709138,
+      "after": 1563144,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "f6d44dab5b3002e4187d4ffa40422a9238caaa4e15c287bd9b8cbe0e89c3c619",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-03-water.png",
+      "before": 1729283,
+      "after": 1582041,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "dde73f57a194de648744b69795f20ceef7e0e694c60269a813cd0e8656f2d062",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-04-lightning.png",
+      "before": 1749879,
+      "after": 1607346,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "6431b0e02460b03533a4bb087131a97f59623126446cf5388e3da4a684ad3a68",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-05-poison.png",
+      "before": 1735311,
+      "after": 1592584,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "fc450fea2d5fc102ac0ca93566cb4329eac854b0cfd1e849ee013fd6554e5bc1",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-06-ice.png",
+      "before": 1751235,
+      "after": 1606978,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "09a195338e49b097ae1b5786eecfbdd404af5e6884fbf2827a000a8dc1bbb6a5",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-07-light-v2.png",
+      "before": 1802604,
+      "after": 1660215,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "c2dcc6ed297f053571b306264fe013fd33b866f22ff6244af87e6b38c1b28642",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-07-light.png",
+      "before": 1820370,
+      "after": 1675052,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "f8201ab08874856a276793c95ca1cdc9a543277d72b1544376cc12c4db4e5f95",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-08-wind.png",
+      "before": 1749178,
+      "after": 1602895,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "2d714791017aeb5e1b5840bf92fe3671ae6215c768a584cb684dbc90b14440aa",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-09-earth.png",
+      "before": 1739383,
+      "after": 1593419,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "a095e8948e4a15bb8fd5dd2940d00ddd893cca05d2cf73e4d40cd6b48c0e3fea",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage/barrage-10-dark.png",
+      "before": 1670283,
+      "after": 1524463,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "9db048c61b834135c0390745f516aab90d5e82a423d98008ef504368529aa118",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/01-physical.png",
+      "before": 1628248,
+      "after": 1480501,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "0a72f02ecdee79849377e9cd081ba74c9e6d46dc27caba83794dd50be17b0a45",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/02-fire.png",
+      "before": 1643520,
+      "after": 1496000,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "829ce9842a76fcf1c20b05f3c25cd818df7d246788ca812e4e2051bbdc602252",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/03-water.png",
+      "before": 1649165,
+      "after": 1503650,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "b71d7acd6852265814d6c252ad471fa3d7538fc754cde98502c77b168c798cd0",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/04-lightning.png",
+      "before": 1626620,
+      "after": 1482851,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "576f0d3a04f323fd03483aa1a3a1cfd24bcd591bc2b6b0d07ffe455d9c96b8c9",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/05-poison.png",
+      "before": 1661821,
+      "after": 1518138,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "61a369fe0da38e4ce6f156b837ae8f49ca424ae235e6fabd9cee0cf75238857d",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/06-ice.png",
+      "before": 1733465,
+      "after": 1588719,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "94cab7be6540a24db3d1ee3d8bb859ca8ebf852a2f4a54045775b508bfcd045e",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/07-light.png",
+      "before": 1741349,
+      "after": 1598859,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "ba1618b6213c013437a01c3269d35b1c72cbb70ec0b5ec95595d7fecf3a83384",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/08-wind.png",
+      "before": 1664662,
+      "after": 1519725,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "4820cc5c1d8c8842b9b1bc71178d749b61e83c6a22146e8d8f198e64d774f013",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/09-earth.png",
+      "before": 1660734,
+      "after": 1513723,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "405fe4c8f09a6ca2471ce872fcea12ddc18cccee8358c0f0f4b52768d48aa2c7",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/barrage-tier-5/10-dark.png",
+      "before": 1644958,
+      "after": 1500936,
+      "size": [
+        1536,
+        1024
+      ],
+      "rgbaSHA256": "2a508ca47aff7fabd464b9f0f6e920216b99e22af838bc246d5f6947c0da1d3b",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/passive/tier-4.png",
+      "before": 678299,
+      "after": 615090,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "b366c42b029b5ba9e8dad86ed306242fd40f0754847d8a31bc0509fe0843dfc2",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/passive/tier-5.png",
+      "before": 768745,
+      "after": 698947,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "0d06a7a886daa6fa0d09493c30e5fb90184d284f7425cac12959267eab6e93e1",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/passive/tier-6.png",
+      "before": 916593,
+      "after": 822499,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "77c268c03fc969730727e04c60cddf41534c0c4376e68e9b9e4ebac472131b04",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-01-physical.png",
+      "before": 1714845,
+      "after": 1531133,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "56e9105500b09f432632d7d317a7e127a3d8fb311e5c6be1f071b4b289bb2368",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-02-fire.png",
+      "before": 1797527,
+      "after": 1501597,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "bf181edd968420042af9692177a3e8add77eee62fdf25dbdef769e7cba03cee9",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-03-water.png",
+      "before": 1799124,
+      "after": 1484681,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "253e1d890b4a88f91427ac8a02fc78bcfa1a3fda5338bd537e706b70130968ed",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-04-lightning.png",
+      "before": 1775787,
+      "after": 1522594,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "ddb5390d138ebd9925cdea3ffb4afb57bae892b26865c72916abaa307d18f271",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-05-poison.png",
+      "before": 1755847,
+      "after": 1479032,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "87f3d61de730c6832770df6066c6a64409c3b15ecef456ee954be30420cf7e51",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-06-ice.png",
+      "before": 1912434,
+      "after": 1647936,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "7774337f74d57f19fa4131e8020485f20f78c4ae5a523c9d2ebbc578c5918e5c",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-07-light.png",
+      "before": 1930401,
+      "after": 1682051,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "ee5ad8cb0d6cfc4c582a25d9e626d3082ef7dd450b1ac7f50e86700ea0df961c",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-08-wind.png",
+      "before": 1830515,
+      "after": 1559521,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "6cd7cfb0f0ca453804f23dccf0e6089c83ac418fecd11986d6d087e887440e09",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-09-earth.png",
+      "before": 1827730,
+      "after": 1529237,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "7b79e20e1072269268d8095bcb3ec85ee5364e5ece5947ed7889433afcdef9cf",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-5/tier-5-10-dark.png",
+      "before": 1595563,
+      "after": 1394039,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "a49d5b8b445ba2ca6398cf653fb15a839668eb4e323fd6120823e4a6d9774b6c",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-01-physical.png",
+      "before": 2523340,
+      "after": 2054585,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "195fa30fa9e51dd4a9ef791a480a9c872d336b528447919a49160935a35e555f",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-02-fire.png",
+      "before": 2587941,
+      "after": 2063615,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "f4a831879cf40c69792f3c4a6fb2f6389893dfb8bf4d9420c6c45a4b7e68386d",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-03-water.png",
+      "before": 2452699,
+      "after": 1981076,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "053a4c684a533492c793f5b5534e8369f72fb851612b3f8caab888b2e8f1af90",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-04-lightning.png",
+      "before": 2431181,
+      "after": 2006420,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "11f6682171d99f7b68cbf3891205a13a6a01fa6ab8ab287671c185336a62570e",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-05-poison.png",
+      "before": 2509619,
+      "after": 2041224,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "922b171f7ed79ce2e45f1fe40c6fdd68ea71077d85e3e675a17aaee98700d7f0",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-06-ice.png",
+      "before": 2496381,
+      "after": 2038507,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "edebb13d45c41f0ddf5794680ff8f74b8bbc2cfb00697d43b9ae02eacaa93d96",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-07-light.png",
+      "before": 2599416,
+      "after": 2124894,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "d86a45186f825149b4084acf0241c8ee8f368e68081c4f2b4796f17cd2364915",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-08-wind.png",
+      "before": 2557594,
+      "after": 2116633,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "15e01efac0190bbbc79283d577ed6efe3333e8b134ebd13ae1bc16dfa370a1c1",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-09-earth.png",
+      "before": 2447994,
+      "after": 2001435,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "473d62c1b8dbb6bfbafb27ad339b32eb99da8cae0e8c3e66c83a96fb9cad36bc",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/motions/tiers/tier-6/tier-6-10-dark.png",
+      "before": 2458852,
+      "after": 1981048,
+      "size": [
+        1536,
+        1536
+      ],
+      "rgbaSHA256": "c66a7493994107fa15d5ed8903fac230adc524c62dbe6e84e9397a331205e144",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/bar1.png",
+      "before": 156523,
+      "after": 152281,
+      "size": [
+        592,
+        512
+      ],
+      "rgbaSHA256": "990a51c8af7ff96b35d0e352291932cbe0b77af11b7affbd5d63496b684da1ec",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/bar2.png",
+      "before": 175228,
+      "after": 170362,
+      "size": [
+        592,
+        512
+      ],
+      "rgbaSHA256": "0d3108109a539527a7c4e38a4d2a3e44933d95a5abacaf05b0bf180809d5c39f",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/bar3.png",
+      "before": 175947,
+      "after": 170291,
+      "size": [
+        592,
+        512
+      ],
+      "rgbaSHA256": "c576c39c54ba5ae367f523388446c7c828be5b238df7d3ac0de38758a48b11f4",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/bar4.png",
+      "before": 177588,
+      "after": 172899,
+      "size": [
+        592,
+        512
+      ],
+      "rgbaSHA256": "3705cf35ac81bc24c9efe8c8ca094e135a57b42fbcea94c395ba5cdcbc23cf6e",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/bar5.png",
+      "before": 180716,
+      "after": 175866,
+      "size": [
+        592,
+        512
+      ],
+      "rgbaSHA256": "06198759a9b3f0046aacf469e9195d99ba25e2b9081eee1a00fd3e433fdfbc48",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/bar6.png",
+      "before": 178412,
+      "after": 172527,
+      "size": [
+        592,
+        512
+      ],
+      "rgbaSHA256": "b88a2d803975ad385f6b57e6d004f209e4e899c4487cafad84139a971562b75e",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/hanja.png",
+      "before": 672643,
+      "after": 613538,
+      "size": [
+        1100,
+        969
+      ],
+      "rgbaSHA256": "b04a0ef5d16cf3adcf310c98c0fdc67051ce4965817442bbb217a549befb436b",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/mis1.png",
+      "before": 119451,
+      "after": 113093,
+      "size": [
+        627,
+        627
+      ],
+      "rgbaSHA256": "9de0f91fa60bed2a043e5be30490122f5813405375ff5a05a8bb0507a3b59971",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/mis2.png",
+      "before": 133099,
+      "after": 127162,
+      "size": [
+        627,
+        627
+      ],
+      "rgbaSHA256": "ca45fa25e4f7929ae0dfe803e972bce4c0df496ca9f77d11b4c52e55e1ab3350",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/missile_sheet.png",
+      "before": 679666,
+      "after": 487250,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "ba987956b47ef49c55a760f4173c7368b6a763512000c0cd58e15010b38158ac",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/r6i.png",
+      "before": 70153,
+      "after": 69234,
+      "size": [
+        235,
+        207
+      ],
+      "rgbaSHA256": "c5aaff5d67c627ba987f0593708c79a8ecd3f215ae0b09d7426f5e4eaea7460c",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_1.png",
+      "before": 96540,
+      "after": 95046,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "a212aace3e390fc94ab45349f6596ec6732a5d10f3c377b4dae781a03a94e342",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_12.png",
+      "before": 119964,
+      "after": 117490,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "4cb28f5b4b9def05f69b8137f8200f027963273ed60d302d68808a230d40b043",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_13.png",
+      "before": 99875,
+      "after": 98670,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "2d33adf13a4d4f2e4a8e6655a1e6cf2860d14504a425d8f0669eb5fdaac4881f",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_14.png",
+      "before": 93256,
+      "after": 91263,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "c370aca45f30e63020b5812b8f72948a99e775468b18a5c0fafd5a60bf03145e",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_15.png",
+      "before": 56943,
+      "after": 55907,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "56ddca8eed1f0fe6604b92cb4f0c7cc70db38dde2dc40ad4417d1beaba156138",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_16.png",
+      "before": 69228,
+      "after": 67664,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "668a6c82fdc11ab29cd1d2428f6674ea440f426f636fc3895105aa538e1d2a6d",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_2.png",
+      "before": 98197,
+      "after": 97067,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "4cb9322cab335b0a2421fe47ad29fef38cf71736cf353884bfe8f25b0993e7ce",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_4.png",
+      "before": 98408,
+      "after": 96296,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "823e61fb5b3d855d56ddd1bbe56af8b76abc2a330679eb5c46714a3b16394bde",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_5.png",
+      "before": 114998,
+      "after": 113774,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "b1c7fcf6ddc6a7de69d41ef35db7d31edd73b3695dad3619626994bff5e83ae4",
+      "pixelExact": true
+    },
+    {
+      "file": "skill-vfx-v4/sheets/t5_6.png",
+      "before": 81157,
+      "after": 79182,
+      "size": [
+        384,
+        384
+      ],
+      "rgbaSHA256": "39234958c206eeba400e07d1ed7f26e7663ae7d3f9afa71a3226bc7ddb9cf0c0",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/board-lyrics-v29.png",
+      "before": 2064507,
+      "after": 1783779,
+      "size": [
+        934,
+        1684
+      ],
+      "rgbaSHA256": "0e83858d3d9da37041dbbf83eb7c24f7148f81af4bafc4ec195af7d14180692d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/burning-weekend-entry.png",
+      "before": 1182843,
+      "after": 997547,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "5b81df39c8b575b9b78216e432674791ea3318d0a8e689e05ab87d7760bd3c7f",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/cap-0.png",
+      "before": 325438,
+      "after": 229210,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "4fb87ec1c23d72192363a9a36b3edd8e4df09046ef52ba6256b374883fb758c6",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/cap-1.png",
+      "before": 341226,
+      "after": 239096,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "2c6fe69f164b7851412e996a4d4a6c23136a4a9d170b566aa0c020cd4c3ca04c",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/cap-2.png",
+      "before": 397209,
+      "after": 286187,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "7264ea4f40caaa7c6a24266420ceca6ea308bea7d01ab8b98465b866e1d64594",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/cap-3.png",
+      "before": 391693,
+      "after": 278880,
+      "size": [
+        1254,
+        1254
+      ],
+      "rgbaSHA256": "81b7b2c41174d30dcf83f849966de71c6dc32e07ba9663c59e494bc3ab7852ae",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/combo-atlas.png",
+      "before": 861715,
+      "after": 752297,
+      "size": [
+        1619,
+        971
+      ],
+      "rgbaSHA256": "0d9ba2efb73dd42a3522340a508f986f081377dec05fcc5587b446604d1a99a6",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/combo-fever-atlas.png",
+      "before": 1060425,
+      "after": 966899,
+      "size": [
+        1620,
+        971
+      ],
+      "rgbaSHA256": "c4b212e68c4766cfa3ed2db46492e89bcf1b58899b24e77f99284208a527f31a",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/heart.png",
+      "before": 74519,
+      "after": 64176,
+      "size": [
+        230,
+        207
+      ],
+      "rgbaSHA256": "b3d31d0242bd0e4498cfb3ebee2bd61c83f36e7eebfea4cbae1980812fba46df",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/hud-fever-v53.png",
+      "before": 1458,
+      "after": 1429,
+      "size": [
+        31,
+        25
+      ],
+      "rgbaSHA256": "14c718ab218c16850432242587bd0971b2ea00cdec6b10a99bebfe6ed3d551ed",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/hud-glow-v54.png",
+      "before": 112503,
+      "after": 111321,
+      "size": [
+        852,
+        214
+      ],
+      "rgbaSHA256": "a760ed1b368039924332d58d442f678130df8dc0a68d726af53282eb8a02db2d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/hud-life-v53.png",
+      "before": 5447,
+      "after": 5290,
+      "size": [
+        146,
+        34
+      ],
+      "rgbaSHA256": "11370e5a907092b554f30f08c47aca372664b5d98c0065bd9be64d382ed48108",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/hud-pause-v53.png",
+      "before": 10705,
+      "after": 10558,
+      "size": [
+        85,
+        82
+      ],
+      "rgbaSHA256": "9727666692f0c554e962275d3f69508540e09bd26963441b3c48eae7fa0b523e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/hud-rail-v54.png",
+      "before": 185548,
+      "after": 180062,
+      "size": [
+        852,
+        197
+      ],
+      "rgbaSHA256": "4536cc190779ba2678889da1043f5053d03937129369f8bf7578389eb4145f71",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/judge-good.png",
+      "before": 276613,
+      "after": 249358,
+      "size": [
+        785,
+        283
+      ],
+      "rgbaSHA256": "b11810d9cd254f2d581caffaab98f3a7bfb5b61d9884b941397f7320421653b6",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/judge-great.png",
+      "before": 302103,
+      "after": 270014,
+      "size": [
+        751,
+        303
+      ],
+      "rgbaSHA256": "78555c8d54654f8eaadbe614309f6647523cd03c9d40431ea4ffd1c96a0546b0",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/judge-miss.png",
+      "before": 229807,
+      "after": 204666,
+      "size": [
+        612,
+        286
+      ],
+      "rgbaSHA256": "0f173b52b0015b0ae0a8f4c115df123fedc90e8e62faa5fe91a23364c41b8be7",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/judge-perfect.png",
+      "before": 372029,
+      "after": 336962,
+      "size": [
+        959,
+        325
+      ],
+      "rgbaSHA256": "19879d6dc9f599aae75ccc3935c9da1c1cba71cc26660c4123b964246ad46d47",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/key-0.png",
+      "before": 43047,
+      "after": 37004,
+      "size": [
+        200,
+        157
+      ],
+      "rgbaSHA256": "e49db143edfbd86ac1049bee8ef99b16c099b8bc5921162f7a107d125d247130",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/key-1.png",
+      "before": 42890,
+      "after": 34244,
+      "size": [
+        201,
+        157
+      ],
+      "rgbaSHA256": "2844515b8390a90ec98bc3177327ed373b1b6bc5ef04870325dd0508bb1e7fee",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/key-2.png",
+      "before": 41453,
+      "after": 33138,
+      "size": [
+        196,
+        157
+      ],
+      "rgbaSHA256": "f4551561d056c2864a41352bfc1fb152484a0b9930beb4044ab1c332da234bdf",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/key-3.png",
+      "before": 39706,
+      "after": 33931,
+      "size": [
+        196,
+        157
+      ],
+      "rgbaSHA256": "649c0025e7ef640d200192f62f2c8f987000dcfc36458faff0ab5e8f5204ab1c",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-0.png",
+      "before": 14007,
+      "after": 12120,
+      "size": [
+        155,
+        69
+      ],
+      "rgbaSHA256": "a6d9aa704467ba6e280df84c7ad10d2be8bbd828ea7660ee43866c2f4834597c",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-1.png",
+      "before": 14570,
+      "after": 12644,
+      "size": [
+        157,
+        71
+      ],
+      "rgbaSHA256": "6d7b703c97630470357d3a96cf58a2071b64314896d8cd0dbe8af17f0e63c488",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-2.png",
+      "before": 15283,
+      "after": 13053,
+      "size": [
+        157,
+        73
+      ],
+      "rgbaSHA256": "49a7bb3e15233f4315341b5a404c0ec56d5007dc138886b4d4b69df09ef121e5",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-3.png",
+      "before": 13707,
+      "after": 11963,
+      "size": [
+        151,
+        72
+      ],
+      "rgbaSHA256": "0dbe30817cbf5edbfbbdb0e1ac07c77a29c167930014fc8cc17e293520c73aeb",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/star.png",
+      "before": 71293,
+      "after": 62616,
+      "size": [
+        220,
+        221
+      ],
+      "rgbaSHA256": "ad21858b6cb1f27eca2aa10d36a33ea9e49156870c1848fe8a96e9af800c477d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-01.png",
+      "before": 199883,
+      "after": 191936,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "4f6789b6c95cd72b5490ddf0a9fc0ddf515cf359c021720e59490a1ffaca7b96",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-02.png",
+      "before": 297633,
+      "after": 274487,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "7e71a424a8082a0f465122e769a7d1eb4689a2c1d97f1932c4cfb7c62d24218b",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-03.png",
+      "before": 250511,
+      "after": 231892,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "4c828aa8e68c265f7f78327c8082f823a029765e2c0340d4e35c8cb337feb2d1",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-04.png",
+      "before": 251936,
+      "after": 232779,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "63fcc917daad942a54aef64dfdef81490c8a709d4961fb7d338500eca9d60b1d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-05.png",
+      "before": 262842,
+      "after": 242223,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "46cdb7478f07a68bd7ae538ebcff185fd50261bbd5c9f3050b1bfbec63ff65a2",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-06.png",
+      "before": 200448,
+      "after": 190691,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "34b870d63a887b7f09c90ba8aecd5d57204d8bacb01239b54ef94731117f037e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-07.png",
+      "before": 188116,
+      "after": 181662,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "c43dee27345c06e885ccecaa65c6561f2b51cafec9589e7374c75282a7872681",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-08.png",
+      "before": 189618,
+      "after": 182234,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "74c2913a52a0cc75b75ab94fad73d1a8b1a860b2a5d6bf819bb2f0bf5b0fd95e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-09.png",
+      "before": 335968,
+      "after": 303663,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "cd21eeff2ba2b27d8ea5c10dc881390901d8a30995f3ec6d9d08ca40f5257375",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-10.png",
+      "before": 165645,
+      "after": 158882,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "a1015e24af1256aaacd64117117c6f53d4f1abb538b9d531fad328f62a44d539",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-11.png",
+      "before": 295653,
+      "after": 260052,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "9dcee6dc48111b914a7f1c1b1e172dd647e4ea1f069d7496c99b9ecf6086e64e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-12.png",
+      "before": 210664,
+      "after": 192397,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "f43596c18fdae01a38762c532c3d0df45f9ba9800afb1d9c1de854bc8b150874",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-13.png",
+      "before": 194224,
+      "after": 178344,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "9490a361573e8bda69cee04ca7b526ae07c6eacdf761119df24bca33074f7f96",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-14.png",
+      "before": 165729,
+      "after": 157209,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "a9caf2452960f7624ce2803aa23d3d21c89b0a77214b025da0e44b52cf0daacf",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-15.png",
+      "before": 271862,
+      "after": 242710,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "48efc6dacc7b675fc24d0e46ad2e07ea6bfdade416ef18ac5c2af4d7e25d6267",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/dance-poses/unit-hip-grandpa/pose-16.png",
+      "before": 179662,
+      "after": 171510,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "663dfc8945e52c143d52f66d2bbf3323e61ffd2d79dd0d298675394618955de1",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-v19/amber.png",
+      "before": 37097,
+      "after": 21348,
+      "size": [
+        368,
+        168
+      ],
+      "rgbaSHA256": "d0e4c3ab626f969719d879a26e70c722164d645f18ead99103736d56ec53a0f1",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-v19/blue.png",
+      "before": 38561,
+      "after": 22515,
+      "size": [
+        368,
+        168
+      ],
+      "rgbaSHA256": "4fe5ddcda27d6f4ceacfa6301965df8fb10de305e4c5ce8a1841dee44822b758",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-v19/cyan.png",
+      "before": 38336,
+      "after": 22681,
+      "size": [
+        368,
+        168
+      ],
+      "rgbaSHA256": "5f9c2147689b09270c8f65b517aa96129de7960bb478da1fed512b7de7f40d87",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-v19/fever-gold.png",
+      "before": 38033,
+      "after": 22485,
+      "size": [
+        368,
+        168
+      ],
+      "rgbaSHA256": "abb26a54b59fd7b13e82c1fdc5c667953c1ab1f1fb4ab094be28c5d39d744b7b",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/note-v19/pink.png",
+      "before": 37738,
+      "after": 21573,
+      "size": [
+        368,
+        168
+      ],
+      "rgbaSHA256": "59abe53f32b4157a62dca032c15a2e190365d51624c103d9b1dfef6fb49707e9",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/dance-complete-v12.png",
+      "before": 1200925,
+      "after": 1043609,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "d11a1c811c139bb010166ed5bccc4bb15639223b296c90674cc3b0aa40d75edf",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/dance-failed-v12.png",
+      "before": 1074859,
+      "after": 930686,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "4088958a0ca14ff220c519fb9e85fa0197d75ece02599718bfbc4f015cfa4653",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/earned-rewards.png",
+      "before": 812303,
+      "after": 679486,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "4d441d7b52052f545ab5d5ff4ede69ea923531f5119c4118fbe0747544c5c025",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/lobby-button-v61.png",
+      "before": 1279160,
+      "after": 933524,
+      "size": [
+        2061,
+        763
+      ],
+      "rgbaSHA256": "7db01e8a27330054feefed564b29886b1e0f4f625f3bb88f1c2eaff31d85c792",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/pause-title-v59.png",
+      "before": 1030888,
+      "after": 902998,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "d888e1702edca436c3760343a0dedb32981ac85cb94a527db2c73fcea2127bd4",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/ranking-button-v61.png",
+      "before": 1581037,
+      "after": 1245913,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "24db632b1b5ed2a915ce506e86e479f5e0c9b997650cdfe9a97db7763df76f4a",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/results-back-button-v61.png",
+      "before": 1287388,
+      "after": 945607,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "a3b26100902cddaca207f5bcf1a933dd1bf3e3d5734e00eabdce50bee6042ee8",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/reward-chest.png",
+      "before": 20583,
+      "after": 18160,
+      "size": [
+        107,
+        82
+      ],
+      "rgbaSHA256": "e4a32a268b943e67735e9e75633ac48ae036851764b6ba0fbf7f884c20f2dab2",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/reward-coins.png",
+      "before": 15936,
+      "after": 14499,
+      "size": [
+        106,
+        70
+      ],
+      "rgbaSHA256": "0c94022095195acc6482afcbc2f07ccee17bc9faa0a8f692c4ea4f75e2c581ea",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/reward-gem.png",
+      "before": 12974,
+      "after": 12122,
+      "size": [
+        95,
+        74
+      ],
+      "rgbaSHA256": "3a54179c505db2be350a0dc8670b6094729a933cd1ff059c7f7275b433e08228",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/song-ranking-v59.png",
+      "before": 1055551,
+      "after": 946109,
+      "size": [
+        2172,
+        724
+      ],
+      "rgbaSHA256": "9769072201c31032a8f2a346af23570b994ee069a733ec1a86186c2556d7a61d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/vinyl-disc.png",
+      "before": 1158718,
+      "after": 1017438,
+      "size": [
+        1312,
+        1199
+      ],
+      "rgbaSHA256": "f966c2643cb586ea80b703106ccbf0133531078de58ad27e5508fab1941a8d03",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/ranks/rank-A.png",
+      "before": 749276,
+      "after": 599817,
+      "size": [
+        1345,
+        1169
+      ],
+      "rgbaSHA256": "9579f04995057316d1222e7032747bb052b64a32249f9769582e374eabebaef7",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/ranks/rank-B.png",
+      "before": 731610,
+      "after": 570497,
+      "size": [
+        1344,
+        1170
+      ],
+      "rgbaSHA256": "e680baa0fb0ff0f7f8f302a5369553af0e41bb7e6fbc0cdc2187bd89702c8af3",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/ranks/rank-C.png",
+      "before": 731634,
+      "after": 587989,
+      "size": [
+        1345,
+        1169
+      ],
+      "rgbaSHA256": "c47e82baf0f834dd73e31c46b805b3a3a048d78b54b257d4c7a8601861a70c4e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/ranks/rank-F.png",
+      "before": 589492,
+      "after": 471603,
+      "size": [
+        1343,
+        1171
+      ],
+      "rgbaSHA256": "c1b33a79bbc026f097d8bb6d47997d0660beed60f0ebfcedba3164b85e1cb9ff",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/assets/result/ranks/rank-S.png",
+      "before": 849059,
+      "after": 709608,
+      "size": [
+        1344,
+        1170
+      ],
+      "rgbaSHA256": "af418c6910ffe4ba7ce70d5b29f63fa42969a550dc97c4e85eb3597a41ef11a0",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/background-wall-only-s25.png",
+      "before": 2456664,
+      "after": 1641137,
+      "size": [
+        1080,
+        2340
+      ],
+      "rgbaSHA256": "bfc1cd4d497d9f2ffdcd7b16496fde6d164ecbe21db19c1853a1b4e02a1e2c0a",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/checkpoint-complete.png",
+      "before": 209416,
+      "after": 183281,
+      "size": [
+        392,
+        396
+      ],
+      "rgbaSHA256": "e94f6a02a8dda669506fe26422afbe8b7ee4490cb7eb64deee5b4d0d14092563",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/checkpoint-locked.png",
+      "before": 529241,
+      "after": 445145,
+      "size": [
+        732,
+        756
+      ],
+      "rgbaSHA256": "64b4114f397e8bb4777f869d9ad6e908cbb483c02c9253c0ae053af6229dda99",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-start-a.png",
+      "before": 983819,
+      "after": 837766,
+      "size": [
+        2076,
+        501
+      ],
+      "rgbaSHA256": "3f882bc681d7f84558c3c3184d1f5c3f06619e2cb0368bfb2d2dfe533b0b132c",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-start-b.png",
+      "before": 993645,
+      "after": 845693,
+      "size": [
+        2009,
+        546
+      ],
+      "rgbaSHA256": "b71aa195919ac015858cd5c5b77082d6dc755bb474ba3eb052e0152cf5ee5742",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-start-c.png",
+      "before": 1066337,
+      "after": 891158,
+      "size": [
+        2111,
+        557
+      ],
+      "rgbaSHA256": "dd7f99d67639bfad4735021aa2a7335226c769f244808502b15e0512d22388b9",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/event-title.png",
+      "before": 850144,
+      "after": 693924,
+      "size": [
+        2019,
+        434
+      ],
+      "rgbaSHA256": "6d4b91d4ead802198e3a1a6840c71896f0281b41a7015814ffc9989f4e1fb859",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/floor.png",
+      "before": 1007920,
+      "after": 949386,
+      "size": [
+        1734,
+        481
+      ],
+      "rgbaSHA256": "8d639c840e827822aca7a524b802a2e435db4e698723e9257400b507108c5a7a",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/mirrorball.png",
+      "before": 860454,
+      "after": 709970,
+      "size": [
+        784,
+        1046
+      ],
+      "rgbaSHA256": "0c860ba4490025453d8f011ecddd48d4eaf089567abcab2b1aef01f7fda8bff1",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/profile-knight.png",
+      "before": 17755,
+      "after": 15038,
+      "size": [
+        84,
+        78
+      ],
+      "rgbaSHA256": "dffa07b7d7503d41c1d8412220c6cc844e4f765d486b238164661f4d633d2397",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/progress-fill.png",
+      "before": 111170,
+      "after": 101087,
+      "size": [
+        1346,
+        106
+      ],
+      "rgbaSHA256": "2ff79d01f1367114bc8855d637a20cd89a0603d9b3388b0e8a7c8f6f26b0754e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/progress-track.png",
+      "before": 240877,
+      "after": 207848,
+      "size": [
+        2027,
+        165
+      ],
+      "rgbaSHA256": "1bbb3867ee2f359665dffc9e663edd70afd0e6453ac3abea1a2964c8b1a4f72f",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/reward-card-selected.png",
+      "before": 1356887,
+      "after": 1015628,
+      "size": [
+        944,
+        1081
+      ],
+      "rgbaSHA256": "2efae604c23a36d0fa5c398512550108490b92ba54fdefbb5ca866acc5a0d699",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/reward-card.png",
+      "before": 974596,
+      "after": 796436,
+      "size": [
+        862,
+        1027
+      ],
+      "rgbaSHA256": "843342f8490fc0ee760272c57761d460a2daa3a3865cd8f18b8fde969b71d600",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/reward-chest.png",
+      "before": 20583,
+      "after": 18160,
+      "size": [
+        107,
+        82
+      ],
+      "rgbaSHA256": "e4a32a268b943e67735e9e75633ac48ae036851764b6ba0fbf7f884c20f2dab2",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/reward-coins.png",
+      "before": 15936,
+      "after": 14499,
+      "size": [
+        106,
+        70
+      ],
+      "rgbaSHA256": "0c94022095195acc6482afcbc2f07ccee17bc9faa0a8f692c4ea4f75e2c581ea",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/reward-gem.png",
+      "before": 12974,
+      "after": 12122,
+      "size": [
+        95,
+        74
+      ],
+      "rgbaSHA256": "3a54179c505db2be350a0dc8670b6094729a933cd1ff059c7f7275b433e08228",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/reward-heading.png",
+      "before": 417405,
+      "after": 365245,
+      "size": [
+        1986,
+        249
+      ],
+      "rgbaSHA256": "967624d3740570d672a025994a41bff85eff2394b19e84939f81fb44fd1a43b3",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/reward-panel.png",
+      "before": 962122,
+      "after": 773324,
+      "size": [
+        1710,
+        755
+      ],
+      "rgbaSHA256": "02a3b8753d06f5f6e99344e8a9a9d95c1873c591d95c550ac2bf20f416dd050d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/schedule-badge.png",
+      "before": 534236,
+      "after": 452450,
+      "size": [
+        1801,
+        370
+      ],
+      "rgbaSHA256": "0564ecfdaa7e694c6e569419df83c7bcc30262ef250369a591e2e95ce267b25e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/speaker-left.png",
+      "before": 1021366,
+      "after": 838549,
+      "size": [
+        789,
+        1104
+      ],
+      "rgbaSHA256": "2e285cd063ecbd227124c10b58eabf2d6e9d1149b8b8be92cbaf400a3fcb4bae",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/speaker-right.png",
+      "before": 1034880,
+      "after": 852807,
+      "size": [
+        832,
+        1101
+      ],
+      "rgbaSHA256": "376f2cf52ae479f6ab5b1d517f3eed799adef2680808d9c3bbadace109c065fe",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/spotlight-new-blue.png",
+      "before": 374773,
+      "after": 309198,
+      "size": [
+        522,
+        613
+      ],
+      "rgbaSHA256": "fe9f5ae989ea9e7d0ab6ade839fd90486c4f43260a5d4a997df0f56fbd8f863d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/spotlight-new-cyan.png",
+      "before": 362889,
+      "after": 297798,
+      "size": [
+        522,
+        611
+      ],
+      "rgbaSHA256": "7589c9af2e6077bd706f1b8873a775f5d518b610dcc72b562f06b9eb85564105",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/spotlight-new-magenta.png",
+      "before": 367787,
+      "after": 303214,
+      "size": [
+        522,
+        610
+      ],
+      "rgbaSHA256": "86089fbd1586cb03c7760b66a9a18bf09b91069165a1d597718dbb52ea65a178",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/spotlight-new-yellow.png",
+      "before": 370303,
+      "after": 307220,
+      "size": [
+        523,
+        612
+      ],
+      "rgbaSHA256": "590f333f621d7de13e236e1f832e1261f60f0fdc0d29636e395d6676d6fcbfbd",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/unit-hip-grandma-coral.png",
+      "before": 304308,
+      "after": 274251,
+      "size": [
+        455,
+        594
+      ],
+      "rgbaSHA256": "4ac1e5234ba500781b001a324037c6102ef453e63326546c8c391ec51b5ddba0",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/unit-hip-grandma-purple.png",
+      "before": 308186,
+      "after": 277546,
+      "size": [
+        441,
+        592
+      ],
+      "rgbaSHA256": "4e66c36949dd048042f0a8e9494cb386d33e7404d14b4606268b4411e8a62dc9",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/unit-hip-grandma-teal.png",
+      "before": 284795,
+      "after": 256232,
+      "size": [
+        426,
+        586
+      ],
+      "rgbaSHA256": "2cf15d8e8fd3379b3a44ec5def085224d46e5c549eecc3d5f19c27852e9c8c62",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/unit-hip-grandpa.png",
+      "before": 349051,
+      "after": 313126,
+      "size": [
+        490,
+        622
+      ],
+      "rgbaSHA256": "1d6892f21a0b23c7a6ab4ef0fb335fafd300b878682c95fecade5508fda44b60",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-coral/pose-01.png",
+      "before": 283996,
+      "after": 255966,
+      "size": [
+        655,
+        694
+      ],
+      "rgbaSHA256": "e2d5d8a14a634ea44cdd15987b98d9646667eeb9677d00424ddec1d676ce6874",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-coral/pose-02.png",
+      "before": 280040,
+      "after": 255925,
+      "size": [
+        655,
+        694
+      ],
+      "rgbaSHA256": "5f7204535e3a31357126a51bc44e483fa64405c89f2887b35d3a14aeca708f30",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-coral/pose-03.png",
+      "before": 270107,
+      "after": 244904,
+      "size": [
+        655,
+        694
+      ],
+      "rgbaSHA256": "bf27351884baa926419c8431a4fd979bf13d133c5ffe918062280130162cf89d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-coral/pose-04.png",
+      "before": 259740,
+      "after": 236851,
+      "size": [
+        655,
+        694
+      ],
+      "rgbaSHA256": "c5c507f6aeb196c06053265d499e92caa03cec8efa52b4c530c7ae784eeda874",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-coral/pose-05.png",
+      "before": 285072,
+      "after": 258759,
+      "size": [
+        655,
+        694
+      ],
+      "rgbaSHA256": "b1d930db6e396ceb91e716efff9a770169b66f7677b92ad96d4a0448294eca11",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-coral/pose-06.png",
+      "before": 282672,
+      "after": 257999,
+      "size": [
+        655,
+        694
+      ],
+      "rgbaSHA256": "96545e7955fb8de25e82852460457b42bf92555b790dbe0057f885e95971f503",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-coral/pose-07.png",
+      "before": 266242,
+      "after": 242384,
+      "size": [
+        655,
+        694
+      ],
+      "rgbaSHA256": "0e193c438b6f10b34453d453689a0aba67a9effef071c7001c17709a1b0a7f7a",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-coral/pose-08.png",
+      "before": 277115,
+      "after": 251871,
+      "size": [
+        655,
+        694
+      ],
+      "rgbaSHA256": "6a491db22a0307f33853e29e0bd4c0d316ec41863e997669224cd025a767a22e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-purple/pose-01.png",
+      "before": 285834,
+      "after": 255982,
+      "size": [
+        641,
+        692
+      ],
+      "rgbaSHA256": "c514e1ff9ff001195bcef380106cb7686c0898baef8ee131b7e76e9acb3d2c93",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-purple/pose-02.png",
+      "before": 283856,
+      "after": 256837,
+      "size": [
+        641,
+        692
+      ],
+      "rgbaSHA256": "15b2922bc6d7dc5f64d21445d23875a382f43ade3027ca6614e5c19effd3a24a",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-purple/pose-03.png",
+      "before": 278486,
+      "after": 248032,
+      "size": [
+        641,
+        692
+      ],
+      "rgbaSHA256": "0aa1ede237ee77f42f0c6736408eb29744d91b476bca129dce8eadefe246564a",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-purple/pose-04.png",
+      "before": 267059,
+      "after": 241711,
+      "size": [
+        641,
+        692
+      ],
+      "rgbaSHA256": "0eb7fca16923558b2ff1e1d25fa8dc1cacf0ed77d452873817a44dcdb0a2ff29",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-purple/pose-05.png",
+      "before": 291433,
+      "after": 264143,
+      "size": [
+        641,
+        692
+      ],
+      "rgbaSHA256": "8b32b09c84a6c0d4fbb9d12231177e565abd68e6255aaa8aee85655d48f27151",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-purple/pose-06.png",
+      "before": 288720,
+      "after": 263380,
+      "size": [
+        641,
+        692
+      ],
+      "rgbaSHA256": "8ab4d040d39369fa51883b4dbc61e52b2b087b364595abf75f92498493ebb002",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-purple/pose-07.png",
+      "before": 278357,
+      "after": 250839,
+      "size": [
+        641,
+        692
+      ],
+      "rgbaSHA256": "0409b6dd8a909d1e9bfc7abe2541e2e791c51ba4fbb2d19d3951785d96e7f172",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-purple/pose-08.png",
+      "before": 279596,
+      "after": 252623,
+      "size": [
+        641,
+        692
+      ],
+      "rgbaSHA256": "49e6684858680515e7abc95f597422365e2d77589cc71c7313b519a87d194440",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-teal/pose-01.png",
+      "before": 260791,
+      "after": 234382,
+      "size": [
+        626,
+        686
+      ],
+      "rgbaSHA256": "8c4ea0ae20c7bc7d182a524116b33cf2e1f2d8e6960e829dc3260edc1fd94cc7",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-teal/pose-02.png",
+      "before": 261300,
+      "after": 235850,
+      "size": [
+        626,
+        686
+      ],
+      "rgbaSHA256": "525aa26c769ff6216ec876f6cf3d9417a40a4bde4d2ee588c38b5294bd7ae515",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-teal/pose-03.png",
+      "before": 249489,
+      "after": 224201,
+      "size": [
+        626,
+        686
+      ],
+      "rgbaSHA256": "ba32910f36f9dbbe1feb56e2779a6e2971ef4b5e1e6c3f364c61c41661fe1714",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-teal/pose-04.png",
+      "before": 239908,
+      "after": 216421,
+      "size": [
+        626,
+        686
+      ],
+      "rgbaSHA256": "7bf1cb2e5f8195cc4863b3a362853b296d354c59d574d9b76c83debf1d12f258",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-teal/pose-05.png",
+      "before": 263621,
+      "after": 236925,
+      "size": [
+        626,
+        686
+      ],
+      "rgbaSHA256": "13ef5cef37c7b115d3a5e16ba770a16bfc4a239ce236e3b10c0dc315ac880537",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-teal/pose-06.png",
+      "before": 262431,
+      "after": 236289,
+      "size": [
+        626,
+        686
+      ],
+      "rgbaSHA256": "2c3ee3142e9cb12cbd51fbf1f11212264ca0e5a40dd9f5b2aebca8e6ae6691b8",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-teal/pose-07.png",
+      "before": 249779,
+      "after": 224903,
+      "size": [
+        626,
+        686
+      ],
+      "rgbaSHA256": "c2884293eca929e63eab4f8d3b4cafbf636c3186309feb2d1b1fa714d18d4f29",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandma-teal/pose-08.png",
+      "before": 254787,
+      "after": 228697,
+      "size": [
+        626,
+        686
+      ],
+      "rgbaSHA256": "d3cc290147fef8d631522a2bee12c84b25bf0273fe9c3dd9d036baad6d9834e1",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-01.png",
+      "before": 199883,
+      "after": 191936,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "4f6789b6c95cd72b5490ddf0a9fc0ddf515cf359c021720e59490a1ffaca7b96",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-02.png",
+      "before": 297633,
+      "after": 274487,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "7e71a424a8082a0f465122e769a7d1eb4689a2c1d97f1932c4cfb7c62d24218b",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-03.png",
+      "before": 250511,
+      "after": 231892,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "4c828aa8e68c265f7f78327c8082f823a029765e2c0340d4e35c8cb337feb2d1",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-04.png",
+      "before": 251936,
+      "after": 232779,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "63fcc917daad942a54aef64dfdef81490c8a709d4961fb7d338500eca9d60b1d",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-05.png",
+      "before": 262842,
+      "after": 242223,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "46cdb7478f07a68bd7ae538ebcff185fd50261bbd5c9f3050b1bfbec63ff65a2",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-06.png",
+      "before": 200448,
+      "after": 190691,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "34b870d63a887b7f09c90ba8aecd5d57204d8bacb01239b54ef94731117f037e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-07.png",
+      "before": 188116,
+      "after": 181662,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "c43dee27345c06e885ccecaa65c6561f2b51cafec9589e7374c75282a7872681",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-08.png",
+      "before": 189618,
+      "after": 182234,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "74c2913a52a0cc75b75ab94fad73d1a8b1a860b2a5d6bf819bb2f0bf5b0fd95e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-09.png",
+      "before": 335968,
+      "after": 303663,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "cd21eeff2ba2b27d8ea5c10dc881390901d8a30995f3ec6d9d08ca40f5257375",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-10.png",
+      "before": 165645,
+      "after": 158882,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "a1015e24af1256aaacd64117117c6f53d4f1abb538b9d531fad328f62a44d539",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-11.png",
+      "before": 295653,
+      "after": 260052,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "9dcee6dc48111b914a7f1c1b1e172dd647e4ea1f069d7496c99b9ecf6086e64e",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-12.png",
+      "before": 210664,
+      "after": 192397,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "f43596c18fdae01a38762c532c3d0df45f9ba9800afb1d9c1de854bc8b150874",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-13.png",
+      "before": 194224,
+      "after": 178344,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "9490a361573e8bda69cee04ca7b526ae07c6eacdf761119df24bca33074f7f96",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-14.png",
+      "before": 165729,
+      "after": 157209,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "a9caf2452960f7624ce2803aa23d3d21c89b0a77214b025da0e44b52cf0daacf",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-15.png",
+      "before": 271862,
+      "after": 242710,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "48efc6dacc7b675fc24d0e46ad2e07ea6bfdade416ef18ac5c2af4d7e25d6267",
+      "pixelExact": true
+    },
+    {
+      "file": "weekend/home/assets/dance-poses/unit-hip-grandpa/pose-16.png",
+      "before": 179662,
+      "after": 171510,
+      "size": [
+        950,
+        740
+      ],
+      "rgbaSHA256": "663dfc8945e52c143d52f66d2bbf3323e61ffd2d79dd0d298675394618955de1",
+      "pixelExact": true
+    },
+    {
+      "file": "hero-ui/assets/gold-user/01-coin.svg",
+      "before": 1899759,
+      "after": 134193,
+      "size": [
+        317,
+        321
+      ],
+      "rgbaSHA256": "0692a3fa2b53a39a3e768ee91b728db48be5157133c6129cfd1e102c309671f3",
+      "pixelExact": true,
+      "method": "Remove pixels outside existing SVG viewport"
+    },
+    {
+      "file": "hero-ui/assets/gold-user/02-coins.svg",
+      "before": 1899759,
+      "after": 167853,
+      "size": [
+        353,
+        335
+      ],
+      "rgbaSHA256": "5d578adc9e3b5cf64c2a56576793fca4cc68037c067bb2587d0af87cf2021c1b",
+      "pixelExact": true,
+      "method": "Remove pixels outside existing SVG viewport"
+    },
+    {
+      "file": "hero-ui/assets/gold-user/03-pile.svg",
+      "before": 1899760,
+      "after": 216399,
+      "size": [
+        457,
+        317
+      ],
+      "rgbaSHA256": "aa2fc74cf80c1a7332dfcb48aaaa93ca49dea3f8d16c9d30c6b0dd9ba72e49e0",
+      "pixelExact": true,
+      "method": "Remove pixels outside existing SVG viewport"
+    },
+    {
+      "file": "hero-ui/assets/gold-user/04-bag.svg",
+      "before": 1899758,
+      "after": 197031,
+      "size": [
+        393,
+        388
+      ],
+      "rgbaSHA256": "d35d46ca13040bcda5902aecd5ea1d58cecc79b7b069c77ced0e519a252c3bd3",
+      "pixelExact": true,
+      "method": "Remove pixels outside existing SVG viewport"
+    },
+    {
+      "file": "hero-ui/assets/gold-user/05-bars.svg",
+      "before": 1899759,
+      "after": 232373,
+      "size": [
+        446,
+        367
+      ],
+      "rgbaSHA256": "1b187e595f5f00050285b9c19489e212585903796738659cb3e1ab4a85125112",
+      "pixelExact": true,
+      "method": "Remove pixels outside existing SVG viewport"
+    },
+    {
+      "file": "hero-ui/assets/gold-user/06-chest.svg",
+      "before": 1899760,
+      "after": 326139,
+      "size": [
+        480,
+        427
+      ],
+      "rgbaSHA256": "72f5a11c38a79f628858c8b87ea7afa3562231a213eccf332ca9a8c1e8a85f6c",
+      "pixelExact": true,
+      "method": "Remove pixels outside existing SVG viewport"
+    }
+  ]
+}

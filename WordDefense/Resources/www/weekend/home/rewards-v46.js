@@ -39,6 +39,7 @@ function fit(){const width=typeof innerWidth==='number'?innerWidth:1080,height=t
  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
  Object.assign(layout.title,{x:115,y:310,w:850,h:850*187/868});Object.assign(layout.schedule,{x:375,y:482,w:330,h:330*83/402});
  Object.assign(canvas.style,{position:'absolute',maxWidth:'none',maxHeight:'none',width:width+'px',height:geometry.H*geometry.scale+'px',left:'0px',top:-geometry.crop*geometry.scale+'px',aspectRatio:'auto'});
+ window.syncHomeLayerStyles();
  window.weekendLayoutInfo={...geometry,headerRatio:geometry.heading.w/geometry.heading.h,startRatio:geometry.button.w/geometry.button.h};uiDirty=true;if(assetsReady)draw();
 }
 addEventListener('resize',fit);
@@ -50,14 +51,20 @@ function auraTex(color,r){const k=color+'@'+Math.round(r);if(auraCache[k])return
  auraCache[k]=c;return c;}
 function aura(x,y,r,color,time,index){ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(x,y);ctx.rotate(reducedMotion?0:time*.11+index*.8);const tex=auraTex(color,r);ctx.drawImage(tex,-r,-r,r*2,r*2);ctx.restore();}
 function shimmer(x,y,w,h,time,index){if(reducedMotion)return;const p=((time+index*.47)%4.8)/1.15;if(p>1)return;ctx.save();ctx.beginPath();ctx.moveTo(x+22,y+8);ctx.lineTo(x+w-22,y+8);ctx.lineTo(x+w-8,y+26);ctx.lineTo(x+w-8,y+h-26);ctx.lineTo(x+w-26,y+h-8);ctx.lineTo(x+26,y+h-8);ctx.lineTo(x+8,y+h-26);ctx.lineTo(x+8,y+26);ctx.closePath();ctx.clip();ctx.globalCompositeOperation='screen';const center=x-w*.6+p*w*2.4,g=ctx.createLinearGradient(center-75,0,center+75,0);g.addColorStop(0,'#b2faff00');g.addColorStop(.5,'#d8ffff29');g.addColorStop(1,'#b2faff00');ctx.transform(1,0,-.24,1,y*.24,0);ctx.fillStyle=g;ctx.fillRect(center-75,y,150,h);ctx.restore();}
+const rewardFaceCache=new Map();
+function rewardFace(reward){const key=[reward.plays,reward.amount,reward.image,reward.received, reward.available].join('|');if(rewardFaceCache.has(key))return rewardFaceCache.get(key);
+ const face=document.createElement('canvas');face.width=312;face.height=460;const previous=ctx;ctx=face.getContext('2d');
+ text(`${reward.plays}회 보상`,312*.46,58,41,'#fff','center');
+ const icon=images[reward.image];if(icon){const scale=Math.min(165/icon.width,147/icon.height);ctx.drawImage(icon,156-icon.width*scale/2,128,icon.width*scale,icon.height*scale);}
+ text(reward.amount,156,317,54,'#fff','center');
+ const button=art[reward.received?'done':reward.available?'ready':'locked'];if(button){const scale=Math.min(268/button.width,115/button.height);ctx.drawImage(button,(312-button.width*scale)/2,337+(115-button.height*scale)/2,button.width*scale,button.height*scale);}
+ ctx=previous;if(icon&&button&&document.fonts.check('40px Game')){if(rewardFaceCache.size>24)rewardFaceCache.clear();rewardFaceCache.set(key,face);}return face;
+}
 rewardCard=function(reward,index){const{x,y:actualY,cardWidth:actualWidth,gap}=layout.carousel,actualLeft=x+index*(actualWidth+gap)-state.rewardOffset;if(actualLeft+actualWidth<x-18||actualLeft>x+layout.carousel.w+18)return;const q=actualWidth/312;ctx.save();ctx.translate(actualLeft,actualY);ctx.scale(q,q);const left=0,y=0,w=312,h=460;
  ctx.save();if(reward.available){ctx.shadowColor='#00eaff';ctx.shadowBlur=12;}ctx.drawImage(art.card,left,y,w,h);ctx.restore();shimmer(left,y,w,h,effects.time,index);
- text(`${reward.plays}회 보상`,left+w*.46,y+58,41,'#fff','center');
  const colors={gold:'255,190,38',gem:'19,221,255',key:'255,212,72',stone:'120,173,255'};
  aura(left+w/2,y+209,142,colors[reward.type]||colors.gem,effects.time,index);
- const icon=images[reward.image];if(icon){const scale=Math.min(165/icon.width,147/icon.height);ctx.drawImage(icon,left+w/2-icon.width*scale/2,y+128,icon.width*scale,icon.height*scale);}
- text(reward.amount,left+w/2,y+317,54,'#fff','center');
- const button=art[reward.received?'done':reward.available?'ready':'locked'];if(!button){ctx.restore();return;}const bw=w-44,bh=115,scale=Math.min(bw/button.width,bh/button.height);ctx.drawImage(button,left+(w-button.width*scale)/2,y+337+(bh-button.height*scale)/2,button.width*scale,button.height*scale);ctx.restore();
+ ctx.drawImage(rewardFace(reward),0,0);ctx.restore();
 };
 progress=function(){const {x,y,w,h}=geometry.progress,k=geometry.footerScale;if(!art.progressFrame||!art.progressMint||!art.progressNavy)return;ctx.save();ctx.drawImage(art.progressFrame,x,y,w,h);const pad=13*k,gap=0,cw=(w-2*pad)/6,top=y+12*k,ch=h-24*k,complete=Math.min(6,info.plays||0);for(let i=0;i<6;i++){const left=x+pad+i*cw,done=i<complete;ctx.drawImage(done?art.progressMint:art.progressNavy,left,top,cw,ch);text(`${i+1}회`,left+cw/2,top+ch/2,40*k,done?'#001510':'#fff','center',false);}ctx.restore();};
 
@@ -65,11 +72,11 @@ const uiChromeBack=document.createElement('canvas'),uiChromeFront=document.creat
 function paintChrome(){const W=uiCanvas.width,H=uiCanvas.height;if(!W||!H||!geometry)return false;
  for(const c of [uiChromeBack,uiChromeFront]){if(c.width!==W||c.height!==H){c.width=W;c.height=H;}}
  const previous=ctx;
- const back=uiChromeBack.getContext('2d');back.setTransform(RS,0,0,RS,0,0);back.clearRect(0,0,1080,geometry.H);
+ const back=uiChromeBack.getContext('2d');back.setTransform(1,0,0,1,0,0);back.clearRect(0,0,1080,geometry.H);
  ctx=back;layer(layout.title);layer(layout.schedule);hud();const head=geometry.heading;
  const bg=ctx.createLinearGradient(0,head.y,0,geometry.H);bg.addColorStop(0,'#05143400');bg.addColorStop(.11,'#051331');bg.addColorStop(1,'#04112e');ctx.fillStyle=bg;ctx.fillRect(0,head.y-20,1080,geometry.H-head.y+20);
  if(art.header){ctx.drawImage(art.header,head.x,head.y,head.w,head.h);text('주말 보상',head.x+head.w*.58,head.y+head.h*.52,56*geometry.footerScale,'#fff','center');}
- const front=uiChromeFront.getContext('2d');front.setTransform(RS,0,0,RS,0,0);front.clearRect(0,0,1080,geometry.H);
+ const front=uiChromeFront.getContext('2d');front.setTransform(1,0,0,1,0,0);front.clearRect(0,0,1080,geometry.H);
  ctx=front;if(art.progress)progress();
  text(`오늘 남은 입장 ${Math.max(0,info.entriesLeft??info.entryLimit??2)} / ${info.entryLimit??2}`,540,geometry.remainingY,35*geometry.footerScale,'#fff','center',false);
  const b=layout.button;ctx.save();const adOffer=!!info.open&&!info.testUnlimited&&info.entriesLeft<=0&&info.adPlaysLeft>0,label=adOffer?'광고보고 한판 더':'댄스 시작';let size=80*geometry.footerScale;if(adOffer){ctx.font=`400 ${size}px Game,sans-serif`;const w=ctx.measureText(label).width;if(w>b.w*.8)size*=b.w*.8/w;}ctx.globalAlpha=info.open&&(info.testUnlimited||info.entriesLeft>0||adOffer)?1:.55;if(art.start){ctx.drawImage(art.start,b.x,b.y+(state.press?5:0),b.w,b.h);text(label,b.x+b.w/2,b.y+b.h*.48+(state.press?5:0),size,'#fff','center');}ctx.restore();

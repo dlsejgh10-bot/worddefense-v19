@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "platform": "ios",
+      "channel": "store",
+      "oldBuildBlocked": true,
+      "escapeDoesNotDismiss": true,
+      "minimumRollbackUnlocks": true,
+      "offlineCachedMinimumRetained": true
+    },
+    {
+      "platform": "ios",
+      "channel": "testflight",
+      "oldBuildBlocked": true,
+      "escapeDoesNotDismiss": true,
+      "minimumRollbackUnlocks": true,
+      "offlineCachedMinimumRetained": true
+    },
+    {
+      "platform": "android",
+      "channel": "store",
+      "oldBuildBlocked": true,
+      "escapeDoesNotDismiss": true,
+      "minimumRollbackUnlocks": true,
+      "offlineCachedMinimumRetained": true
+    },
+    {
+      "platform": "android",
+      "channel": "practice",
+      "oldBuildBlocked": true,
+      "escapeDoesNotDismiss": true,
+      "minimumRollbackUnlocks": true,
+      "offlineCachedMinimumRetained": true
+    }
+  ],
+  "legacyLimitation": "Existing installed binaries without native build/channel support cannot be retrofitted remotely."
+}

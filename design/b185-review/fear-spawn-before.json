@@ -1,0 +1,42 @@
+{
+  "passed": false,
+  "freshFear": null,
+  "rows": [
+    {
+      "name": "fresh",
+      "aura": 1,
+      "expected": 0
+    },
+    {
+      "name": "missing",
+      "aura": 1,
+      "expected": 0
+    },
+    {
+      "name": "zero",
+      "aura": 0,
+      "expected": 0
+    },
+    {
+      "name": "expired",
+      "aura": 0,
+      "expected": 0
+    },
+    {
+      "name": "invalid",
+      "aura": 1,
+      "expected": 0
+    },
+    {
+      "name": "active",
+      "aura": 1,
+      "expected": 1
+    },
+    {
+      "name": "fading",
+      "aura": 1,
+      "expected": 1
+    }
+  ],
+  "errors": []
+}

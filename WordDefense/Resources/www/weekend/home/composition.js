@@ -1,7 +1,7 @@
 'use strict';
 // The screen is rendered from individual PNG layers. No generated screenshot is used.
 const canvas = document.getElementById('screen');
-const screenContext = canvas.getContext('2d', {alpha:false});
+const screenContext = canvas.getContext('2d');
 let ctx = screenContext;
 const query = new URLSearchParams(location.search);
 const assetNames = ['background-wall-only-s25','floor','mirrorball','speaker-left','speaker-right','profile-knight','event-title','schedule-badge'];
@@ -47,24 +47,34 @@ let uiDirty=true,animationId=0,lastFrame=0,clockStart=performance.now(),clockOff
 const floorCache=[];
 const worldCanvas=document.createElement('canvas');worldCanvas.width=1080;worldCanvas.height=2340;
 const worldContext=worldCanvas.getContext('2d',{alpha:false});
-/* b174: render at device resolution (<= 2x CSS px) instead of the 1080-wide art size; drawing code keeps 1080 logical units */
+/* Preserve full source resolution. Cache fixed art and text separately instead
+   of lowering the resolution of characters or effects to save frame time. */
 let RS=1,logicalH=2340;
-function computeHomeRS(){const cssW=Math.max(1,Math.min((typeof innerWidth==='number'&&innerWidth)||1080,(window.screen&&screen.width)||1e9)),dpr=Math.min(1.5,Math.max(1,window.devicePixelRatio||1));return Math.min(1,cssW*dpr/1080);}
+function computeHomeRS(){return 1;}
 const staticWorld=document.createElement('canvas');let staticWorldOk=false;
+staticWorld.id='home-static-art';uiCanvas.id='home-sharp-ui';
+canvas.before(staticWorld);canvas.after(uiCanvas);
+staticWorld.style.pointerEvents=uiCanvas.style.pointerEvents='none';
+staticWorld.setAttribute('aria-hidden','true');uiCanvas.setAttribute('aria-hidden','true');
+window.syncHomeLayerStyles=function(){
+ const shared={position:'absolute',maxWidth:'none',maxHeight:'none',width:canvas.style.width,left:canvas.style.left,top:canvas.style.top,aspectRatio:'auto',pointerEvents:'none'};
+ Object.assign(staticWorld.style,shared,{height:((worldCanvas._logicalH||2340)*parseFloat(canvas.style.width)/1080)+'px',zIndex:'0'});
+ Object.assign(uiCanvas.style,shared,{height:canvas.style.height,zIndex:'2'});canvas.style.zIndex='1';
+};
 function buildStaticWorld(){if(!assetsReady||!images['background-wall-only-s25']||!images.floor||!images.mirrorball){staticWorldOk=false;return;}
- const W=worldCanvas.width,H=worldCanvas.height;if(!W||!H){staticWorldOk=false;return;}
- staticWorld.width=W;staticWorld.height=H;const s=staticWorld.getContext('2d',{alpha:false});s.setTransform(RS,0,0,RS,0,0);
+ const W=1080,H=worldCanvas._logicalH||2340;if(!H){staticWorldOk=false;return;}
+ staticWorld.width=W;staticWorld.height=H;const s=staticWorld.getContext('2d',{alpha:false});
  s.drawImage(images['background-wall-only-s25'],0,0,1080,2340);
  const f=layout.scene[0];s.drawImage(images.floor,f.x,f.y,f.w,f.h);
  const b=layout.scene[1];s.drawImage(images.mirrorball,b.x,b.y,b.w,b.h);
  staticWorldOk=true;}
 window.setHomeRenderHeight=function(h){logicalH=h||logicalH;RS=computeHomeRS();const W=Math.round(1080*RS),Hs=Math.round(logicalH*RS);
  if(canvas.width!==W)canvas.width=W;if(canvas.height!==Hs)canvas.height=Hs;screenContext.setTransform(RS,0,0,RS,0,0);
- uiCanvas.width=W;uiCanvas.height=Hs;uiCanvas.getContext('2d').setTransform(RS,0,0,RS,0,0);
+ uiCanvas.width=1080;uiCanvas.height=logicalH;
  const worldH=Math.min(2340,Math.max(1520,(layout.heading&&layout.heading.y||1410)+80,(layout.scene[0].y+layout.scene[0].h)+40));
  worldCanvas.width=W;worldCanvas.height=Math.round(worldH*RS);worldContext.setTransform(RS,0,0,RS,0,0);
  worldCanvas._logicalH=worldH;buildStaticWorld();
- window.homeRenderInfo={scale:RS,logical:[1080,logicalH],backing:[W,Hs],worldH};uiDirty=true;};
+ window.homeRenderInfo={scale:RS,logical:[1080,logicalH],backing:[W,Hs],staticBacking:[1080,worldH],uiBacking:[1080,logicalH],worldH};uiDirty=true;};
 window.homeRenderScale=()=>RS;
 window.setHomeRenderHeight(2340);
 const beamCache={};
@@ -207,13 +217,16 @@ function renderScene(time){
   const __pt0=performance.now();
   effects.time=time;ctx=worldContext;
   const worldH=worldCanvas._logicalH||2340;
-  if(staticWorldOk){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(staticWorld,0,0);ctx.setTransform(RS,0,0,RS,0,0);}
-  else{ctx.clearRect(0,0,1080,worldH);layer(layout.background);}
-  lights(time);
   const beat=time*effects.bpm/60;const phase=beat%1;const kick=Math.exp(-phase*6.2)*(.88+.12*Math.cos(phase*Math.PI*4));
-  animatedFloor(beat);
-  if(!staticWorldOk)layer(layout.scene[1]);
-  ctx=screenContext;ctx.drawImage(worldCanvas,0,0,1080,worldH);
+  // The refraction cache already owns this phase after its first cycle.
+  // Do not repaint the offscreen wall/floor when no effect will sample it.
+  if(effects.speakerAir&&window.SpeakerAir&&!window.SpeakerAir.hasFrame(worldCanvas,beat,effects.speakerStrength)){
+    if(staticWorldOk)ctx.drawImage(staticWorld,0,0,1080,worldH);
+    else{ctx.clearRect(0,0,1080,worldH);layer(layout.background);}
+    animatedFloor(beat);if(!staticWorldOk)layer(layout.scene[1]);
+  }
+  lights(time);
+  ctx=screenContext;ctx.clearRect(0,0,1080,logicalH);animatedFloor(beat);
   if(effects.speakerAir&&window.SpeakerAir)window.SpeakerAir.draw(ctx,worldCanvas,layout.scene.filter(item=>item.image.startsWith('speaker-')),beat,effects.speakerStrength);
   window.dancerFrameInfo=[];
   for(const item of layout.scene.slice(2)){
@@ -221,7 +234,7 @@ function renderScene(time){
     else if(item.image.startsWith('unit-hip-')&&window.DanceAnimation){window.dancerFrameInfo.push(window.DanceAnimation.draw(ctx,item,time,effects.bpm))}
     else layer(item);
   }
-  if(uiDirty||window.weekendUiAnimated)drawUi();ctx.drawImage(uiCanvas,0,0,1080,logicalH);
+  if(uiDirty||window.weekendUiAnimated)drawUi();
   if(!music.paused){const phase=(music.currentTime*124/60)%1,pulse=Math.pow((1+Math.cos(phase*Math.PI*2))*.5,1.4),opacity=.14+.24*pulse;softGlow(0,1170,95+20*pulse,1570,'36,217,237',opacity);softGlow(1080,1170,95+20*pulse,1570,'233,95,174',opacity);softGlow(540,0,740,95+18*pulse,'36,217,237',opacity*.8);softGlow(540,2340,740,110+18*pulse,'233,95,174',opacity*.85);window.homeBorderInfo={source:'original-124bpm-drum-sequence',musicTime:music.currentTime,pulse,opacity,style:'smooth-breath'};}
   effects.frames++;
   if(window.__wdLobbyProfOn){const dt=performance.now()-__pt0;(window.__wdLobbyTimes||=[]).push(dt);if(window.__wdLobbyTimes.length>240)window.__wdLobbyTimes.shift();}

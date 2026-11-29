@@ -1,0 +1,15 @@
+{
+  "before": "projects/word-defense-adbf8/rulesets/0d2ebea4-e5db-4fed-b166-91db877727cb",
+  "sha256": "0491f482f37149f4bd1aba9af25c5a464edeba0bdc3b802bfb7f65a8e688259b",
+  "issues": [],
+  "playerDocumentsWritten": 0,
+  "changes": [
+    "safe missing-email admin check",
+    "immutable player world boss claim receipts",
+    "verified admin finisher once per season",
+    "knight membership deadline and exact once-only supply"
+  ],
+  "after": "projects/word-defense-adbf8/rulesets/929e1b71-e64c-4980-a133-0bda619667d9",
+  "verifiedAt": "2026-11-29T07:05:57.085Z",
+  "deployed": true
+}

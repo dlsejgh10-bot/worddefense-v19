@@ -18,6 +18,13 @@
   log({ ua: navigator.userAgent, inner: [innerWidth, innerHeight], dpr: devicePixelRatio, cls: document.documentElement.className, wst: cs.getPropertyValue('--wst'), wsb: cs.getPropertyValue('--wsb'), q: location.search });
   const shot = async n => { log('SHOT ' + n); await sl(2500); };
   await shot('lobby');
+  try {
+    document.querySelector('.wd-weekend-trigger')?.click();
+    let home;
+    for(let i=0;i<100&&!home;i++){await sl(200);const w=document.querySelector('#wd-weekend-view iframe')?.contentWindow;const h=w?.document.querySelector('#home-frame')?.contentWindow;if(h?.compositionReady)home=h;}
+    if(home){home.__wdLobbyProfOn=true;home.__wdLobbyTimes=[];const before=home.discoEffects.frames;await sl(5000);const times=home.__wdLobbyTimes.slice().sort((a,b)=>a-b);log({weekendRender:home.homeRenderInfo,weekendFrames5s:home.discoEffects.frames-before,weekendRenderMeanMs:times.reduce((a,b)=>a+b,0)/times.length,weekendRenderP95Ms:times[Math.floor(times.length*.95)]});await shot('weekend');}
+    window.WDWeekendHost?.exitToLobby();await sl(800);
+  } catch(e){log('weekend error '+e);}
   /* frame times after each tab tap (rAF deltas, 1.5 s window) */
   window.__fd = []; let last = 0; const f = t => { if (last) window.__fd.push([t, t - last]); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
   const tabEl = n => [...document.querySelectorAll('#wdl-tabs .tab')].find(x => x.textContent.includes(n));

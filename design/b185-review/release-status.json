@@ -12,12 +12,18 @@
     "shared daily bounty",
     "world boss admin finisher",
     "knight recruitment",
-    "world boss claim receipt replay denied"
+    "world boss claim receipt replay denied",
+    "full-resolution weekend characters/effects/game, cached static art/text and refraction phases",
+    "new monsters never receive a Fear aura without active Fear",
+    "restore original mage passive impact sound, retain requested 20% gain",
+    "lossless PNG and redundant asset payload reduction",
+    "channel-aware native minimum-version gate; not yet enabled for existing users"
   ],
-  "tests": "local Chromium, Firestore emulator; native builds pending",
+  "tests": "13 regressions, 4 hero viewports, local headless Chromium, Firestore emulator; native builds pending",
   "remainingRisks": [
     "Client-controlled opaque saves and world-boss score submissions still lack authoritative server validation. Rules alone do not prove earned currency or combat damage.",
     "No S23 physical device is attached; screen dimensions and synthetic touch were verified."
   ],
-  "storeUploaded": false
+  "storeUploaded": false,
+  "firebaseRulesDeployed": true
 }

@@ -54,5 +54,5 @@
   frameCache.set(ck,units.map(u=>{const c=document.createElement('canvas');c.width=u.buffer.width;c.height=u.buffer.height;c.getContext('2d').drawImage(u.buffer,0,0);return c;}));
   window.speakerAirFrameInfo=info;
  }
- window.SpeakerAir={draw};
+ window.SpeakerAir={draw,hasFrame(source,beat,strength=1){const phase=beat-Math.floor(beat),frame=Math.floor(phase*24)%24;return frameCache.has(source.width+'x'+source.height+'@'+frame+'@'+Math.round(strength*100));}};
 })();

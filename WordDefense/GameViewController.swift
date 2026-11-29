@@ -96,7 +96,8 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         // b174: app platform/build for the remote minimum-version check (Firestore config/app minBuildIOS)
         let appBuild = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") ?? 0
         let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        user.addUserScript(WKUserScript(source: "window.WD_APP = { platform: 'ios', build: \(appBuild), version: '\(appVersion)' };", injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        let appChannel = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "testflight" : "store"
+        user.addUserScript(WKUserScript(source: "window.WD_APP = { platform: 'ios', build: \(appBuild), version: '\(appVersion)', channel: '\(appChannel)' };", injectionTime: .atDocumentStart, forMainFrameOnly: false))
 
         let web = WKWebView(frame: .zero, configuration: config)
         web.translatesAutoresizingMaskIntoConstraints = false
