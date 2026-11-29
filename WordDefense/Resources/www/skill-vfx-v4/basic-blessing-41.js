@@ -33,7 +33,7 @@ function draw(layer){if(!G)return;G.basicBlessing41=scenes().filter(s=>G.t-s.sta
  for(const s of scenes()){const t=G.t-s.start;s.caster.x=s.B.x;s.caster.y=s.B.y-19;s.scene.C={x:s.B.x,y:s.B.y-11};s.targets.forEach((a,i)=>{s.al[i].x=a.x;s.al[i].y=a.y-19;if(!s.arrived)s.arrived=new Set();if(G.t>=s.start+s.scene.ti[i]&&!s.arrived.has(i)){s.arrived.add(i);a._basicBlessingArrival=s.start+s.scene.ti[i];}});
  if(t>=.36&&!s.sounded){s.sounded=true;const at=lastSound.get(G)??-1e9;if(G.t-at>.1){lastSound.set(G,G.t);SFX.sample('basicBlessing41',.187);}}
  ctx.save();api.renderElement(s.B.el,()=>s.scene[layer](t));ctx.restore();}
- for(const T of G.towers){if(T.walk||(T.hideUntil&&performance.now()<T.hideUntil))continue;if(layer==='ground'){const e=auraBuff(T);if(e)footAura(T,e);}else if(layer==='top'){const e=starBuff10(T);if(e)api.renderElement(e.el,()=>stars(T,e));}}
+ for(const T of G.towers){if(T.hideUntil&&performance.now()<T.hideUntil)continue;if(layer==='ground'){const e=auraBuff(T);if(e)footAura(T,e);}else if(layer==='top'){const e=starBuff10(T);if(e)api.renderElement(e.el,()=>stars(T,e));}}
 }
 function spring(T){const age=G.t-(T?._basicBlessingArrival??-99);if(age<0||age>=.22)return{x:1,y:1};const q=age/.22,y=1+.11*Math.sin(q*Math.PI*2)*Math.exp(-q*2.8);return{x:1-(y-1)*.36,y};}
 let currentTower=null;const towerBefore=drawTower;drawTower=function(T){const saved=currentTower;currentTower=T;try{return towerBefore.apply(this,arguments);}finally{currentTower=saved;}};
