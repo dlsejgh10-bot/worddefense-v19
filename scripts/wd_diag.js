@@ -13,7 +13,8 @@
   await sl(6000);
   const clean = () => document.querySelectorAll('#wdl-ov .mback').forEach(e => WDLobby.closeModal(e));
   for(const t of (window.WDTut?.TUT||[]))WDLobby.state.tut[t.id]=3;
-  clean(); try { WDLobby.go('home',{force:true});document.querySelector('#wdl').hidden=false; } catch (e) {} await sl(1500); clean();
+  clean(); await WDLobby._att.exitToLobby('home'); await sl(1500); clean();
+  if(!WDLobby.open||document.querySelector('#wdl').hidden)throw new Error('Lobby is not visible before UI diagnostics');
   const R = el => { if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; };
   const cs = getComputedStyle(document.documentElement);
   log({ ua: navigator.userAgent, inner: [innerWidth, innerHeight], dpr: devicePixelRatio, cls: document.documentElement.className, wst: cs.getPropertyValue('--wst'), wsb: cs.getPropertyValue('--wsb'), q: location.search });
