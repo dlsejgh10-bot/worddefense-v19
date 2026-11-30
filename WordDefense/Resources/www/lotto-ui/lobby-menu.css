@@ -1,0 +1,25 @@
+/* Requested lobby columns: settings first on left; bounty/invite/oath/lotto on right. */
+#wdl#wdl .home .sumtab.wd-menu-right{
+ position:absolute!important;left:auto!important;right:calc(7*var(--u))!important;top:calc(12*var(--u))!important;
+ margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:calc(8*var(--u))!important;width:calc(43*var(--u))!important;height:auto!important;justify-content:flex-start!important;
+}
+#wdl#wdl .home .sumtab.wd-menu-right>.sb{
+ position:relative!important;inset:auto!important;margin:0!important;width:calc(43*var(--u))!important;
+}
+#wdl#wdl .home .sumtab.wd-menu-right>.sb[hidden]{display:none!important}
+#wdl#wdl .home .sumtab.wd-menu-right .sbi,
+#wdl#wdl .home .fside.l>.sgear .sbi{
+ width:calc(43*var(--u))!important;height:calc(43*var(--u))!important;background:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;display:grid!important;place-items:center!important;overflow:visible!important;
+}
+#wdl#wdl .home .sumtab.wd-menu-right .sbi>img,
+#wdl#wdl .home .fside.l>.sgear .sbi>img{
+ width:calc(43*var(--u))!important;height:calc(43*var(--u))!important;object-fit:contain!important;padding:0!important;filter:none!important;
+}
+#wdl#wdl .home .sumtab.wd-menu-right [data-act="lottoOpen"]>b.ol{
+ transform:translateY(calc(-4*var(--u)));margin-bottom:calc(-4*var(--u));
+}
+#wdl#wdl .home .sumtab.wd-menu-right [data-act="lottoOpen"] .sbi>img{transform:scale(1.05)!important;transform-origin:50% 50%}
+#wdl#wdl .home .sumtab.wd-menu-right .sb.wd-lotto-locked .sbi>img{filter:grayscale(.75) brightness(.52)!important}
+html.wd-lotto-visible #wdl .home *{animation-play-state:paused!important}

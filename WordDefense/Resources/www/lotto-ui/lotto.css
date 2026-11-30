@@ -1,0 +1,39 @@
+@font-face{font-family:LottoGame;src:url('./assets/game-font.woff2') format('woff2');font-display:swap}
+.lt-root{--lt-ink:#2e190c;font-family:LottoGame,system-ui,sans-serif;color:var(--lt-ink);position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:10px;box-sizing:border-box;background:#071322a8;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lt-root *, .lt-root *:before,.lt-root *:after{box-sizing:border-box}.lt-root[hidden]{display:none!important}
+.lt-dialog{position:absolute;left:var(--lt-x,50%);top:var(--lt-y,50%);transform:translate(-50%,-50%);width:min(76.5vw,364.5px,calc((100dvh - 64px)*.5535),var(--lt-frame-width,90vw));aspect-ratio:900/1348;isolation:isolate;outline:none;container-type:inline-size;contain:layout style}
+.lt-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;filter:drop-shadow(0 8px 9px #0007)}
+.lt-button{appearance:none;background:none;border:0;padding:0;position:absolute;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .12s,opacity .12s;display:block;font:inherit;color:inherit}
+.lt-button>img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}.lt-button:active:not(:disabled){transform:translateY(3px) scale(.97)}.lt-button:focus-visible{outline:3px solid #fff3a5;outline-offset:3px;border-radius:15px}.lt-button:disabled{cursor:default;filter:saturate(.5) brightness(.86);opacity:.65}
+.lt-close{right:.5%;top:1.7%;width:12%;z-index:8}
+.lt-count{position:absolute;left:19%;top:13%;width:62%;height:6.4%;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:3%;background:linear-gradient(90deg,#c9923f35,#fff0bd6b,#c9923f35);box-shadow:inset 0 1px 1px #fff6;font-size:5.7cqw;white-space:nowrap}
+.lt-count img{width:21%;height:100%;object-fit:contain}.lt-count b{font-weight:400}.lt-count em{font-style:normal}
+.lt-ticket{position:absolute;left:13%;top:25%;width:74%;aspect-ratio:1000/630;appearance:none;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;z-index:3;-webkit-tap-highlight-color:transparent}
+.lt-float,.lt-impact{position:absolute;inset:0}.lt-float{animation:lt-float 3.2s ease-in-out infinite}.lt-ticket img{display:block;width:100%;height:100%;pointer-events:none;user-select:none}.lt-ticket:focus-visible{outline:3px solid #fff8b4;outline-offset:6px;border-radius:18px}.lt-label{position:absolute;left:38%;top:57%;transform:translate(-50%,-50%) rotate(-15deg);font:400 15cqw/.95 LottoGame,system-ui,sans-serif;color:#301806;white-space:nowrap;pointer-events:none}.lt-rank .lt-label{color:#5a2803;text-shadow:0 2px 0 #fff4ba}
+.lt-shine{position:absolute;inset:0;mask:url('./assets/ticket.webp') center/contain no-repeat;-webkit-mask:url('./assets/ticket.webp') center/contain no-repeat;pointer-events:none;overflow:hidden;opacity:0}
+.lt-shine i{position:absolute;left:-50%;top:-35%;width:27%;height:170%;background:linear-gradient(90deg,#fff0,#fff9be99 25%,#fff 52%,#efffcfc9 69%,#fff0);transform:translateX(-150%) rotate(15deg)}
+.lt-halo{position:absolute;left:15%;top:27%;width:70%;aspect-ratio:1;transform:translateY(-13%);border-radius:50%;background:radial-gradient(closest-side,#ffeb9399,#ffdc6533 60%,#fff0);opacity:0;pointer-events:none;z-index:1}
+.lt-stars{position:absolute;inset:0;pointer-events:none;z-index:4}.lt-star{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;background:#ffe65c;clip-path:polygon(50% 0,64% 35%,100% 50%,64% 64%,50% 100%,35% 64%,0 50%,35% 35%);opacity:0}
+.lt-hint{appearance:none;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:inherit;position:absolute;left:10%;top:54.8%;width:80%;height:5.2%;display:grid;place-items:center;font-size:6.5cqw;line-height:1;pointer-events:auto;visibility:hidden}.lt-ready .lt-hint{visibility:visible;animation:lt-hint 1.8s ease-in-out infinite}.lt-ready .lt-float{animation-play-state:paused}.lt-opening .lt-float,.lt-claiming .lt-float,.lt-hidden .lt-float{animation-play-state:paused}
+.lt-open{left:10.5%;top:61.5%;width:79%}.lt-ad{left:10.5%;top:74.5%;width:79%}.lt-odds-button{left:30%;top:87.2%;width:40%}
+.lt-status{position:absolute;left:11%;top:20.7%;width:78%;font:400 3.6cqw/1.2 LottoGame,system-ui,sans-serif;text-align:center;min-height:1.2em;color:#774522}.lt-status:empty{display:none}
+.lt-odds-back{position:absolute;inset:10% 6% 4%;z-index:20;display:grid;place-items:center;background:#13241055;border-radius:18px}.lt-odds-back[hidden]{display:none}
+.lt-odds-panel{position:relative;width:94%;padding:7% 5% 5%;background:#fff0cf;border:3px solid #204b32;border-radius:16px;box-shadow:0 5px 0 #10251766;color:#38200b}.lt-odds-panel h3{font:inherit;font-size:7cqw;margin:0 0 4%;text-align:center}.lt-odds-panel table{width:100%;border-collapse:collapse;font:400 3.6cqw/1.5 LottoGame,system-ui,sans-serif;white-space:nowrap}.lt-odds-panel th{background:#d9e8b9}.lt-odds-panel th,.lt-odds-panel td{padding:4px 2px;border-bottom:1px solid #97713d44;text-align:center}.lt-odds-panel p{font-size:3.4cqw;line-height:1.5;margin:5% 0}.lt-odds-panel button{font:inherit;display:block;margin:auto;min-height:36px;min-width:90px;border:2px solid #253f20;border-radius:9px;background:#9cdb55;color:#243115;cursor:pointer}
+@keyframes lt-float{0%,100%{transform:translateY(3px) rotate(-.7deg)}50%{transform:translateY(-7px) rotate(.6deg)}}
+@keyframes lt-hint{0%,100%{opacity:.72}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lt-float,.lt-hint{animation:none!important}.lt-button{transition:none}}
+
+.lt-flash{position:absolute;inset:0;pointer-events:none;background:#fff8c9;opacity:0;mask:url('./assets/ticket.webp') center/contain no-repeat;-webkit-mask:url('./assets/ticket.webp') center/contain no-repeat}
+.lt-rays{position:absolute;left:6%;top:19%;width:88%;aspect-ratio:1;z-index:2;pointer-events:none;opacity:0;border-radius:50%;background:repeating-conic-gradient(from 5deg,#ffd43b00 0deg 14deg,#ffdf64b0 15deg 23deg,#fff7b500 24deg 36deg);mask:radial-gradient(circle,#0000 13%,#000 30%,#0000 69%);-webkit-mask:radial-gradient(circle,#0000 13%,#000 30%,#0000 69%)}
+
+/* Keep animated layers small: the unchanged frame owns its shadow, not the whole dialog. */
+.lt-float{will-change:transform}
+.lt-opening :is(.lt-impact,.lt-label,.lt-shine,.lt-shine i,.lt-flash,.lt-halo,.lt-rays,.lt-star){will-change:transform,opacity}
+.lt-odds-open .lt-float{animation-play-state:paused}
+.lt-lock-plate,.lt-lock-text{display:none}
+.lt-condition>img{visibility:hidden}
+.lt-condition .lt-lock-plate{display:block;position:absolute;inset:0;width:100%;height:100%;border:3px solid #342820;border-radius:18px;background:linear-gradient(#b6b4ad,#84827c)}
+.lt-condition.lt-native-condition .lt-lock-plate{background:none;border:0;border-radius:0}
+.lt-condition .lt-lock-text{position:absolute;inset:0;display:grid;place-content:center;gap:.5cqw;text-align:center;line-height:1.1;color:#fff9e9;text-shadow:1px 1px 0 #30251c,-1px -1px 0 #30251c}
+.lt-condition:disabled{opacity:1;filter:none}
+.lt-lock-text b{font:400 5.6cqw/1.1 LottoGame,system-ui,sans-serif;-webkit-text-stroke:.65cqw #30251c;paint-order:stroke fill}

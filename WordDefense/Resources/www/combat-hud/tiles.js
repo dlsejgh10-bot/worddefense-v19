@@ -4,8 +4,30 @@
   const root=new URL('.',document.currentScript.src),images={},glyphs=new Map();
   const api=window.WDWoodHUD={ready:false,errors:[],scale:1,mode:'tiles-only',drawTray:()=>false,drawCounter:()=>false,drawProgressFrame:()=>false};
   api.baseHUD=JSON.parse(JSON.stringify(HUD));
-  TILE.homeY=HUD.tray.y+4;TILE.homeH=HUD.tray.h-8;
   TILE.homeW=(HUD.tray.w-8-(CFG.TILE_COUNT-1)*TILE.gap)/CFG.TILE_COUNT;
+  // The 256×259 card was being flattened into a 107×100 box. Grow the tray
+  // upward by the missing height; counters and action buttons keep their anchors.
+  TILE.homeH=TILE.homeW*259/256;
+  const extra=Math.max(0,TILE.homeH+8-HUD.tray.h);
+  HUD.tray.y-=extra;HUD.tray.h+=extra;HUD.frame.y-=extra;HUD.frame.h+=extra;
+  TILE.homeY=HUD.tray.y+4;
+  api.cardAspect=256/259;api.trayGrowth=extra;
+  // Keep the approved original plate's four corners inside the canvas.
+  const frame=new Image();frame.src=new URL('frame-original.webp',root).href;
+  let frameCache=null,frameKey='';
+  api.drawFrame=function(f){
+    if(!frame.complete||!frame.naturalWidth)return false;
+    const k=VIEW.s*VIEW.dpr,key=[W,H,f.y,k].join('|'),x=2,y=f.y,w=W-4,h=H-y-2;
+    if(key!==frameKey){
+      const c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);
+      const g=c.getContext('2d');g.scale(k,k);g.imageSmoothingQuality='high';
+      const src=110,corner=21,iw=frame.naturalWidth,ih=frame.naturalHeight;
+      const xs=[0,src,iw-src,iw],ys=[0,src,ih-src,ih],dx=[0,corner,w-corner,w],dy=[0,corner,h-corner,h];
+      for(let row=0;row<3;row++)for(let col=0;col<3;col++)g.drawImage(frame,xs[col],ys[row],xs[col+1]-xs[col],ys[row+1]-ys[row],dx[col],dy[row],dx[col+1]-dx[col],dy[row+1]-dy[row]);
+      frameCache=c;frameKey=key;
+    }
+    ctx.drawImage(frameCache,x,y,w,h);return true;
+  };
   if(typeof G!=='undefined'&&G?.tiles)for(const t of G.tiles){if(t.state!=='hand')continue;const r=homeRect(t.i);t.x=r.x+r.w/2;t.y=r.y+r.h/2;t.w=r.w;t.h=r.h;}
   const mergeBottom=Math.min(1014+EXT,HUD.tray.y-14),mergeShift=mergeBottom-(1014+EXT);
   for(const b of new Set([M_CANCEL,M_OK,M_FUSE]))b.y+=mergeShift;

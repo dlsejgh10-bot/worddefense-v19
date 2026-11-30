@@ -20,7 +20,7 @@ final class AdsBridge: NSObject, FullScreenContentDelegate {
         MobileAds.shared.start(completionHandler: nil)
     }
 
-    func showRewarded(id: String, unit: String) {
+    func showRewarded(id: String, unit: String, verification: String = "{}") {
         guard pendingId == nil else { callback(id: id, rewarded: false, err: "busy"); return }
         guard !unit.isEmpty else { callback(id: id, rewarded: false, err: "no-unit"); return }
         start()
@@ -32,6 +32,15 @@ final class AdsBridge: NSObject, FullScreenContentDelegate {
                 guard let ad = ad, error == nil else { self.finish(err: "load-failed"); return }
                 guard let vc = self.viewController else { self.finish(err: "no-view"); return }
                 self.current = ad
+                if let data = verification.data(using: .utf8),
+                   let fields = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+                   let uid = fields["userId"], let nonce = fields["customData"],
+                   !uid.isEmpty, uid.count <= 128, !nonce.isEmpty, nonce.count <= 128 {
+                    let options = ServerSideVerificationOptions()
+                    options.userIdentifier = uid
+                    options.customRewardText = nonce
+                    ad.serverSideVerificationOptions = options
+                }
                 ad.fullScreenContentDelegate = self
                 ad.present(from: vc) { [weak self] in self?.earned = true }
             }

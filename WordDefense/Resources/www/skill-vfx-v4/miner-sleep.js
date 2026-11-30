@@ -119,9 +119,9 @@
     return move(T,r,c);
   };
   const mergeBeforeSleep=doMerge;
-  doMerge=function(side,A,B,word){
+  doMerge=function(side,A,B,word,...presentation){
     const level=Math.max(levelOf(A),levelOf(B)),sleeping=!!B.sleeping,clock=B.sleepClock||0,snore=B.sleepSnore||0,zAt=B.sleepZAt;
-    const result=mergeBeforeSleep(side,A,B,word);
+    const result=mergeBeforeSleep(side,A,B,word,...presentation);
     if(result&&isMiner(result)){result.sleepLevel=level;result.sleeping=sleeping;result.sleepClock=clock;result.sleepSnore=snore;result.sleepZAt=zAt;}
     else if(result){delete result.sleepLevel;delete result.sleeping;}
     return result;

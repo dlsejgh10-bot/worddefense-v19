@@ -123,7 +123,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, ASAuthorizationContr
         case "adsInit":
             ads.start()
         case "adsShowRewarded":
-            ads.showRewarded(id: id, unit: body["unit"] as? String ?? "")
+            ads.showRewarded(id: id, unit: body["unit"] as? String ?? "", verification: body["verification"] as? String ?? "{}")
         default:
             callback(id: id, result: nil, err: "unknown-method")
         }
