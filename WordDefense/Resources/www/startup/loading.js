@@ -2,7 +2,7 @@
  'use strict';
  const root=document.getElementById('wd-startup');if(!root)return;
  const label=root.querySelector('.start-label'),fill=root.querySelector('.start-fill'),track=root.querySelector('.start-track'),retry=root.querySelector('.start-retry');
- let done=false,progress=0,phrase=0,failed=false;
+ let done=false,progress=0,phrase=0,failed=false,warm=0;
  const dots=['.','..','...','..','.',''];
  label.textContent='히얏흐얏.';
  const words=setInterval(()=>{if(!failed)label.textContent='히얏흐얏'+dots[(++phrase)%dots.length]},320);
@@ -13,7 +13,11 @@
  window.WDStartup={set,fail};
  const watch=setInterval(()=>{
   if(window.__wdFailed){fail();return;}
-  if(window.__wdLoaded&&window.WDLobby?.state&&document.readyState!=='loading'){set(1);finish();}
+  if(window.__wdLoaded&&window.WDLobby?.state&&document.readyState!=='loading'){
+   /* t73: 닫기 전에 탭·배틀패스 화면을 로딩 화면 뒤에서 한 번씩 미리 그림 (최대 6초) */
+   if(typeof window.__wdWarm==='function'&&!warm){warm=1;set(Math.max(progress,.9));Promise.resolve().then(()=>window.__wdWarm()).catch(()=>{}).then(()=>{warm=2;});}
+   if(typeof window.__wdWarm!=='function'||warm===2){set(1);finish();}
+  }
  },50);
  const timeout=setTimeout(fail,60000);
  set(.02);

@@ -181,7 +181,9 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:400}
 @keyframes view-in{from{opacity:0;transform:translateX(calc(var(--dir,1)*calc(46*var(--u)))) scale(.94)}to{opacity:1;transform:none}}
 @keyframes view-out{to{opacity:0;transform:translateX(calc(var(--dir,1)*calc(-30*var(--u)))) scale(.96)}}
 .st{animation:pop-in .7s var(--spring) both;animation-delay:calc(var(--i,0)*55ms + 90ms)}
+:where(.view.st-re) .st{animation-name:pop-in-re}
 @keyframes pop-in{from{opacity:0;transform:translateY(calc(26*var(--u))) scale(.86)}to{opacity:1;transform:none}}
+@keyframes pop-in-re{from{opacity:0;transform:translateY(calc(26*var(--u))) scale(.86)}to{opacity:1;transform:none}}
 .vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(10*var(--u));padding:calc(4*var(--u)) calc(4*var(--u)) calc(10*var(--u));color:var(--cream)}
 .vhead h2{margin:0;font-weight:400;font-size:calc(30*var(--u));line-height:1;text-shadow:none}
 .vhead p{margin:0;font-size:calc(14*var(--u));color:var(--cream2);opacity:.9;line-height:1.3;text-align:right}
@@ -2200,7 +2202,7 @@ img.eic{background:none!important;object-fit:contain;width:calc(32*var(--u));hei
 .wbx-row.m2{background:linear-gradient(#e6ebf2,#9aa3b2 60%,#6a7282)}
 .wbx-row.m3{background:linear-gradient(#f0c08a,#b8743c 60%,#7a4a1e)}
 .wbx-av{width:calc(34*var(--u));height:calc(34*var(--u));border-radius:50%;border:calc(2*var(--u)) solid #d9a84a;box-shadow:0 0 0 calc(1.5*var(--u)) #000;overflow:hidden;position:relative;justify-self:center}
-.wbx-av img{position:absolute;left:50%;top:var(--py,8%);width:calc(var(--ps,1.3)*100%);max-width:none;transform:translateX(-50%)}
+.wbx-av:not(.pfx) img{position:absolute;left:50%;top:var(--py,8%);width:calc(var(--ps,1.3)*100%);max-width:none;transform:translateX(-50%)}
 .wbx-nick{min-width:0;display:flex;align-items:center;gap:calc(6*var(--u));white-space:nowrap}
 .wbx-nick>span{overflow:hidden;text-overflow:ellipsis}
 .wbx-me-tag{flex:none;padding:calc(2*var(--u)) calc(6*var(--u)) calc(3*var(--u));border-radius:calc(5*var(--u));background:#f6d27a;color:#2a1608;font-size:calc(12*var(--u));line-height:1;font-style:normal}
@@ -2408,7 +2410,7 @@ html body #wdl .wd-skill-badge::before,html body #wdl .wd-skill-badge::after{con
   <button class="start-retry" hidden type="button">다시 시도</button>
  </div>
 </div>
-<script src="startup/loading.js?v=20261130-dots-r37" onerror="document.getElementById('wd-startup')?.remove()"></script>
+<script src="startup/loading.js?v=20261130-warm-r38" onerror="document.getElementById('wd-startup')?.remove()"></script>
 <canvas id="c"></canvas>
 <svg class="sprite" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-home" viewBox="0 0 32 32"><path d="M7 14.5V26a1.6 1.6 0 0 0 1.6 1.6h14.8A1.6 1.6 0 0 0 25 26V14.5L16 6.8z" style="fill:var(--ic-f,#fff);stroke:var(--ink,#3a2a20);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/><path d="M3.6 15.8 16 4.8l12.4 11" style="fill:var(--ic-f2,#f28a1c);stroke:var(--ink,#3a2a20);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/><rect x="13" y="19" width="6.2" height="8.6" rx="1.4" style="fill:var(--ic-f2,#f28a1c);stroke:var(--ink,#3a2a20);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/></symbol>
@@ -2938,7 +2940,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const rand = Math.random;
 const ic = (n, cls) => `<svg class="ic ${cls || ''}"><use href="#i-${n}"/></svg>`;
 const gcol = g => GR[g].c;
-const sfx = n => { try { if (typeof SFX !== 'undefined') SFX.play(n); } catch (e) {} };
+const sfx = n => { try { if (window.__wdWarming) return; if (typeof SFX !== 'undefined') SFX.play(n); } catch (e) {} };   /* t73: 로딩 화면 뒤 미리 그리기 중엔 소리 안 냄 */
 const unlockAudio = () => { try { if (typeof SFX !== 'undefined') SFX.unlock(); } catch (e) {} };
 const vib = p => { try { if (S.set.vib && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 function applyAudio() { try { { const f = (v, d) => (typeof v === 'number' && isFinite(v)) ? Math.min(1, Math.max(0, v)) : d; S.set.bgm = f(S.set.bgm, 0.5); S.set.sfx = f(S.set.sfx, 0.75); } SET.bgmVol = S.set.bgm; SET.sfxVol = S.set.sfx; SET.bgmOn = S.set.bgm > 0; SET.sfxOn = S.set.sfx > 0; SFX.applyVol(); saveSettings(); } catch (e) {} }
@@ -4273,7 +4275,7 @@ function setViewContent(el, r) {
   }
   el.replaceChildren(template.content);
   const state=el._wdShopDeferred={pending,io:null};let queued=false;
-  const hydrate=sections=>{if(el._wdShopDeferred!==state)return;for(const section of sections){const fragment=pending.get(section);if(!fragment)continue;pending.delete(section);state.io?.unobserve(section);section.style.removeProperty('min-height');fragment.querySelectorAll('.st').forEach(n=>{n.style.animation='none';});section.replaceChildren(fragment);}if(!pending.size)state.io?.disconnect();};
+  const hydrate=sections=>{if(el._wdShopDeferred!==state)return;for(const section of sections){const fragment=pending.get(section);if(!fragment)continue;pending.delete(section);state.io?.unobserve(section);section.style.removeProperty('min-height');if(performance.now()-(el._wdEnterAt||0)>900)fragment.querySelectorAll('.st').forEach(n=>{n.style.animation='none';});section.replaceChildren(fragment);}if(!pending.size)state.io?.disconnect();};
   const visible=()=>{
     queued=false;if(el._wdShopDeferred!==state||route!=='shop'||!el.isConnected)return;
     const root=el.getBoundingClientRect(),near=[];
@@ -4292,31 +4294,34 @@ function go(r, o) {
   let dir = pi < 0 || ni < 0 ? (SUBS.includes(r) ? 1 : -1) : (Math.sign(ni - pi) || 1);
   const old = cur; route = r; app.dataset.route = r;
   const __goT0 = performance.now();
-  const anim = !(o.noanim || window.__wdIOS);
+  const anim = !o.noanim;
   let el = viewCache[r], rebuilt = false;
   if (!el || o.force || viewDirty[r]) {
     if (!el) { el = document.createElement('section'); el.className = 'view'; el.dataset.vr = r; viewCache[r] = el; }
     el.classList.remove('wd-parked', 'leave'); el.removeAttribute('aria-hidden');
-    el.style.setProperty('--dir', dir); el.style.display = '';
+    el.style.setProperty('--dir', dir); el.classList.toggle('dir-n', dir < 0); el.style.display = '';
     if (anim) { el.classList.remove('enter'); el.classList.add('enter'); }
     if (el.parentNode !== views) views.appendChild(el);
     setViewContent(el, r); viewDirty[r] = false; rebuilt = true;
   } else {
-    el.style.setProperty('--dir', dir); el.style.display = '';
+    el.style.setProperty('--dir', dir); el.classList.toggle('dir-n', dir < 0); el.style.display = '';
     el.classList.remove('wd-parked', 'leave'); el.removeAttribute('aria-hidden');
-    el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; });
+    /* t73: 캐시된 화면도 처음 만들 때처럼 칸들이 하나씩 튀어나오게 (pop-in 재시작: 키프레임 이름만 번갈아 바꿈, 강제 레이아웃 없음) */
+    if (anim) { el.querySelectorAll('.st').forEach(n => { n.style.animation = ''; }); el.classList.toggle('st-re'); }
+    else el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; });
     if (anim) { el.classList.remove('enter'); el.classList.add('enter'); }
     if (el.parentNode !== views) views.appendChild(el);
+    wakeView(el);
   }
+  el._wdEnterAt = performance.now();
   cur = el;
   if(r==='shop')el._wdShopHydrate?.();
   if (r === 'home') { if (rebuilt || !el.querySelector('#wdl-rtrack')) renderTrack(false); showVipToast(); try { window.__wdSpdSync && window.__wdSpdSync(); } catch (e) {} try { window.WDWeekendHost && window.WDWeekendHost.refreshBtn && window.WDWeekendHost.refreshBtn(); } catch (e) {} }
   if (r === 'worldBoss') setTimeout(wbFailPop, 60);
   if (old && old !== el) {
     const park = hide => { if (hide === cur) return; hide.classList.remove('enter', 'leave'); hide.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; }); hide.classList.add('wd-parked'); hide.setAttribute('aria-hidden', 'true'); };
-    if (window.__wdIOS) park(old);
-    else {
-      old.style.setProperty('--dir', dir); old.classList.remove('enter'); old.classList.add('leave');
+    {
+      old.style.setProperty('--dir', dir); old.classList.toggle('dir-n', dir < 0); old.classList.remove('enter'); old.classList.add('leave');
       const hide = old; setTimeout(() => park(hide), 240);
     }
   }
@@ -4330,7 +4335,67 @@ function refresh() {
   if (route === 'home') renderTrack(false); try { t1Logo(); } catch (e) {}
   $$('.st', cur).forEach(e => { e.style.animation = 'none'; }); cur.scrollTop = top;if(route==='shop')cur._wdShopHydrate?.();
   try { if (route === 'home' && window.WDWeekendHost && window.WDWeekendHost.refreshBtn) window.WDWeekendHost.refreshBtn(); } catch (e) {}
+  prewarmViews(2500);
 }
+/* t73: 탭 첫 진입 멈춤(0.5~0.9초) 원인 = 누르는 순간 화면 전체 HTML 생성 + 그림 해독 + 영웅 그림 주소 변환을 한 번에 함.
+   → 로비에서 손이 쉬는 시간(requestIdleCallback)에 상점·유물·속성검·영웅 화면을 미리 만들어 숨겨 둠(wd-parked) + 그 안 그림을 미리 해독.
+   누르면 이미 만든 화면을 보여 주기만 함. 화면·그림·애니메이션은 그대로. 전투 중(로비 닫힘)에는 아무것도 안 함 */
+let _pwT = 0;
+function prewarmViews(delay) {
+  clearTimeout(_pwT);
+  _pwT = setTimeout(() => {
+    const order = ['shop', 'relic', 'sword', 'hero'];
+    const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 60));
+    const step = () => {
+      if (!LOBBY.open || !views || document.hidden) { prewarmViews(3000); return; }
+      if (mstack.length || (pressAt && pressAt.b)) { idle(step); return; }
+      const r = order.find(k => k !== route && (!viewCache[k] || viewDirty[k]) && (k !== 'hero' || heroOpen()));
+      if (!r) return;
+      if (!buildParked(r)) return;
+      idle(step);
+    };
+    idle(step);
+  }, delay == null ? 1200 : delay);
+}
+function buildParked(r) {
+  let el = viewCache[r];
+  if (!el) { el = document.createElement('section'); el.className = 'view wd-parked'; el.dataset.vr = r; el.setAttribute('aria-hidden', 'true'); viewCache[r] = el; }
+  if (el.parentNode !== views) views.appendChild(el);
+  try { setViewContent(el, r); viewDirty[r] = false; } catch (e) { console.warn('prewarm', r, e); viewDirty[r] = true; return null; }
+  el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; });
+  try { el.querySelectorAll('img').forEach(im => { if (im.decode) im.decode().catch(() => {}); }); } catch (e) {}
+  el._wdFresh = true;
+  return el;
+}
+/* 숨겨 둔 채 만든 화면은 처음 보일 때 '내용이 바뀜' 신호를 한 번 줘서, 화면 크기에 맞추는 기존 스크립트(유물 칸 높이·강화석 숫자 맞춤·버튼 판 등)가 보이는 상태에서 다시 재게 함 */
+const wakeView = el => { if (!el || !el._wdFresh) return; el._wdFresh = false; const c = document.createComment(''); el.appendChild(c); c.remove(); };
+/* t73: 로딩 화면이 덮고 있는 동안 각 탭 화면과 배틀패스 창을 실제로 한 번씩 그려 둠 →
+   그림 해독·글자 모양·버튼 판 그림(캔버스→PNG)·상점 이름 맞춤 같은 첫 진입 작업이 로딩 중에 끝남. 사용자는 로딩 화면만 봄. 소리·튜토리얼 안 건드림 */
+async function warmAll(deadline) {
+  if (!LOBBY.open || !views || !app || !viewCache.home) return;
+  const raf2 = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+  const late = () => performance.now() > deadline || window.__wdStartupClosed;
+  for (const r of ['shop', 'relic', 'sword', 'hero']) { if (late()) return; if ((!viewCache[r] || viewDirty[r]) && (r !== 'hero' || heroOpen())) buildParked(r); }
+  const r0 = route; window.__wdWarming = true;
+  try {
+    for (const r of ['shop', 'relic', 'sword', 'hero']) {
+      const el = viewCache[r]; if (!el || late() || r === r0) continue;
+      route = r; app.dataset.route = r;
+      el.classList.remove('wd-parked'); el.removeAttribute('aria-hidden');
+      if (r === 'shop') el._wdShopHydrate?.();
+      wakeView(el);
+      await raf2(); await raf2(); await raf2();
+      el.classList.add('wd-parked'); el.setAttribute('aria-hidden', 'true'); el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; });
+    }
+  } finally { route = r0; app.dataset.route = r0; window.__wdWarming = false; }
+  if (late() || !window.WDBP || mstack.length) return;
+  const T = window.WDTut, tf = T && T.fire; let m = null;
+  window.__wdWarming = true;
+  try { if (tf) T.fire = () => {}; m = window.WDBP.open(); m && m.classList.add('wd-warm'); await raf2(); await raf2(); }
+  catch (e) {}
+  finally { try { if (m) { m.remove(); mstack = mstack.filter(x => x !== m); if (m._onclose) m._onclose(); } } catch (e) {} if (tf) T.fire = tf; window.__wdWarming = false; }
+}
+window.__wdWarm = () => warmAll(performance.now() + 6000).catch(e => console.warn('warm', e));
 
 /* ---------- detail popup ---------- */
 function showDetail(kind, i) { return kind === 'sword' ? showSwordDetail(i) : showRelicDetail(i); }
@@ -6491,7 +6556,7 @@ function init() {
   // nolobby (test) : skip UI entirely
   if (/[?&]nolobby\b/.test(location.search)) { LOBBY.open = false; root.hidden = true; return; }
   root.hidden = false; applyAudio();
-  renderTop(); renderTabs(); route = 'home'; cur = document.createElement('section'); cur.className = 'view enter'; cur.dataset.vr = 'home'; cur.innerHTML = build('home'); viewCache.home = cur; viewDirty.home = false; views.appendChild(cur); updateTabs(true);
+  renderTop(); renderTabs(); route = 'home'; cur = document.createElement('section'); cur.className = 'view enter'; cur.dataset.vr = 'home'; cur.innerHTML = build('home'); viewCache.home = cur; viewDirty.home = false; views.appendChild(cur); updateTabs(true); prewarmViews(1500);
   for (const r of [root, ov]) { r.addEventListener('click', onClick); }
   exitBtn.addEventListener('click', () => askExit());
   document.addEventListener('pointerdown', onDown, true); document.addEventListener('pointermove', onPressMove, true); document.addEventListener('pointerup', onUp, true); document.addEventListener('pointercancel', onCancel, true); document.addEventListener('scroll', onPressScroll, true);
@@ -21467,11 +21532,9 @@ html body #wdl .cell.rcell > .rsw:not(#_s)::before{content:"";position:absolute;
 @media (prefers-reduced-motion: reduce){html body #wdl .cell.rcell > .rsw:not(#_s)::before{animation:none;background:none}}
 
 /* 11/17 b130: iOS 탭 전환 끊김 — 탭 전체 슬라이드(view-in/out) 애니메이션이 WKWebView에서 프레임 대부분을 잡아먹음(iPhone 11 시뮬 24→39fps). iOS에서만 끔 */
-html.wd-sa #wdl .view.enter,html.wd-sa #wdl .view.leave{animation:none!important;will-change:auto!important}
+/* t73: iOS 도 탭 전환 애니메이션 원래대로 (b130 에서 끈 것 복구) */
 /* 11/17c iOS 탭 전환: 이전 탭과 새 탭이 0.5초 겹쳐 보이던 것 → 누르면 이전 탭 즉시 사라지고 새 탭 즉시 나옴 (겹침·페이드 없음).
    새 탭 칸들이 하나씩 튀어나오는 등장 애니메이션도 iOS 에서만 끔 (그 사이 프레임이 끊기던 원인) */
-html.wd-sa #wdl .view.leave{display:none!important}
-html.wd-sa #wdl .view .st{animation:none!important}
 /* 11/17c iOS 위 UI: 노치 높이 + 2px 만 (기존 +10px) → 프로필·재화 줄과 그 아래 화면 전체가 8px 위로 (같은 흐름으로 함께 올라감) */
 html.wd-sa #wdl #wdl-top.topbar{--wd-toppad:2px}
 /* 11/17c iOS 창 닫기: 닫히는 창이 0.23초 남아 겹쳐 보이던 것 → 닫는 즉시 사라짐 */
@@ -26913,4 +26976,111 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat-hud/tiles.js?v=20261130-r7"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
+<script id="t73-perf">
+/* t73 (11/30) 1) 스타일 계산 줄이기: 선택자 맨 끝 칸이 :is(.a,.b,…) 인 규칙은 브라우저가 "모든 요소"에 대해 검사함(측정: 스타일 계산 시간의 69%).
+   같은 뜻의 여러 선택자(.a / .b …)로 펼쳐서 해당 클래스가 있는 요소만 검사하게 함. 특이도가 모두 같은 경우만 펼치므로 적용 결과(모양) 동일.
+   2) 로비 기사 위치: 성 배경(정사각 그림, cover)의 성문 바닥(그림 높이의 61.9%, 사용자 기준 화면)에 발이 오도록 화면 비율과 상관없이 맞춤. 크기·모양 그대로 */
+(function () {
+  'use strict';
+  function scan(s, fn) { let d = 0, b = 0, q = null; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === '\\') { i++; continue; } if (c === q) q = null; continue; } if (c === '"' || c === "'") { q = c; continue; } if (c === '\\') { i++; continue; } if (c === '(') d++; else if (c === ')') d--; else if (c === '[') b++; else if (c === ']') b--; if (fn(c, i, d, b) === false) return; } }
+  function splitList(s) { const out = []; let st = 0; scan(s, (c, i, d, b) => { if (c === ',' && !d && !b) { out.push(s.slice(st, i)); st = i + 1; } }); out.push(s.slice(st)); return out.map(x => x.trim()).filter(Boolean); }
+  function lastStart(s) { let st = 0; scan(s, (c, i, d, b) => { if (!d && !b && (c === ' ' || c === '>' || c === '+' || c === '~')) st = i + 1; }); return st; }
+  function spec(a) {
+    if (/[\s>+~(]/.test(a.replace(/\[[^\]]*\]/g, '[]'))) return null;   /* 단순 칸만 (괄호·결합자 없음) */
+    const t = a.replace(/\[[^\]]*\]/g, '[]');
+    const ids = (t.match(/#[\w-]+/g) || []).length, cls = (t.match(/\.[\w-]+|\[\]|:(?!:)[\w-]+/g) || []).length, tag = /^[a-zA-Z]/.test(t) ? 1 : 0;
+    if (/::/.test(t)) return null;
+    return ids + ',' + cls + ',' + tag;
+  }
+  function expandOne(sel) {
+    if (sel.includes('&')) return null;
+    const st = lastStart(sel), comp = sel.slice(st);
+    let at = -1; scan(comp, (c, i, d) => { if (c === ':' && d === 0 && comp.startsWith(':is(', i)) { at = i; return false; } });
+    if (at < 0) return null;
+    let end = -1; scan(comp.slice(at + 3), (c, i, d) => { if (c === ')' && d === 0) { end = at + 3 + i; return false; } });
+    if (end < 0) return null;
+    const args = splitList(comp.slice(at + 4, end)); if (args.length < 2) return null;
+    const sp = args.map(spec); if (sp.some(x => !x) || sp.some(x => x !== sp[0])) return null;
+    if (at > 0 && args.some(a => /^[a-zA-Z*]/.test(a))) return null;   /* 태그 선택자는 칸 맨 앞일 때만 */
+    const pre = sel.slice(0, st) + comp.slice(0, at), post = comp.slice(end + 1);
+    return args.map(a => pre + a + post);
+  }
+  function expandSel(text) {
+    let list = splitList(text), changed = false;
+    for (let round = 0; round < 3; round++) {
+      let any = false; const next = [];
+      for (const s of list) { const e = expandOne(s); if (e) { any = true; next.push(...e); } else next.push(s); }
+      if (!any || next.length > 48) break; list = next; changed = true;
+    }
+    return changed ? list.join(',') : null;
+  }
+  let n = 0;
+  function walk(rules) {
+    for (const r of rules) {
+      if (r.selectorText != null) {
+        const t = r.selectorText; if (t.includes(':is(')) { const e = expandSel(t); if (e) { r.selectorText = e; if (r.selectorText !== t) n++; } }
+        if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+      } else if (r.cssRules && !(window.CSSKeyframesRule && r instanceof CSSKeyframesRule)) walk(r.cssRules);
+    }
+  }
+  const done = new WeakSet();
+  function optimize() { for (const sh of document.styleSheets) { if (done.has(sh)) continue; done.add(sh); try { walk(sh.cssRules); } catch (e) {} } window.__wdT73Css = n; }
+  try { optimize(); } catch (e) {}
+  try { let q = 0; new MutationObserver(ms => { for (const m of ms) for (const a of m.addedNodes) if (a.nodeName === 'STYLE' || a.nodeName === 'LINK') { if (!q) q = setTimeout(() => { q = 0; try { optimize(); } catch (e) {} }, 0); return; } }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  window.addEventListener('load', () => { try { optimize(); } catch (e) {} });
+})();
+(function () {
+  'use strict';
+  /* 3) 탭 전환(view-in/out)·칸 등장(pop-in) 애니메이션: 키프레임 안의 var(--u)/var(--dir) 때문에 GPU 합성이 안 되고 매 프레임 CPU 로 스타일을 다시 계산했음
+     (측정: 등장 중 매 프레임 240개 요소 재계산). 같은 값(현재 화면의 --u 를 px 로 환산)·같은 곡선·같은 시간의 키프레임으로 바꿔 GPU 합성되게 함. 모양 동일 */
+  let last = '';
+  function upd() {
+    const host = document.getElementById('wdl'); if (!host) return;
+    const pr = document.createElement('i'); pr.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;width:calc(390*var(--u));height:0;pointer-events:none;padding:0;border:0';
+    host.appendChild(pr); const u = pr.getBoundingClientRect().width / 390; pr.remove(); if (!(u > 0)) return;
+    const px = n => (n * u).toFixed(3) + 'px';
+    const css = '@keyframes pop-in{from{opacity:0;transform:translateY(' + px(26) + ') scale(.86)}to{opacity:1;transform:none}}' +
+      '@keyframes pop-in-re{from{opacity:0;transform:translateY(' + px(26) + ') scale(.86)}to{opacity:1;transform:none}}' +
+      '@keyframes view-in{from{opacity:0;transform:translateX(' + px(46) + ') scale(.94)}to{opacity:1;transform:none}}' +
+      '@keyframes view-in-n{from{opacity:0;transform:translateX(' + px(-46) + ') scale(.94)}to{opacity:1;transform:none}}' +
+      '@keyframes view-out{to{opacity:0;transform:translateX(' + px(-30) + ') scale(.96)}}' +
+      '@keyframes view-out-n{to{opacity:0;transform:translateX(' + px(30) + ') scale(.96)}}' +
+      '.view.enter.dir-n{animation-name:view-in-n}.view.leave.dir-n{animation-name:view-out-n}';
+    if (css === last) return; last = css;
+    let st = document.getElementById('t73-kf'); if (!st) { st = document.createElement('style'); st.id = 't73-kf'; }
+    st.textContent = css; document.body.appendChild(st);
+  }
+  function boot() { const host = document.getElementById('wdl'); if (!host || !document.body) { setTimeout(boot, 100); return; } upd(); if (window.ResizeObserver) new ResizeObserver(() => upd()).observe(host); addEventListener('resize', upd); }
+  boot();
+})();
+(function () {
+  'use strict';
+  const FY = 0.619;
+  let raf = 0, seen = null; const ro = window.ResizeObserver ? new ResizeObserver(() => kick()) : null;
+  function align() {
+    raf = 0;
+    const app = document.getElementById('wdl-app'); if (!app || app.dataset.route !== 'home') return;
+    const view = document.querySelector('#wdl-views .view[data-vr="home"]:not(.wd-parked)'); if (!view) return;
+    const st = view.querySelector('.lstage'), units = st && st.querySelector('.units'), btn = units && units.querySelector('[data-act="mascot"]'), bgw = document.querySelector('#wdl-scene .bgw');
+    if (!btn || !bgw) return;
+    if (ro && seen !== st) { if (seen) ro.unobserve(seen); ro.observe(st); seen = st; }
+    let y = btn.offsetHeight, e = btn; while (e && e !== app) { y += e.offsetTop; e = e.offsetParent; } if (e !== app) return;
+    y -= view.scrollTop || 0;
+    const ar = app.getBoundingClientRect(), g = bgw.getBoundingClientRect(); if (!g.width || !g.height) return;
+    const S = Math.max(g.width, g.height), d = Math.round((g.top - ar.top + (g.height - S) / 2 + FY * S - y) * 10) / 10;
+    const v = Math.abs(d) < 0.5 ? '' : '0 ' + d + 'px'; if (units.style.translate !== v) units.style.translate = v;
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(align); }
+  function boot() {
+    const app = document.getElementById('wdl-app'), views = document.getElementById('wdl-views'); if (!app || !views) { setTimeout(boot, 200); return; }
+    new MutationObserver(kick).observe(app, { attributes: true, attributeFilter: ['data-route'] });
+    new MutationObserver(kick).observe(views, { childList: true, subtree: true });
+    if (ro) ro.observe(app);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(kick);
+    kick(); setTimeout(kick, 600);
+  }
+  window.__wdKnightAlign = kick;
+  boot();
+})();
+</script>
 </html>
