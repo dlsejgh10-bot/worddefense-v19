@@ -28,9 +28,11 @@
   api.drawSlot=(r,pool=false)=>{if(!api.ready)return false;if(!pool)return face('slot',r);ctx.save();rr(r.x,r.y,r.w,r.h,Math.min(r.w,r.h)*.2);ctx.fillStyle='#e2cfa6';ctx.fill();ctx.restore();return true;};
   api.drawLockedFace=r=>face('locked',r);
   api.faceCenter=r=>({x:r.x+r.w/2,y:r.y+r.h*121.5/259});
-  api.drawEmptySlot=function(r,color='#c9a26b'){
+  api.drawEmptySlot=function(r,color='#c9a26b',card=false){
     if(!api.ready)return false;ctx.save();ctx.translate(r.x,r.y);ctx.scale(r.w/256,r.h/259);
-    ctx.setLineDash([20,16]);ctx.lineDashOffset=-G.t*28;ctx.lineWidth=5;ctx.strokeStyle=color;rr(22,22,212,199,36);ctx.stroke();ctx.restore();return true;
+    ctx.setLineDash([20,16]);ctx.lineDashOffset=-G.t*28;ctx.lineWidth=5;ctx.strokeStyle=color;
+    // card=true (center word row): trace the letter card's own silhouette (tile.webp 256x259, corner ~60) so the empty slot has the placed card's exact aspect and corner radius.
+    if(card)rr(2.5,2.5,251,254,60);else rr(22,22,212,199,36);ctx.stroke();ctx.restore();return true;
   };
   api.drawTray=function(tr){
     if(!api.ready)return false;
