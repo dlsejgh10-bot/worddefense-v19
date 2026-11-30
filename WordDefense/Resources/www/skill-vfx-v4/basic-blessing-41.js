@@ -15,10 +15,12 @@ api.buffAura=cast;
 if(typeof bufSfx10==='function')bufSfx10=function(){};
 drawShk11=function(){SHK11.length=0;};drawCast13=function(){CAST13.length=0;}; // Keep the original continuous light-buffer beam.
 const oldFly=drawBfly;drawBfly=function(f,p){if(f.B&&ROLES[f.B.role]?.key==='buffer'||f.pulse)return;return oldFly(f,p);};
-function stars(T,e){const age=G.t-(T._basicBlessingAt??G.t),fade=Math.min(1,e.t/.25),spots=[[-16,.45],[16,.32],[3,.6]];if(age<.55)return;
+function stars(T,e,stacked){const age=G.t-(e.g??T._basicBlessingAt??G.t),fade=Math.min(1,e.t/.25),spots=[[-16,.45],[16,.32],[3,.6]],offset=stacked?e.el*.137:0;if(age<.55)return;
  ctx.save();ctx.fillStyle='#fff4bf';ctx.shadowColor='#ffe274';ctx.shadowBlur=5;
- for(let j=0;j<spots.length;j++){const[dx,level]=spots[j],phase=((age-.55)*.83+(T.id||0)*.154+j/3)%1,pulse=Math.sin(phase*Math.PI)**2.8,r=4.37+4.37*pulse,x=T.x+dx*1.08,y=T.y-68*level-3*phase;ctx.globalAlpha=pulse*.84*fade;ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x+.68,y-.68,x+r*.73,y);ctx.quadraticCurveTo(x+.68,y+.68,x,y+r);ctx.quadraticCurveTo(x-.68,y+.68,x-r*.73,y);ctx.quadraticCurveTo(x-.68,y-.68,x,y-r);ctx.closePath();ctx.fill();}ctx.restore();
+ for(let j=0;j<spots.length;j++){const[dx,level]=spots[j],phase=((age-.55)*.83+(T.id||0)*.154+j/3+offset)%1,pulse=Math.sin(phase*Math.PI)**2.8,r=4.37+4.37*pulse,x=T.x+dx*1.08+(stacked?Math.sin(e.el*2.4+j)*4.5:0),y=T.y-68*level-3*phase;ctx.globalAlpha=pulse*.84*fade;ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x+.68,y-.68,x+r*.73,y);ctx.quadraticCurveTo(x+.68,y+.68,x,y+r);ctx.quadraticCurveTo(x-.68,y+.68,x-r*.73,y);ctx.quadraticCurveTo(x-.68,y-.68,x,y-r);ctx.closePath();ctx.fill();}ctx.restore();
 }
+// Keep every active element; repeated sources of the same element share one glint layer.
+function starBuffs(T){const byElement=[];for(const id in T.bufs||{}){const e=T.bufs[id];if(!(e.t>0))continue;const prior=byElement[e.el];if(!prior||e.k>prior.k)byElement[e.el]=e;}return byElement.filter(Boolean);}
 // Small ground halo follows the buff recipient; one halo per unit avoids stacked glare.
 function auraBuff(T){let best=null;for(const e of Object.values(T.bufs||{})){if(!(e.t>0))continue;if(!best||(e.el===T.buffEl&&best.el!==T.buffEl)||(e.el===best.el&&e.k>best.k))best=e;}return best;}
 function footAura(T,e){
@@ -33,7 +35,7 @@ function draw(layer){if(!G)return;G.basicBlessing41=scenes().filter(s=>G.t-s.sta
  for(const s of scenes()){const t=G.t-s.start;s.caster.x=s.B.x;s.caster.y=s.B.y-19;s.scene.C={x:s.B.x,y:s.B.y-11};s.targets.forEach((a,i)=>{s.al[i].x=a.x;s.al[i].y=a.y-19;if(!s.arrived)s.arrived=new Set();if(G.t>=s.start+s.scene.ti[i]&&!s.arrived.has(i)){s.arrived.add(i);a._basicBlessingArrival=s.start+s.scene.ti[i];}});
  if(t>=.36&&!s.sounded){s.sounded=true;const at=lastSound.get(G)??-1e9;if(G.t-at>.1){lastSound.set(G,G.t);SFX.sample('basicBlessing41',.187);}}
  ctx.save();api.renderElement(s.B.el,()=>s.scene[layer](t));ctx.restore();}
- for(const T of G.towers){if(T.hideUntil&&performance.now()<T.hideUntil)continue;if(layer==='ground'){const e=auraBuff(T);if(e)footAura(T,e);}else if(layer==='top'){const e=starBuff10(T);if(e)api.renderElement(e.el,()=>stars(T,e));}}
+ for(const T of G.towers){if(T.hideUntil&&performance.now()<T.hideUntil)continue;if(layer==='ground'){const e=auraBuff(T);if(e)footAura(T,e);}else if(layer==='top'){const buffs=starBuffs(T);for(const e of buffs)api.renderElement(e.el,()=>stars(T,e,buffs.length>1));}}
 }
 function spring(T){const age=G.t-(T?._basicBlessingArrival??-99);if(age<0||age>=.22)return{x:1,y:1};const q=age/.22,y=1+.11*Math.sin(q*Math.PI*2)*Math.exp(-q*2.8);return{x:1-(y-1)*.36,y};}
 let currentTower=null;const towerBefore=drawTower;drawTower=function(T){const saved=currentTower;currentTower=T;try{return towerBefore.apply(this,arguments);}finally{currentTower=saved;}};

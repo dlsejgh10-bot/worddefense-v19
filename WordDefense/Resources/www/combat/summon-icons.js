@@ -5,6 +5,7 @@
   for (const key of ['merc', 'sum2', 'sum3', 'sum4', 'sum5', 'hero']) {
     const im = new Image(); im.src = 'combat/summon-assets/' + key + '.webp'; art[key] = im;
   }
+  for (const key of ['merc3', 'merc4', 'merc5']) art[key] = art.merc;
   let game = null, states = new Map(), pressed = null, visible = 0;
   const now = () => performance.now();
   const clamp01 = x => Math.max(0, Math.min(1, x));
@@ -27,8 +28,9 @@
   }
   function rect(side, i) {
     const size = 72 * 1.2, step = 116;
-    if (G && G.wb) return { x: window.WB_ITEM_X == null ? 6 : window.WB_ITEM_X, y: PLOTS[side].y + 6 + i * step + (window.WB_ITEM_DY | 0), w: size, h: size };
-    return { x: W - size - 14, y: fzY(ROAD.top) + 16 + i * step, w: size, h: size };
+    const lift = items(side)[i]?.k.startsWith('merc') ? 10 : 0;
+    if (G && G.wb) return { x: window.WB_ITEM_X == null ? 6 : window.WB_ITEM_X, y: PLOTS[side].y + 6 + i * step + (window.WB_ITEM_DY | 0) - lift, w: size, h: size };
+    return { x: W - size - 24, y: fzY(ROAD.top) + 16 + i * step - lift, w: size, h: size };
   }
   function state(key, t) {
     if (game !== G) { game = G; states = new Map(); pressed = null; }
@@ -62,16 +64,29 @@
         ctx.save(); ctx.globalAlpha *= Math.sin(arrival * Math.PI) * .85; ctx.rotate(-1.8 + (1 - Math.pow(1 - arrival, 3)) * 5.1);
         ctx.beginPath(); ctx.arc(0, 0, r.w * .47, -.95, .45); ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff5be'; ctx.stroke(); ctx.restore();
       }
+      ctx.restore();
+      // Labels and counters stay anchored while only the artwork springs/pulses.
+      ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.globalAlpha *= m.a;
       if (it.n > 1) {
         const label = '×' + it.n; ctx.font = canvasFont(17);
         const width = Math.max(28, ctx.measureText(label).width + 10), x = r.w / 2 - width + 2, y = r.h / 2 - 20;
         panel(x, y, width, 23, { r: 7, lw: 2, fill: '#fff4d9', stroke: '#17110d' });
         text(label, x + width / 2, y + 11.5, 17, '#302017');
       }
-      const label = labels[it.k] || '', font = 18 * 1.15;
+      const label = labels[it.k] || (/^merc[3-5]$/.test(it.k) ? it.k.slice(4) + '글자계약' : ''), font = 18 * 1.15;
       ctx.font = canvasFont(font);
       const fit = Math.min(font, font * ((r.w + 2) * 1.15) / Math.max(1, ctx.measureText(label).width));
-      text(label, 0, r.h / 2 + 10, fit, '#fff9e7', { stroke: '#21150e', lw: 5 });
+      if (it.k.startsWith('merc')) {
+        // Keep this icon's requested outline independent of the shared small-text cap.
+        const m = ctx.getTransform(), x = (Math.round(m.e) - m.e) / m.a;
+        const y = (Math.round((r.h / 2 + 10) * m.d + m.f) - m.f) / m.d;
+        ctx.font = canvasFont(Math.max(1, Math.round(fit * m.a)) / m.a);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.shadowBlur = 0; ctx.shadowOffsetX = ctx.shadowOffsetY = 0; ctx.shadowColor = 'transparent'; ctx.filter = 'none';
+        ctx.lineJoin = 'round'; ctx.lineWidth = 3.2; ctx.strokeStyle = '#21150e';
+        ctx.strokeText(label, x, y);
+        ctx.fillStyle = '#fff9e7'; ctx.fillText(label, x, y);
+      } else text(label, 0, r.h / 2 + 10, fit, '#fff9e7', { stroke: '#21150e', lw: 5 });
       ctx.restore();
     });
     for (const key of states.keys()) if (!active.has(key)) states.delete(key);
@@ -105,7 +120,9 @@
     // Let the release spring read before opening the existing summon dialog.
     setTimeout(() => {
       if (G !== press.game || G.over || !items('me').some(o => o.k === press.key && o.n > 0)) return;
-      if (press.key === 'merc') mercOpen(); else if (ITEM_DEF[press.key]) summonReward(press.key);
+      if (press.key.startsWith('merc')) mercOpen(press.key);
+      else if (/^sum[2-5]$/.test(press.key) && window.WDSummonSelector) WDSummonSelector.open(press.key);
+      else if (ITEM_DEF[press.key]) summonReward(press.key);
     }, reduce.matches ? 0 : 70);
   }
   addEventListener('pointerup', e => finish(e, false), true);
