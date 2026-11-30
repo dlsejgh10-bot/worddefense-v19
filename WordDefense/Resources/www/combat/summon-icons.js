@@ -9,10 +9,26 @@
   const now = () => performance.now();
   const clamp01 = x => Math.max(0, Math.min(1, x));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const labels = { merc: '용병계약', sum2: '2글자소환!', sum3: '3글자소환!', sum4: '4글자소환!', sum5: '5글자소환!', hero: '영웅소환!' };
+  // Small cached gold rays, using the acquisition effect's cream/gold palette.
+  const rays = document.createElement('canvas'); rays.width = rays.height = 160;
+  const rg = rays.getContext('2d'); rg.translate(80, 80);
+  for (let i = 0; i < 8; i++) {
+    rg.save(); rg.rotate(i * Math.PI / 4); rg.beginPath(); rg.moveTo(18, -3); rg.lineTo(73, -8); rg.lineTo(78, 3); rg.lineTo(18, 3); rg.closePath();
+    rg.fillStyle = i % 2 ? '#fff4bb' : '#ffd34d'; rg.fill(); rg.restore();
+  }
+  function fanfare(r, s, t) {
+    const q = (t - s.born) / 590; if (reduce.matches || q < 0 || q >= 1) return;
+    const e = 1 - Math.pow(1 - q, 3), a = Math.min(1, q * 9) * Math.pow(1 - q, 1.2);
+    ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.rotate(-.5 + e * 1.7);
+    ctx.globalAlpha *= a * .7;
+    const size = r.w * 1.3 * (.5 + .5 * e); ctx.drawImage(rays, -size / 2, -size / 2, size, size);
+    ctx.restore();
+  }
   function rect(side, i) {
-    const size = 72;
-    if (G && G.wb) return { x: window.WB_ITEM_X == null ? 6 : window.WB_ITEM_X, y: PLOTS[side].y + 6 + i * 80 + (window.WB_ITEM_DY | 0), w: size, h: size };
-    return { x: W - size - 6, y: fzY(ROAD.top) + 16 + i * 80, w: size, h: size };
+    const size = 72 * 1.2, step = 116;
+    if (G && G.wb) return { x: window.WB_ITEM_X == null ? 6 : window.WB_ITEM_X, y: PLOTS[side].y + 6 + i * step + (window.WB_ITEM_DY | 0), w: size, h: size };
+    return { x: W - size - 14, y: fzY(ROAD.top) + 16 + i * step, w: size, h: size };
   }
   function state(key, t) {
     if (game !== G) { game = G; states = new Map(); pressed = null; }
@@ -28,6 +44,8 @@
     const down = hold ? clamp01((t - pressed.t) / 65) : 0;
     const r = (t - s.release) / 210;
     const spring = !hold && r >= 0 && r < 1 ? Math.exp(-5 * r) * Math.cos(10 * r) : 0;
+    // One shared clock: every ready icon breathes in the same phase.
+    if (q === 1 && !hold && r >= 1) scale *= 1 + .028 * (1 - Math.cos(t * Math.PI * 2 / 1900)) / 2;
     return { sx: scale * (1 - .10 * down - .10 * spring), sy: scale * (1 - .17 * down - .17 * spring), y: 2.5 * down, a: clamp01(q * 5) };
   }
   function draw() {
@@ -36,14 +54,24 @@
     list.forEach((it, i) => {
       active.add(it.k); const s = state(it.k, t), r = rect('me', i), m = motion(s, it.k, t), im = art[it.k];
       if (!im || !im.complete || !im.naturalWidth) return;
+      fanfare(r, s, t);
       ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2 + m.y); ctx.scale(m.sx, m.sy); ctx.globalAlpha *= m.a;
       ctx.drawImage(im, -r.w / 2, -r.h / 2, r.w, r.h);
+      const arrival = (t - s.born) / 590;
+      if (!reduce.matches && arrival >= 0 && arrival < 1) {
+        ctx.save(); ctx.globalAlpha *= Math.sin(arrival * Math.PI) * .85; ctx.rotate(-1.8 + (1 - Math.pow(1 - arrival, 3)) * 5.1);
+        ctx.beginPath(); ctx.arc(0, 0, r.w * .47, -.95, .45); ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff5be'; ctx.stroke(); ctx.restore();
+      }
       if (it.n > 1) {
         const label = '×' + it.n; ctx.font = canvasFont(17);
         const width = Math.max(28, ctx.measureText(label).width + 10), x = r.w / 2 - width + 2, y = r.h / 2 - 20;
         panel(x, y, width, 23, { r: 7, lw: 2, fill: '#fff4d9', stroke: '#17110d' });
         text(label, x + width / 2, y + 11.5, 17, '#302017');
       }
+      const label = labels[it.k] || '', font = 18 * 1.15;
+      ctx.font = canvasFont(font);
+      const fit = Math.min(font, font * ((r.w + 2) * 1.15) / Math.max(1, ctx.measureText(label).width));
+      text(label, 0, r.h / 2 + 10, fit, '#fff9e7', { stroke: '#21150e', lw: 5 });
       ctx.restore();
     });
     for (const key of states.keys()) if (!active.has(key)) states.delete(key);
@@ -52,7 +80,7 @@
     return items('me').findIndex((it, i) => {
       if (!(it.n > 0)) return false;
       const r = rect('me', i), dx = p.x - r.x - r.w / 2, dy = p.y - r.y - r.h / 2;
-      return dx * dx + dy * dy <= Math.pow(r.w / 2 + 4, 2);
+      return dx * dx + dy * dy <= Math.pow(r.w / 2 + 4, 2) || (Math.abs(dx) <= r.w / 2 + 2 && dy >= r.h / 2 && dy <= r.h / 2 + 25);
     });
   }
   function down(e) {
