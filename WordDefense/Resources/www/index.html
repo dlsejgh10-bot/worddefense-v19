@@ -10615,13 +10615,13 @@ window.addEventListener('pointerdown', e => {
   if (G.fuses && G.fuses.length && G.towers.some(T => T.fuse && dist2(fzS(p).x, fzS(p).y, T.x, T.y) < 45 * 45)) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 /* ---------- boss reward items: stored in a slot bar at the right of each player's area; used only when tapped ---------- */
-const ITEM_DEF = { sum4: { name: '네 글자 소환', short: '4글자', col: '#b280e5' }, sum3: { name: '세 글자 소환', short: '3글자', col: '#65bff0' }, merc: { name: '용병 계약서', short: '용병', col: '#e5483f' }, sum5: { name: '다섯 글자 소환', short: '5글자', col: '#e8873a' } };
+const ITEM_DEF = { sum2: { name: '두 글자 소환', short: '2글자', col: '#8dc544' }, sum4: { name: '네 글자 소환', short: '4글자', col: '#b280e5' }, sum3: { name: '세 글자 소환', short: '3글자', col: '#65bff0' }, merc: { name: '용병 계약서', short: '용병', col: '#e5483f' }, sum5: { name: '다섯 글자 소환', short: '5글자', col: '#e8873a' } };
 const ITEM_SLOTS = 6;
 function items(side) { if (!G.items) G.items = { me: [], partner: [] }; return G.items[side]; }
 function itemRect(side, i) { return window.WDSummonIcons ? WDSummonIcons.rect(side, i) : { x: W - 78, y: fzY(ROAD.top) + 16 + i * 80, w: 72, h: 72 }; }
 function addItem(side, k) { const L = items(side), owned = L.find(o => o.k === k); if (owned) owned.n++; else L.push({ k, n: 1 }); }
 function useItem(side, k) { const L = items(side), i = L.findIndex(o => o.k === k); if (i < 0) return false; if (--L[i].n <= 0) L.splice(i, 1); return true; }
-const BOSS_RW = { 10: 'merc', 20: 'sum3', 30: 'sum4', 40: 'sum4', 50: 'sum5' };
+const BOSS_RW = { 10: 'merc', 20: 'sum2', 30: 'sum3', 40: 'sum4', 50: 'sum5' };
 function bossBonus(w) {
   const k = BOSS_RW[w]; if (!k) return;
   const game = G;
