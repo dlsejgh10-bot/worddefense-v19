@@ -4,7 +4,7 @@
   let root, panel, title, grid, status, confirm, badge, frame, model = null, timer = 0;
   const native = key => (window.__V19A || {})[key] || '';
   const socket = new URL('summon-selector-assets/job-circle.webp', document.currentScript.src).href;
-  const stone = new URL('summon-selector-assets/title-stone.webp', document.currentScript.src).href;
+  const illustration = new URL('summon-selector-assets/contract-banner.webp', document.currentScript.src).href;
   const order = ['archer','rapid','sniper','artillery','warrior','miner','zone','mage','buffer','debuffer','merchant'];
   function buttonArt(button, key) {
     const source = native(key), image = new Image();
@@ -19,7 +19,7 @@
     document.body.appendChild(root);
     panel = root.querySelector('.ss-panel'); title = root.querySelector('h2'); grid = root.querySelector('.ss-grid');
     status = root.querySelector('.ss-status'); confirm = root.querySelector('.ss-confirm'); badge = root.querySelector('.ss-element'); frame = root.querySelector('canvas');
-    root.querySelector('.ss-title img').src = stone;
+    root.querySelector('.ss-title img').src = illustration;
     root.querySelector('.ss-close').style.backgroundImage = 'url("' + native('btn_x.webp') + '")';
     buttonArt(root.querySelector('.ss-cancel'), 'btn_w_red.webp');
     buttonArt(confirm, 'btn_w_green.webp');

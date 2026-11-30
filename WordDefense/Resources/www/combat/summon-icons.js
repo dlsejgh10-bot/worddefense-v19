@@ -27,10 +27,13 @@
     ctx.restore();
   }
   function rect(side, i) {
-    const size = 72 * 1.2, step = 116;
+    const top = fzY(ROAD.top) + 16, count = items(side).length, fit = G && !G.wb && count > 1;
+    const room = fit ? EMO_BTN.y - top - 36 : Infinity;
+    const size = fit ? Math.min(72 * 1.2, (room - 24 * (count - 1)) / count) : 72 * 1.2;
+    const step = fit ? Math.min(116, (room - size) / (count - 1)) : 116;
     const lift = items(side)[i]?.k.startsWith('merc') ? 10 : 0;
     if (G && G.wb) return { x: window.WB_ITEM_X == null ? 6 : window.WB_ITEM_X, y: PLOTS[side].y + 6 + i * step + (window.WB_ITEM_DY | 0) - lift, w: size, h: size };
-    return { x: W - size - 24, y: fzY(ROAD.top) + 16 + i * step - lift, w: size, h: size };
+    return { x: W - size - 24, y: top + i * step - lift, w: size, h: size };
   }
   function state(key, t) {
     if (game !== G) { game = G; states = new Map(); pressed = null; }
