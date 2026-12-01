@@ -13,6 +13,25 @@ const grad=g.createLinearGradient(0,0,0,h);for(const[a,c]of stops)grad.addColorS
 if(L===5)for(const s of[-1,1]){const xx=s*tw/2;g.beginPath();g.moveTo(xx,h/2-4);g.lineTo(xx+s*4,h/2);g.lineTo(xx,h/2+4);g.lineTo(xx-s*4,h/2);g.closePath();g.fillStyle='#fff1b8';g.fill();g.lineWidth=1.5;g.strokeStyle='#5c3d0e';g.stroke();}
 if(L===6){g.beginPath();g.moveTo(-7,1);g.lineTo(-4,-6);g.lineTo(0,-2);g.lineTo(4,-6);g.lineTo(7,1);g.closePath();const cg=g.createLinearGradient(0,-7,0,1);cg.addColorStop(0,'#fff0b8');cg.addColorStop(1,'#d9a23e');g.fillStyle=cg;g.fill();g.lineWidth=1.6;g.lineJoin='round';g.strokeStyle='#4a2a10';g.stroke();g.beginPath();g.arc(0,-2.5,1.4,0,6.283);g.fillStyle='#ff7a6a';g.fill();}}
 function border(g,x,w,h,r,outer,inner){round(g,x,0,w,h,r);g.lineWidth=2.5;g.strokeStyle=outer;g.stroke();round(g,x+2.4,2.4,w-4.8,h-4.8,r-2.2);g.lineWidth=1.3;g.strokeStyle=inner;g.stroke();}
+// A unit name is constant across frames. Cache device-pixel glyphs while
+// retaining the animated plate, sheen and sparkles on every frame.
+const labels=new Map();let labelPixels=0,labelHits=0,labelMisses=0;
+api.labels={enabled:true,stats:()=>({entries:labels.size,pixels:labelPixels,hits:labelHits,misses:labelMisses})};
+function label(word,y,fs,col){
+  const m=ctx.getTransform();
+  if(!api.labels.enabled||m.b||m.c||m.a<=0||m.d<=0||ctx.shadowBlur||ctx.filter!=='none')return text(word,0,y,fs,col);
+  const size=Math.max(1,Math.round(fs*m.a))/m.a,font=canvasFont(size),key=[word,font,col,m.a,m.d,document.fonts.status].join('|');let e=labels.get(key);
+  if(!e){
+    const c=document.createElement('canvas'),g=c.getContext('2d');g.font=font;g.textAlign='center';g.textBaseline='middle';const t=g.measureText(word),pad=2;
+    const x=Math.floor(-t.actualBoundingBoxLeft*m.a)-pad,top=Math.floor(-t.actualBoundingBoxAscent*m.d)-pad;
+    c.width=Math.max(1,Math.ceil(t.actualBoundingBoxRight*m.a)+pad-x);c.height=Math.max(1,Math.ceil(t.actualBoundingBoxDescent*m.d)+pad-top);
+    g.setTransform(m.a,0,0,m.d,-x,-top);g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(word,0,0);
+    const area=c.width*c.height;
+    while(labels.size&&(labels.size>=256||labelPixels+area>1024*1024)){const first=labels.keys().next().value;labelPixels-=labels.get(first).area;labels.delete(first);}
+    e={c,x,top,area};labels.set(key,e);labelPixels+=area;labelMisses++;
+  }else labelHits++;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(e.c,Math.round(m.e)+e.x,Math.round(y*m.d+m.f)+e.top);ctx.restore();
+}
 drawTagBox=function(word,len,cx,ty,tw,ph,sc,fs){const L=clamp(len,2,6),m=ctx.getTransform();sc=sc||1;ph=ph||0;fs=fs||TAG_FS;
 if(!api.enabled||L<4||m.b||m.c||m.a<=0||m.d<=0)return original.apply(this,arguments);
 const k=Math.max(m.a,m.d)*sc,key=[L,tw,k].join('|');let entry=cache.get(key);
@@ -20,7 +39,7 @@ if(!entry){const c=document.createElement('canvas'),pad=20,w=tw+pad*2,h=23+pad*2
 ctx.save();ctx.translate(cx,ty);ctx.scale(sc,sc);ctx.drawImage(entry.c,-entry.w/2,-entry.pad,entry.w,entry.h);
 const sheen=L===4?[5.5,1.6,.42]:L===5?[6.5,1.4,.38]:[6,1.5,.22];
 if(((G.t+ph*1.3)%sheen[0])/sheen[1]<1){ctx.save();rr(-tw/2,0,tw,23,7);ctx.clip();sheen12(-tw/2,tw,23,ph,...sheen);ctx.restore();const[,outer,inner]=styles[L];border(ctx,-tw/2,tw,23,7,outer,inner);}
-text(word,0,12,fs,L===4?'#2f1d52':L===5?'#3d2708':'#fff3e2');
+label(word,12,fs,L===4?'#2f1d52':L===5?'#3d2708':'#fff3e2');
 if(L===5){const per=3.4,q=((G.t+ph*1.7)%per)/.55;if(q<1){const n=Math.floor((G.t+ph*1.7)/per)%4;star4(n%2?tw/2-4:-tw/2+4,n<2?2:21,2+4*Math.sin(q*Math.PI),'#fffbe8',.9*Math.sin(q*Math.PI));}}
 if(L===6)for(let n=0;n<3;n++){const q=(G.t*.45+n/3+ph*.21)%1,ex=(hsh(n*3.7+Math.floor(G.t*.45+n/3+ph*.21)+ph)-.5)*tw*.9,ey=-2-q*16;mote(ex+Math.sin(q*6+n)*2,ey,1.4*(1-q)+.4,n%2?'#ffb45a':'#ff8a4a',.55*Math.sin(q*Math.PI));}
 ctx.restore();};window.__wd.drawTagBox=drawTagBox;

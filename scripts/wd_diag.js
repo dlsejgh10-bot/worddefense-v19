@@ -74,5 +74,21 @@
   for (let k = 0; k < 150; k++) { if (window.__wd && __wd.G && __wd.G.towers) break; await sl(100); }
   await sl(4500); clean();
   await shot('battle');
+  const nonempty = c => { const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>16)n++;return n; };
+  const monsters=Object.fromEntries(Object.entries(__wd.SPR.mobs).map(([k,v])=>[k,nonempty(v.c)]));
+  log({monsterPixels:monsters});
+  if(Object.keys(monsters).length<20||Object.values(monsters).some(n=>n<50))throw Error('Missing monster pixels');
+  for(const [key,a] of Object.entries(__wd.ANIM))if(a.frames.some(c=>nonempty(c)<50))throw Error('Blank attack frame '+key);
+  G.noPartnerAI=true;G.partnerQ=[];G.spawnQ=[];G.towers=[];G.grid.me.forEach(r=>r.fill(null));G.grid.partner.forEach(r=>r.fill(null));G.mobs=[];G.banner=null;G.over=null;G.waveT=9999;G.speed=1;
+  for(const side of ['me','partner'])for(let i=0;i<15;i++){const w=Object.keys(DICT).find(w=>w.length===5&&DICT[w][0]===i%11);if(w){const t=placeTower(side,w,{r:Math.floor(i/5),c:i%5});t.born=0;t.hideUntil=0;t.desc7=0;anim3(t);}}
+  for(let i=0;i<96;i++){spawnMob({type:'slime',wave:30,portal:i%2?'bot':'top'});const m=G.mobs.at(-1);m.d=m.path.entryLen+(i%48)/48*m.path.loopLen;m.hp=m.maxHp=1e12;m.spawnT=2;}
+  await sl(3000);
+  const start=performance.now();await sl(20000);const frames=window.__fd.filter(a=>a[0]>start).map(a=>a[1]).sort((a,b)=>a-b);
+  log({combat:{frames:frames.length,p50:frames[Math.floor(frames.length*.5)],p95:frames[Math.floor(frames.length*.95)],mobs:G.mobs.length,towers:G.towers.length,frameErrors:window.__frameErr||0,scope:'iOS simulator, 96 monsters and 30 towers, 20 seconds'}});
+  if(window.__frameErr)throw Error('Combat render errors');
+  await shot('battle-heavy');
+  await WDLobby._att.exitToLobby('home');await sl(1000);await WDLobby._att.startGame();await sl(4000);
+  if(!G.mobs.length)throw Error('No monsters after battle reentry');
+  await shot('battle-reentry');
   log('DONE');
 })().catch(e=>{try{window.webkit.messageHandlers.WDNative.postMessage({method:'diagLog',id:'0',msg:'ERROR '+String(e.stack||e)})}catch(_){}});

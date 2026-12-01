@@ -7652,6 +7652,15 @@ async function loadImgTry(src) { // image or null (never throws, never hangs)
   try { return await loadImg(src, Math.max(1500, Math.min(5000, left))); } catch (e) { console.warn('asset failed:', e && e.message); return null; }
 }
 async function loadImgSafe(src, w, h) { return (await loadImgTry(src)) || mkCanvas(w || 64, h || 64); } // blank placeholder if it failed
+// Combat sprites are required: never turn a slow boot into invisible actors.
+async function loadCombatImage(src) {
+  let failure;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try { return await loadImg(src, 15000); }
+    catch (e) { failure = e; }
+  }
+  throw failure || new Error('combat asset unavailable');
+}
 const SS = 2; // sprite supersample
 function prepSprite(img, boxW, boxH) {
   const s = Math.min(boxW / img.width, boxH / img.height);
@@ -7768,7 +7777,7 @@ async function loadAnims() {
   if (!ASSETS.anim || !ASSETS.animMeta) return;
   for (let ri = 0; ri < ROLES.length; ri++) {
     const k = ROLES[ri].key, M = ASSETS.animMeta[k], src = ASSETS.anim[k]; if (!M || !src) continue;
-    const im = await loadImgSafe(src, (M.n || 8) * M.fw, M.fh), sp = SPR.units[ri], s = sp.h / M.h0, frames = [];
+    const im = await loadCombatImage(src), sp = SPR.units[ri], s = sp.h / M.h0, frames = [];
     const n = M.n || 8;
     for (let i = 0; i < n; i++) { const c = mkCanvas(Math.ceil(M.fw * s * SS), Math.ceil(M.fh * s * SS)), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, i * M.fw, 0, M.fw, M.fh, 0, 0, c.width, c.height); frames.push(c); }
     // per-frame timing from anim_meta 'durations' (relative), else uniform; cum[i] = end of frame i as a fraction of the motion
@@ -7932,16 +7941,16 @@ async function loadAll() {
   IMG.map = await loadImgSafe(ASSETS.map, 720, 1280);
   IMG.mapTall = await loadImgSafe('hero-ui/assets/winter-battle-expanded-v2.png', 1774, 887); IMG.mapOriginal=await loadImgSafe('hero-ui/assets/winter-battle-3x4-reference.png',1086,1448); IMG.caveBot = await loadImgSafe(CAVE_BOT_IMG, 112, 94);   /* 11/10p: 새 일반 세로 맵 (normalmap_new/DRAW.txt) */
   for (const r of ROLES) {
-    const im = await loadImgSafe(ASSETS.units[r.key]);
+    const im = await loadCombatImage(ASSETS.units[r.key]);
     const sp = prepSprite(im, 90, 80); SPR.units.push(sp);
   }
   window.WDStartup?.set(.25);
   if (ASSETS.unitsEl) for (let el = 0; el < N_EL; el++) { SPR.unitsEl[el] = []; const ims = await Promise.all(ROLES.map(r => { const u = ASSETS.unitsEl[el] && ASSETS.unitsEl[el][r.key]; return u ? loadImgTry(u) : null; })); for (let ri = 0; ri < ROLES.length; ri++) SPR.unitsEl[el][ri] = ims[ri] ? prepSprite(ims[ri], 90, 80) : SPR.units[ri]; }
   window.WDStartup?.set(.50);
   await loadLut();
-  for (const k in MOBS) { const im = await loadImgSafe(ASSETS.mobs[k], 160, 140); SPR.mobs[k] = prepSprite(im, MOBS[k].size * 1.25, MOBS[k].size); }
+  for (const k in MOBS) { const im = await loadCombatImage(ASSETS.mobs[k]); SPR.mobs[k] = prepSprite(im, MOBS[k].size * 1.25, MOBS[k].size); }
   { const VIS_H = { v_slime: 36, v_slime_e: 64.8, v_goblin: 45, v_goblin_e: 81, v_skeleton: 47, v_skeleton_e: 84.6, v_golem: 46, v_golem_e: 82.8, v_slime_b: 99.5, v_goblin_b: 99.5, v_skeleton_b: 99.5, v_golem_b: 99.5, boss: 99.5 };   /* 11/10: 새 3x4 시트(슬라임/고블린/해골/골렘 x 일반/정예/보스). 보스 = 옛 보스 높이 */   /* 새 몬스터 그림: 화면에 보이는 높이(px) = 옛 그림의 보이는 높이 (슬라임36(폭을 옛 슬라임 폭에 맞춤; 높이는 옛 40)·고블린45·해골47·보스99.5), 정예 = 일반 x1.8 */
-    for (const k in VIS_H) { const im = await loadImgSafe(ASSETS.mobs[k], 120, 100); SPR.mobs[k] = prepSprite(im, 200, VIS_H[k]); } }
+    for (const k in VIS_H) { const im = await loadCombatImage(ASSETS.mobs[k]); SPR.mobs[k] = prepSprite(im, 200, VIS_H[k]); } }
   window.WDStartup?.set(.70);
   await loadAnims();
   window.WDStartup?.set(.90);
@@ -25292,13 +25301,13 @@ ${bizH()}<h4>10. 변경</h4>${ul(['이 방침이 바뀌면 적용 7일 전부터
   const natA = () => !!(window.WDNative && typeof window.WDNative.appleSignIn === 'function');
   async function appleCred(FU) { const r = await window.WDNative.appleSignIn(); if (!r || !r.idToken) { const e = new Error('cancel'); e.code = 'cancel'; throw e; } return new FU.OAuthProvider('apple.com').credential({ idToken: r.idToken, rawNonce: r.nonce }); }
   async function loginApple() {
-    if (!ready() || !natA()) return; if (busy || user) return; busy = true;
+    if (!ready() || !natA()) return; if (busy) return; busy = true;
     try { const { FU, auth } = await boot(); if (goog(auth.currentUser)) { await after(auth.currentUser); return; } const cred = await FU.signInWithCredential(auth, await appleCred(FU)); await after(cred.user); }
     catch (e) { fail(e); } finally { busy = false; }
   }
   async function login() {
     if (!ready()) { toast('준비 중이에요'); return; }
-    if (busy || user) return; busy = true;
+    if (busy) return; busy = true;
     try {
       const { FU, auth } = sdk || await boot();   /* 11/18 SDK 미리 받아 둠 → 클릭 직후 바로 팝업 (기다리면 사파리가 팝업 막고 리다이렉트로 빠져 연동 실패) */
       if (goog(auth.currentUser)) { await after(auth.currentUser); return; }
@@ -25359,6 +25368,9 @@ ${bizH()}<h4>10. 변경</h4>${ul(['이 방침이 바뀌면 적용 7일 전부터
     if (r !== 'down') { toast('로그인했어요'); home(); }
   }
   function fail(e) {
+    // Authentication may succeed before save sync fails. Keep the login action
+    // available until a confirmed account save exists; never erase local progress.
+    if (user && meta().uid !== user.uid) user = null;
     const c = (e && e.code) || '';
     if (!/popup-closed|cancelled-popup|user-cancelled|cancel|1001/i.test(c + ' ' + ((e && e.message) || ''))) { toast('로그인하지 못했어요'); try { N().log('acct_login', c || (e && e.message) || 'fail'); } catch (x) {} }
     home();
