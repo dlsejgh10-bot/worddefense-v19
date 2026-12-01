@@ -56,16 +56,19 @@
  }
  function mount(){
   if(window.WDLobby)window.WDLobby._att.ACT.lottoOpen=show;
-  const col=document.querySelector('#wdl .home .sumtab');
+  const home=document.querySelector('#wdl .home'),col=home?.querySelector('.fside.l');
   if(!col)return;
-  let button=col.querySelector('[data-act="lottoOpen"]');
+  let button=home.querySelector('[data-act="lottoOpen"]');
   if(!enabled()){button?.remove();return;}
   if(!button){
    button=document.createElement('button');button.className='sb';button.dataset.act='lottoOpen';button.dataset.press='';button.setAttribute('aria-label','로또');
-   button.innerHTML='<span class="sbi"><img src="lotto-ui/assets/lotto-menu-icon.webp" alt=""></span><b class="ol">로또</b>';
-   col.append(button);
+   button.innerHTML='<span class="sbi"><img class="lotto-button-art" src="lotto-ui/assets/lotto-menu-button-v2.webp" alt=""></span><b class="ol">로또</b>';
   }
-  // All right-side menus use the same vertical stack, including cached home views.
+  if(button.parentElement!==col)col.append(button);
+  let menuImage=button.querySelector('.lotto-button-art');
+  if(!menuImage){button.querySelectorAll('.lotto-frame,.lotto-symbol').forEach(im=>im.remove());menuImage=new Image();menuImage.className='lotto-button-art';menuImage.alt='';button.querySelector('.sbi').prepend(menuImage);}
+  if(!menuImage.getAttribute('src')?.endsWith('lotto-menu-button-v2.webp'))menuImage.src='lotto-ui/assets/lotto-menu-button-v2.webp';
+  // Keep the lottery in the native left stack, including cached home views.
   button.style.removeProperty('position');button.style.removeProperty('right');button.style.removeProperty('top');
   const open=unlocked();lastUnlocked=open;button.classList.toggle('wd-lotto-locked',!open);button.setAttribute('aria-disabled','false');button.setAttribute('aria-label',open?'로또':'로또 미리보기, 해금 조건 모든 유물 Lv.1 이상');button.title=open?'':'로또 미리보기 · 해금 조건: 모든 유물 Lv.1 이상';
   const icon=button.querySelector('.sbi'),badge=icon.querySelector('.wd-lotto-lock');

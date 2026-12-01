@@ -142,7 +142,8 @@
     return result;
   };
   const oldDusk=api.dusk;api.dusk=function(a,b,col,el,T){const result=oldDusk.apply(this,arguments);if(result&&T&&SK.psLv(T)>0)passive(T,'warrior',findTarget(T,trange(T))||T);return result;};
-  const oldFear=window.WDShock;if(oldFear)window.WDShock=function(T,targets){const result=oldFear.apply(this,arguments);if(result){api.ghostAttack(T,T.el,trange(T));SFX.approved('fearWave2',WDFearWave2.soundGain);passive(T,'debuffer',targets?.[0]||T);}return result;};
+  const oldGhostAttack=api.ghostAttack;api.ghostAttack=function(T,el,R){const result=oldGhostAttack.apply(this,arguments);if(result)SFX.approved('fearWave2',WDFearWave2.soundGain);return result;};
+  const oldFear=window.WDShock;if(oldFear)window.WDShock=function(T,targets){const result=oldFear.apply(this,arguments);if(result)passive(T,'debuffer',targets?.[0]||T);return result;};
   const oldBuff=supBuffFx;supBuffFx=function(T,allies){const result=oldBuff.apply(this,arguments);if(allies.length&&SK.psLv(T)>0)passive(T,'buffer',T);return result;};
   const oldPay=payInterest;
   payInterest=function(){const before=new Map((G?.towers||[]).map(T=>[T,T.dblN||0]));const r=oldPay();for(const [T,n]of before)if((T.dblN||0)>n)passive(T,'merchant');return r;};

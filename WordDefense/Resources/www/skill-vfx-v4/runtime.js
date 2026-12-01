@@ -201,7 +201,8 @@
   const originalAddFx=addFx;addFx=function(f){if(f?.k==='shadow'&&f.T&&G)G.fx=G.fx.filter(q=>q.k!=='shadow'||q.T!==f.T);return originalAddFx(f);};
   const originalUpdate=update;update=function(dt){originalUpdate(dt);if(!G)return;G.skillVfxV4=list().filter(s=>!G.over&&G.t-s.start<s.dur&&G.towers.includes(s.source));G.skillBurstsV4=bursts().filter(b=>!G.over&&G.t-b.start<b.dur);};
   function ghostAttack(D,el,R){if(!api.ready)return false;const warp=bursts().filter(b=>b.key==='ghost'&&b.warp&&G.t-b.start<b.dur).length<4;bursts().push({key:'ghost',el,x:D.x,y:D.y,R,start:G.t,dur:WDFearWave2.duration,warp,warpGain:.5,col:el===4?'#8ad9ff':'#a93143'});for(const m of nearby(D.x,D.y,R))m._ghostVisualAt=G.t;return true;}
-  const originalGhost=dbBurst10;dbBurst10=function(D,el,R){if(api.ready){D._ghostPulse={el,R,at:G.t};return;}return originalGhost(D,el,R);};
+  // The native basic attack pulse exists even when the hero's Fear passive is locked.
+  const originalGhost=dbBurst10;dbBurst10=function(D,el,R){if(api.ready){D._ghostPulse={el,R,at:G.t};return api.ghostAttack(D,el,R);}return originalGhost(D,el,R);};
   const originalDbHit=dbHitFx;dbHitFx=function(m,el){if(api.ready&&m._ghostVisualAt===G.t)return;return originalDbHit(m,el);};
   const originalHit=hit;hit=function(T,m,base){const stored=m?.nakinPool||0,result=originalHit(T,m,base);if(api.ready&&m?.nakinT>0&&(m.nakinPool||0)>stored)bursts().push({key:'markhit',el:m._markElement||0,x:m.x,y:m.y-12,start:G.t,dur:.18});return result;};
   function castEcho(T,event){

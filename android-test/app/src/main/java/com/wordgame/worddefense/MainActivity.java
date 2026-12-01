@@ -69,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
     // 11/17 Google Play Billing (one-time products). JS: WDNativeRaw.iapBuy(id, sku) / iapFinish(token, sku) / iapRestore()
     private BillingClient billing;
     private String buyCb, buySku;
+    private RewardedAdsBridge rewardedAds;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -118,6 +119,7 @@ public class MainActivity extends AppCompatActivity {
 
         // 11/17 JS bridge: WDNativeRaw.googleSignIn(id) -> Credential Manager -> window.__wdNatCb(id, idToken, err)
         web.addJavascriptInterface(new NativeBridge(), "WDNativeRaw");
+        rewardedAds = new RewardedAdsBridge(this, web);
         initBilling();
 
         web.setWebViewClient(new WebViewClient() {
@@ -186,6 +188,12 @@ public class MainActivity extends AppCompatActivity {
         }
         @JavascriptInterface
         public void googleSignIn(final String id) { runOnUiThread(() -> startGoogleSignIn(id)); }
+        @JavascriptInterface
+        public void adsInit(final String ignored) { runOnUiThread(() -> rewardedAds.start()); }
+        @JavascriptInterface
+        public void adsShowRewarded(final String id, final String unit, final String verification) {
+            runOnUiThread(() -> rewardedAds.show(id, unit, verification));
+        }
         @JavascriptInterface
         public void iapBuy(final String id, final String sku) { runOnUiThread(() -> startBuy(id, sku)); }
         @JavascriptInterface

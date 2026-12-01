@@ -26,9 +26,10 @@
     const size = r.w * 1.3 * (.5 + .5 * e); ctx.drawImage(rays, -size / 2, -size / 2, size, size);
     ctx.restore();
   }
+  const shown = side => items(side).map((it, index) => ({ it, index })).filter(row => row.it.n > 0).slice(0, 3);
   function rect(side, i) {
-    const top = fzY(ROAD.top) + 16, count = items(side).length, fit = G && !G.wb && count > 1;
-    const room = fit ? EMO_BTN.y - top - 36 : Infinity;
+    const top = fzY(ROAD.top) - 8, count = shown(side).length, fit = G && !G.wb && count > 1;
+    const room = fit ? (window.WDCornerButtons?.swordRect().y ?? EMO_BTN.y) - top - 36 : Infinity;
     const size = fit ? Math.min(72 * 1.2, (room - 24 * (count - 1)) / count) : 72 * 1.2;
     const step = fit ? Math.min(116, (room - size) / (count - 1)) : 116;
     const lift = items(side)[i]?.k.startsWith('merc') ? 10 : 0;
@@ -54,9 +55,9 @@
     return { sx: scale * (1 - .10 * down - .10 * spring), sy: scale * (1 - .17 * down - .17 * spring), y: 2.5 * down, a: clamp01(q * 5) };
   }
   function draw() {
-    const list = items('me').filter(it => it.n > 0), t = now(), active = new Set();
+    const list = shown('me'), t = now(), active = new Set();
     visible = list.length;
-    list.forEach((it, i) => {
+    list.forEach(({ it }, i) => {
       active.add(it.k); const s = state(it.k, t), r = rect('me', i), m = motion(s, it.k, t), im = art[it.k];
       if (!im || !im.complete || !im.naturalWidth) return;
       fanfare(r, s, t);
@@ -79,27 +80,27 @@
       const label = labels[it.k] || (/^merc[3-5]$/.test(it.k) ? it.k.slice(4) + '글자계약' : ''), font = 18 * 1.15;
       ctx.font = canvasFont(font);
       const fit = Math.min(font, font * ((r.w + 2) * 1.15) / Math.max(1, ctx.measureText(label).width));
-      if (it.k.startsWith('merc')) {
-        // Keep this icon's requested outline independent of the shared small-text cap.
+      {
+        // Use the same uncapped outline for every contract/summon label.
         const m = ctx.getTransform(), x = (Math.round(m.e) - m.e) / m.a;
         const y = (Math.round((r.h / 2 + 10) * m.d + m.f) - m.f) / m.d;
         ctx.font = canvasFont(Math.max(1, Math.round(fit * m.a)) / m.a);
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.shadowBlur = 0; ctx.shadowOffsetX = ctx.shadowOffsetY = 0; ctx.shadowColor = 'transparent'; ctx.filter = 'none';
-        ctx.lineJoin = 'round'; ctx.lineWidth = 3.2; ctx.strokeStyle = '#21150e';
+        ctx.lineJoin = 'round'; ctx.lineWidth = 4.5; ctx.strokeStyle = '#21150e';
         ctx.strokeText(label, x, y);
         ctx.fillStyle = '#fff9e7'; ctx.fillText(label, x, y);
-      } else text(label, 0, r.h / 2 + 10, fit, '#fff9e7', { stroke: '#21150e', lw: 5 });
+      }
       ctx.restore();
     });
     for (const key of states.keys()) if (!active.has(key)) states.delete(key);
   }
   function hit(p) {
-    return items('me').findIndex((it, i) => {
-      if (!(it.n > 0)) return false;
+    const row = shown('me').find(({ it }, i) => {
       const r = rect('me', i), dx = p.x - r.x - r.w / 2, dy = p.y - r.y - r.h / 2;
       return dx * dx + dy * dy <= Math.pow(r.w / 2 + 4, 2) || (Math.abs(dx) <= r.w / 2 + 2 && dy >= r.h / 2 && dy <= r.h / 2 + 25);
     });
+    return row ? row.index : -1;
   }
   function down(e) {
     if (pressed) { e.stopImmediatePropagation(); e.preventDefault(); return; }
@@ -131,5 +132,5 @@
   addEventListener('pointerup', e => finish(e, false), true);
   addEventListener('pointercancel', e => finish(e, true), true);
   addEventListener('blur', () => { if (pressed) { const s = states.get(pressed.key); if (s) s.release = now(); pressed = null; } });
-  window.WDSummonIcons = { rect, draw, down, debug: () => ({ visible, pressed: pressed && pressed.key, font: canvasFont(17), loaded: Object.keys(art).filter(k => art[k].naturalWidth > 0) }) };
+  window.WDSummonIcons = { rect, draw, down, debug: () => ({ visible, shown: shown('me').map(row => row.it.k), waiting: items('me').filter(it => it.n > 0).slice(3).map(it => it.k), pressed: pressed && pressed.key, font: canvasFont(17), loaded: Object.keys(art).filter(k => art[k].naturalWidth > 0) }) };
 })();

@@ -1,35 +1,48 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WDDropPickups=api;})(typeof window==='object'?window:globalThis,function(){'use strict';
- const AUTO_MS=10000,KEYS=['gem','stone','key','sk','lotto'];
+ const AUTO_MS=10000,KEYS=['gold','gem','stone','key','sk','lotto'];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const reflect=(v,a,b)=>{const w=b-a;if(!(w>0))return a;const t=((v-a)%(2*w)+2*w)%(2*w);return a+(t>w?2*w-t:t);};
  function pose(f,now){
   const age=Math.max(0,now-f.t0),t=age/1000;
-  if(t<.38){const p=t/.38,e=1-Math.pow(1-p,2);return {x:f.x0+(f.x-f.x0)*e,y:f.y0+(f.y-f.y0)*p-Math.sin(p*Math.PI)*52,sx:1-.14*Math.sin(p*Math.PI),sy:1+.16*Math.sin(p*Math.PI),age};}
+  if(t<.38){const p=t/.38,e=1-Math.pow(1-p,2);return {x:reflect(f.x0+((f.rawX??f.x)-f.x0)*e,f.minX??28,f.maxX??692),y:reflect(f.y0+((f.rawY??f.y)-f.y0)*p-Math.sin(p*Math.PI)*52,f.minY??120,f.maxY??1400),sx:1-.14*Math.sin(p*Math.PI),sy:1+.16*Math.sin(p*Math.PI),age};}
   const land=t-.38,bounce=land<.2?Math.sin(land/.2*Math.PI)*15:land<.35?Math.sin((land-.2)/.15*Math.PI)*5:0;
   const squash=land<.12?Math.sin(land/.12*Math.PI)*.23:0;
-  return {x:f.x,y:f.y-bounce+(land>.35?Math.sin((age-730)*.004)*1.6:0),sx:1+squash,sy:1-squash,age};
+  return {x:f.x,y:f.y-bounce,sx:1+squash,sy:1-squash,age};
  }
- function create({now=()=>performance.now(),random=Math.random,credit=()=>false,onCollect=()=>{}}={}){
+ function create({now=()=>performance.now(),random=Math.random,credit=()=>false,onDrop=()=>{},onCollect=()=>{}}={}){
   let serial=0;
   const items=B=>B.dropItems||(B.dropItems=[]);
   function spawn(B,k,n,x,y,bounds={}){
    if(!B||!KEYS.includes(k)||!Number.isSafeInteger(n)||n<=0)return null;
    if(bounds.receiptId){B.dropSeen=B.dropSeen||{};if(B.dropSeen[bounds.receiptId])return null;B.dropSeen[bounds.receiptId]=true;}
-   const f={id:++serial,k,n,...bounds,x0:x,y0:y-22,x:clamp(x+(bounds.offsetX??(random()-.5)*74),bounds.minX??28,bounds.maxX??692),y:clamp(y+16+random()*9,bounds.minY??120,bounds.maxY??1400),t0:now(),picked:false};
-   items(B).push(f);B.drops=B.drops||{};B.drops[k]=(B.drops[k]||0)+n;return f;
+   const minX=bounds.minX??28,maxX=bounds.maxX??692,minY=bounds.minY??120,maxY=bounds.maxY??1400;
+   const x0=clamp(x,minX,maxX),y0=clamp(y-22,minY,maxY),rawX=x0+(bounds.offsetX||0)+(random()-.5)*76,rawY=clamp(y,minY,maxY)+20+(random()-.5)*36;
+   const f={id:++serial,k,n,...bounds,minX,maxX,minY,maxY,x0,y0,rawX,rawY,x:reflect(rawX,minX,maxX),y:reflect(rawY,minY,maxY),t0:now(),picked:false};
+   items(B).push(f);B.drops=B.drops||{};B.drops[k]=(B.drops[k]||0)+n;
+   const group=f.special?'specialDropsTotal':'basicDropsTotal';B[group]=B[group]||{};B[group][k]=(B[group][k]||0)+n;
+   grant(B,f);try{onDrop(f);}catch(e){}return f;
+  }
+  // The reward is secured when it drops. Touch/auto-collection is visual only.
+  function grant(B,f){
+   if(f.credited)return true;if(f.crediting)return f.crediting;
+   const done=ok=>{f.crediting=null;if(ok===false)return false;f.credited=true;
+    B.dropPaid=B.dropPaid||{};B.dropPaid[f.k]=(B.dropPaid[f.k]||0)+f.n;return true;};
+   let result;try{result=credit(f.k,f.n,f);}catch(e){return false;}
+   if(result?.then){f.crediting=Promise.resolve(result).then(done,()=>{f.crediting=null;return false;});return f.crediting;}
+   return done(result);
   }
   function collect(B,f,quiet=false){
    if(!f||f.picked||f.busy)return false;f.busy=true;
-   let result;try{result=credit(f.k,f.n,f);}catch(e){f.busy=false;return false;}
+   let result;try{result=grant(B,f);}catch(e){f.busy=false;return false;}
    const finish=ok=>{f.busy=false;if(ok===false)return false;
    f.picked=true;f.pickAt=now();f.pickPose=pose(f,f.pickAt);
-   B.dropPaid=B.dropPaid||{};B.dropPaid[f.k]=(B.dropPaid[f.k]||0)+f.n;
    if(!quiet)try{onCollect(f);}catch(e){}
    return true;};
    if(result?.then){result.then(finish,()=>{f.busy=false;});return true;}
    return finish(result);
   }
   function update(B){
-   if(!B)return;const t=now();for(const f of items(B))if(!f.picked&&t-f.t0>=AUTO_MS)collect(B,f);
+   if(!B)return;const t=now();for(const f of items(B)){if(!f.credited&&(!f.retryAt||t>=f.retryAt)){f.retryAt=t+1000;grant(B,f);}if(!f.picked&&t-f.t0>=AUTO_MS)collect(B,f);}
    B.dropItems=items(B).filter(f=>!f.picked||t-f.pickAt<460);
   }
   function tap(B,p){
@@ -37,7 +50,7 @@
    for(const f of items(B)){if(f.picked||t-f.t0<100)continue;const q=pose(f,t),d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<=dist){best=f;dist=d;}}
    return best?collect(B,best):false;
   }
-  function flush(B){if(!B)return;for(const f of items(B))collect(B,f,true);}
+  function flush(B){if(!B)return;for(const f of items(B))grant(B,f);}
   function draw(B,ctx,image,font){
    if(!B||!B.dropItems?.length)return;const t=now();
    for(const f of B.dropItems){
@@ -47,6 +60,12 @@
     if(!f.picked){ctx.fillStyle='rgba(22,16,35,.24)';ctx.beginPath();ctx.ellipse(f.x,f.y+17,16,5,0,0,Math.PI*2);ctx.fill();}
     const pop=f.picked?1+.22*Math.sin(Math.min(1,p*2)*Math.PI):1;
     ctx.globalAlpha=1-p;ctx.translate(q.x,q.y-p*58);ctx.scale(q.sx*pop,q.sy*pop);
+    if(f.special&&!f.picked&&q.age<760){
+      const z=clamp(q.age/760,0,1),a=Math.sin(z*Math.PI),radius=28+26*(1-Math.pow(1-z,3));
+      ctx.save();ctx.globalAlpha*=a*.85;ctx.rotate(z*.5);
+      for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.fillStyle=i%2?'#fff3b0':'#ffc83d';ctx.beginPath();ctx.moveTo(20,-2);ctx.lineTo(radius,-5);ctx.lineTo(radius+6,0);ctx.lineTo(radius,5);ctx.lineTo(20,2);ctx.closePath();ctx.fill();}
+      ctx.restore();
+    }
     const im=image(f.k);if(im?.complete&&im.naturalWidth){const r=Math.min(46/im.naturalWidth,46/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;ctx.drawImage(im,-w/2,-h/2,w,h);}
     ctx.font=font(19);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#251a1a';ctx.fillStyle='#fff9de';
     const label=f.picked?'+'+f.n:'×'+f.n;ctx.strokeText(label,10,25);ctx.fillText(label,10,25);

@@ -2,14 +2,16 @@
 /* Independent UI component. Random draws and currency mutations belong to service. */
 const LOTTO_TOTAL=8145060;
 const LOTTO_RANKS=Object.freeze([
- {rank:1,weight:1,gold:3000000},{rank:2,weight:6,gold:500000},
- {rank:3,weight:228,gold:300000},{rank:4,weight:11115,gold:100000},
- {rank:5,weight:182780,gold:30000},{rank:6,weight:7950930,gold:1000}
+ {rank:1,weight:1,gold:3000000},{rank:2,weight:6,gold:1000000},
+ {rank:3,weight:228,gold:500000},{rank:4,weight:11115,gold:100000},
+ {rank:5,weight:182780,gold:40000},{rank:6,weight:7950930,gold:1000}
 ]);
 const assetURL=name=>new URL('lotto-ui/assets/'+name,document.baseURI).href;
 const requestId=()=>globalThis.crypto.randomUUID?.()||Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+// Receipts opened before the payout update retain their already-committed amount.
+const PREVIOUS_GOLD=[3000000,500000,300000,80000,30000,1000];
 function validateReceipt(r){
- if(!r||r.committed!==true||typeof r.id!=='string'||!r.id||!Number.isInteger(r.rank)||r.rank<1||r.rank>6||r.gold!==LOTTO_RANKS[r.rank-1].gold)throw Error('당첨 결과를 확인하지 못했어요. 다시 열어주세요.');
+ if(!r||r.committed!==true||typeof r.id!=='string'||!r.id||!Number.isInteger(r.rank)||r.rank<1||r.rank>6||(r.gold!==LOTTO_RANKS[r.rank-1].gold&&r.gold!==PREVIOUS_GOLD[r.rank-1]))throw Error('당첨 결과를 확인하지 못했어요. 다시 열어주세요.');
  return r;
 }
 function createLottoPopup({service,container=document.body,onAcquire=()=>{},sound={},onClose=()=>{},canOpen=()=>true}){

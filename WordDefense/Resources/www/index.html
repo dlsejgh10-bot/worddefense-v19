@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script src="combat/drop-pickups.js?v=20261201-drop2"></script><script src="combat/run-drops.js?v=20261201-run1"></script>
+<script src="hero-ui/mail-senders.js?v=b186-mail1"></script>
+<link rel="stylesheet" href="combat/drop-results.css?v=b186-drop-result1">
+<script src="combat/drop-pickups.js?v=20261201-drop6"></script><script src="combat/run-drops.js?v=20261201-run3"></script>
 <link rel="stylesheet" href="lotto-ui/lobby-menu.css?v=20261130-menu2"><style>@layer knightOath;</style><link rel="stylesheet" href="knight-oath/oath.css?v=20261130-title-r29">
 <meta charset="utf-8">
 <script>/* b174c 앱 전용 문: 이 게임은 앱(안드로이드 appassets WebView + WDNativeRaw, iOS wdgame:// WKWebView + webkit WDNative)에서만 돈다.
@@ -2400,7 +2402,7 @@ html body #wdl .wd-skill-badge::before,html body #wdl .wd-skill-badge::after{con
 <link rel="stylesheet" href="hero-ui/ui-boundary-fixes.css?v=20261130-recruit-r22">
 <link rel="stylesheet" href="hero-ui/gem-crystal.css?v=20261129r73">
 
-<script defer src="hero-ui/ui-layout.js?v=20261130-active-layout-r7"></script>
+<script defer src="hero-ui/ui-layout.js?v=20261201-active-layout-r8"></script>
 </head>
 <body>
 <link rel="stylesheet" href="startup/loading.css?v=20261130-r28">
@@ -2642,7 +2644,7 @@ const RELICS = [
   { id: 'r8', name: '거인 사냥꾼', img: 'rx9', col: '#d9534a', key: 'boss', lab: '보스 피해', desc: '보스에게 주는 피해', max: 30, suf: '%', sign: '+', flavor: '클수록 넘어질 때 소리가 크다' },
   { id: 'r9', name: '금고', img: 'rx10', col: '#d49a3c', key: 'merchGold', lab: '상인 이자', desc: '상인 이자', max: 30, suf: '%', sign: '+', flavor: '할머니가 물려주신 비밀번호 0000' },
   { id: 'r10', name: '고물상', img: 'rx11', col: '#a8744a', key: 'sellGold', lab: '판매 골드', desc: '유닛 판매 시 받는 골드', max: 100, suf: '%', sign: '+', flavor: '고물 삽니다~ 망가진 유닛 삽니다~' },
-  { id: 'r11', name: '용병 계약서', img: 'rx12', col: '#e5483f', key: 'startFlag', lab: '무료 소환', desc: '게임 시작 시 계약서 지급', tier: lv => (lv >= 12 ? 5 : lv >= 10 ? 4 : lv >= 6 ? 3 : 2), flavor: '도장 찍는 순간 출근' },
+  { id: 'r11', name: '용병 계약서', img: 'rx12', col: '#e5483f', key: 'startFlag', lab: '게임 시작 시 계약서 지급', desc: '게임 시작 시 계약서 지급', tier: lv => (lv >= 12 ? 5 : lv >= 10 ? 4 : lv >= 6 ? 3 : 2), flavor: '도장 찍는 순간 출근' },
   { id: 'r12', name: '망원경', img: 'rx13', col: '#5b7fb8', key: 'rangeX', lab: '사거리', desc: '유닛 사거리', max: 10, suf: '%', sign: '+', flavor: '해적 선장이 쓰다 버린 망원경이군요', vals: [0.6,1.2,1.8,2.9,3.5,4.7,5.3,6.5,7.1,8.2,8.8,10] },
   { id: 'r13', name: '비상금', img: 'rx14', col: '#e0a63a', key: 'startGold', lab: '시작 골드', desc: '전투 시작 골드', max: 500, suf: '', sign: '+', flat: 1, flavor: '엄마한테는 비밀' },
   { id: 'r14', name: '황금 방망이', img: 'rx15', col: '#f08a2e', key: 'goldAtk', lab: '보유 골드 1만당 공격력', desc: '보유 골드 1만 골드당 공격력', max: 10, suf: '%', sign: '+', flavor: '합의금이 필요할 때' },
@@ -2745,9 +2747,10 @@ const swLv = el => { const o = el > 0 && S.swords[el - 1]; return o ? (o.lv | 0)
 const swMult = el => swMultLv(swLv(el));
 const atkPct = lv => Math.round((swMultLv(lv) - 1) * 100);   // 속성공격력 +N%
 const equippedEl = () => { const e = S.equip; return (e >= 0 && S.swords[e]) ? SWORDS[e].el : 0; };
+const battleEquippedEl = () => { try { if(typeof G!=='undefined'&&G&&document.getElementById('wdl')?.hidden&&Number.isInteger(G.swordElement))return G.swordElement; }catch(e){}return equippedEl(); };
 const convChance = () => { const el = equippedEl(); return el ? Math.min(1, CONV_PER_LV * swLv(el)) : 0; };
 
-const RUN_GOLD_PER_WAVE = 20, RUN_CLEAR = { gold: 1100, gem: 30 };   // 런 종료 보상 (웨이브×20 + 클리어 1100 = 75웨이브 총 2600, 보석 30)
+// Basic monster rewards are secured once at drop time; no end-clear lump reward.
 const needExp = lv => 100 * lv;           // DEMO 경험치 통
 
 /* ---------- 웨이브 클리어 보상 (보상 패스) ----------
@@ -3394,7 +3397,7 @@ const sideDot = k => k === 'bounty' ? !!(window.WDBounty?.state()?.done&&!window
 IMG.bountyIcon='bounty/assets/bounty-icon.png';
 IMG.koOath='knight-oath/assets/oath-icon-01.png';
 IMG.lottoIcon='lotto-ui/assets/lotto-menu-icon.webp';
-const lottoSideBtn = () => !window.WDLotto?.enabled() ? '' : `<button class="sb${window.WDLotto.unlocked()?'':' wd-lotto-locked'}" data-act="lottoOpen" data-press aria-label="로또" ><span class="sbi"><img src="lotto-ui/assets/lotto-menu-icon.webp" onload="window.WDLotto?.mount()" alt=""></span><b class="ol">로또</b></button>`;
+const lottoSideBtn = () => !window.WDLotto?.enabled() ? '' : `<button class="sb${window.WDLotto.unlocked()?'':' wd-lotto-locked'}" data-act="lottoOpen" data-press aria-label="로또" ><span class="sbi"><img class="lotto-button-art" src="lotto-ui/assets/lotto-menu-button-v2.webp" onload="window.WDLotto?.mount()" alt=""></span><b class="ol">로또</b></button>`;
 IMG.koSkillStone='knight-oath/assets/skill-stone.png';
 const sideBtn = ([k, label, img]) => k==='knight'&&S.knightMembership&&Date.now()>=S.knightMembership.end?'': k === 'nue' && (S.nueOff || nueAllGot()) ? '' : `<button class="sb" data-act="side" data-k="${k}" data-press aria-label="${label}"><span class="sbi"><img src="${(k === 'nue' && (window.__V19A || {})['k3_ic_nue.webp']) || IMG[img] || L6[img] || ''}" alt="">${k === 'mail' ? mbBadge() : sideDot(k) ? '<i class="ndot"></i>' : ''}</span><b class="ol">${label}</b></button>`;
 const rewState = (r, d) => (wkEnsure(), S.claimed[d] || []).includes(r.w) ? 'done' : bestOf(d) >= r.w ? 'ready' : 'lock';
@@ -3871,8 +3874,8 @@ function refreshWave() {
 }
 const HEART6 = '<svg class="heart" viewBox="0 0 24 22"><defs><linearGradient id="hg6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f2a313"/></linearGradient></defs><path d="M12 20.5S2.6 14.6 2.6 8.2C2.6 5 5 3 7.6 3c1.8 0 3.3.9 4.4 2.6C13.1 3.9 14.6 3 16.4 3 19 3 21.4 5 21.4 8.2 21.4 14.6 12 20.5 12 20.5Z" fill="url(#hg6)" stroke="#5b3a07" stroke-width="2" stroke-linejoin="round"/><path d="M6 7.6c.5-1.2 1.4-1.8 2.6-1.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>';
 V.home = () => { const w = waveInfo(); return `<div class="home">
-  <div class="sumtab fside r wd-menu-right">${[['bounty','현상금','bountyIcon'],['inv','초대','sd_qst'],['knight','기사모집','koOath']].map(sideBtn).join('')}${lottoSideBtn()}</div>
-  <div class="fside l"><button class="sb sgear" data-act="go" data-r="settings" data-press aria-label="환경설정"><span class="sbi"><img src="${IMG.sd_gear}" alt=""></span></button>${SIDE_L.filter(item=>item[0]!=='inv').map(sideBtn).join('')}</div>
+  <div class="sumtab fside r wd-menu-right">${[['bounty','현상금','bountyIcon'],['inv','초대','sd_qst'],['knight','기사모집','koOath']].map(sideBtn).join('')}</div>
+  <div class="fside l"><button class="sb sgear" data-act="go" data-r="settings" data-press aria-label="환경설정"><span class="sbi"><img src="${IMG.sd_gear}" alt=""></span></button>${SIDE_L.filter(item=>item[0]!=='inv').map(sideBtn).join('')}${lottoSideBtn()}</div>
   <div class="logo6"><img src="${(window.__V19A && window.__V19A['logo_a.webp']) || L6.logo}" alt="단어 디펜스"></div>
   <div ${stc('lstage', 0)}><div class="units">${unitsHTML()}</div></div>
   <div ${stc('dock', 2)}>
@@ -4283,13 +4286,13 @@ function setViewContent(el, r) {
   el.replaceChildren(template.content);
   const state=el._wdShopDeferred={pending,io:null};let queued=false;
   const hydrate=sections=>{if(el._wdShopDeferred!==state)return;for(const section of sections){const fragment=pending.get(section);if(!fragment)continue;pending.delete(section);state.io?.unobserve(section);section.style.removeProperty('min-height');if(performance.now()-(el._wdEnterAt||0)>900)fragment.querySelectorAll('.st').forEach(n=>{n.style.animation='none';});section.replaceChildren(fragment);}if(!pending.size)state.io?.disconnect();};
-  const visible=()=>{
-    queued=false;if(el._wdShopDeferred!==state||route!=='shop'||!el.isConnected)return;
-    const root=el.getBoundingClientRect(),near=[];
-    for(const section of pending.keys()){const box=section.getBoundingClientRect();if(box.bottom>=root.top-160&&box.top<=root.bottom+160)near.push(section);}
-    hydrate(near);
+  // Re-observe on activation. Reading every skipped section's bounds here
+  // forces content-visibility subtrees to lay out during the tab transition.
+  el._wdShopHydrate=()=>{
+    if(el._wdShopDeferred!==state||route!=='shop')return;
+    state.io?.disconnect();
+    for(const section of pending.keys())state.io?.observe(section);
   };
-  el._wdShopHydrate=()=>{if(!queued){queued=true;requestAnimationFrame(visible);}};
   state.io=new IntersectionObserver(entries=>{if(route!=='shop')return;hydrate(entries.filter(e=>e.isIntersecting).map(e=>e.target));},{root:el,rootMargin:'160px 0px'});
   for(const section of pending.keys())state.io.observe(section);
 }
@@ -4313,9 +4316,9 @@ function go(r, o) {
   } else {
     el.style.setProperty('--dir', dir); el.classList.toggle('dir-n', dir < 0); el.style.display = '';
     el.classList.remove('wd-parked', 'leave'); el.removeAttribute('aria-hidden');
-    /* t73: 캐시된 화면도 처음 만들 때처럼 칸들이 하나씩 튀어나오게 (pop-in 재시작: 키프레임 이름만 번갈아 바꿈, 강제 레이아웃 없음) */
-    if (anim) { el.querySelectorAll('.st').forEach(n => { n.style.animation = ''; }); el.classList.toggle('st-re'); }
-    else el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; });
+    // Cached tabs are already composed. Keep the page transition, without
+    // replaying dozens of staggered card entrances on every tab switch.
+    el.querySelectorAll('.st').forEach(n => { if (n.style.animation !== 'none') n.style.animation = 'none'; });
     if (anim) { el.classList.remove('enter'); el.classList.add('enter'); }
     if (el.parentNode !== views) views.appendChild(el);
     wakeView(el);
@@ -5183,7 +5186,7 @@ Object.assign(ACT, {
   },
 });
 window.WDAv = { get me() { return { pi: S.avatar | 0, fi: S.frame | 0, nick: String(S.nick || '').trim() }; }, src: k => IMG[k], PORT, FRAME_META };   // b7: 전투 화면 프로필이 로비와 같은 둥근 초상을 그리도록. b175: 닉네임도 같이
-window.WD_RWIMG = { gem: IMG.gem, stone: IMG.stone, key: IMG.key, get sk() { return IMG.skst; } };   /* 11/10: 월보 정예 드랍 아이콘 */
+window.WD_RWIMG = { gold: IMG.coin, gem: IMG.gem, stone: IMG.stone, key: IMG.key, get sk() { return IMG.skst; } };   /* 11/10: 월보 정예 드랍 아이콘 */
 window.WDKeys = { get: () => S.keys | 0, spend: n => { if ((S.keys | 0) < n) return false; S.keys -= n; save(true); try { renderTop(); } catch (e) {} return true; }, add: n => { S.keys = (S.keys | 0) + n; save(true); try { renderTop(); } catch (e) {} } };
 let shopTimerDay = kstDay(), shopTimerWeek = kstWeek();
 setInterval(() => {
@@ -5346,9 +5349,10 @@ const VIP3_T = '첫 가입 기념 VIP 3일', VIP3_B = '단어 디펜스를 플�
 function mbList() {
   const L = S.mails = Array.isArray(S.mails) ? S.mails : [];
   const seed = S.mailSeed = (S.mailSeed && typeof S.mailSeed === 'object') ? S.mailSeed : {}; let ch = false;
-  for (const m of L) { if(!m.from||m.from==='운영진'){m.from='동네주민';ch=true;} const fx = v => typeof v === 'string' ? v.replace(/(\uB871\uAE30\uB204\uC2A4|\uC544\uD14C\uB098)\uC758 \uCC3D/g, '\uAE08\uAC04 \uBC29\uD328') : v; m.title = fx(m.title); m.body = fx(m.body); if (Array.isArray(m.lines)) m.lines = m.lines.map(fx);
+  for (const m of L) { const from=window.WDMailSender.resolve(m,{legacy:S.mailSenderVersion!==2});if(m.from!==from){m.from=from;ch=true;} const fx = v => typeof v === 'string' ? v.replace(/(\uB871\uAE30\uB204\uC2A4|\uC544\uD14C\uB098)\uC758 \uCC3D/g, '\uAE08\uAC04 \uBC29\uD328') : v; m.title = fx(m.title); m.body = fx(m.body); if (Array.isArray(m.lines)) m.lines = m.lines.map(fx);
     if (m.id === 'vip3' && (m.title !== VIP3_T || m.body !== VIP3_B)) { m.title = VIP3_T; m.body = VIP3_B; ch = true; }   /* b146: '첨' → '첫' + 감사 인사 (예전에 받은 우편도) */
   }   /* 11/10p: 예전 저장 우편의 옛 유물 이름 → 아테나 (유물 id r20 / rx21 은 그대로) */
+  if(S.mailSenderVersion!==2){S.mailSenderVersion=2;ch=true;}
   if (!seed.welcome) { seed.welcome = 1; ch = true; }
   /* b146: 첫 가입 기념 VIP 3일 우편은 서버(trial_grants/{uid})에서 이 계정이 아직 안 받은 걸 확인한 뒤에 보냄 (window.__wdVip3) */
   const now = Date.now(), keep = L.filter(m => now < (m.t || now) + mbKeep(m));
@@ -5363,7 +5367,7 @@ const mbBadge = () => { const n = mbCount(); return n ? '<i class="ndot" aria-la
 function mbSyncBadge() { const b = $('.sb[data-k=mail] .sbi'); if (!b) return; $$('.ndot,.mbadge,.rdotx', b).forEach(d => d.remove()); b.insertAdjacentHTML('beforeend', mbBadge()); }
 function mbPush(m) {   /* 같은 id 가 있으면 다시 안 넣음 */
   mbList(); if (S.mails.some(x => x.id === m.id)) return false;
-  S.mails.push(Object.assign({ t: Date.now(), from: '동네주민', body: '', lines: null, rw: null, got: 0, read: 0 }, m)); save(true); mbSyncBadge(); mbRefresh(); return true;
+  S.mails.push(Object.assign({ t: Date.now(), from: window.WDMailSender.resolve(m), body: '', lines: null, rw: null, got: 0, read: 0 }, m)); save(true); mbSyncBadge(); mbRefresh(); return true;
 }
 const mbLeft = m => { const d = Math.ceil(((m.t || 0) + mbKeep(m) - Date.now()) / MAIL_DAY); return d <= 1 ? '오늘 만료' : `${d}일 남음`; };
 const mbAgo = t => { const s = Math.max(0, (Date.now() - (t || Date.now())) / 1000); if (s < 60) return '방금 전'; if (s < 3600) return Math.floor(s / 60) + '분 전'; if (s < 86400) return Math.floor(s / 3600) + '시간 전'; return Math.floor(s / 86400) + '일 전'; };
@@ -5690,7 +5694,7 @@ window.__wdNQ = { NQ, nqPeerLeft, askExit: () => askExit(), nqLeave };
 /* ---------- in-game bridge (read-only polling of the game's state) ---------- */
 /* ---------- 결과 화면 (v10): 이번 판에 얻은 것만 하나씩 팝업 → [홈으로] / [광고 보고 2배]. 보상은 둘 중 하나를 누를 때 지급 ---------- */
 function recordRun(g) {
-  const wave = g.clr = (g.over && g.over.win) ? (g.wave | 0) : Math.max(0, (g.wave | 0) - 1), win = !!(g.over && g.over.win), gold = wave * RUN_GOLD_PER_WAVE + (win ? RUN_CLEAR.gold : 0), gem = win ? RUN_CLEAR.gem : Math.floor(wave / 5), prevBest = S.stats.bestWave | 0;   // 런 종료 보상: 클리어 못 하면 클리어한 웨이브×20G (보석 없음), 70웨이브 완전 클리어 = 2,500G + 보석 50
+  const wave = g.clr = (g.over && g.over.win) ? (g.wave | 0) : Math.max(0, (g.wave | 0) - 1), win = !!(g.over && g.over.win), gold = 0, gem = 0, prevBest = S.stats.bestWave | 0; // All new-run gold/gems come from monster pickups.
   S.stats.bestWave = Math.max(prevBest, wave); S.stats.best[runDiff] = Math.max(S.stats.best[runDiff] | 0, wave); wkEnsure(); S.wk.best[runDiff] = Math.max(S.wk.best[runDiff] | 0, wave); S.stats.runs++; pfFlush(); if (window.__wdFMrun) { window.__wdFMrun = 0; pfAdd('fm', 1); } if (g.over && g.over.win && runDiff === 'normal') pfAdd('nClr', 1); if (g.over && g.over.win && runDiff === 'hard') pfAdd('hClr', 1);
   try{window.__wd?.dropPickup?.flush(g);}catch(e){}
   const { stone, sk, key } = g.runDrops ? {stone:0,sk:0,key:0} : rollRunSpecial(wave);   // 속성검 강화석: 판마다 확률 드롭 (ENH_REWARD)
@@ -5698,7 +5702,7 @@ function recordRun(g) {
   try { if (window.WDOM) window.WDOM.runEnd(g, runDiff); } catch (e) {}
   try { if (window.WDInv) window.WDInv.runEnd(g); } catch (e) {}
   qAdd('runs', 1); qAdd('wave', wave, true); qAdd('kills', g.kills | 0);
-  pendingRun = { wave, gold, stone, sk, key, gem, fieldDrops:{...(g.drops||{})}, rec: wave > prevBest && wave > 0, win: !!(g.over && g.over.win), boss: !!(g.over && g.over.reason === 'boss'), claimed: false };
+  pendingRun = { wave, gold, stone, sk, key, gem, fieldDrops:{...(g.drops||{})}, basicDrops:{...(g.basicDropsTotal||{})}, specialDrops:{...(g.specialDropsTotal||{})}, rec: wave > prevBest && wave > 0, win: !!(g.over && g.over.win), boss: !!(g.over && g.over.reason === 'boss'), claimed: false };
   S.pendRun = { gold, stone, sk, key, gem }; save(true);   // 앱이 꺼져도 다음 실행 때 1배로 지급 (fixState)
   try { if (window.WDCoop && g.netGid) window.WDCoop.runEnd(pendingRun, g); } catch (e) {}   /* 11/18 같이하기(인터넷) 판: 서버 기록이 받아들여질 때 지급 (보류·한 번만) */
 }
@@ -5709,6 +5713,7 @@ const rdNorm = () => { const r = S.rd = (S.rd && typeof S.rd === 'object') ? S.r
 const rdLeft = () => Math.max(0, RD_DAILY - rdNorm().n);
 function applyClaim(mult) {
   const P = pendingRun; if (!P || P.claimed) return; P.claimed = true;
+  if(P.basicDrops){S.gold+=Math.max(0,Math.round((P.basicDrops.gold||0)*mult)-(P.basicDrops.gold||0));S.gems+=Math.max(0,Math.round((P.basicDrops.gem||0)*mult)-(P.basicDrops.gem||0));}
   if (P.gid && window.WDCoop) { window.WDCoop.claim(P, mult); delete S.pendRun; save(true); renderTop(); return; }
   S.gold += P.gold * mult; S.enhStone += P.stone; S.skStone += (P.sk | 0); S.keys += (P.key | 0); S.gems += P.gem * mult;  /* 강화석·스킬석·열쇠는 룰렛/광고 배수 없음 */ delete S.pendRun; save(true); renderTop();
 }
@@ -5732,9 +5737,10 @@ function applyRouletteResult(mult) {
   const el = document.getElementById('wdl-res');
   if (!el || !pendingRun) return;
   const P = pendingRun;
-  const items = [['coin', '골드', P.gold], ['gem', '보석', P.gem]].filter(x => x[2] > 0);
+  const ordinary=P.basicDrops||{gold:P.gold,gem:P.gem};
+  const items = [['coin', '골드', ordinary.gold], ['gem', '보석', ordinary.gem]].filter(x => x[2] > 0);
   const sub = el.querySelector('.rsx-sub');
-  if (sub) { sub.classList.add('rsx-final'); sub.innerHTML = `최종 보상 <em class="rsx-xtag">×${mult}</em>`; }
+  if (sub) { sub.classList.add('rsx-final'); sub.innerHTML = `일반 드랍 최종 보상 <em class="rsx-xtag">×${mult}</em>`; }
   items.forEach((x, i) => {
     const c = el.querySelector(`.rsx-it[data-i="${i}"]`); if (!c) return;
     const base = x[2], tot = Math.round(base * mult);
@@ -5778,24 +5784,25 @@ function rsxFrame(title, tone, inner, btns, o) {
 }
 function openResult(g) {
   const P = pendingRun; if (!P) return; closeResult();
-  const items = [['coin', '골드', P.gold], ['gem', '보석', P.gem]].filter(x => x[2] > 0);
-  const D=P.fieldDrops||{};
-  const specialItems=[['gem','보석',D.gem|0],['stone','강화석',(D.stone|0)+(P.stone|0)],['skst','스킬석',(D.sk|0)+(P.sk|0)],['key','열쇠',(D.key|0)+(P.key|0)],['lotto','로또',D.lotto|0]].filter(x=>x[2]>0);
+  const ordinary=P.basicDrops||{gold:P.gold,gem:P.gem};
+  const items = [['coin', '골드', ordinary.gold], ['gem', '보석', ordinary.gem]].filter(x => x[2] > 0);
+  const D=P.specialDrops||P.fieldDrops||{};
+  const specialItems=[['coin','골드',D.gold|0],['gem','보석',D.gem|0],['stone','강화석',(D.stone|0)+(P.stone|0)],['skst','스킬석',(D.sk|0)+(P.sk|0)],['key','열쇠',(D.key|0)+(P.key|0)],['lotto','로또',D.lotto|0]].filter(x=>x[2]>0);
   const el = document.createElement('div'); el.id = 'wdl-res'; el.className = 'rsx ' + (P.win ? 'win' : 'lose');
   const msg = P.win ? '모든 웨이브를 막아냈어요!' : P.boss ? '제한시간 안에 보스를 처치하지 못했어요.' : '방어선이 무너졌어요.';
   const listHtml = items.length
     ? items.map((x, i) => `<div class="rsx-it" data-i="${i}"><img src="${IMG[x[0]]}" alt=""><b>+0</b><small>${x[1]}</small></div>`).join('')
     : (specialItems.length ? '' : '<div class="rsx-it none"><small>받은 보상이 없어요</small></div>');
-  const listBlock = (items.length || !specialItems.length) ? `<div class="rsx-sub">이번 판 보상</div><div class="rsx-list">${listHtml}</div>` : '';
+  const listBlock = (items.length || !specialItems.length) ? `<div class="rsx-sub rsx-normal-sub">일반 드랍</div><div class="rsx-list rsx-normal-list">${listHtml}</div>` : '';
   const special = specialItems.length
-    ? `<div class="rsx-sp v19"><div class="rsx-sub">필드드랍</div><div class="rsx-list rsx-sp-list">${specialItems.map(([icon,label,n]) => `<div class="rsx-it on"><img src="${icon==='lotto'?'lotto-ui/assets/lotto-icon.webp':IMG[icon]}" alt=""><b>+${num(n)}</b><small>${label}</small></div>`).join('')}</div></div>`
+    ? `<div class="rsx-sp v19"><div class="rsx-sub">특별 드랍</div><div class="rsx-list rsx-sp-list">${specialItems.map(([icon,label,n]) => `<div class="rsx-it on"><img src="${icon==='lotto'?'lotto-ui/assets/lotto-icon.webp':IMG[icon]}" alt=""><b>+${num(n)}</b><small>${label}</small></div>`).join('')}</div></div>`
     : '';
   const inner = `<p class="rsx-msg">${msg}</p>
     <div class="rsx-wave"><span>클리어 웨이브</span><b id="rs-wn">0</b>${P.rec ? '<em class="rs-rec">최고 기록!</em>' : ''}</div>
     ${listBlock}${special}`;
   const left = rdLeft();
   const btns = `<button class="wd-btn orange big" data-rs="home">홈으로</button>
-    <button class="wd-btn wood" data-rs="ad"${left && items.length ? '' : ' disabled'}><i class="rsx-play"></i>광고로 보상 1.5~5배 (${left}/${RD_DAILY})</button>`;
+    <button class="wd-btn wood" data-rs="ad"${left && items.length ? '' : ' disabled'}><i class="rsx-play"></i><span class="rsx-ad-label">일반 드랍 보상 1.5~5배 (${left}/${RD_DAILY})</span></button>`;
   el.innerHTML = `<div class="rs-dim"></div><div class="rsx-stage">${rsxFrame(P.win ? '승리' : '패배', P.win ? 'win' : 'lose', inner, btns, specialItems.length ? { cls: 'has-sp' } : undefined)}</div>`;
   document.body.appendChild(el);
   el.classList.add('v19a');   /* v19: 샥샥샥 결과 연출 */
@@ -5937,7 +5944,7 @@ function pollGame() {
   if (LOBBY.open || !gateOpened) return;
   let g = null; try { g = (typeof G !== 'undefined') ? G : null; } catch (e) {} if (!g || !g.towers) return;
   if (g.over && !g._wdlRec && g.wb) { g._wdlRec = true; wbRecord(g); setTimeout(() => { try { if (g.over && !LOBBY.open && !busy) wbResult(g); } catch (e) { console.error(e); } }, g.over.reason === 'kill' ? Math.round((g.over.radioWait || 8) * 1000 + 300) : 900); }   /* 11/10: 격파 = 처치 무전 다 듣고 결과 */   /* 월보: 일반 판 보상/기록 안 함 */
-  if (g.over && !g._wdlRec) { g._wdlRec = true; recordRun(g); setTimeout(() => { try { if (g.over && !LOBBY.open && !busy) openResult(g); } catch (e) { console.error(e); } }, 650); }
+  if (g.over && !g._wdlRec) { g._wdlRec = true; recordRun(g); const delay=g.over.win?Math.max(0,(g.over.resultAt||nowMs()+3000)-nowMs()):650; setTimeout(() => { try { if (g.over && !LOBBY.open && !busy) openResult(g); } catch (e) { console.error(e); } }, delay); }
   const show = g.settingsOpen && !g.over && !busy && !mstack.length;
   if (show) {
     const r = $('#c').getBoundingClientRect(), s = r.width / 720;
@@ -6219,7 +6226,7 @@ const heroIco = (k, t, nm, sz) => { const u = HERO_SK_ICON[k + '_' + t]; const s
 const heroArw = () => `<img class="hr-arw" src="${HERO_ART.icArrow}" alt="→">`;
 const heroX = () => `<button class="wd-x" data-act="heroBack" data-press aria-label="닫기"></button>`;
 const heroBackBtn = () => `<button class="hr-back" data-act="heroBack" data-press aria-label="뒤로"><img src="weekend/home/assets/back-chevron-v48.webp" alt=""></button>`;
-const HERO_ELEMENT_FRAME_STYLES=["--hr-element-frame:url('hero-ui/assets/hero-element-frames/01-physical.png');--hr-element-frame-size:165.33018867924528% 108.61568247821879%;--hr-element-frame-position:50.0% 49.438202247191015%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/02-fire.png');--hr-element-frame-size:165.1354534746761% 108.72093023255815%;--hr-element-frame-position:50.09041591320072% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/03-water.png');--hr-element-frame-size:165.33018867924528% 108.72093023255815%;--hr-element-frame-position:50.0% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/06-ice.png');--hr-element-frame-size:165.52538370720188% 108.82638215324927%;--hr-element-frame-position:50.090090090090094% 49.45054945054945%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/04-lightning.png');--hr-element-frame-size:164.94117647058823% 108.72093023255815%;--hr-element-frame-position:50.0% 51.111111111111114%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/08-wind.png');--hr-element-frame-size:165.1354534746761% 108.72093023255815%;--hr-element-frame-position:50.09041591320072% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/09-earth.png');--hr-element-frame-size:165.1354534746761% 108.82638215324927%;--hr-element-frame-position:50.09041591320072% 49.45054945054945%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/05-poison.png');--hr-element-frame-size:164.7473560517039% 108.72093023255815%;--hr-element-frame-position:50.09074410163339% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/07-light.png');--hr-element-frame-size:165.33018867924528% 108.72093023255815%;--hr-element-frame-position:50.0% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/10-dark.png');--hr-element-frame-size:165.1354534746761% 108.72093023255815%;--hr-element-frame-position:50.09041591320072% 50.0%"];
+const HERO_ELEMENT_FRAME_STYLES=["--hr-element-frame:url('hero-ui/assets/hero-element-frames/01-physical.png');--hr-element-frame-size:165.33018867924528% 108.61568247821879%;--hr-element-frame-position:50.0% 49.438202247191015%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/02-fire-v2.png');--hr-element-frame-size:165.1354534746761% 108.72093023255815%;--hr-element-frame-position:50.09041591320072% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/03-water-v2.png');--hr-element-frame-size:165.33018867924528% 108.72093023255815%;--hr-element-frame-position:50.0% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/06-ice.png');--hr-element-frame-size:165.52538370720188% 108.82638215324927%;--hr-element-frame-position:50.090090090090094% 49.45054945054945%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/04-lightning-v2.png');--hr-element-frame-size:164.94117647058823% 108.72093023255815%;--hr-element-frame-position:50.0% 51.111111111111114%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/08-wind.png');--hr-element-frame-size:165.1354534746761% 108.72093023255815%;--hr-element-frame-position:50.09041591320072% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/09-earth.png');--hr-element-frame-size:165.1354534746761% 108.82638215324927%;--hr-element-frame-position:50.09041591320072% 49.45054945054945%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/05-poison-v2.png');--hr-element-frame-size:164.7473560517039% 108.72093023255815%;--hr-element-frame-position:50.09074410163339% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/07-light.png');--hr-element-frame-size:165.33018867924528% 108.72093023255815%;--hr-element-frame-position:50.0% 50.0%","--hr-element-frame:url('hero-ui/assets/hero-element-frames/10-dark.png');--hr-element-frame-size:165.1354534746761% 108.72093023255815%;--hr-element-frame-position:50.09041591320072% 50.0%"];
 function heroElementFrameStyle(){return (HERO_ELEMENT_FRAME_STYLES[Math.max(0,heroSwordEl())]||HERO_ELEMENT_FRAME_STYLES[0]).replace('hero-ui/assets/',new URL('hero-ui/assets/',document.baseURI).href);}
 function heroGrid() {
   const cards = heroKeys().map((k, n) => {
@@ -6600,9 +6607,17 @@ window.__wdMaxRL = () => { const o = {}; RELICS.forEach(it => { o[it.key] = it.t
 window.WDSword = {
   maxMult: () => swMultLv(MAXLV), maxLv: () => MAXLV, img: el => (IMG['sw' + el] || ''),
   mult: el => swMult(el | 0),
-  chance: () => convChance(),
+  chance: () => { const el=battleEquippedEl();return el?Math.min(1,CONV_PER_LV*swLv(el)):0; },
+  chanceFor: el => Number.isInteger(el) && el > 0 && el < 10 ? Math.min(1, CONV_PER_LV * swLv(el)) : 0,
+  equipped: () => equippedEl(),
+  battleElement: () => battleEquippedEl(),
+  icon: el => IMG['el' + el] || '',
+  convertBattle(el) {
+    if (!Number.isInteger(el)||el<1||el>9||!S.swords[el-1])return false;
+    try{if(typeof G==='undefined'||!G||G.over||!document.getElementById('wdl')?.hidden)return false;G.swordElement=el;return true;}catch(e){return false;}
+  },
   label: el => ELN[el] || '',
-  roll() { const el = equippedEl(), p = convChance(); return (el && p > 0 && Math.random() < p) ? el : 0; },   // 변환될 속성(0 = 변환 없음)
+  roll() { const el = battleEquippedEl(), p = el?Math.min(1,CONV_PER_LV*swLv(el)):0; return (el && p > 0 && Math.random() < p) ? el : 0; },   // 변환될 속성(0 = 변환 없음)
 };
 /* Capacitor hardware-back hook + test hooks */
 window.WDLobby = {
@@ -6619,7 +6634,7 @@ window.WDLobby = {
   } }; },
   get _drops() { return { credit(k,n,f={}) {
     if(k==='lotto')return n===1&&window.WDLotto?.queueDrop(f)===true;
-    const field={gem:'gems',stone:'enhStone',key:'keys',sk:'skStone'}[k];
+    const field={gold:'gold',gem:'gems',stone:'enhStone',key:'keys',sk:'skStone'}[k];
     if(!field||!Number.isSafeInteger(n)||n<=0)return false;
     const old=S[field]||0,got=S.dropGot||(S.dropGot={}),id=f.receiptId;
     if(id&&got[id])return true;
@@ -8317,7 +8332,7 @@ function timedWaveCleared() {
   return !G.spawnQ.some(objective)&&!G.mobs.some(m=>!m.dead&&objective(m));
 }
 function clearTimedWaveRemainder() {
-  if(!timedWaveCleared())return;
+  if(G.wave<CFG.MAX_WAVE||!timedWaveCleared())return;
   // Despawn leftovers without kill rewards; the wave objective already paid its rewards.
   for(const m of G.mobs)m.dead=true;
   G.mobs=[];G.spawnQ=G.spawnQ.filter(q=>q.wave>G.wave);G.projs=[];
@@ -8558,8 +8573,7 @@ function killMob(m, how, src) {
     G._bm--; }
   // (old 어둠 buffer on-kill haste removed: 어둠 buffer is now execute)
   const g = m.boss ? CFG.GOLD_PER_BOSS : CFG.GOLD_PER_MOB + Math.floor(((m.wave || G.wave) - 1) / CFG.GOLD_MOB_STEP); // shared gold: every kill (either portal, bosses too) pays the one gold pool
-  const sside = src ? src.side : (m.portal === 'top' ? 'partner' : 'me');
-  addGold(g * (window.WDRelic ? 1 + WDRelic.get('killGold') : 1), sside === 'partner' ? undefined : m.x, m.y - 26, m.boss ? 30 : 20); SFX.play(m.boss ? 'bossdie' : 'die');   /* 상대(파트너) 킬 골드는 표시 안 함 (x 없음 = 코인/+N 없음) */
+  addGold(g * (window.WDRelic ? 1 + WDRelic.get('killGold') : 1), m.x, m.y - 26, m.boss ? 30 : 20); SFX.play(m.boss ? 'bossdie' : 'die');   /* Shared combat gold flies to my wallet for either side’s kills. */
   if (m.boss) {
     try { if (window.WDOM) window.WDOM.bossKill(); } catch (e) {}
     gainStone('me', CFG.STONES_PER_BOSS, m.x, m.y - 40);
@@ -9022,8 +9036,8 @@ function update(dt) {
   G.mobs = G.mobs.filter(m => !m.dead);
   // win / lose
   if (G.mobs.length > CFG.LOSE_ALIVE) { G.over = { win: false }; SFX.play('lose'); G.boxOpen = false; G.drag = null; }
-  else if (G.wave >= CFG.MAX_WAVE && G.waveT <= 0 && !G.spawnQ.length && !G.mobs.length) { G.over = { win: true }; SFX.play('win'); }
-  else if (!G.wb && G.wave >= CFG.MAX_WAVE && finalBossesDown()) { clearTimedWaveRemainder();G.waveT = 0; G.over = { win: true, reason: 'boss2' }; SFX.play('win'); G.boxOpen = false; G.drag = null; }
+  else if (G.wave >= CFG.MAX_WAVE && G.waveT <= 0 && !G.spawnQ.length && !G.mobs.length) { G.over = { win: true, resultAt: nowMs()+3000 }; SFX.play('win'); }
+  else if (!G.wb && G.wave >= CFG.MAX_WAVE && finalBossesDown()) { clearTimedWaveRemainder();G.waveT = 0; G.over = { win: true, reason: 'boss2', resultAt: nowMs()+3000 }; SFX.play('win'); G.boxOpen = false; G.drag = null; }
 }
 function updateFx(dt) {
   for (const f of G.fx) f.t += dt;
@@ -9047,6 +9061,12 @@ function text(s, x, y, size, col, o) {
   ctx.font = canvasFont(size); ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.base || 'middle';
   if (o.stroke) { ctx.lineJoin = 'round'; const requested = o.lw || Math.max(3, size * 0.18); ctx.lineWidth = 1.3 * (size <= 22 ? Math.min(requested, 1.8) : requested); ctx.strokeStyle = o.stroke; ctx.strokeText(s, x, y); }
   ctx.fillStyle = col; ctx.fillText(s, x, y);
+  if(typeof s==='string'&&/[−-](?=\d)/.test(s)){
+    const full=ctx.measureText(s).width,align=ctx.textAlign,left=x-(align==='center'?full/2:align==='right'||align==='end'?full:0);
+    ctx.save();ctx.strokeStyle=col;ctx.lineJoin='round';ctx.lineWidth=size*.065;
+    for(const m of s.matchAll(/[−-](?=\d)/g)){const gx=left+ctx.measureText(s.slice(0,m.index)).width;ctx.textAlign='left';ctx.strokeText(m[0],gx,y);}
+    ctx.restore();
+  }
 }
 function spriteDraw(c, x, y, w, h, flip, sx, sy) {
   ctx.save(); ctx.translate(x, y); ctx.scale((flip ? -1 : 1) * (sx || 1), sy || 1); ctx.drawImage(c, -w / 2, -h, w, h); ctx.restore();
@@ -9834,7 +9854,7 @@ function drawBondHud(x, y, size) {
 }
 function slowPercent() { return Number(((G.slowAll || 0) * 100).toFixed(1)); }
 function merchantList() { return G && G.towers ? G.towers.filter(M => ROLES[M.role].type === 'gold' && M.side === 'me') : []; }
-function drawMainEmblem() { const me = mainElement(); if (me < 0) return; let it = null; try { it = chipLayoutV19().find(c => c.kind === 'el'); } catch (e) {} emblem(me, W / 2, HUD.frame.y + 3, 36); } // drawn on top of the card tray (gap above the cards is ~9px, emblem bottom stays above them)
+function drawMainEmblem() { const me = window.WDSword?.battleElement() || 0; if (me < 0) return; let it = null; try { it = chipLayoutV19().find(c => c.kind === 'el'); } catch (e) {} emblem(me, W / 2, HUD.frame.y + 3, 36); } // drawn on top of the card tray (gap above the cards is ~9px, emblem bottom stays above them)
 const _drawHud5 = drawHud; drawHud = function () { _drawHud5(); drawMainEmblem(); };
 let LONGI_IM = null;
 function longiIcon(cx, cy, sz) { if (!LONGI_IM) { LONGI_IM = new Image(); LONGI_IM.src = window.WD_RX21 || ''; } if (!LONGI_IM.complete || !LONGI_IM.naturalWidth) return; const k = sz / Math.max(LONGI_IM.naturalWidth, LONGI_IM.naturalHeight), w = LONGI_IM.naturalWidth * k, h = LONGI_IM.naturalHeight * k; ctx.drawImage(LONGI_IM, Math.round(cx - w / 2), Math.round(cy - h / 2), Math.round(w), Math.round(h)); }
@@ -10298,7 +10318,7 @@ function drawBanner() {
   ctx.globalAlpha = 1;
 }
 function drawToasts() {
-  let y = G.merge ? MPANEL.y - 22 : G.upgOpen ? HUD.tray.y + 56 : HUD_Y - 34;
+  let y = G.merge ? MPANEL.y - 22 : G.upgOpen ? HUD.tray.y + 56 : HUD_Y - 44;
   for (let i = G.toasts.length - 1; i >= 0; i--) {
     const t = G.toasts[i]; const a = Math.min(1, t.t / 0.3);
     ctx.globalAlpha = a; ctx.font = canvasFont(22); const w = ctx.measureText(t.text).width + 36;
@@ -10319,7 +10339,7 @@ function render() {
   if (G.bPop) drawBPop();
   drawToasts();
   if (G.settingsOpen) drawSettings();
-  if (G.over) drawOverlay();
+  if (G.over && (!G.over.win || nowMs()>=(G.over.resultAt||0))) drawOverlay();
 }
 
 /* ---------- input ---------- */
@@ -10362,7 +10382,7 @@ function onDown(e) {
   SFX.unlock();
   const p = toLocal(e);
   if (G) G.insp = null;   /* 11/11: 적 정보 창 = 다른 곳 누르면 닫힘 */
-  if (G.over) return;
+  if (G.over) { if(G.over.win&&nowMs()<(G.over.resultAt||0))window.__wd?.dropPickup?.tap(fzS(p));return; }
   if (window.__wbPauseTap && window.__wbPauseTap(p)) return;   /* 11/11: 월보 일시정지 버튼/창 */ /* v10: 다시하기 없음 */
   if (G.settingsOpen) { settingsTap(p); return; }
   if (window.WD_VIP && inR(p, SPD_BTN)) { G.press.spd = 0.12; spdToggle(); return; }
@@ -10684,7 +10704,7 @@ function render() {
   if (G.bPop) drawBPop();
   drawInsp(); if (G.choice) drawChoice(); drawToasts();
   if (G.settingsOpen) drawSettings();
-  if (G.over) drawOverlay();
+  if (G.over && (!G.over.win || nowMs()>=(G.over.resultAt||0))) drawOverlay();
 }
 // item taps are caught before the game's own pointer handler
 window.addEventListener('pointerdown', e => {
@@ -10711,7 +10731,7 @@ window.addEventListener('pointerdown', e => {
 const BB3 = { el: null };
 function bb3Build() {
   const d = document.createElement('div'); d.id = 'bb3';
-  d.innerHTML = '<div class="bb3-t">세 글자 소환</div><input id="bb3i" lang="ko" maxlength="6" autocomplete="off" aria-label="소환할 단어"><div id="bb3m"></div><div class="bb3-r"><button id="bb3ok">소환</button><button id="bb3x">취소</button></div>';
+  d.innerHTML = '<div class="bb3-t">세 글자 소환</div><input id="bb3i" lang="ko" maxlength="6" autocomplete="off" aria-label="소환할 단어"><div id="bb3m"></div><div class="bb3-r"><button id="bb3x">취소</button><button id="bb3ok">소환</button></div>';
   const st = document.createElement('style');
   st.textContent = '#bb3{position:fixed;z-index:20;left:50%;transform:translateX(-50%);background:#f4f6f7;border:2px solid #455666;border-radius:14px;box-shadow:0 4px 0 #26384566;padding:16px;font-family:GWTT,"Malgun Gothic",sans-serif;color:#24313d;text-align:center;display:none;box-sizing:border-box}.bb3-t{font-size:19px;font-weight:700;margin-bottom:12px}#bb3i{width:100%;box-sizing:border-box;font:400 17px GWTT,sans-serif;padding:8px 10px;border:1px solid #81909d;border-radius:8px;text-align:center;caret-color:transparent;color:#24313d}#bb3i:focus{outline:2px solid #6686a1;outline-offset:1px}.bb3-r{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.bb3-r button{min-height:40px;border:1px solid #3c5868;border-radius:8px;font:400 15px GWTT,sans-serif;cursor:pointer}#bb3ok{background:#386c45;color:#fff}#bb3x{background:#e3e9ed;color:#263944}#bb3m{font-size:13px;color:#9b3d2f;margin-top:7px}#bb3m:empty{display:none}';
   document.head.appendChild(st); document.body.appendChild(d); BB3.el = d;
@@ -11108,7 +11128,7 @@ function render() {
   if (G.bPop) drawBPop();
   drawInsp(); if (G.choice) drawChoice(); drawToasts();
   if (G.settingsOpen) drawSettings();
-  if (G.over) drawOverlay();
+  if (G.over && (!G.over.win || nowMs()>=(G.over.resultAt||0))) drawOverlay();
 }
 Object.assign(window.__wd, { GRADE_COL, drawTagBox, dbHitFx, boxAnimEnd, mFuseOk, M_FUSE, mergeAutoCheck, doMerge, SUP, BOXY, render, update, openBox, BOXES, emptyCells, ROLES }); Object.defineProperty(window.__wd, 'FX5', { get() { return FX5; }, configurable: true }); Object.defineProperty(window.__wd, 'G', { get() { return G; }, configurable: true });
 
@@ -12939,7 +12959,7 @@ const EMO_CD = 2000, EMO_LIFE = 2000;
 function emoPanel() { const cell = 54 * 1.4, g = 6 * 1.4, pad = 8 * 1.4, w = pad * 2 + cell * 3 + g * 2, h = pad * 2 + cell * 2 + g; return { x: Math.round((W - w) / 2), y: Math.round((H - h) / 2), w, h, cell, g, pad }; }   /* 11/23: 선택 창만 화면 가운데, 약 1.4배 */
 function emoCell(i) { const P = emoPanel(); return { x: P.x + P.pad + (i % 3) * (P.cell + P.g), y: P.y + P.pad + Math.floor(i / 3) * (P.cell + P.g), w: P.cell, h: P.cell }; }
 function emoImg(k, cx, cy, s) { const im = EMO_IMG[k]; if (im && im.complete && im.naturalWidth) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s); } }
-function emoBlocked() { return !G || G.over || G.settingsOpen || G.merge || G.choice || G.upgOpen || G.boxOpen || G.boxAnim || G.elOpen || G.bPop || G.iqOpen; }
+function emoBlocked() { return !G || G.over || G.settingsOpen || G.merge || G.choice || G.upgOpen || G.boxOpen || G.boxAnim || G.elOpen || G.bPop || G.iqOpen || G.swordConvertOpen; }
 function emoShow(side, k) { if (!G || EMO_KEYS.indexOf(k) < 0) return; EMO.bub[side] = { k, t0: nowMs() }; }
 function emoSend(k) {
   const now = nowMs(); if (now < EMO.cd) return; EMO.cd = now + EMO_CD; EMO.open = false; emoShow('me', k); SFX.play('click');
@@ -13022,7 +13042,8 @@ function iqCheck() { const s = iqS(); for (const q of IQ_DEF) if (!s.done[q.id] 
 function iqReady() { if (!iqOn()) return 0; const s = iqS(); return IQ_DEF.filter(q => s.done[q.id] && !s.got[q.id]).length; }
 function iqClaim(q) { const s = iqS(); if (!s.done[q.id] || s.got[q.id]) return; s.got[q.id] = 1;
   if (q.rw.gold) iqFly('gold', q.rw.gold);
-  if (q.rw.stone) iqFly('stone', q.rw.stone);
+  // Roll once per quest reward, matching the Clover Pouch's +1 acquisition bonus.
+  if (q.rw.stone) iqFly('stone', q.rw.stone + (rand() < RLG('stoneX') ? 1 : 0));
   SFX.play('coin'); }
 let QF74 = [], SPEND74 = 0, SBNC74 = -1e9, SPOP74 = null;
 function iqFly(kind, amt) {   /* 11/16e: 값은 아이콘이 칸에 닿는 순간 더해짐 */
@@ -13134,7 +13155,7 @@ function chipItemsV19() {
     for (let e = 0; e < G.mAtk.me.length; e++) if ((G.mAtk.me[e] || 0) > 0) out.push({ kind: 'atk', el: e, label: '+' + Math.round(G.mAtk.me[e] * 100) + '%', col: '#9df59a' });
   }
   { const ls = longiShred(); if (ls > 0) out.push({ kind: 'longi', label: '−' + (+(ls * 100).toFixed(1)) + '%', col: '#ffd0c8' }); }
-  { const gp = gbatPct(); if (gp != null) out.push({ kind: 'gbat', label: '+' + gp + '%', col: '#ffe08a' }); }
+  // Gold-bat attack bonus still applies; its lower HUD chip is intentionally hidden.
   return out;
 }
 function chipLayoutV19() {
@@ -13148,7 +13169,7 @@ function chipLayoutV19() {
     if (cur.length) rows.push(cur);
     if (rows.length <= 2) break;
   }
-  const sv = (VIEW && VIEW.s) || 0.5, q = v => Math.round(v * sv) / sv, bottom = CHIP_Y + 36 - 14;   /* 11/16e: 갈색 줄 위로 확실히 띄움 */
+  const sv = (VIEW && VIEW.s) || 0.5, q = v => Math.round(v * sv) / sv, bottom = CHIP_Y + 36 - 24;   /* 11/16e: 갈색 줄 위로 확실히 띄움 */
   rows.forEach((r, ri) => { const tw = r.reduce((s, it, n) => s + it.w + (n ? C.gap : 0), 0); let x = W / 2 - tw / 2; const y = bottom - C.h - ri * (C.h + C.gap);
     r.forEach(it => { it.x = q(x); it.y = q(y); it.h = C.h; x += it.w + C.gap; }); });
   return items;
@@ -13173,12 +13194,12 @@ drawMainEmblem = function () {
   ctx.restore();
 };
 /* 코인 아이콘: 새 코인 그림 (HUD 골드 칸 · 리롤 버튼 등) */
-const _coinImg4 = new Image(); _coinImg4.src = 'hero-ui/assets/gold-user/01-coin.svg';
+const _coinImg4 = new Image(); _coinImg4.src = 'combat/corner-assets/battle-gold-ingot-v1.webp';
 const _cloverImg4 = new Image(); _cloverImg4.src = (typeof IMG !== 'undefined' && IMG.clover) || window.__WD_CLOVER || '';
 const _stoneIcon4 = stoneIcon;
 stoneIcon = function (x, y, r) { if (_cloverImg4.complete && _cloverImg4.naturalWidth) { const z = r * 2.7; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(_cloverImg4, x - z / 2, y - z / 2, z, z); } else _stoneIcon4(x, y, r); };
 const _coinIcon4 = coinIcon;
-coinIcon = function (x, y, r) { if (_coinImg4.complete && _coinImg4.naturalWidth) { const s = r * 2.5, w = s * _coinImg4.naturalWidth / _coinImg4.naturalHeight; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(_coinImg4, x - w / 2, y - s / 2, w, s); } else _coinIcon4(x, y, r); };
+coinIcon = function (x, y, r) { if (_coinImg4.complete && _coinImg4.naturalWidth) { const w = r * 3.5, s = w * _coinImg4.naturalHeight / _coinImg4.naturalWidth; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(_coinImg4, x - w / 2, y - s / 2, w, s); } else _coinIcon4(x, y, r); };
 </script>
 <script id="b143-js">
 /* ===== b143 (11/18) ===== */
@@ -13220,27 +13241,38 @@ coinIcon = function (x, y, r) { if (_coinImg4.complete && _coinImg4.naturalWidth
 /* b145 (d) 유물 칸 높이 고정: 칸 너비 × 149.6/105.2 (b142 의 원래 비율) */
 (function () {
   var R = 149.6 / 105.2, q = 0;
+  var ro = window.ResizeObserver ? new ResizeObserver(function(es) { for (var e of es) { if (e.target.__rlWidth !== e.contentRect.width) { e.target.__rlWidth=e.contentRect.width; e.target.__rlResize=true; } } sch(); }) : null, seen = new WeakSet();
   function fix() {
     q = 0;
-    var gs = document.querySelectorAll('#wdl .grid.rl-grid');
+    var app = document.getElementById('wdl-app');
+    if (!app || app.dataset.route !== 'relic') return;
+    var gs = document.querySelectorAll('#wdl .view[data-vr="relic"]:not(.wd-parked) .grid.rl-grid'), plans = [];
     for (var i = 0; i < gs.length; i++) {
       var g = gs[i], c = g.querySelector('.cell.rcell'); if (!c) continue;
-      var w = c.getBoundingClientRect().width; if (!(w > 20)) continue;
-      var a = c.querySelector('.art'), aw = a ? a.getBoundingClientRect().width : 0;
+      if (ro && !seen.has(g)) { seen.add(g); ro.observe(g); }
+      var vp = innerWidth + '|' + innerHeight;
+      if (g.__rlk && g.__rlVP === vp && g.__rlFirst === c && !g.__rlResize) continue;
+      g.__rlVP=vp; g.__rlFirst=c; g.__rlResize=false;
+      // Layout widths are stable while the whole view/card scales in. Measuring
+      // transformed rectangles also woke every parked grid on unrelated tabs.
+      var w = parseFloat(getComputedStyle(c).width); if (!(w > 20)) continue;
+      var a = c.querySelector('.art'), aw = a ? parseFloat(getComputedStyle(a).width) : 0;
       var h = Math.round(w * R * 100) / 100, k = h + '|' + aw;
-      if (g.__rlk === k) continue; g.__rlk = k;
-      g.style.setProperty('--rlh', h + 'px'); if (aw > 4) g.style.setProperty('--rla', (Math.round(aw * 100) / 100) + 'px');
-      g.classList.add('rlfix');
+      if (g.__rlk !== k) plans.push({g:g,h:h,aw:aw,k:k});
+    }
+    for (var row of plans) {
+      row.g.__rlk = row.k; row.g.style.setProperty('--rlh', row.h + 'px');
+      if (row.aw > 4) row.g.style.setProperty('--rla', (Math.round(row.aw * 100) / 100) + 'px');
+      if (!row.g.classList.contains('rlfix')) row.g.classList.add('rlfix');
     }
   }
   function sch() { if (!q) { q = 1; requestAnimationFrame(fix); } }
   function init() {
-    var v = document.getElementById('wdl-views'); if (!v) { setTimeout(init, 300); return; }
+    var v = document.getElementById('wdl-views'), app = document.getElementById('wdl-app'); if (!v || !app) { setTimeout(init, 300); return; }
     new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { sch(); return; } }).observe(v, { childList: true, subtree: true });
-    addEventListener('resize', function () { var gs = document.querySelectorAll('#wdl .grid.rl-grid'); for (var i = 0; i < gs.length; i++) { gs[i].__rlk = ''; gs[i].classList.remove('rlfix'); } sch(); });
+    new MutationObserver(sch).observe(app, {attributes:true,attributeFilter:['data-route']});
+    addEventListener('resize', sch);
     sch();
-    setTimeout(sch, 120);
-    setTimeout(sch, 400);
   }
   init();
 })();
@@ -13346,7 +13378,7 @@ coinIcon = function (x, y, r) { if (_coinImg4.complete && _coinImg4.naturalWidth
   };
 
   /* --- 첫 가입 기념 VIP 3일: 게임 계정(uid)당 1번. trial_grants/{uid} 가 있으면 다시 안 보냄 (데이터 초기화해도) --- */
-  const VIP3 = () => ({ id: 'vip3', t: now(), from: '동네주민', title: '첫 가입 기념 VIP 3일', body: '단어 디펜스를 플레이해 주셔서 감사합니다! 첫 가입 기념으로 VIP 3일을 드려요.', lines: null, rw: { vipd: 3 }, got: 0, read: 0 });
+  const VIP3 = () => ({ id: 'vip3', t: now(), from: 'VIP 담당', title: '첫 가입 기념 VIP 3일', body: '단어 디펜스를 플레이해 주셔서 감사합니다! 첫 가입 기념으로 VIP 3일을 드려요.', lines: null, rw: { vipd: 3 }, got: 0, read: 0 });
   let v3busy = 0;
   async function vip3() {
     if (v3busy || !ST() || !loaded() || !window.WDMail) return; const seed = ST().mailSeed = (ST().mailSeed && typeof ST().mailSeed === 'object') ? ST().mailSeed : {};
@@ -14803,7 +14835,7 @@ drawField = function () {
   if (!(G && G.wb)) return;
   drawUnitStun();
   for (const s of G.wb.strikes) drawStrike(s);   /* 구름 없음: 줄기는 칸 바로 위에서 짧게 (8칸이 한 하늘 점/구름에서 떨어지는 것처럼 보이지 않게) */
-  if (G.wb.flash > 0) { ctx.save(); ctx.globalAlpha = 0.22 * G.wb.flash / 0.22; ctx.fillStyle = '#b77bff'; ctx.fillRect(-60, -60, W + 120, H + 120); ctx.restore(); }
+  window.WDViewportFlash?.sync(G.wb.flash);
 };
 /* ---------- 11/10: 보스 벼락 시전 자세 (말랑한 움직임) ----------
    경고 시작: 기본 그림으로 살짝 눌림(높이 0.92 / 폭 1.06, 0.12초) → 두 손 든 시전 그림으로 바뀌며 쭉 늘어남(높이 1.08 / 폭 0.95, easeOutBack 0.3초)
@@ -14875,7 +14907,7 @@ function hudText(s, x, y, size, col, align) { text(s, Math.round(x), Math.round(
    - 위 가운데: 돌+쇠 프레임 안 큰 보스 체력 바 + 남은 체력 숫자 (시안 B), 이름 탭은 위, 남은 시간 작은 탭은 바로 아래
    - 내 체력: 성문 위 하트 + '50/50' 판 (시안 A) — 성문 그림 영역(gateGeo) 기준이라 성문 그림이 바뀌어도 따라감
    전부 코드로 그림 (늘린 모서리 없음), 정수 좌표, 작은 글자 외곽선/그림자 없음 */
-const WBH = { x: 158, y: 14, w: 404, h: 92 };   /* 11/11: 틀 33% 작게 (가운데) */
+const WBH = { x: 158, y: -16, w: 404, h: 92 };   /* 11/11: 틀 33% 작게 (가운데) */
 function ironRivet(x, y) { ctx.beginPath(); ctx.arc(x, y, 4, 0, 6.283); ctx.fillStyle = '#8d8a96'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#141218'; ctx.stroke(); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(x - 2, y - 2, 2, 2); }
 function stoneFrame(x, y, w, h) {   /* 돌 테두리 + 안쪽 쇠 테 + 모서리 쇠 장식 */
   rr(x, y, w, h, 14); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#8a8794'); g.addColorStop(1, '#5d5a68'); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#141218'; ctx.stroke();
@@ -14905,7 +14937,7 @@ function wbDigitDy(size) {
 function wbBossBar() {
   const B = G.wb, F = WBH, rem = B.bossHp - B.dmg - (B.xDmg || 0), fr = clamp(rem / B.maxHp, 0, 1);
   if (!okIm(WB_HPF)) { stoneFrame(F.x, F.y, F.w, F.h); }
-  const S = WB_HPF_S, fw0 = F.w, k = fw0 / S.w, fh = Math.round(S.h * k), fx = F.x, fy = Math.round(F.y + F.h / 2 - fh / 2 + 6);
+  const S = WB_HPF_S, fw0 = F.w, k = fw0 / S.w, fh = Math.round(S.h * k), fx = F.x, fy = Math.round(((Math.max(SAFE.t,parseFloat(cv.style.top)||0)+1-(parseFloat(cv.style.top)||0))*VIEW.dpr-ctx.getTransform().f)/ctx.getTransform().d);
   const bx = Math.round(fx + S.x0 * k), by = Math.round(fy + S.y0 * k), bw = Math.round((S.x1 - S.x0) * k), bh = Math.round((S.y1 - S.y0) * k), cx = bx + bw / 2;   /* 바 = 틀의 칸 */
   rr(bx - 2, by - 2, bw + 4, bh + 4, 8); ctx.fillStyle = '#121029'; ctx.fill();
   if (fr > 0) { const fw = Math.max(18, Math.round((bw + 4) * fr)); ctx.save(); rr(bx - 2, by - 2, bw + 4, bh + 4, 8); ctx.clip();
@@ -14920,9 +14952,9 @@ function wbBossBar() {
   if (B.xPop) { const age = (performance.now() - B.xPop.t0) / 1000; if (age < 1) { ctx.globalAlpha = 1 - age; text('-' + fmtN(B.xPop.n), cx, fy - 8, 24, '#ffe08a', { stroke: '#15110d', lw: 4 }); ctx.globalAlpha = 1; } else B.xPop = null; }
   /* Left HUD: fixed two-row plaques, clear of the centered boss frame. */
   const left=Math.max(0,WBC.TIME-B.t),ts=Math.ceil(left),tl=`${String(Math.floor(ts/60)).padStart(2,'0')}:${String(ts%60).padStart(2,'0')}`;
-  const x=18,w=126,ty=18,dy=66;
-  darkTab(x+w/2,ty,w,40);clockIcon(x+19,ty+20,9);
-  hudText(tl,x+77,ty+21,24,ts<=60?'#ffb199':'#ffffff');
+  const x=18,w=126,ty=by+bh+6,dy=fy+2;
+  darkTab(cx,ty,w,40);clockIcon(cx-w/2+19,ty+20,9);
+  hudText(tl,cx+14,ty+21,24,ts<=60?'#ffb199':'#ffffff');
   darkTab(x+w/2,dy,w,60);hudText('내 피해',x+w/2,dy+15,15,'#c9bdf2');
   const ds=fmtN(B.dmg||0);ctx.font=canvasFont(22);const fs=Math.min(22,22*(w-16)/Math.max(1,ctx.measureText(ds).width));
   hudText(ds,x+w/2,dy+41,fs,'#ffe58a');
@@ -14946,7 +14978,8 @@ function drawGateHp() {   /* 내 체력 판: 성문 그림 바로 위 가운데 
 }
 /* Elite drops: short hop and soft landing; touch or 10 real seconds to collect. */
 const DROP_IM = {}; const dropIm = k => {const src=k==='lotto'?'lotto-ui/assets/lotto-icon.webp':window.WD_RWIMG?.[k];if(!DROP_IM[k]&&src)DROP_IM[k]=Object.assign(new Image(),{src});return DROP_IM[k];};
-const DROP_PICKUPS=window.WDDropPickups.create({now:nowMs,credit:(k,n,f)=>window.WDLobby?._drops.credit(k,n,f)??false,onCollect:()=>{SFX.play('coin');try{navigator.vibrate?.(8);}catch(e){}}});
+const dropVisibleBounds=()=>{const a=fzS({x:62,y:164}),b=fzS({x:W-62,y:HUD_Y-54});return{minX:a.x,maxX:b.x,minY:a.y,maxY:b.y};};
+const DROP_PICKUPS=window.WDDropPickups.create({now:nowMs,credit:(k,n,f)=>window.WDLobby?._drops.credit(k,n,f)??false,onDrop:f=>{SFX.play(f.special?'chime':'coin');},onCollect:f=>{SFX.play('coin');const labels={gold:'골드',gem:'보석',stone:'강화석',key:'열쇠',sk:'스킬석',lotto:'로또'};if(G){const p=fzS({x:clamp(fzX(f.x),100,W-100),y:fzY(f.y)-30});floatText(p.x,p.y,f.n.toLocaleString('ko-KR')+' '+labels[f.k]+' 획득',f.k==='gem'?'#8de8ff':'#ffe08a',22,.9);}try{navigator.vibrate?.(8);}catch(e){}}});
 const _killMobD = killMob;
 killMob = function (m) {
   const live = m && !m.dead, r = _killMobD.apply(this, arguments);
@@ -14956,14 +14989,14 @@ killMob = function (m) {
       const n = D.n || D.min + Math.floor(Math.random() * (D.max - D.min + 1));
       rolled.push({k,n});
     }
-    rolled.forEach((f,i)=>DROP_PICKUPS.spawn(B,f.k,f.n,m.x,m.y,{minX:28,maxX:W-28,minY:160,maxY:HUD_Y-46,offsetX:(i-(rolled.length-1)/2)*60+(Math.random()-.5)*10}));
+    rolled.forEach((f,i)=>DROP_PICKUPS.spawn(B,f.k,f.n,m.x,m.y,{...dropVisibleBounds(),special:true,offsetX:(i-(rolled.length-1)/2)*60+(Math.random()-.5)*10}));
   }
   if(live&&m.dead&&G&&!G.wb)window.__wd.runDrops?.kill(G,m);
   return r;
 };
 Object.assign(window.__wd, { killMob });
 window.__wd.dropPickup={pose:window.WDDropPickups.pose,tap:p=>G?DROP_PICKUPS.tap(G.wb||G,p):false,flush:g=>DROP_PICKUPS.flush(g?.wb||g),
-spawnRun:(g,e,m,meta)=>DROP_PICKUPS.spawn(g,e.k,e.n,m.x,m.y,{minX:28,maxX:W-28,minY:160,maxY:HUD_Y-46,offsetX:0,...meta}),
+spawnRun:(g,e,m,meta)=>DROP_PICKUPS.spawn(g,e.k,e.n,m.x,m.y,{...dropVisibleBounds(),offsetX:0,...meta}),
 screenPosition:f=>{const p=window.WDDropPickups.pose(f,nowMs());return {x:fzX(p.x),y:fzY(p.y)};}};
 function drawDrops() {
   if(!G)return;window.__wd.runDrops?.update(G);const B=G.wb||G;if(!B.dropItems?.length)return;
@@ -15067,7 +15100,7 @@ const WBBGM = (() => {
   function vol(k) { try { return SET.bgmOn ? Math.max(0, Math.min(1, SET.bgmVol * (TRIM[k || cur] || 0.06))) : 0; } catch (e) { return 0.03; } }
   /* v18 BGM fix (port to v17): HTMLAudio.loop seams + a.volume every 300ms caused tick/pop.
      Use one AudioContext BufferSource with a short end/start crossfade baked into the buffer, ramp gain ~50ms, single instance. */
-  let wbCtx = null, wbGain = null, wbSrc = null, wbBuf = {}, wbWant = 0;
+  let wbCtx = null, wbGain = null, wbSrc = null, wbBuf = {}, wbPending = {}, wbWant = 0;
   function wbAc() {
     const ac = window.__wdAudio;
     if (ac) return ac;
@@ -15104,7 +15137,7 @@ const WBBGM = (() => {
         const a = i / nX;
         dst[i] = src[i] * a + src[buf.length - nX + i] * (1 - a);
       }
-      for (let i = nX; i < outLen; i++) dst[i] = src[i];
+      dst.set(src.subarray(nX, outLen), nX);
       /* light peak normalize to avoid clipping after mix */
     }
     let peak = 0;
@@ -15123,12 +15156,13 @@ const WBBGM = (() => {
   }
   function decodeWb(k) {
     if (wbBuf[k]) return Promise.resolve(wbBuf[k]);
+    if (wbPending[k]) return wbPending[k];
     const ac = wbAc(); if (!ac) return Promise.reject();
-    return fetch(url(k)).then(r => r.arrayBuffer()).then(ab => ac.decodeAudioData(ab.slice(0))).then(buf => {
+    return wbPending[k] = fetch(url(k)).then(r => r.arrayBuffer()).then(ab => ac.decodeAudioData(ab.slice(0))).then(buf => {
       const seam = makeSeamless(buf, ac, 0.06);
       wbBuf[k] = seam;
       return seam;
-    });
+    }).finally(() => { delete wbPending[k]; });
   }
   function startWb(buf, k) {
     const ac = wbAc(), g = wbGainNode();
@@ -15219,7 +15253,8 @@ function wbForfeit() { const B = G && G.wb; if (!B || G.over) return; G.wbPause 
 function drawWbPause() {
   if (!G || !G.wb || G.over || (typeof LOBBY !== 'undefined' && LOBBY.open)) return;
   const k = VIEW.s * VIEW.dpr; ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
-  if (!G.boxOpen || G.wbPause) { const b = WBP_BTN, pr = (G.press.wbp || 0) > 0, s = pr ? 0.94 : 1;   /* b146a: 상자 열기 창이 열려 있으면 일시정지 버튼 안 그림 (x2 처럼 창 밑에 가려짐, 창 위에 겹쳐 그려지던 것) */
+  if ((!G.boxOpen || G.wbPause) && window.WDCornerButtons) window.WDCornerButtons.drawForfeit();
+  else if (!G.boxOpen || G.wbPause) { const b = WBP_BTN, pr = (G.press.wbp || 0) > 0, s = pr ? 0.94 : 1;   /* b146a: 상자 열기 창이 열려 있으면 일시정지 버튼 안 그림 (x2 처럼 창 밑에 가려짐, 창 위에 겹쳐 그려지던 것) */
     const img = window.__wdBtnImg && window.__wdBtnImg.circ_pause;
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2, sz = Math.min(b.w, b.h) * 1.32 * s;
     if (img && img.complete && img.naturalWidth) {
@@ -15232,8 +15267,8 @@ function drawWbPause() {
     } }
   if (G.wbPause) {
     ctx.fillStyle = 'rgba(8,6,18,0.55)'; ctx.fillRect(0, 0, W, H);
-    const P = wbpWin(); kitWin(P.x, P.y, P.w, P.h, '일시정지', { size: 'S', tsize: 28 });
-    kitBtn(P.quit.x, P.quit.y, P.quit.w, P.quit.h, '이번 판 포기', { sub: true, col: 'orange', size: 22 });
+    const P = wbpWin(); kitWin(P.x, P.y, P.w, P.h, '포기하기', { size: 'S', tsize: 28 });
+    kitBtn(P.quit.x, P.quit.y, P.quit.w, P.quit.h, '포기하기', { sub: true, col: 'orange', size: 22 });
     kitBtn(P.go.x, P.go.y, P.go.w, P.go.h, '계속', { sub: true, col: 'green', size: 26 });
   }
   ctx.restore();
@@ -22823,6 +22858,7 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
     let col=colOf((css.getPropertyValue('--bc-col')||'').trim()||'green');
     if(isDaily&&!isPrice)col=b.disabled||b.classList.contains('stock-out')?'gray':'lime';
     if(isPrice){const im=b.querySelector('img'),I=window.WDLobby?._att?.IMG||{},src=im&&im.getAttribute('src');col=!b.classList.contains('cash')&&src&&I.coin&&src===I.coin?'orange':'blue';}
+    if(isDaily&&isPrice&&b.classList.contains('gold'))col='yellow';
     return {isPrice,tx,w,h,rect,col,color:css.color,display:css.display};
   }
   function applyButtons(buttons) {
@@ -24075,6 +24111,8 @@ ${s.ul ? '' : `<div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i><b>${
       RW.f[lv] = lv === 47 ? { vipDays: 1 } : lv === 48 ? { sk: 5 } : lv === 49 ? { stone: 1 } : lv === 50 ? { key: 3 } : lv % 5 ? { gold: 1250 } : [5, 15, 25, 35, 45].includes(lv) ? { gem: 100 } : [10, 30, 50].includes(lv) ? { key: 1 } : { stone: 1 };
       RW.p[lv] = lv === 47 ? { vipDays: 3 } : [40].includes(lv) ? { ch: 'b' } : [45].includes(lv) ? { ch: 'u' } : lv === 50 ? { ch: 'r' } : cb.includes(lv) ? { key: 5 } : cu.includes(lv) ? { key: 10 } : lv === 48 ? { sk: 50 } : lv === 49 ? { stone: 5 } : st.includes(lv) ? { stone: 2 } : (alt++ % 2 === 0 ? { gold: 10000 } : { gem: 300 });   /* 11/17e 열쇠상자: 40 소 · 45 중 · 50 대만 남김. 그 밖 소 상자 = 열쇠 5 (기대값 5.1), 중 상자 = 열쇠 10 (기대값 10), 고급 48 = 스킬석 50 · 49 = 강화석 5, 47단계 무료 VIP 1일 · 고급 VIP 3일 · 48 = 스킬석 5 · 49 = 강화석 1 · 50 = 열쇠 3 */
     }
+    RW.f[46] = { gold: 10000 };
+    RW.p[46] = { gold: 100000 };   // 46단계: 무료 1만 골드 / 고급 10만 골드
   })();
   const kstNow = () => new Date(Date.now() + 9 * 3600e3);
   const monthId = () => { const d = kstNow(); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
@@ -24888,7 +24926,7 @@ ${s.ul ? '' : `<div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i><b>${
         if (!s.srvGot[id]) {   /* b174e: 서버 '받음'(claimed false→true)이 먼저 성공한 기기만 우편함에 넣음. 읽은 뒤 바뀌었으면(updateTime) 실패 → 같은 계정 두 기기가 동시에 받아도 1번만 */
           try { await claimIt(ut ? { updateTime: ut } : { exists: true }); } catch (e) { continue; }
           const rw = {}; for (const k of ['gem', 'gold', 'key', 'stone', 'en', 'sk']) if (d.rw && d.rw[k] > 0) rw[k] = d.rw[k] | 0;
-          window.WDMail.push({ id: 'srv_' + id, from: cut(d.from || '동네주민',40), title: cut(d.title || '보상', 40), body: cut(d.body || '', 200), rw, kind: 'srv' });
+          window.WDMail.push({ id: 'srv_' + id, from: cut(d.from || '운영진',40), title: cut(d.title || '보상', 40), body: cut(d.body || '', 200), rw, kind: 'srv' });
           s.srvGot[id] = now(); L()._att.save(true); got++;
           continue;
         }
@@ -25555,12 +25593,16 @@ window.WDFly = function (list) {
 <script id="v19-shop-name-fit">
 (function(){
   function fit(){
-    var list=document.querySelectorAll('#wdl .shopv .sc:not(.k-gem) .sc-name .pl-t'), changes=[];
+    var list=document.querySelectorAll('#wdl .view[data-vr="shop"]:not(.wd-parked) .shopv .sc:not(.k-gem) .sc-name .pl-t'), changes=[];
     // Read all untransformed layout sizes before any style write.
     for(var i=0;i<list.length;i++){
       var el=list[i],wrap=el.closest('.sc-name')||el.parentElement;
       if(!wrap) continue;
+      var key=innerWidth+'|'+innerHeight+'|'+document.fonts?.status+'|'+el.textContent;
+      if(el.__wdNameFit===key)continue;
       var avail=wrap.clientWidth,need=el.scrollWidth;
+      if(!(avail>0))continue;
+      el.__wdNameFit=key;
       changes.push({el:el,value:need>avail+0.5&&need>0?'scale('+(avail/need)+')':''});
     }
     for(var i=0;i<changes.length;i++){
@@ -26027,8 +26069,8 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   function qaLv() { return G?.skillSandbox ? 15 : 0; }
   function heroRec(T) { try { const H = window.WDHero; return H ? H.rec(ROLES[T.role].key) : null; } catch (e) { return null; } }   /* b184 영웅 탭: 내 영웅의 { s: 액티브 Lv, p: 패시브 Lv } (로비 WDHero) */
   function actOn() { try { if (QA && qaLv()) return true; const H = window.WDHero; return !H || H.actOn(); } catch (e) { return true; } }   /* b184: 액티브 = 모든 유물 Lv3 이상일 때만 (내 유닛) */
-  function skLv(T) { if (!T || T.len < 5) return 0; if(T.side !== 'me') return G?.om&&T.omSpear&&T.word==='롱기누스의창'?15:window.WDCoop?.live()?1:0; const q = QA && qaLv(); if (q) return Math.min(15, q); const h = heroRec(T); return Math.max(0, Math.min(15, (h && h.s != null) ? (h.s | 0) : 0)); }
-  function psLv(T) { if (!T || T.len < 4) return 0; if (T.side !== 'me') return G?.om&&T.omSpear&&T.word==='롱기누스의창'?10:window.WDCoop?.live()?1:0; const q = QA && qaLv(); if (q) return Math.min(10, Math.ceil(q * 10 / 15)); const h = heroRec(T); return Math.max(0, Math.min(10, (h && h.p) | 0)); }   /* 영웅 Lv1–2 = 0, 전투에서 패시브 효과 없음 */
+  function skLv(T) { if (!T || T.len < 5) return 0; if(T.side !== 'me') return G?.om&&T.omSpear&&T.word==='롱기누스의창'?10:window.WDCoop?.live()?1:0; const q = QA && qaLv(); if (q) return Math.min(15, q); const h = heroRec(T); return Math.max(0, Math.min(15, (h && h.s != null) ? (h.s | 0) : 0)); }
+  function psLv(T) { if (!T || T.len < 4) return 0; if (T.side !== 'me') return G?.om&&T.omSpear&&T.word==='롱기누스의창'?5:window.WDCoop?.live()?1:0; const q = QA && qaLv(); if (q) return Math.min(10, Math.ceil(q * 10 / 15)); const h = heroRec(T); return Math.max(0, Math.min(10, (h && h.p) | 0)); }   /* 영웅 Lv1–2 = 0, 전투에서 패시브 효과 없음 */
   /* ---- 수치 표 (2글자 1타 피해 대비 배율) ---- */
   const V = {
     rapid:     { total: L => 20 * 1.3 * f25(L), n: shots, gap: 0.10, R: 156, hsP: 0.05, hsX: L => pv(1.5, 7.77, L) * (0.077 / 0.05), hsN: L => L >= 10 ? 3 : L >= 5 ? 2 : 1, cd: 10 },
@@ -27106,10 +27148,10 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261130-orb-ticks-r41"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261201-ghost-basic-r42"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
-<script src="skill-vfx-v4/passive-runtime.js?v=20261130-sniper-target-r18"></script>
+<script src="skill-vfx-v4/passive-runtime.js?v=20261201-ghost-basic-r19"></script>
 <script src="skill-vfx-v4/element-fx.js"></script>
 <script src="skill-vfx-v4/chain-options.js"></script>
 <script src="skill-vfx-v4/chain-b.js?v=20261129r56"></script>
@@ -27237,9 +27279,16 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 
 <!-- Lotto: approved artwork, authenticated server draws, daily verified-ad reward. Lazy UI load. -->
 <script src="combat/render-cache.js?v=20261201-perf1"></script>
-<link rel="stylesheet" href="combat/summon-selector.css?v=b186-selector1">
-<script src="combat/summon-selector.js?v=b186-selector1"></script>
-<link rel="stylesheet" href="combat/contract-ui.css?v=b186-contract1">
-<script src="combat/contract-ui.js?v=b186-contract1"></script>
+<link rel="stylesheet" href="combat/summon-selector.css?v=b186-selector2">
+<script src="combat/summon-frame.js?v=b186-frame1"></script>
+<script src="combat/summon-selector.js?v=b186-selector2"></script>
+<link rel="stylesheet" href="combat/contract-ui.css?v=b186-contract2">
+<script src="combat/contract-ui.js?v=b186-contract2"></script>
+<link rel="stylesheet" href="combat/sword-conversion.css?v=b186-convert4">
+<script src="combat/sword-conversion.js?v=b186-convert4"></script>
+<script src="combat/viewport-flash.js"></script>
+<script src="combat/corner-buttons.js?v=b186-corner4"></script>
 <script src="combat/summon-icons.js?v=b186-summon1"></script>
+<link rel="stylesheet" href="hero-ui/popup-illustrations.css?v=b186-popup4">
+<script src="hero-ui/popup-illustrations.js?v=b186-popup4"></script>
 <script src="lotto-ui/bootstrap.js?v=b186-lotto1"></script>

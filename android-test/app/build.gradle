@@ -24,6 +24,8 @@ android {
         targetSdk 36
         versionCode vCode
         versionName vName
+        // Practice default only. Supply the actual Android AdMob app ID before enabling production ads.
+        manifestPlaceholders.admobAppId = project.findProperty('admobAppIdOverride') ?: 'ca-app-pub-3940256099942544~3347511713'
     }
 
     signingConfigs {
@@ -68,6 +70,7 @@ dependencies {
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
     // 11/17 Google Play Billing
     implementation 'com.android.billingclient:billing:8.0.0'
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
     constraints {
         implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22')
         implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22')

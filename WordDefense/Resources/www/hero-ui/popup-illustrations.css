@@ -1,0 +1,16 @@
+/* Reset/time pills sit above the artwork; titles remain centered at its top. */
+#wdl-ov .modal.atm .xbn,
+#wdl-ov .modal.qm .xbn{overflow:visible!important}
+#wdl-ov .modal.atm .xbn .xbn-ov,
+#wdl-ov .modal.qm .xbn .xbn-ov{
+ position:absolute!important;inset:calc(3*var(--u)) 0 auto!important;width:100%!important;height:auto!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#wdl-ov .modal.atm .xbn .xbn-p,
+#wdl-ov .modal.qm .xbn .xbn-p{
+ position:absolute!important;inset:auto auto calc(100% + 8*var(--u))!important;margin:0!important;transform:none!important;
+}
+#wdl-ov .modal.atm .xbn .xbn-t,
+#wdl-ov .modal.qm .xbn .xbn-t{
+ position:relative!important;inset:auto!important;margin:0!important;transform:none!important;line-height:1.05!important;text-align:center!important;
+}

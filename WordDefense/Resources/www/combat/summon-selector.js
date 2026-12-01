@@ -4,7 +4,7 @@
   let root, panel, title, grid, status, confirm, badge, frame, model = null, timer = 0;
   const native = key => (window.__V19A || {})[key] || '';
   const socket = new URL('summon-selector-assets/job-circle.webp', document.currentScript.src).href;
-  const illustration = new URL('summon-selector-assets/contract-banner.webp', document.currentScript.src).href;
+  const illustration = new URL('summon-selector-assets/summon-illustration.webp', document.currentScript.src).href;
   const order = ['archer','rapid','sniper','artillery','warrior','miner','zone','mage','buffer','debuffer','merchant'];
   function buttonArt(button, key) {
     const source = native(key), image = new Image();
@@ -15,12 +15,12 @@
   function build() {
     if (root) return;
     root = document.createElement('div'); root.id = 'wd-summon-selector'; root.hidden = true;
-    root.innerHTML = '<div class="ss-dim"></div><div class="ss-wrap"><section class="ss-panel" role="dialog" aria-modal="true" aria-labelledby="wd-ss-title"><canvas class="ss-background" aria-hidden="true"></canvas><div class="ss-title"><img alt=""><h2 id="wd-ss-title"></h2></div><button class="ss-close" type="button" aria-label="닫기"></button><div class="ss-element"><img alt=""><span></span></div><div class="ss-grid" role="radiogroup" aria-label="소환 직업"></div><p class="ss-status" role="status"></p><div class="ss-footer"><button class="ss-button ss-cancel" type="button">취소</button><button class="ss-button ss-confirm" type="button" disabled>소환!</button></div></section></div>';
+    root.innerHTML = '<div class="ss-dim"></div><div class="ss-wrap"><section class="ss-panel" role="dialog" aria-modal="true" aria-labelledby="wd-ss-title"><canvas class="ss-background" aria-hidden="true"></canvas><div class="ss-title"><img alt=""><h2 id="wd-ss-title"></h2></div><div class="ss-element"><img alt=""><span></span></div><div class="ss-grid" role="radiogroup" aria-label="소환 직업"></div><p class="ss-status" role="status"></p><div class="ss-footer"><button class="ss-button ss-cancel" type="button">취소</button><button class="ss-button ss-confirm" type="button" disabled>소환!</button></div></section></div>';
     document.body.appendChild(root);
     panel = root.querySelector('.ss-panel'); title = root.querySelector('h2'); grid = root.querySelector('.ss-grid');
     status = root.querySelector('.ss-status'); confirm = root.querySelector('.ss-confirm'); badge = root.querySelector('.ss-element'); frame = root.querySelector('canvas');
+    root.querySelector('.ss-title img').onload = paintFrame;
     root.querySelector('.ss-title img').src = illustration;
-    root.querySelector('.ss-close').style.backgroundImage = 'url("' + native('btn_x.webp') + '")';
     buttonArt(root.querySelector('.ss-cancel'), 'btn_w_red.webp');
     buttonArt(confirm, 'btn_w_green.webp');
     for (const key of order) {
@@ -39,13 +39,13 @@
       };
     }
     root.querySelector('.ss-dim').onclick = cancel;
-    root.querySelector('.ss-close').onclick = cancel;
     root.querySelector('.ss-cancel').onclick = cancel;
     confirm.onclick = submit;
     root.addEventListener('pointerdown', e => e.stopPropagation());
     root.addEventListener('click', e => e.stopPropagation());
     addEventListener('keydown', keyboard, true);
     addEventListener('resize', position, { passive: true });
+    addEventListener('wd-summon-frame-ready', paintFrame);
     if (window.visualViewport) visualViewport.addEventListener('resize', position, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(() => paintFrame()).observe(panel);
   }
@@ -55,6 +55,8 @@
     const dpr = Math.min(2, devicePixelRatio || 1), u = parseFloat(root.style.getPropertyValue('--ss-u'));
     frame.width = Math.round(w * dpr); frame.height = Math.round(h * dpr);
     const c = frame.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const header = root.querySelector('.ss-title');
+    if (window.WDSummonFrame?.draw(c, w, h, header.offsetTop + header.offsetHeight)) return;
     __wdNineFrame(c, 0, 0, w, h, 28 * u, true);
     __wdNinePaper(c, 28 * u, 28 * u, w - 56 * u, h - 56 * u, 12 * u);
   }
@@ -64,6 +66,7 @@
     const width = Math.min(r.width * .92, (r.height - 60) / 1.25, 620);
     root.style.left = r.left + 'px'; root.style.top = r.top + 'px'; root.style.width = r.width + 'px'; root.style.height = r.height + 'px';
     root.style.setProperty('--ss-u', Math.max(1, width) / 640 + 'px');
+    if (panel.offsetHeight > r.height - 32) root.style.setProperty('--ss-u', Math.max(1, width) / 640 * (r.height - 32) / panel.offsetHeight + 'px');
     paintFrame();
   }
   function refreshSpec() {
@@ -89,7 +92,7 @@
     model = { k, game: G, role: null, busy: false, previousFocus: document.activeElement };
     G.summonOpen = true; root.hidden = false; refreshSpec(); position();
     panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = '';
-    requestAnimationFrame(() => { if (model) { position(); root.querySelector('.ss-close').focus({ preventScroll: true }); } });
+    requestAnimationFrame(() => { if (model) { position(); root.querySelector('.ss-cancel').focus({ preventScroll: true }); } });
     watch(); return true;
   }
   function watch() {

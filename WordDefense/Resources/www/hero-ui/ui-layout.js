@@ -3,7 +3,10 @@
   let queued = false;
   const observed = new WeakSet();
   const fittedValues = new WeakMap(), gemFootprints = new Map();
-  const resize = new ResizeObserver(schedule);
+  const resize = new ResizeObserver(entries => {
+    for (const entry of entries) for (const value of entry.target.querySelectorAll('b')) fittedValues.delete(value);
+    schedule();
+  });
   const inactive = node => {const view=node.closest('.view[data-vr]');return view && (view.classList.contains('wd-parked') || view.dataset.vr!==document.getElementById('wdl-app')?.dataset.route);};
   const measure = document.createElement('canvas').getContext('2d');
   function schedule() {
@@ -21,7 +24,8 @@
           const r=part.getBoundingClientRect(),scale=r.height/part.offsetHeight;
           if(!(scale>0))return;
           const top=Math.max(0,Math.min(part.offsetHeight,(bottom-r.top)/scale));
-          part.style.clipPath=top>.1?'inset('+top.toFixed(2)+'px 0 0 0)':'';
+          const clip=top>.1?'inset('+top.toFixed(2)+'px 0 0 0)':'';
+          if(part.style.clipPath!==clip)part.style.clipPath=clip;
         });
       });
       document.querySelectorAll('.shopv .sgrid.g2 .sc.k-gem').forEach(card=>{
@@ -30,11 +34,12 @@
       });
       document.querySelectorAll('#wdl-stbar b,#wdl .collection-head .kchip b,#wdl .hr-skslot b').forEach(value => {
         const host=value.parentElement;
-        if(inactive(host)||!host.offsetWidth)return;
+        if(inactive(host))return;
         if(!observed.has(host)){observed.add(host);resize.observe(host);}
         const icon=host.querySelector('img'),long=value.textContent.trim().length>=7;
-        const signature=[host.clientWidth,host.clientHeight,value.textContent,icon?.src||'',host.className,value.className,innerWidth,document.fonts?.status].join('|');
+        const signature=[value.textContent,icon?.src||'',host.className,value.className,innerWidth,innerHeight,document.fonts?.status].join('|');
         if(fittedValues.get(value)===signature)return;
+        if(!host.offsetWidth)return;
         fittedValues.set(value,signature);
         if(long){
           const size=host.clientHeight*.56;
