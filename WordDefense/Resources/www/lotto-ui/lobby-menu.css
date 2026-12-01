@@ -21,4 +21,4 @@
 #wdl#wdl .home .fside.l [data-act="lottoOpen"] .sbi>.lotto-button-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important;transform:none!important}
 html.wd-lotto-visible #wdl .home *{animation-play-state:paused!important}
 /* Same native outlined lettering for every home side label, enlarged by 15%. */
-#wdl#wdl .home .sb>b.ol{font-size:calc(13.225*var(--u))!important;--sw:calc(3.5*var(--u));-webkit-text-stroke:calc(1.82*var(--u)) #241b16!important;paint-order:stroke fill;text-shadow:none!important;line-height:1.16}
+#wdl#wdl .home .sb>b.ol{font-size:calc(13.225*var(--u))!important;--sw:calc(3.5*var(--u));-webkit-text-stroke:calc(2.6*var(--u)) #241b16!important;paint-order:stroke fill;text-shadow:none!important;line-height:1.16}
