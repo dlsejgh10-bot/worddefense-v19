@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<link rel="stylesheet" href="network/online-gate.css?v=20261202-online1">
 <script src="hero-ui/mail-senders.js?v=b186-mail1"></script>
 <link rel="stylesheet" href="combat/drop-results.css?v=b186-drop-result1">
 <script src="combat/drop-pickups.js?v=20261201-drop6"></script><script src="combat/run-drops.js?v=20261201-run3"></script>
@@ -5633,7 +5634,9 @@ function aiPartnerId() {
 }
 function playStop(keep) { clearInterval(playSearch); playSearch = 0; playUI(); if (!keep) { try { window.WDCoop && window.WDCoop.cancel(); } catch (e) {} } }
 let runDiff = 'normal';
+let connectionStarting=false;
 async function startGame(btn, wb) {
+  if(busy||connectionStarting)return;connectionStarting=true;let connected=false;try{connected=!!window.WDConnection&&await window.WDConnection.ensure();}finally{connectionStarting=false;}if(!connected||busy)return;
   if (busy) return; if (!wb && !window.__wdIntro && !enSpend()) { enPopup(); return; } busy = true; window.WD_WB_RUN = wb || null; try { if (window.WBBGM) window.WBBGM.stop(); } catch (e) {} runDiff = DIFF; window.WD_VIP = vipAny() || URL_VIP; try { if (window.WDOM) window.WDOM.pre(wb, DIFF); } catch (e) {} window.WD_DIFFICULTY = DIFF; // 어려움 규칙 미정: 플래그만 전달
   try {
     const [x, y] = btn ? center(btn) : [innerWidth / 2, innerHeight * 0.8];
@@ -5642,6 +5645,7 @@ async function startGame(btn, wb) {
     await wipeTo(true, x, y, !window.__wdLoaded);
     let t0 = performance.now(); while (!window.__wdLoaded && !window.__wdFailed && performance.now() - t0 < 45000) await wait(80);
     if (!window.__wdLoaded) throw new Error(window.__wdFailed || 'asset load timeout');
+    if(window.WDConnection?.blocked)throw Error('offline');
     LOBBY.open = false; root.hidden = true; mstack.slice().forEach(closeModal); unlockAudio();
     if (!wb && !window.__wdFMrun) aiPartnerId();   /* b148: AI 짝 = 사람처럼 (판 내내 같음) */
     if (!gateOpened) { gateOpened = true; gateOpen(); } else { try { newGame(); } catch (e) { console.error(e); } }
@@ -6651,7 +6655,7 @@ window.WDLobby = {
     if (!Number.isSafeInteger(applied) || applied<0 || total<applied) throw Error('계정 보상을 다시 확인해주세요.');
     if (total===applied) return;
     const beforeGold=S.gold; S.gold+=total-applied; S.lottoCredited={...old,[uid]:total};
-    if (!save(true)) { S.gold=beforeGold; S.lottoCredited=old; throw Error('저장 공간을 확인해주세요. 보상은 서버에 보관되어 있어요.'); }
+    if (!save(true)) { S.gold=beforeGold; S.lottoCredited=old; throw Error('저장 공간을 확인해주세요. 보상 기록은 유지되어 있어요.'); }
     renderTop();
   } }; },
   get _drops() { return { credit(k,n,f={}) {
@@ -10468,7 +10472,7 @@ window.addEventListener('contextmenu', e => e.preventDefault());
 /* ---------- loop ---------- */
 let last = 0, fpsAcc = 0, fpsN = 0;
 let LOBBY_EL = null;
-function gameFrozen() { const lobby = document.getElementById('wdl'); return !!(window.__wdUpdateRequired || (lobby && !lobby.hidden) || window.__wdWeekendAudioActive || window.__wdIntro || window.__wdOMPause || (G && G.wbPause && !G.wb)); }   /* 명시 일시정지·인트로만 멈춤. 탭 숨김은 안 멈춤 */
+function gameFrozen() { const lobby = document.getElementById('wdl'); return !!(window.__wdUpdateRequired || window.WDConnection?.blocked || (lobby && !lobby.hidden) || window.__wdWeekendAudioActive || window.__wdIntro || window.__wdOMPause || (G && G.wbPause && !G.wb)); }   /* 명시 일시정지·인트로만 멈춤. 탭 숨김은 안 멈춤 */
 let timeOwe = 0;
 function catchUp(ts) {   /* b154: 숨김·백그라운드에서도 실제 시계로 진행. 한 번에 크게 점프하지 않고 0.05초씩 따라잡음. 월보는 기존 실시계 따라잡기 유지 */
   if (!last) last = ts;
@@ -10487,7 +10491,7 @@ function frame(ts) {
   requestAnimationFrame(frame); // schedule first: one exception in update/render must not freeze the game forever
   const dt = catchUp(ts);
   try {
-    if (!(LOBBY_EL || (LOBBY_EL = document.getElementById('wdl'))) || LOBBY_EL.hidden) render();
+    if (!window.WDConnection?.blocked && (!(LOBBY_EL || (LOBBY_EL = document.getElementById('wdl'))) || LOBBY_EL.hidden)) render();
   } catch (e) { if ((window.__frameErr = (window.__frameErr | 0) + 1) <= 3) console.error('frame error', e); }
   fpsAcc += Math.min(0.05, dt || 0); fpsN++; if (fpsAcc >= 1) { window.__fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
 }
@@ -25172,6 +25176,7 @@ ${bizH()}<h4>10. 변경</h4>${ul(['이 방침이 바뀌면 적용 7일 전부터
   const main = o => { try { return JSON.parse(o.wd_main_v1 || '{}') || {}; } catch (e) { return {}; } };
   /* 진행 지문: 재화·수집·기록·구매·우편 수령만 (접속할 때 저절로 바뀌는 시각·일일 키 등은 뺌) = '이 기기에서 실제로 진행했는지' 판단 */
   const fp = o => { const j = main(o), x = {}; for (const k of ['gold', 'gems', 'keys', 'enhStone', 'swords', 'relics', 'equip', 'nick', 'avatar', 'frame', 'vip', 'bp', 'iapOrd', 'unlockAll', 'weekend']) x[k] = j[k];
+    if(j.lottoLocal)x.lotto=[j.lottoLocal,j.lottoCredited,j.lottoDropPending];
     if ((j.heroLv && typeof j.heroLv === 'object' && Object.keys(j.heroLv).length) || (+j.skStone > 0)) x.hero = [j.heroLv, j.skStone];   /* b184 영웅 진행 (없으면 예전과 같은 지문) */
     const t = j.stats || {}; x.st = [t.runs, t.bestWave, t.best, t.drawS, t.drawR, t.pf]; x.ml = (j.mails || []).map(m => m && (m.id + (m.got ? '+' : ''))).join(','); return fnv(JSON.stringify(x)); };
   const reload = () => { lock = true; setTimeout(() => location.reload(), 30); };
@@ -27333,4 +27338,5 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/summon-icons.js?v=b186-summon1"></script>
 <link rel="stylesheet" href="hero-ui/popup-illustrations.css?v=b186-popup4">
 <script src="hero-ui/popup-illustrations.js?v=b186-popup4"></script>
-<script src="lotto-ui/bootstrap.js?v=b186-lotto1"></script>
+<script src="network/online-gate.js?v=20261202-online1"></script>
+<script src="lotto-ui/bootstrap.js?v=20261202-basic1"></script>

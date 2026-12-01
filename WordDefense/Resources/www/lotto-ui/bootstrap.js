@@ -1,6 +1,6 @@
 (function(){'use strict';
- let loading,popup,sound,backHooked=false,lastUnlocked;
- const enabled=()=>window.WDRemote?.config?.()?.lotto?.enabled===true;
+ let loading,popup,sound,backHooked=false,lastUnlocked,menuObserver;
+ const enabled=()=>true;
  const unlocked=()=>{
   const l=window.WDLobby,items=l?.RELICS,owned=l?.state?.relics;
   return !!(Array.isArray(items)&&items.length&&owned&&items.every((r,i)=>Number.isFinite(owned[i]?.lv)&&owned[i].lv>=1));
@@ -21,6 +21,7 @@
   loading ||= (async()=>{
    let css=document.getElementById('wd-lotto-css');
    if(!css){css=document.createElement('link');css.id='wd-lotto-css';css.rel='stylesheet';css.href='lotto-ui/lotto.css';document.head.append(css);}
+   if(!window.WDLottoRules)await script('lotto-ui/lotto-rules.js');
    if(!window.WDLottoUI)await script('lotto-ui/lotto-ui.js');
    if(!window.WDLottoService)await script('lotto-ui/game-service.js');
   })().catch(e=>{loading=null;throw e;});
@@ -98,6 +99,8 @@
  },true);
  const boot=()=>{
   if(window.WDLobby){window.WDLobby._att.ACT.lottoOpen=show;mount();}
+  const views=document.getElementById('wdl-views');
+  if(views&&!menuObserver){menuObserver=new MutationObserver(records=>{if(records.some(r=>r.target===views||r.target.matches?.('.view[data-vr="home"]')))mount();});menuObserver.observe(views,{childList:true,subtree:true});}
  };
  boot();window.addEventListener('load',boot,{once:true});window.addEventListener('wd-remote-config',boot);window.addEventListener('resize',()=>{mount();placePopup();});
 })();

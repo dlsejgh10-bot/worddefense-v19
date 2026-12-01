@@ -1,65 +1,22 @@
 (function(){'use strict';
- const ENDPOINT='https://asia-northeast3-word-defense-adbf8.cloudfunctions.net/lottoApi';
- const pause=ms=>new Promise(r=>setTimeout(r,ms));
- function endpoint(){
-  const n=window.WDNet;
-  return n?.emu?`http://${n.emuHost||'127.0.0.1'}:5001/${n.cfg.projectId}/asia-northeast3/lottoApi`:ENDPOINT;
- }
- function ledger(s,uid){
-  if(!Number.isSafeInteger(s.goldTotal)||s.goldTotal<0)throw Error('보상 정보를 확인하지 못했어요.');
-  // Pending prize is committed on the server. Present it locally only after acknowledgement.
-  const total=s.goldTotal-(s.pending?.gold||0);
-  window.WDLobby._lotto.applyTotal(uid,total);
- }
- window.WDLottoService=function(){
-  let lastUid=null,adBusy=false;
-  async function call(action,data={}){
-   if(['open','beginAd'].includes(action)&&!window.WDLotto?.unlocked())throw Error('모든 유물 Lv.1 이상이면 로또를 열 수 있어요.');
-   const auth=await window.WDNet._.token();
-   if(!auth?.uid||!auth.id)throw Error('계정 정보를 확인하지 못했어요.');
-   const r=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth.id},
-    body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(20000)});
-   const j=await r.json().catch(()=>({}));
-   if(!r.ok||j.error)throw Object.assign(Error(j.error?.message||'서버 연결을 확인해주세요.'),{code:j.error?.code});
-   const current=await window.WDNet._.token();
-   if(current.uid!==auth.uid)throw Error('계정이 바뀌었어요. 로또를 다시 열어주세요.');
-   lastUid=auth.uid;
-   return {data:j,uid:auth.uid};
-  }
-  return {
-   async state(){const {data,uid}=await call('state');ledger(data,uid);return data;},
-   async open({requestId}){const {data,uid}=await call('open',{requestId});ledger(data,uid);return data;},
-   async claim({receiptId}){const {data,uid}=await call('claim',{receiptId});ledger(data,uid);return data;},
-   async battleStart(requestId,roomId){return (await call('battleStart',{requestId,roomId})).data;},
-   async battleCollect(battleId,slot,uid){if(uid&&(await window.WDNet._.token()).uid!==uid)throw Error('계정을 다시 확인해주세요.');return (await call('battleCollect',{battleId,slot})).data;},
-   async residentChoice(dialogueId){return (await call('residentChoice',{dialogueId})).data;},
-   async residentCollect(dialogueId,uid){if(uid&&(await window.WDNet._.token()).uid!==uid)throw Error('계정을 다시 확인해주세요.');return (await call('residentCollect',{dialogueId})).data;},
-   async watchAd({requestId}){
-    if(adBusy)throw Error('광고 보상을 확인 중이에요.');
-    const ads=window.WDAdsNative;
-    if(!ads?.available?.()||ads.supportsSSV!==true)throw Error('광고를 준비 중이에요. 잠시 후 다시 시도해주세요.');
-    adBusy=true;
-    try{
-     const {data,uid}=await call('beginAd',{requestId,platform:window.WDRemote.app()?.platform});
-     const intent=data.ad;
-     if(!intent?.nonce||intent.uid!==uid)throw Error('광고 정보를 확인하지 못했어요.');
-     const result=await ads.showRewarded('lotto',{userId:uid,customData:intent.nonce,adUnit:intent.adUnit});
-     if(result?.rewarded!==true){
-      // No grant on dismiss, no fill, errors, timeout or VIP/client callback bypass.
-      return {rewarded:false,tickets:data.tickets,message:'광고 시청이 완료되지 않았어요.'};
-     }
-     window.dispatchEvent(new Event('wd-rewarded-ad-complete'));
-     for(const delay of [0,1500,2500,4000,6000,10000]){
-      if(delay)await pause(delay);
-      const {data:s,uid:current}=await call('state');
-      if(current!==uid)throw Error('계정이 바뀌었어요. 로또를 다시 열어주세요.');
-      ledger(s,uid);
-      if(s.adAvailable===false||s.tickets>data.tickets)return {...s,rewarded:true};
-     }
-     return {rewarded:false,tickets:data.tickets,message:'광고 보상을 확인 중이에요. 잠시 후 로또를 다시 열어주세요.'};
-    }finally{adBusy=false;}
-   },
-   get uid(){return lastUid;}
-  };
- };
+ const day=()=>Math.floor((Date.now()+32400000)/86400000),clone=x=>JSON.parse(JSON.stringify(x));
+ const fail=(message,code)=>Object.assign(Error(message),{code});
+ function owner(){const l=window.WDLobby;if(!l?.state)throw fail('게임 정보를 준비 중이에요.');return l;}
+ function wallet(){const l=owner();let a=l.state.lottoLocal;if(!a){const walletId='game-'+l._pf.ensureUid();a={v:1,walletId,tickets:l.state.lottoTickets||0,goldTotal:l.state.lottoCredited?.[walletId]||0,pending:null,lastAdDay:-1,claims:{},runs:{},collected:{},residents:{}};l.state.lottoLocal=a;if(!l._att.save(true)){delete l.state.lottoLocal;throw fail('저장 공간을 확인해주세요.');}}return a;}
+ function commit(change){const l=owner(),before=wallet(),next=clone(before),result=change(next);l.state.lottoLocal=next;if(!l._att.save(true)){l.state.lottoLocal=before;throw fail('저장 공간을 확인해주세요. 보상 기록은 유지돼요.');}return result;}
+ function state(){const a=wallet();return {tickets:a.tickets,pending:a.pending?clone(a.pending):null,goldTotal:a.goldTotal,adAvailable:a.lastAdDay!==day(),day:day(),nextAdAt:(day()+1)*86400000-32400000};}
+ function ledger(){const a=wallet();owner()._lotto.applyTotal(a.walletId,a.goldTotal-(a.pending?.gold||0));}
+ async function ready(unlock=false){if(!window.WDConnection||!await window.WDConnection.ensure())throw fail('인터넷 연결을 확인해주세요.','offline');if(unlock&&!window.WDLotto.unlocked())throw fail('모든 유물 Lv.1 이상이면 로또를 열 수 있어요.','locked');}
+ function trim(map,limit,keep){const keys=Object.keys(map);for(const key of keys.slice(0,Math.max(0,keys.length-limit)))if(key!==keep)delete map[key];}
+ window.WDLottoService=function(){let adBusy=false;return {
+  async state(){await ready();ledger();return state();},
+  async open({requestId}){await ready(true);if(typeof requestId!=='string'||requestId.length<8||requestId.length>100)throw fail('로또를 다시 열어주세요.');const a=wallet();if(a.claims[requestId])throw fail('이미 받은 결과예요. 로또를 다시 열어주세요.');if(!a.pending){if(a.tickets<1)throw fail('보유한 로또가 없어요.','no-tickets');const prize=window.WDLottoRules.draw();commit(n=>{n.tickets--;n.goldTotal+=prize.gold;if(!Number.isSafeInteger(n.goldTotal))throw fail('보상 정보를 확인해주세요.');n.pending={id:requestId,rank:prize.rank,gold:prize.gold,committed:true,openedAt:Date.now()};});}ledger();return {...state(),receipt:clone(wallet().pending)};},
+  async claim({receiptId}){await ready();const a=wallet(),receipt=a.pending?.id===receiptId?a.pending:a.claims[receiptId];if(!receipt)throw fail('당첨 결과를 확인해주세요.');if(a.pending?.id===receiptId)commit(n=>{n.claims[receiptId]={...n.pending,claimedAt:Date.now()};n.pending=null;trim(n.claims,128,receiptId);});ledger();return {...state(),receiptId,gold:receipt.gold,delivered:true};},
+  async battleStart(requestId,roomId){await ready();const id=roomId?'coop-'+roomId:'solo-'+requestId;let run=wallet().runs[id];if(!run){const random=roomId?window.WDRunDrops.seeded('run-drops-v1:'+roomId):Math.random;run={id,events:window.WDRunDrops.plan(random,true),createdAt:Date.now()};commit(n=>{n.runs[id]=run;trim(n.runs,64,id);});}return {...clone(run),uid:wallet().walletId};},
+  async battleCollect(battleId,slot,uid){await ready();const a=wallet();if(uid&&uid!==a.walletId)throw fail('계정을 다시 확인해주세요.');const run=a.runs[battleId];if(!run?.events.some(e=>e.k==='lotto'&&e.slot===slot))throw fail('드랍 정보를 확인해주세요.');if(!a.collected[battleId])commit(n=>{n.collected[battleId]=Date.now();n.tickets++;trim(n.collected,512,battleId);});return {tickets:wallet().tickets,collected:true,battleId};},
+  async residentChoice(dialogueId){await ready();if(!/^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(dialogueId))throw fail('대화를 다시 확인해주세요.');if(!wallet().residents[dialogueId])commit(n=>{n.residents[dialogueId]={lotto:Math.random()<.5,collected:false};});return {...clone(wallet().residents[dialogueId]),uid:wallet().walletId};},
+  async residentCollect(dialogueId,uid){await ready();const a=wallet();if(uid&&uid!==a.walletId)throw fail('계정을 다시 확인해주세요.');if(!a.residents[dialogueId]?.lotto)throw fail('대화 보상을 확인해주세요.');if(!a.residents[dialogueId].collected)commit(n=>{n.residents[dialogueId].collected=true;n.tickets++;});return {tickets:wallet().tickets,collected:true};},
+  async watchAd(){await ready(true);if(adBusy)throw fail('광고 보상을 확인 중이에요.');if(wallet().lastAdDay===day())throw fail('오늘 광고 보상을 이미 받았어요.','daily-limit');const ads=window.WDAdsNative;if(!ads?.available?.())throw fail('광고를 준비 중이에요. 잠시 후 다시 시도해주세요.');const uid=wallet().walletId;adBusy=true;try{const result=await ads.showRewarded('lotto');if(result?.rewarded!==true)return {...state(),rewarded:false,message:'광고 시청이 완료되지 않았어요.'};if(wallet().walletId!==uid)throw fail('계정이 바뀌었어요. 로또를 다시 열어주세요.');if(wallet().lastAdDay===day())throw fail('오늘 광고 보상을 이미 받았어요.','daily-limit');commit(n=>{n.lastAdDay=day();n.tickets++;});window.dispatchEvent(new Event('wd-rewarded-ad-complete'));return {...state(),rewarded:true};}finally{adBusy=false;}},
+  get uid(){return wallet().walletId;}
+ };};
 })();

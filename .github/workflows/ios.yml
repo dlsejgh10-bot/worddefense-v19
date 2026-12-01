@@ -143,6 +143,8 @@ jobs:
           github-token: ${{ github.token }}
           path: reused
       - name: Verify reused native binary and current web source
+        env:
+          DIAGNOSTIC_BUILD_NUMBER: ${{ inputs.build_number || '42' }}
         if: ${{ inputs.diagnostics_artifact_run }}
         run: |
           set -euo pipefail
@@ -164,6 +166,18 @@ jobs:
             name="$(basename "$dir" .framework)"
             [ ! -f "$dir/$name" ] || chmod +x "$dir/$name"
           done
+          # Native sources/settings were checked above; only the bundled web game changes.
+          python3 scripts/verify_bundle.py
+          test -d dist/WordDefense-simulator.app/www
+          rsync -a --delete WordDefense/Resources/www/ dist/WordDefense-simulator.app/www/
+          python3 - <<'PY'
+          import os, pathlib, plistlib, re
+          path = pathlib.Path('dist/WordDefense-simulator.app/Info.plist')
+          data = plistlib.loads(path.read_bytes())
+          data['CFBundleVersion'] = os.environ['DIAGNOSTIC_BUILD_NUMBER']
+          data['CFBundleShortVersionString'] = re.search(r'MARKETING_VERSION: ([^\n]+)',pathlib.Path('project.yml').read_text())[1].strip().strip('"')
+          path.write_bytes(plistlib.dumps(data,fmt=plistlib.FMT_BINARY))
+          PY
           cmp dist/WordDefense-simulator.app/www/index.html WordDefense/Resources/www/index.html
           shasum -a 256 WordDefense/Resources/www/index.html
       - name: Archive unsigned device build

@@ -74,7 +74,7 @@
   function schedule() {
     const app = document.getElementById('wdl-app');
     if (app) {
-      const covered = !!document.querySelector('#wdl-ov > .mback, #wdl-app > .hr-ov');
+      const covered = !!document.querySelector('#wdl-ov > .mback, #wdl-app > .hr-ov') || !!window.WDConnection?.blocked || document.documentElement.classList.contains('wd-lotto-visible');
       if (app.classList.contains('wd-modal-covered') !== covered)
         app.classList.toggle('wd-modal-covered', covered);
     }
@@ -85,6 +85,8 @@
     requestAnimationFrame(() => setTimeout(sync, 0));
   }
   function boot() {
+    window.addEventListener('wd-connectivity-change',schedule);
+    new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     new MutationObserver(records => {
       if (records.some(r => (r.type === 'attributes' &&
           ((r.target.id === 'wdl-app' && r.attributeName === 'data-route') || r.target.classList?.contains('view'))) ||

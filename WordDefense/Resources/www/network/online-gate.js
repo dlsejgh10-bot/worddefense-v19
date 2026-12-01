@@ -1,0 +1,23 @@
+(function(){'use strict';
+ const endpoint='https://firestore.googleapis.com/v1/projects/word-defense-adbf8/databases/(default)/documents/config/app';
+ let lastOK=0,phase='',pending=null,timer=0,root,previousFocus;
+ const blocked=()=>window.__wdNetworkBlocked===true||navigator.onLine===false||Date.now()-lastOK>45000;
+ window.__wdNetworkBlocked=true;
+ function mount(){if(root)return;root=document.createElement('div');root.id='wd-network-gate';root.hidden=true;root.innerHTML='<section role="alertdialog" aria-modal="true" aria-labelledby="wd-network-title"><h2 id="wd-network-title"></h2><p></p><button type="button">재시도</button></section>';document.body.append(root);root.querySelector('button').onclick=()=>check();root.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();root.querySelector('button').focus();}};}
+ function publish(next){if(phase===next)return;const wasBlocked=window.__wdNetworkBlocked;phase=next;window.__wdNetworkBlocked=next!=='connected';mount();root.hidden=next==='connected';
+  if(next!=='connected'){root.querySelector('h2').textContent=next==='checking'?'서버에 연결하는 중이에요':'인터넷 연결을 확인해주세요';root.querySelector('p').textContent=next==='checking'?'잠시만 기다려주세요.':'연결이 확인되면 게임을 계속할 수 있어요.';const b=root.querySelector('button');b.disabled=next==='checking';b.textContent=next==='checking'?'연결 중…':'재시도';
+   if(!wasBlocked){previousFocus=document.activeElement;previousFocus?.blur?.();}if(next!=='checking')b.focus();
+  }else if(previousFocus?.isConnected){previousFocus.focus?.();previousFocus=null;}
+  window.dispatchEvent(new CustomEvent('wd-connectivity-change',{detail:{connected:next==='connected',phase:next}}));
+ }
+ function probe(){return new Promise(resolve=>{let xhr;try{xhr=new XMLHttpRequest();xhr.open('GET',endpoint+'?mask.fieldPaths=network_probe_'+Date.now());xhr.responseType='json';xhr.timeout=6500;xhr.onload=()=>resolve(xhr.status===200&&xhr.response?.name==='projects/word-defense-adbf8/databases/(default)/documents/config/app');xhr.onerror=xhr.ontimeout=xhr.onabort=()=>resolve(false);xhr.send();}catch(e){resolve(false);}});}
+ function schedule(){clearTimeout(timer);timer=setTimeout(check,blocked()?5000:20000);}
+ function check(){if(pending)return pending;if(navigator.onLine===false){publish('offline');schedule();return Promise.resolve(false);}if(blocked())publish('checking');
+  pending=probe().then(ok=>{ok=ok&&navigator.onLine!==false;if(ok)lastOK=Date.now();publish(ok?'connected':'offline');return ok;}).finally(()=>{pending=null;schedule();});return pending;
+ }
+ window.WDConnection=Object.freeze({get blocked(){return blocked();},get ready(){return !blocked();},get phase(){return phase;},check,ensure(){return !blocked()&&Date.now()-lastOK<15000?Promise.resolve(true):check();}});
+ for(const name of ['pointerdown','pointerup','click','touchstart','touchend','keydown','keyup','keypress','wheel'])window.addEventListener(name,e=>{if(blocked()&&!e.target?.closest?.('#wd-network-gate')){e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
+ window.addEventListener('offline',()=>{publish('offline');schedule();});window.addEventListener('online',check);window.addEventListener('pageshow',check);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastOK=0;check();}});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});else check();
+})();

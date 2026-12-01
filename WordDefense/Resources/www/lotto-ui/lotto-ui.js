@@ -1,11 +1,7 @@
 (function(){'use strict';
 /* Independent UI component. Random draws and currency mutations belong to service. */
-const LOTTO_TOTAL=8145060;
-const LOTTO_RANKS=Object.freeze([
- {rank:1,weight:1,gold:3000000},{rank:2,weight:6,gold:1000000},
- {rank:3,weight:228,gold:500000},{rank:4,weight:11115,gold:100000},
- {rank:5,weight:182780,gold:40000},{rank:6,weight:7950930,gold:1000}
-]);
+const LOTTO_TOTAL=window.WDLottoRules.TOTAL;
+const LOTTO_RANKS=window.WDLottoRules.RANKS;
 const assetURL=name=>new URL('lotto-ui/assets/'+name,document.baseURI).href;
 const requestId=()=>globalThis.crypto.randomUUID?.()||Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
 // Receipts opened before the payout update retain their already-committed amount.
@@ -28,7 +24,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  <button class="lt-button lt-open" data-lotto-open aria-label="로또 1개 열기"><img src="${assetURL('open.webp')}" alt=""><canvas class="lt-lock-plate" aria-hidden="true"></canvas><span class="lt-lock-text"><b>모든 유물 Lv.1 이상</b></span></button>
  <button class="lt-button lt-ad" data-lotto-ad aria-label="광고보기, 로또 1개 얻기"><img src="${assetURL('ad.webp')}" alt=""></button>
  <button class="lt-button lt-odds-button" data-lotto-odds aria-label="확률보기"><img src="${assetURL('odds.webp')}" alt=""></button>
- <div class="lt-odds-back" hidden><section class="lt-odds-panel" role="dialog" aria-modal="true" aria-label="로또 당첨 확률"><h3>당첨 확률</h3><table><thead><tr><th>등수</th><th>확률</th></tr></thead><tbody>${LOTTO_RANKS.map(r=>`<tr><td>${r.rank}등</td><td>${(r.weight/LOTTO_TOTAL*100).toFixed(6)}%</td></tr>`).join('')}</tbody></table><button data-odds-close>확인</button></section></div>
+ <div class="lt-odds-back" hidden><section class="lt-odds-panel" role="dialog" aria-modal="true" aria-label="로또 당첨 확률"><h3>당첨 확률</h3><table><thead><tr><th>등수</th><th>확률</th></tr></thead><tbody>${LOTTO_RANKS.map(r=>`<tr><td>${r.rank}등</td><td>${(r.weight/LOTTO_TOTAL*100).toFixed(r.rank===1?9:6)}%</td></tr>`).join('')}</tbody></table><button data-odds-close>확인</button></section></div>
  </section>`;
  container.append(root);
  const $=s=>root.querySelector(s),dialog=$('.lt-dialog'),ticket=$('.lt-ticket'),label=$('.lt-label'),status=$('.lt-status'),odds=$('.lt-odds-back');
@@ -98,7 +94,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  async function openTicket(){
   if(!visible||adBusy||!canOpen()||!['idle','empty'].includes(phase)||tickets<1)return;
   sound.unlock?.();status.textContent='';const epoch=generation;setPhase('requesting');openRequest ||= requestId();
-  try{const s=await service.open({requestId:openRequest});const r=validateReceipt(s.receipt);openRequest=null;emit('server-committed',{receiptId:r.id});
+  try{const s=await service.open({requestId:openRequest});const r=validateReceipt(s.receipt);openRequest=null;emit('draw-committed',{receiptId:r.id});
    if(epoch!==generation||!visible)return;
    updateCount(s.tickets);receipt=r;await reveal(r,epoch);
   }catch(e){if(epoch===generation&&visible){fail(e);setPhase(tickets?'idle':'empty');}}
@@ -106,7 +102,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  async function receive(){
   if(!visible||adBusy||phase!=='revealed'||!receipt||claimBusy)return;
   const r=receipt,epoch=generation;claimBusy=true;status.textContent='';setPhase('claiming');
-  try{const s=await service.claim({receiptId:r.id,requestId:r.id});if(s.receiptId!==r.id||s.gold!==r.gold||s.delivered!==true)throw Error('보상 수령을 확인하지 못했어요.');emit('server-claimed',{receiptId:r.id});
+  try{const s=await service.claim({receiptId:r.id,requestId:r.id});if(s.receiptId!==r.id||s.gold!==r.gold||s.delivered!==true)throw Error('보상 수령을 확인하지 못했어요.');emit('reward-claimed',{receiptId:r.id});
    if(epoch!==generation||!visible)return;
    updateCount(s.tickets);openRequest=null;receipt=null;label.textContent='로또';dialog.classList.remove('lt-rank');setPhase(!canOpen()?'locked':tickets?'idle':'empty');
    if(!presented.has(r.id)){presented.add(r.id);emit('acquire',{receiptId:r.id,gold:r.gold});await onAcquire({gold:r.gold},{receiptId:r.id,alreadyCredited:true});}
