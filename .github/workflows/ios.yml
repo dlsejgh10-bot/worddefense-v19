@@ -29,6 +29,10 @@ on:
         type: choice
         options: [macos-26-intel, macos-15, macos-26, xcode-27]
         default: macos-26-intel
+      diagnostics_artifact_run:
+        description: "Reuse an unchanged simulator binary from this repository run (web and native source verified)"
+        type: string
+        default: ""
       validate_then_upload:
         description: "Compare build 73 and current simulator diagnostics, then upload only on success"
         type: boolean
@@ -45,6 +49,7 @@ on:
 # Only the ios branch is listed above, so pushes to main (GitHub Pages) do not run this workflow.
 permissions:
   contents: read
+  actions: read
 
 jobs:
   store-metadata:
@@ -92,9 +97,11 @@ jobs:
           PY
 
       - name: Install XcodeGen
+        if: ${{ !inputs.diagnostics_artifact_run }}
         run: brew install xcodegen
 
       - name: Sync HTML and generate the Xcode project
+        if: ${{ !inputs.diagnostics_artifact_run }}
         run: |
           set -euo pipefail
           ./scripts/sync_html.sh
@@ -103,6 +110,7 @@ jobs:
           ls -la WordDefense.xcodeproj
 
       - name: Build unsigned iOS Simulator app
+        if: ${{ !inputs.diagnostics_artifact_run }}
         run: |
           set -euo pipefail
           xcodebuild \
@@ -122,6 +130,30 @@ jobs:
           ditto "$APP" dist/WordDefense-simulator.app
           echo "simulator app: $(du -sh dist/WordDefense-simulator.app | awk '{print $1}')"
 
+      - name: Download unchanged simulator binary
+        if: ${{ inputs.diagnostics_artifact_run }}
+        uses: actions/download-artifact@v4
+        with:
+          name: worddefense-ios-unsigned
+          run-id: ${{ inputs.diagnostics_artifact_run }}
+          github-token: ${{ github.token }}
+          path: reused
+      - name: Verify reused native binary and current web source
+        if: ${{ inputs.diagnostics_artifact_run }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 49715ffc688986479330d33599ff9e4d807d1f41
+          test -z "$(git diff 49715ffc688986479330d33599ff9e4d807d1f41 HEAD -- WordDefense/*.swift project.yml)"
+          mkdir -p dist
+          mv reused/WordDefense-simulator.app dist/WordDefense-simulator.app
+          chmod +x dist/WordDefense-simulator.app/WordDefense
+          for dir in dist/WordDefense-simulator.app/Frameworks/*.framework; do
+            [ -d "$dir" ] || continue
+            name="$(basename "$dir" .framework)"
+            [ ! -f "$dir/$name" ] || chmod +x "$dir/$name"
+          done
+          cmp dist/WordDefense-simulator.app/www/index.html WordDefense/Resources/www/index.html
+          shasum -a 256 WordDefense/Resources/www/index.html
       - name: Archive unsigned device build
         if: ${{ !inputs.diagnostics_only }}
         run: |
