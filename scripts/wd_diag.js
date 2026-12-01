@@ -11,7 +11,14 @@
     }
   } catch (e) { log('seed err ' + e); }
   for (let i = 0; i < 300 && !(window.WDLobby && document.querySelector('#wdl-tabs .tab')); i++) await sl(200);
-  await sl(6000);
+  const startupBegin=performance.now();
+  for(let i=0;i<600&&!window.__wdStartupClosed;i++){
+    if(document.querySelector('#wd-startup[aria-busy="false"]'))throw Error('Startup failed before UI diagnostics');
+    await sl(200);
+  }
+  if(!window.__wdStartupClosed||document.getElementById('wd-startup'))throw Error('Startup still covers the game; refusing hidden-tab measurements');
+  log({startupClosed:true,waitMs:Math.round(performance.now()-startupBegin)});
+  await sl(1000);
   if(window.WDConnection){for(let i=0;i<100&&!WDConnection.ready;i++)await sl(200);if(!WDConnection.ready)throw Error('Online gate did not confirm backend access');}
   let heroPaints=0;const originalClear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.classList?.contains('hr-starlight'))heroPaints++;return originalClear.apply(this,args);};
   const clean = () => document.querySelectorAll('#wdl-ov .mback').forEach(e => WDLobby.closeModal(e));
@@ -23,6 +30,9 @@
   log({ ua: navigator.userAgent, inner: [innerWidth, innerHeight], dpr: devicePixelRatio, cls: document.documentElement.className, wst: cs.getPropertyValue('--wst'), wsb: cs.getPropertyValue('--wsb'), q: location.search });
   const shot = async n => {
     await sl(300);
+    if(document.getElementById('wd-startup'))throw Error('Startup overlay reappeared before '+n);
+    const cover=document.elementFromPoint(innerWidth/2,Math.max(60,SAFE.t+24));
+    if(cover?.closest('#wd-startup,#wdl-login,#wdl-intro'))throw Error('A blocking screen covers '+n);
     await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(new Error('Snapshot timed out '+n)),30000);
       window.__wdDiagShotDone=(name,ok)=>{if(name!==n)return;clearTimeout(timer);ok?resolve():reject(new Error('Snapshot failed '+n));};
@@ -39,7 +49,7 @@
     if(home){home.__wdLobbyProfOn=true;home.__wdLobbyTimes=[];const before=home.discoEffects.frames;await sl(5000);const times=home.__wdLobbyTimes.slice().sort((a,b)=>a-b);log({weekendRender:home.homeRenderInfo,weekendFrames5s:home.discoEffects.frames-before,weekendRenderMeanMs:times.reduce((a,b)=>a+b,0)/times.length,weekendRenderP95Ms:times[Math.floor(times.length*.95)]});await shot('weekend');}
     window.WDWeekendHost?.exitToLobby();await sl(800);
   } catch(e){log('weekend error '+e);}
-  /* frame times after each tab tap (rAF deltas, 1.5 s window) */
+  /* Capture every frame until the 1.7s timer actually resumes, including stalls longer than that window. */
   window.__fd = []; let last = 0; const f = t => { if (last) window.__fd.push([t, t - last]); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
   const tabEl = n => [...document.querySelectorAll('#wdl-tabs .tab')].find(x => x.textContent.includes(n));
   const tap = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true };
@@ -50,7 +60,8 @@
   const res = [];
   for (let round = 0; round < 2; round++) for (const n of seq) {
     const t0 = performance.now(); tap(tabEl(n)); await sl(1700);
-    const fr = window.__fd.filter(a => a[0] > t0 && a[0] < t0 + 1500).map(a => a[1]);
+    const fr = window.__fd.filter(a => a[0] > t0).map(a => a[1]);
+    if(!fr.length)throw Error('No visible animation frames after '+n);
     res.push({ n, round, max: Math.round(Math.max(...fr)), j33: fr.filter(d => d > 34).length, j50: fr.filter(d => d > 50).length, sum: fr.reduce((a, b) => a + b, 0), cnt: fr.length });
   }
   const agg = rs => ({ worstFrame: Math.max(...rs.map(r => r.max)), meanWorst: Math.round(rs.reduce((a, r) => a + r.max, 0) / rs.length), jank34: rs.reduce((a, r) => a + r.j33, 0), jank50: rs.reduce((a, r) => a + r.j50, 0), fps: +(rs.reduce((a, r) => a + r.cnt, 0) / rs.reduce((a, r) => a + r.sum, 0) * 1000).toFixed(1) });
@@ -77,7 +88,7 @@
   for (const [vn, css, jsf] of VAR) {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); const undo = jsf ? jsf() : null; await sl(300);
     const rr = [];
-    for (const n of seq) { const t0 = performance.now(); tap(tabEl(n)); await sl(1700); const fr = window.__fd.filter(a => a[0] > t0 && a[0] < t0 + 1500).map(a => a[1]); rr.push({ n, round: 0, max: Math.round(Math.max(...fr)), j33: fr.filter(d => d > 34).length, j50: fr.filter(d => d > 50).length, sum: fr.reduce((a, b) => a + b, 0), cnt: fr.length }); }
+    for (const n of seq) { const t0 = performance.now(); tap(tabEl(n)); await sl(1700); const fr = window.__fd.filter(a => a[0] > t0).map(a => a[1]); if(!fr.length)throw Error('No visible variant frames after '+n);rr.push({ n, round: 0, max: Math.round(Math.max(...fr)), j33: fr.filter(d => d > 34).length, j50: fr.filter(d => d > 50).length, sum: fr.reduce((a, b) => a + b, 0), cnt: fr.length }); }
     log({ variant: vn, r: agg(rr) }); st.remove(); if (undo) undo(); await sl(300);
   }
   tap(tabEl('상점')); await sl(1500);
