@@ -1,7 +1,7 @@
 /* Live summon dialog: existing native panel/button/element art and hero-tab emblems. */
 (function () {
   'use strict';
-  let root, panel, title, grid, status, confirm, badge, frame, portrait, model = null, timer = 0, animation = 0;
+  let root, panel, title, grid, status, confirm, badge, frame, portrait, model = null, timer = 0, animation = 0, exitTimer = 0;
   const native = key => (window.__V19A || {})[key] || '';
   const socket = new URL('summon-selector-assets/job-circle.webp', document.currentScript.src).href;
   const order = ['archer','rapid','sniper','artillery','warrior','miner','zone','mage','buffer','debuffer','merchant'];
@@ -28,13 +28,17 @@
       button.style.setProperty('--ss-delay', (i * 28) + 'ms'); button.style.setProperty('--ss-turn', (-45 + i * 360 / order.length) + 'deg');
       button.style.setProperty('--ss-dx', ((Math.cos(a-.8)-Math.cos(a))*620*.335).toFixed(2));
       button.style.setProperty('--ss-dy', ((Math.sin(a-.8)-Math.sin(a))*620*.335).toFixed(2));
+      button.style.setProperty('--ss-exit-x', (-Math.cos(a)*620*.335).toFixed(2));
+      button.style.setProperty('--ss-exit-y', (-Math.sin(a)*620*.335).toFixed(2));
+      button.style.setProperty('--ss-mid-x', ((Math.cos(a+.6)*.7-Math.cos(a))*620*.335).toFixed(2));
+      button.style.setProperty('--ss-mid-y', ((Math.sin(a+.6)*.7-Math.sin(a))*620*.335).toFixed(2));
       const disc = document.createElement('span'); disc.className = 'ss-disc';
       const bg = new Image(); bg.src = socket; bg.className = 'ss-socket'; bg.alt = '';
       const emblem = new Image(); emblem.src = (window.WDSummonJobIcons || {})[key] || ''; emblem.className = 'ss-emblem'; emblem.alt = '';
       const label = document.createElement('span'); label.className = 'ss-job-label'; label.textContent = ROLES[index].name;
       disc.append(bg, emblem); button.append(disc, label); grid.appendChild(button);
       button.onclick = () => {
-        if (!model || button.disabled) return;
+        if (!model || model.busy || button.disabled) return;
         model.role = index; SFX.play('click'); refreshSelection();
       };
     }
@@ -99,7 +103,7 @@
     if (sourceTile) {
       if (!G.tiles.includes(sourceTile) || sourceTile.summonTicket !== k || sourceTile.summonClaimed || sourceTile.state !== 'hand') return false;
     } else if (!items('me').some(it => it.k === k && it.n > 0)) return false;
-    build(); close();
+    build(); close(); root.classList.remove('ss-dismissing');
     model = { k, sourceTile, game: G, role: null, busy: false, previousFocus: document.activeElement };
     G.summonOpen = true; root.hidden = false; refreshSpec(); position();
     panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = '';
@@ -110,22 +114,28 @@
   function watch() {
     clearTimeout(timer);
     if (!model) return;
+    if (model.exiting) return;
     if (G !== model.game || G.over || window.WDLobby?.open === true || (model.sourceTile && (!G.tiles.includes(model.sourceTile) || model.sourceTile.summonClaimed || model.sourceTile.state !== 'hand'))) { close(); return; }
     timer = setTimeout(watch, 250);
   }
   function close() {
     if (!model) return;
-    const old = model; model = null; clearTimeout(timer); cancelAnimationFrame(animation); animation = 0; old.game.summonOpen = false; root.hidden = true;
+    const old = model; model = null; clearTimeout(timer); clearTimeout(exitTimer); cancelAnimationFrame(animation); animation = 0; old.game.summonOpen = false; root.hidden = true;
     try { if (old.previousFocus?.isConnected) old.previousFocus.focus({ preventScroll: true }); } catch (_) {}
   }
-  function cancel() { if (model) { SFX.play('back'); close(); } }
+  function cancel() { if (model && !model.exiting) { SFX.play('back'); close(); } }
+  function dismissSummoned() {
+    const current = model; current.exiting = true; clearTimeout(timer);
+    root.classList.add('ss-dismissing');
+    exitTimer = setTimeout(() => { if(model === current) close(); }, 260);
+  }
   function submit() {
     if (!model || model.busy || model.role == null || G !== model.game || G.over) return;
     const role = model.role; refreshSpec();
     if (model.role == null) { status.textContent = '현재 주속성에 맞는 직업을 선택해 주세요'; return; }
     model.busy = true; confirm.disabled = true;
     const T = summonReward(model.k, 'me', role, model.sourceTile);
-    if (T) close();
+    if (T) dismissSummoned();
     else if (!model.sourceTile && !items('me').some(it => it.k === model.k && it.n > 0)) close();
     else { model.busy = false; confirm.disabled = false; status.textContent = emptyCells('me').length ? '다시 소환해 주세요' : '내 칸이 가득 찼어요'; }
   }

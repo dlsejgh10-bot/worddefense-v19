@@ -48,3 +48,16 @@
 
 #wd-summon-selector .ss-element{gap:calc(8*var(--ss-u));min-height:calc(42*var(--ss-u));padding:calc(3*var(--ss-u)) calc(16*var(--ss-u)) calc(3*var(--ss-u)) calc(10*var(--ss-u));border:calc(2*var(--ss-u)) solid #483322;border-radius:calc(24*var(--ss-u));background:var(--ss-el);font-size:calc(22*var(--ss-u));line-height:1.15;-webkit-text-stroke:calc(3.5*var(--ss-u)) #201510;paint-order:stroke fill;white-space:nowrap}
 #wd-summon-selector .ss-element img{width:calc(35*var(--ss-u));height:calc(39*var(--ss-u))}
+
+#wd-summon-selector.ss-dismissing .ss-title,#wd-summon-selector.ss-dismissing .ss-element,#wd-summon-selector.ss-dismissing .ss-status{visibility:hidden}
+#wd-summon-selector.ss-dismissing .ss-job{pointer-events:none;animation:ssOrbitOut .24s cubic-bezier(.4,0,.8,.3) both}
+#wd-summon-selector.ss-dismissing .ss-wheel{animation:ssWheelOut .25s cubic-bezier(.55,0,.9,.4) both}
+#wd-summon-selector.ss-dismissing .ss-preview{animation:ssPreviewOut .22s ease-in both}
+#wd-summon-selector.ss-dismissing .ss-confirm{animation:ssConfirmPress .24s ease-out both}
+#wd-summon-selector .ss-panel:after{content:"";position:absolute;pointer-events:none;left:50%;top:calc(398*var(--ss-u));width:calc(76*var(--ss-u));height:calc(76*var(--ss-u));border-radius:50%;background:radial-gradient(circle,#fff9dccc 0,#ffeab45c 25%,#ffeab400 70%);opacity:0;transform:translate(-50%,-50%)}
+#wd-summon-selector.ss-dismissing .ss-panel:after{animation:ssSummonGlow .26s ease-out both}
+@keyframes ssOrbitOut{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}55%{opacity:.7;transform:translate(calc(-50% + var(--ss-mid-x)*var(--ss-u)),calc(-50% + var(--ss-mid-y)*var(--ss-u))) rotate(45deg) scale(.65)}100%{opacity:0;transform:translate(calc(-50% + var(--ss-exit-x)*var(--ss-u)),calc(-50% + var(--ss-exit-y)*var(--ss-u))) rotate(90deg) scale(.08)}}
+@keyframes ssWheelOut{to{opacity:0;transform:scale(.08) rotate(8deg)}}
+@keyframes ssPreviewOut{to{opacity:0;transform:translateX(-50%) scale(.75)}}
+@keyframes ssConfirmPress{0%{transform:scale(.92,.88)}45%{transform:scale(1.055,1.025);opacity:1}100%{transform:scale(.9);opacity:0}}
+@keyframes ssSummonGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}50%{opacity:.6;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.4)}}

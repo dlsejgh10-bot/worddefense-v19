@@ -2407,6 +2407,9 @@ html body #wdl .wd-skill-badge::before,html body #wdl .wd-skill-badge::after{con
 <link rel="stylesheet" href="hero-ui/gem-crystal.css?v=20261129r73">
 
 <script defer src="hero-ui/ui-layout.js?v=20261201-active-layout-r8"></script>
+<style>
+#wdl-ov .wd-minus{font:inherit;-webkit-text-stroke:.065em currentColor;paint-order:stroke fill}
+</style>
 </head>
 <body>
 <link rel="stylesheet" href="startup/loading.css?v=20261130-r28">
@@ -2629,7 +2632,7 @@ const rlSteps = lv => { let n = 0; for (let i = 1; i <= lv; i++) n += GATE_LV[i]
 const WALL = [0, 1, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10];
 const RELICS = [
   { id: 'r0', name: '현자의 돌', img: 'rx1', col: '#e86fb0', key: 'fuse', lab: '융합 성공 확률', desc: '유닛 융합 시 성공 확률', max: 20, suf: '%', sign: '+', flavor: '섞어보면 알게 됩니다. 아마도' },
-  { id: 'r1', name: '클로버 주머니', img: 'rx2', col: '#4fbf78', key: 'stoneX', lab: '클로버 추가 획득', desc: '클로버를 획득할 때 1개를 더 받을 확률', max: 100, suf: '%', sign: '+', flavor: '세 잎은 버렸어요' },
+  { id: 'r1', name: '클로버 주머니', img: 'rx2', col: '#4fbf78', key: 'stoneX', lab: '클로버 추가 +1 획득', desc: '클로버를 획득할 때 1개를 더 받을 확률', max: 100, suf: '%', sign: '+', flavor: '세 잎은 버렸어요' },
   { id: 'r2', name: '현상금', img: 'rx3', col: '#e0a63a', key: 'killGold', lab: '처치 골드', desc: '몬스터 처치 시 처치 골드', max: 100, suf: '%', sign: '+', flavor: '현상수배범 잡으면 돈 준다던데, 몬스터도 되나?' },
   { id: 'r3', name: '철벽', img: 'rx4', col: '#8a97b3', key: 'gate', lab: '패배 몬스터 수 (팀 합산)', desc: '패배하기까지 버틸 수 있는 몬스터 (같이하기: 팀 합산, 최대 +20마리)', max: 10, suf: '마리', sign: '+', wall: 1, flavor: '성벽 수리공이 밤새 박아 넣은 벽돌' },
   { id: 'r4', name: '초강력 본드', img: 'rx5', col: '#6aa84f', key: 'slow', lab: '적 이동속도', desc: '모든 적의 이동 속도를 늦춰요', max: 10, suf: '%', sign: '−', flavor: '밟는 순간 후회한다', vals: [0.6,1.2,1.8,2.9,3.5,4.7,5.3,6.5,7.1,8.2,8.8,10] },
@@ -2667,6 +2670,7 @@ const rlFmt = (v) => {
   return String(x);
 };
 const rlTxt = (it, lv) => it.tier ? (lv > 0 ? it.tier(lv) + '글자' : '-') : (!lv ? (it.sign + '0' + (it.suf || '')) : it.sign + rlFmt(rlVal(it, lv)) + it.suf);
+const rlHTML = (it, lv) => rlTxt(it, lv).replace(/[−-](?=\d)/g, '<span class="wd-minus">−</span>');
 const rlSent = (it, lv) => {
   if (it.tier) return it.desc + (lv ? ` (${it.tier(lv)}글자)` : '');
   const v = rlTxt(it, lv);
@@ -4451,13 +4455,13 @@ function showSwordDetail(i) {
 function relicBody(i) {   /* 11/10p: 강화 창과 같은 틀. 머리줄 = 아이콘 · 등급 · 이름 · Lv, 효과 'a >> b', 조각 진행바, 초록 레벨업 버튼(골드) */
   const it = RELICS[i], owned = S.relics[i], lv = owned ? owned.lv : 0, max = lv >= RMAXLV, gr = rlGrade(lv);
   const head = `<div class="rp-top v2"><div class="rp-nmrow"><span class="rp-tag${owned ? '' : ' un'}">${owned ? gr.n : '미보유'}</span><b class="rp-nm">${it.name}</b>${owned ? `<span class="rp-lv">Lv ${lv}</span>` : ''}</div><div class="rp-art"><i class="rp-sh"></i><img src="${IMG[it.img]}" alt=""></div></div>`;
-  if (!owned) return `<div class="wdp wdp-rl rp rp-un" style="--gc:${it.col || '#8f8574'};--gcol:${gr.hex}">${head}<div class="rp-box"><small>${it.desc || it.lab}</small><div class="rp-vals"><span class="rp-c"><em>Lv 1</em><b class="cu">${rlTxt(it, 1)}</b></span><i class="wd-gg sm"></i><span class="rp-c mx"><em>Lv ${RMAXLV}</em><b class="nx">${rlTxt(it, RMAXLV)}</b></span></div></div>${it.flavor ? `<p class="rp-flv">${it.flavor}</p>` : ''}<div class="rp-get">유물 뽑기에서 얻을 수 있어요</div></div>`;
+  if (!owned) return `<div class="wdp wdp-rl rp rp-un" style="--gc:${it.col || '#8f8574'};--gcol:${gr.hex}">${head}<div class="rp-box"><small>${it.desc || it.lab}</small><div class="rp-vals"><span class="rp-c"><em>Lv 1</em><b class="cu">${rlHTML(it, 1)}</b></span><i class="wd-gg sm"></i><span class="rp-c mx"><em>Lv ${RMAXLV}</em><b class="nx">${rlHTML(it, RMAXLV)}</b></span></div></div>${it.flavor ? `<p class="rp-flv">${it.flavor}</p>` : ''}<div class="rp-get">유물 뽑기에서 얻을 수 있어요</div></div>`;
   const count = owned.p | 0, need = max ? 0 : rReq(lv), cost = max ? 0 : rGold(lv);
   const can = !max && count >= need && S.gold >= cost;
   const progress = max ? 100 : need > 0 ? Math.min(100, Math.max(0, count / need * 100)) : 0;
   const gradeUp = !max && GATE_LV[lv + 1] && rlGrade(lv + 1);
   return `<div class="wdp wdp-rl rp" style="--gc:${it.col || '#8f8574'};--gcol:${gr.hex}">${head}
-    <div class="rp-box"><small>${it.lab || it.desc}</small><div class="rp-vals"><b class="cu">${rlTxt(it, lv)}</b>${max ? '<b class="nx mx">MAX</b>' : `<i class="wd-gg sm"></i><b class="nx">${rlTxt(it, lv + 1)}</b>`}</div></div>
+    <div class="rp-box"><small>${it.lab || it.desc}</small><div class="rp-vals"><b class="cu">${rlHTML(it, lv)}</b>${max ? '<b class="nx mx">MAX</b>' : `<i class="wd-gg sm"></i><b class="nx">${rlHTML(it, lv + 1)}</b>`}</div></div>
     ${gradeUp ? `<div class="rp-grade"><span class="lb">등급</span><b class="g0" style="--c:${gr.hex}">${gr.n}</b><i class="wd-gg sm"></i><b class="g1" style="--c:${gradeUp.hex}">${gradeUp.n}</b></div>` : ''}
     <div class="rp-barrow"><div class="wdp-bar${progress === 100 ? ' full' : ''}" style="--p:${progress}%"><i></i><b>${max ? 'MAX' : count + ' / ' + need}</b></div></div>
     ${max ? '<button class="wd-btn gray big" disabled><b>최대 레벨</b></button>' : `<button class="wd-btn ${S.gold >= cost ? 'green' : 'gray'} big lvup${S.gold >= cost ? '' : ' lack'}" data-act="rlup" data-i="${i}"><b>레벨업</b><span class="wdp-pr"><img src="${IMG.rlgold || IMG.coin}" alt="">${num(cost)}</span></button>`}
@@ -4473,7 +4477,7 @@ function showRelicLevelUp(i, lv) {
     </span>
     <span class="relic-level-change"><span>Lv ${lv - 1}</span><i class="wd-gg sm"></i><b>Lv ${lv}</b></span>
     ${raised ? '<span class="relic-level-rank">등급 상승 · ' + rank.n + '</span>' : ''}
-    <span class="relic-level-effect"><small>${relic.desc || relic.lab}</small><span>${rlTxt(relic, lv - 1)} <i class="wd-gg sm"></i> <b>${rlTxt(relic, lv)}</b></span></span>
+    <span class="relic-level-effect"><small>${relic.desc || relic.lab}</small><span>${rlHTML(relic, lv - 1)} <i class="wd-gg sm"></i> <b>${rlHTML(relic, lv)}</b></span></span>
     <small class="relic-level-hint">화면을 터치하면 닫혀요</small>
   </button>`, { cls: 'relic-level-modal', x: false });
 }
