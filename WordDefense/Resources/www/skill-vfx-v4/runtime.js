@@ -182,7 +182,7 @@
 
     if(active){const visual=pose(active);return originalTower(visual,x+visual.x-T.x,y+visual.y-T.y,sc,ghost,noTag);}
     const slash=bursts().filter(b=>['dusk','duskSingle','rhythm'].includes(b.key)&&b.T===T&&G.t-b.start>=0&&G.t-b.start<(b.key==='duskSingle'?(b.actorDur??b.dur):.3)).at(-1);
-    if(slash){const age=G.t-slash.start,phase=slash.key==='duskSingle'?age%.1:age,face=slash.target?(slash.target.x<T.x?-1:1):T.face;const visual={...T,face,_passivePose:null,__spr:{nm:'t5_16',flip:face<0,H:262}};api.applyOwnPose(visual,{key:'warrior',t:phase});const recoil=slash.key==='duskSingle'?Math.sin(Math.PI*Math.min(1,phase/.1))*.07:0;ctx.save();ctx.translate(x,y);ctx.scale(1+recoil,1-recoil*.45);ctx.translate(-x,-y);try{return originalTower(visual,x,y,sc,ghost,noTag);}finally{ctx.restore();}}
+    if(slash){const age=G.t-slash.start,phase=slash.key==='duskSingle'?(age*duskSpeed)%.1:age,face=slash.target?(slash.target.x<T.x?-1:1):T.face;const visual={...T,face,_passivePose:null,__spr:{nm:'t5_16',flip:face<0,H:262}};api.applyOwnPose(visual,{key:'warrior',t:phase});const recoil=slash.key==='duskSingle'?Math.sin(Math.PI*Math.min(1,phase/.1))*.07:0;ctx.save();ctx.translate(x,y);ctx.scale(1+recoil,1-recoil*.45);ctx.translate(-x,-y);try{return originalTower(visual,x,y,sc,ghost,noTag);}finally{ctx.restore();}}
     return originalTower(T,x,y,sc,ghost,noTag);
   };
   function draw(layer){
@@ -218,10 +218,10 @@
     if(last)bursts().push({...last,start:G.t+.08,col:'#29183e',el:9});
     addFx({k:'shadow',T,ox:18,oy:-7,aD:.3,life:.46});
   }
-  // Visual playback only: keep the native 100ms hit cadence and actor timing.
-  const duskFxRate=.7,duskCutSpeed=.9*duskFxRate;
+  // Slow the whole combo to 80% while keeping impact, pose, sound and slash aligned.
+  const duskSpeed=V.warrior.duskSpeed,duskFxRate=.7*duskSpeed,duskCutSpeed=.9*duskFxRate;
   function dusk(a,b,col,el=0,T=null){if(!api.ready)return false;SFX.approved('duskSlash',.55);bursts().push({key:'dusk',a,b,col,el,T,start:G.t,dur:.55/duskFxRate});return true;}
-  api.duskSingle=(T,target,count=V.warrior.duskN(SK.psLv(T)))=>{if(!api.ready||!target||!count)return false;SFX.approved('duskSlash',.55);bursts().push({key:'duskSingle',T,target,count,x:target.x,y:target.y,el:T.el,start:G.t,dur:(count-1)*.1+.025+.12/duskCutSpeed,actorDur:(count-1)*.1+.025+.12/.9,cutAnchors:[],cutSounds:[]});return true;};
+  api.duskSingle=(T,target,count=V.warrior.duskN(SK.psLv(T)))=>{if(!api.ready||!target||!count)return false;SFX.approved('duskSlash',.55);bursts().push({key:'duskSingle',T,target,count,x:target.x,y:target.y,el:T.el,start:G.t,dur:((count-1)*.1+.025)/duskSpeed+.12/duskCutSpeed,actorDur:((count-1)*.1+.025+.12/.9)/duskSpeed,cutAnchors:[],cutSounds:[]});return true;};
   api.previewDuskSingle=(T,target)=>window.WDWarriorFive?.(T,target,SK.psLv(T));
   function rhythm(T){if(api.ready)bursts().push({key:'rhythm',T,start:G.t,dur:.35});}
   api.buffAura=(B,targets)=>{
@@ -287,7 +287,7 @@
       UserSkillFX.draw(ctx,0,t*duskFxRate+.27,{x:-L/2-10,y:34},[{x:L/2-38,y:34}]);ctx.restore();
     }
     if(b.key==='duskSingle'){
-      for(let i=0;i<b.count;i++){const u=(t-i*.1-.025)*duskCutSpeed;if(u<0||u>.12)continue;const anchor=b.cutAnchors[i]||window.WDWarriorDuskCut(b.target,i,b.count);if(i&&!b.cutSounds[i]){b.cutSounds[i]=true;SFX.approved('duskSlash',.35);}ctx.save();ctx.translate(anchor.x,anchor.y-(i===b.count-1?12:16));ctx.rotate(anchor.angle);const scale=anchor.scale;ctx.scale(scale,scale*1.15);ctx.globalAlpha=1-P.cl(u/.12);const L=V.warrior.len;UserSkillFX.draw(ctx,0,.27+u*2,{x:-L/2-10,y:34},[{x:L/2-38,y:34}]);ctx.restore();}
+      for(let i=0;i<b.count;i++){const u=(t-(i*.1+.025)/duskSpeed)*duskCutSpeed;if(u<0||u>.12)continue;const anchor=b.cutAnchors[i]||window.WDWarriorDuskCut(b.target,i,b.count);if(i&&!b.cutSounds[i]){b.cutSounds[i]=true;SFX.approved('duskSlash',.35);}ctx.save();ctx.translate(anchor.x,anchor.y-(i===b.count-1?12:16));ctx.rotate(anchor.angle);const scale=anchor.scale;ctx.scale(scale,scale*1.15);ctx.globalAlpha=1-P.cl(u/.12);const L=V.warrior.len;UserSkillFX.draw(ctx,0,.27+u*2,{x:-L/2-10,y:34},[{x:L/2-38,y:34}]);ctx.restore();}
     }
   }
 

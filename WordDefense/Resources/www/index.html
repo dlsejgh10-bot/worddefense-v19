@@ -6392,7 +6392,7 @@ function heroFxOf(k, kind, lv) {
   if (k === 'rapid') return { story: `공격 시 ${skPct(v.hsP)} 확률로 적 ${v.hsN(L)}마리 조준 후<br>각각 ${skPct(v.hsX(L))} 피해를 입힌다`, cmp: `${skPct(v.hsP)} 확률 · 적 ${v.hsN(L)}마리 · ${skPct(v.hsX(L))} 피해` };
   if (k === 'archer') return { story: `적을 처치하면<br>즉시 ${skPct(v.lhX(L))} 피해를 입힌다`, cmp: `즉시 ${skPct(v.lhX(L))} 피해` };
   if (k === 'sniper') return { story: `대상 주변에 다른 적이 2마리 이하일 때<br>공격 피해의 ${skPct(v.isolationX(L))}를 추가 고정피해로 입힌다`, cmp: `추가 고정피해 ${skPct(v.isolationX(L))}` };
-  if (k === 'warrior') return { story: `평타 시 ${skPct(v.duskP(L))} 확률로 슬래시 경로의 적을 ${v.duskN(L)}번 베어<br>적 현재 체력의 ${skPct(v.duskHp(L))} 피해를 준다. 마지막 베기는 더 길게 관통한다`, cmp: `발동 확률 ${skPct(v.duskP(L0))} · ${v.duskN(L0)}타 · 현재 체력 ${skPct(v.duskHp(L0))}` };
+  if (k === 'warrior') return { story: `평타 시 ${skPct(v.duskP(L))} 확률로 적을 ${v.duskN(L)}번 벤다.<br>마지막 베기는 적 현재 체력의 ${skPct(v.duskHp(L))} 피해를 준다`, cmp: `발동 확률 ${skPct(v.duskP(L0))} · ${v.duskN(L0)}타 · 마지막 베기 현재 체력 ${skPct(v.duskHp(L0))}` };
   if (k === 'miner') return { story: '깊이 잠들어 힘을 모은다.<br>낮은 확률로 힘이 쎄진다.', cmp: ['쎄진다','약간 더 쎄진다','더 쎄진다','제법 쎄진다','꽤 쎄진다','많이 쎄진다','훨씬 쎄진다','엄청 쎄진다','무지막지하게 쎄진다','말도 안 되게 쎄진다'][Math.max(0,Math.min(9,L-1))] };
   if (k === 'artillery') return { story: `${skPct(v.dudP)} 확률로 불발탄을 남긴다.<br>10초 안에 무작위로 폭발하여 주변 적에게 ${skPct(v.dudX(L))} 피해를 준다`, cmp: `${skPct(v.dudP)} 확률 · ${skPct(v.dudX(L))} 피해 · 10초 내 폭발` };
   if (k === 'mage') return { story: `평타 시 ${skPct(v.stP(L))} 확률로 충격포를 발사해<br>피해가 ${skPct(v.amp(L))} 증가하고 ${skSec(v.stDur(L))} 기절시킨다`, cmp: `발동 확률 ${skPct(v.stP(L))} · 추가 피해 +${skPct(v.amp(L))} · 기절 ${skSec(v.stDur(L))}` };
@@ -23791,7 +23791,7 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
     const X = XL && XL[kind]; if (X && X.mx) { const n2 = ((set % (X.mx / 10)) + 1) * 10, a = X.m[n2]; if (a) return { id: kind + n, lines: a.join(' / ') }; }
     const L = T[set % T.length]; return { id: kind + n, lines: L.lines };
   };
-  /* 11/16b 열쇠 0개 뽑기 위로: 열쇠 0개일 때 유물 뽑기(1회·10회) 버튼 10번 → 동네주민 2줄 + 열쇠 1 (10% 2). 주 1번.
+  /* 11/16b 열쇠 부족 뽑기 위로: 누른 유물 뽑기에 필요한 열쇠가 부족할 때 버튼 10번 → 동네주민 2줄 + 열쇠 1 (10% 2). 주 1번.
      주 경계 = 주간 퀘스트 초기화와 같은 S.q.wk (월요일 00:00 KST). 상태 S.kpity = { wk, n, f }. 대화 id 'KP'+주, 보상은 미리 굴려 S.tutRw 에 저장 */
   /* 11/16b 현질(실제 결제) 대화: 결제 성공마다 하나. 첫 결제 = 0번, 그다음 무작위(직전 세트 빼고). 세트 더하려면 이 배열 끝에 줄만 추가.
      보상 = 보통 굴림 대신 결제 금액 1만원당 약 500 보석 (1,000 미만은 50 단위, 이상은 100 단위 반올림).
@@ -23844,10 +23844,10 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
     try {
       const b = e.target && e.target.closest && e.target.closest('#wdl [data-act="draw"], #wdl-ov [data-act="draw"]'); if (!b) return;
       if (b.dataset.pay === 'ad' || b.dataset.n == null) return;
-      const L = LB(), S = L && L.state; if (!S || (S.keys | 0) > 0) return;
+      const L = LB(), S = L && L.state, need = Number(b.dataset.n); if (!S || !Number.isSafeInteger(need) || need < 1 || Math.max(0, Number(S.keys) || 0) >= need) return;
       const wk = String((S.q && S.q.wk) || ''); if (!wk) return;
       let k = S.kpity; if (!k || typeof k !== 'object' || k.wk !== wk) k = S.kpity = { wk, n: 0, f: 0 };
-      if (k.f) { if (k.f2) return; k.n2 = (k.n2 | 0) + 1;   /* 선물 받은 뒤 (여전히 0개) 10번 더 → '다음주에 또 오게' (거절 한 줄, 보상 없음), 주 1번 */
+      if (k.f) { if (k.f2) return; k.n2 = (k.n2 | 0) + 1;   /* 선물 받은 뒤 (여전히 열쇠 부족) 10번 더 → '다음주에 또 오게' (거절 한 줄, 보상 없음), 주 1번 */
         if (k.n2 >= 10) { k.f2 = 1; const id2 = 'KQ' + wk, t = tut(); if (t && !t[id2]) t[id2] = 1; } save(); return; }
       k.n = (k.n | 0) + 1;
       if (k.n >= 10) { k.f = 1; const id = 'KP' + wk, t = tut(); if (!S.tutRw || typeof S.tutRw !== 'object' || Array.isArray(S.tutRw)) S.tutRw = {};
@@ -26171,7 +26171,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     rapid:     { total: L => 20 * 1.3 * f25(L), n: shots, gap: 0.10, R: 156, hsP: 0.05, hsX: L => pv(1.5, 7.77, L) * (0.077 / 0.05), hsN: L => L >= 10 ? 3 : L >= 5 ? 2 : 1, cd: 10 },
     archer:    { total: L => 16.5 * f3(L), n: shots, gap: 0.1, lhX: L => pv(3, 6, L), cd: 11 },
     sniper:    { p: L => 2.4 * f3(L), aim: 1.0, len: 800, w: 22, isolationX: L => L<=0?0:pv(.10,1.00,L), isolationR: 150, isolationOthers: 2, cd: 12 },
-    warrior:   { p: L => 6.48 * 2 * 0.75 * 0.75 * f3(L), finishBonus: L => lin(.10,.50,Math.max(1,Math.min(15,L))), R: 150, len: 236, w: 50, wind: 0.2, duskP: L => L <= 0 ? 0 : 0.15, duskHp: L => L <= 0 ? 0 : pv(.03,.15,L), duskN: L => L <= 0 ? 0 : L >= 10 ? 4 : L >= 5 ? 3 : 2, duskR: 70, cd: 12 },   /* 발도 판정·연출 = 자기 중심 360° 베기 (passive_mock/v4 sc4a.js), 기준 반경 150. len/w 는 가을비 직선 전용 */
+    warrior:   { p: L => 6.48 * 2 * 0.75 * 0.75 * f3(L), finishBonus: L => lin(.10,.50,Math.max(1,Math.min(15,L))), R: 150, len: 236, w: 50, wind: 0.2, duskP: L => L <= 0 ? 0 : 0.15, duskHp: L => L <= 0 ? 0 : pv(.03,.15,L), duskN: L => L <= 0 ? 0 : L >= 10 ? 4 : L >= 5 ? 3 : 2, duskR: 70, duskSpeed: .8, cd: 12 },   /* 발도 판정·연출 = 자기 중심 360° 베기 (passive_mock/v4 sc4a.js), 기준 반경 150. len/w 는 가을비 직선 전용 */
     miner:     { p: L => 4.8 * 1.4 * f3(L), R: 70, stun: L => L >= 10 ? 3 : L >= 5 ? 2 : 1, sleepP: .01, sleepAtk: L => L<=0?0:pv(.05,.10,L), cd: 8 },   /* 진심 펀치: 대상+주변 R70 (포병 폭발 범위와 같음) · 기절 1/2/3초 (Lv1~4/5~9/10+) */
     artillery: { p: L => 3.45 * 1.2 * f3(L), fly: 0.6, R: 90, stun: L => lin(1,3,Math.max(1,Math.min(15,L))), delay: 1, dudP: 0.15, dudX: L => pv(1.3, 3.9, L) * (4/3) * 2, dudMinFuse: 1, dudMaxDelay: 10, dudR: 70, cd: 10 },
     mage:      { p: L => 6.325 * 1.3 * f3(L), R: 101, rangeMul: L => 1 + Math.floor(Math.min(15, Math.max(0, L)) / 5) / 3, fall: 0.5, stun: L => lin(1,2,Math.max(1,Math.min(15,L))), stP: L => pv(.10, .30, L), stDur: L => pv(1, 3, L), amp: L => pv(.10, 1.00, L), cd: 11 },
@@ -26483,21 +26483,23 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   window.WDWarriorDuskCut=warriorDuskCut;
   function warriorFive(T,tgt,P) {
     if(!alive(T)||!tgt||tgt.dead)return false;
-    const v=V.warrior,fraction=v.duskHp(P),count=v.duskN(P),start=G.t,trueParts=new Map();
+    const v=V.warrior,fraction=v.duskHp(P),count=v.duskN(P),game=G,start=G.t,speed=v.duskSpeed;
+    if(!count)return false;
     T.face=tgt.x<T.x?-1:1;
-    T.skPause=Math.max(T.skPause||0,(count-1)*.1+.145);
+    T.skPause=Math.max(T.skPause||0,((count-1)*.1+.145)/speed);
     window.WDSkillVFX?.duskSingle(T,tgt,count);
     let last={x:tgt.x,y:tgt.y,duskLaneAngle:warriorDuskAngle(tgt)};
-    for(let i=0;i<count;i++)Q(i*.1+.025,()=>{
-      if(!alive(T))return;
+    for(let i=0;i<count;i++)Q((i*.1+.025)/speed,()=>{
+      if(G!==game||!alive(T))return;
       if(!tgt.dead)last={x:tgt.x,y:tgt.y,duskLaneAngle:warriorDuskAngle(tgt)};
       const cut=warriorDuskCut(last,i,count),ux=Math.cos(cut.angle),uy=Math.sin(cut.angle);
       T.face=cut.x<T.x?-1:1;
       const ms=lineMobs(cut.x-ux*cut.len/2,cut.y-uy*cut.len/2,ux,uy,cut.len,cut.width);
       for(const m of ms){
-        if(!trueParts.has(m))trueParts.set(m,Math.max(Math.max(0,m.hp)*fraction/count,ROLES[T.role].dmg*TIER_MULT[T.len]*T.dmgMult*(T.el===0?EL.PHYS_DMG:1)));
+        // Only the finishing cut reads current HP, at its own impact time.
+        const amount=i===count-1?Math.max(0,m.hp)*fraction:ROLES[T.role].dmg*TIER_MULT[T.len]*T.dmgMult*(T.el===0?EL.PHYS_DMG:1);
         const src=Object.assign(Object.create(T),{_sk:1,_passiveHit:1,_skillOwner:T,_noPassiveProc:1,_gaulbiTrue:1});
-        damageFixed(m,trueParts.get(m),'#f2e5d7',true,false,src);
+        damageFixed(m,amount,'#f2e5d7',true,false,src);
       }
       // All cuts share the same angle and scale with their visible slash.
       const scene=(G.skillBurstsV4||[]).find(b=>b.key==='duskSingle'&&b.T===T&&b.start===start);
@@ -26722,7 +26724,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       if (k === 'rapid') o.p = pctTxt(v.hsP) + ' 확률로 적 ' + v.hsN(P) + '마리 조준 후 각각 ' + pctTxt(v.hsX(P)) + ' 피해';
       if (k === 'archer') o.p = '처치 시 즉시 ' + pctTxt(v.lhX(P)) + ' 피해';
       if (k === 'sniper') o.p = '대상 주변의 다른 적 2마리 이하일 때 추가 고정피해 ' + pctTxt(v.isolationX(P));
-      if (k === 'warrior') o.p = '평타 시 ' + pctTxt(v.duskP(P)) + ' 확률로 적 현재 체력의 ' + pctTxt(v.duskHp(P)) + ' 피해';
+      if (k === 'warrior') o.p = '평타 시 ' + pctTxt(v.duskP(P)) + ' 확률로 적을 ' + v.duskN(P) + '번 벤다. 마지막 베기는 적 현재 체력의 ' + pctTxt(v.duskHp(P)) + ' 피해를 준다';
       if (k === 'miner') o.p = '깊이 잠들어 힘을 모은다. 낮은 확률로 힘이 쎄진다.';
       if (k === 'artillery') o.p = pctTxt(v.dudP) + ' 확률 ' + pctTxt(v.dudX(P));
       if (k === 'mage') o.p = '발동 ' + pctTxt(v.stP(P)) + ', 피해 +' + pctTxt(v.amp(P)) + ', 기절 ' + (+v.stDur(P).toFixed(1)) + '초';
@@ -27243,7 +27245,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261201-ghost-basic-r42"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261202-dusk-final1"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
 <script src="skill-vfx-v4/passive-runtime.js?v=20261201-ghost-basic-r19"></script>
