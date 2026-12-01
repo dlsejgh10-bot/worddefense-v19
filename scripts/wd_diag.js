@@ -12,6 +12,8 @@
   } catch (e) { log('seed err ' + e); }
   for (let i = 0; i < 300 && !(window.WDLobby && document.querySelector('#wdl-tabs .tab')); i++) await sl(200);
   await sl(6000);
+  if(window.WDConnection){for(let i=0;i<100&&!WDConnection.ready;i++)await sl(200);if(!WDConnection.ready)throw Error('Online gate did not confirm backend access');}
+  let heroPaints=0;const originalClear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.classList?.contains('hr-starlight'))heroPaints++;return originalClear.apply(this,args);};
   const clean = () => document.querySelectorAll('#wdl-ov .mback').forEach(e => WDLobby.closeModal(e));
   for(const t of (window.WDTut?.TUT||[]))WDLobby.state.tut[t.id]=3;
   clean(); await WDLobby._att.exitToLobby('home'); await sl(1500); clean();
@@ -42,7 +44,7 @@
   const tap = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true };
     el.dispatchEvent(new PointerEvent('pointerdown', o)); try { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t] })); } catch (e) {}
     el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new MouseEvent('click', o)); };
-  try { WDLobby.go('hero'); await sl(1200); await shot('herotop'); const grid=document.querySelector('.hr-grid'); if(grid){grid.scrollTop=grid.scrollHeight;await sl(600);await shot('heroend');log({heroCards:document.querySelectorAll('.hr-card').length,heroScroll:grid.scrollTop,heroTestButtons:document.querySelectorAll('.hr-qa-combat').length});} WDLobby.go('home');await sl(500); } catch(e){log('hero error '+e);}
+  try { WDLobby.go('hero'); await sl(800);const S=WDLobby.state;S.heroLv||={};for(const card of document.querySelectorAll('.hr-card'))S.heroLv[card.dataset.k]={lv:20,s:10};S.swords[1]={lv:10};S.equip=1;WDLobby.go('hero',{force:true,noanim:true});await sl(1200); await shot('herotop'); const grid=document.querySelector('.hr-grid'); if(grid){grid.scrollTop=grid.scrollHeight;await sl(600);await shot('heroend');log({heroCards:document.querySelectorAll('.hr-card').length,heroScroll:grid.scrollTop,heroTestButtons:document.querySelectorAll('.hr-qa-combat').length});} WDLobby.go('home');await sl(500); } catch(e){log('hero error '+e);}
   const seq = ['상점', '유물', '속성검', '영웅', '전투', '유물', '영웅', '속성검', '상점', '전투'];
   const res = [];
   for (let round = 0; round < 2; round++) for (const n of seq) {
@@ -60,7 +62,7 @@
     times.sort((a,b)=>a-b);log({steady:label,frames:times.length,p50:times[Math.floor(times.length*.5)],p95:times[Math.floor(times.length*.95)],max:times.at(-1)});
   };
   for(const r of ['home','sword','relic','hero','shop']){
-    WDLobby.go(r);await sl(1000);await steadyFrames(r,null);
+    tap(tabEl({home:'전투',sword:'속성검',relic:'유물',hero:'영웅',shop:'상점'}[r]));await sl(1000);const paintsBefore=heroPaints;await steadyFrames(r,null);if(r==='hero'){log({visibleHeroPaints:heroPaints-paintsBefore});if(heroPaints<=paintsBefore)throw Error('Visible hero effects did not paint');}
     if(r==='hero')await steadyFrames('heroScroll',document.querySelector('.hr-grid'));
   }
   WDBP.open();await sl(1200);await shot('battlepass');await steadyFrames('battlepass',null);await steadyFrames('battlepassScroll',document.querySelector('#wdl-ov .bpl'));
