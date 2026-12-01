@@ -3258,9 +3258,15 @@ function renderTop() {
   const en = () => { enTick(); const e = S.en; return `<div class="t1c en${e.v < EN_COST ? ' low' : ''}" data-cur="en" data-act="energy" data-press role="button" aria-label="에너지"><img src="${IMG.ebolt}" alt=""><b>${e.v}<s>/${EN_MAX}</s></b></div>`; };
   const old = { gold: lastTop.gold, gems: lastTop.gems };
   const P = PORT[S.avatar] || PORT[4], pi = PORT[S.avatar] ? S.avatar : 4, vip = !!(vipAny() || URL_VIP);
+  enTick();
+  const topSignature=[S.nick||'모험가',pi,S.frame|0,vip,S.gold,S.gems,hudV('gold'),hudV('gems'),S.en.v,EN_MAX,S.set?.lang||'ko',IMG.coin,IMG.gem,IMG.ebolt,window.WD_VIP_MEDAL_OL||window.WD_VIP_MEDAL];
+  const previousTop=topEl._wdTopSignature;
+  if(previousTop&&previousTop.length===topSignature.length&&topSignature.every((v,i)=>v===previousTop[i])&&topEl.firstElementChild?.classList.contains('t1'))return;
   const prof = `<div class="t1-pf pfx" data-act="go" data-r="profile" data-press role="button" aria-label="프사 관리">${window.WDPF.html(pi, S.frame | 0, '100%', 't1-av')}${vip && window.WD_VIP_MEDAL ? `<img class="t1-vip" src="${window.WD_VIP_MEDAL_OL || window.WD_VIP_MEDAL}" alt="VIP">` : ''}</div>`;
-  topEl.innerHTML = `<div class="t1"><div class="t1row">${prof}<div class="t1-nb" data-act="go" data-r="profile" data-press role="button" aria-label="내 정보"><b>${esc(S.nick || '모험가')}</b></div><i class="t1-sp"></i>${chip('gold', 'coin', hudV('gold'))}${chip('gems', 'gem', hudV('gems'))}${en()}</div></div>`;
+  const nextTopHTML = `<div class="t1"><div class="t1row">${prof}<div class="t1-nb" data-act="go" data-r="profile" data-press role="button" aria-label="내 정보"><b>${esc(S.nick || '모험가')}</b></div><i class="t1-sp"></i>${chip('gold', 'coin', hudV('gold'))}${chip('gems', 'gem', hudV('gems'))}${en()}</div></div>`;
+  topEl.innerHTML=nextTopHTML;
   t1Fit();
+  topEl._wdTopSignature=topSignature;
   if (!T1.ro && window.ResizeObserver) { T1.ro = new ResizeObserver(() => t1Fit()); T1.ro.observe(topEl); }
   if (!T1.fontsHooked && document.fonts && document.fonts.load) { T1.fontsHooked = true; document.fonts.load("900 13px 'GWTT'").then(() => { T1.w = 0; t1Fit(); }).catch(() => {}); }
   if (old.gold != null && old.gold !== hudV('gold')) pop($('[data-cur=gold]', topEl));
@@ -7249,10 +7255,10 @@ const SFX = (() => {
     if (e & 1) pluck(t, midi(ch[(e >> 1) % 3] + 12), 0.22, 0.017);
     if (e === 0 || e === 4 || (boss && (e & 1) === 0)) tone(t, midi(ch[0] - 12), 0.32, { type: 'triangle', v: 0.075 }, bgmBus);
     if (e === 0 || e === 4 || (boss && e === 7)) tone(t, 120, 0.12, { to: 45, v: boss ? 0.09 : 0.06 }, bgmBus);
-    noise(t, 0.055, { type: 'bandpass', f: 3600, q: 0.7, v: (e & 1) ? 0.005 : 0.003, a: 0.022 }, bgmBus);
+    noise(t, 0.08, { type: 'bandpass', f: 1600, q: 0.5, v: (e & 1) ? 0.001 : 0.0006, a: 0.035 }, bgmBus);
     if (e === 2 || e === 6) noise(t, 0.08, { type: 'bandpass', f: 2200, q: 0.8, v: 0.007, a: 0.02 }, bgmBus);
     if (boss) {
-      noise(t + E8 / 2, 0.02, { type: 'highpass', f: 8000, v: 0.01 }, bgmBus);
+      noise(t + E8 / 2, 0.07, { type: 'bandpass', f: 1800, q: 0.5, v: 0.002, a: 0.035 }, bgmBus);
       if (e === 3 || e === 7) tone(t, 150, 0.14, { to: 90, v: 0.07 }, bgmBus);
       if (e === 0) tone(t, midi(ch[0] - 24), E8 * 8, { type: 'sawtooth', v: 0.018, a: 0.15, lp: 420 }, bgmBus);
     }
@@ -7290,8 +7296,8 @@ const SFX = (() => {
     // 드럼: 킥 1·3박(보스 4분), 스네어 2·4박, 하이햇
     if (e === 0 || e === 4 || (boss && (e & 1) === 0 && e !== 2 && e !== 6)) tone(t, 130, 0.11, { to: 48, v: 0.07 }, bgmBusB);
     if (e === 2 || e === 6) noise(t, 0.09, { type: 'bandpass', f: 1800, q: 0.8, v: 0.03 }, bgmBusB);
-    noise(t, 0.05, { type: 'bandpass', f: 3400, q: 0.7, v: (e & 1) ? 0.0045 : 0.0028, a: 0.02 }, bgmBusB);
-    if (boss) noise(t + E8B / 2, 0.04, { type: 'bandpass', f: 4000, q: 0.7, v: 0.003, a: 0.018 }, bgmBusB);
+    noise(t, 0.08, { type: 'bandpass', f: 1600, q: 0.5, v: (e & 1) ? 0.0009 : 0.00056, a: 0.035 }, bgmBusB);
+    if (boss) noise(t + E8B / 2, 0.07, { type: 'bandpass', f: 1800, q: 0.5, v: 0.0006, a: 0.035 }, bgmBusB);
     if (bar === 15 && e >= 4 && e & 1) noise(t, 0.05, { type: 'bandpass', f: 1800, q: 0.8, v: 0.02 }, bgmBusB); // 루프 직전 필인
   }
   /* b4: 로비 BGM(v9 원곡) ↔ 전투 BGM(신곡). 곡마다 전용 버스(bgmBus=로비 / bgmBusB=전투) → 전환 시 이전 곡은 0.12초 안에 페이드아웃되고,
@@ -10004,7 +10010,13 @@ function drawTop() {
     panel(x, y, w, 34, { r: 12, lw: 4, fill: '#5b2a22', depth: 3, depthCol: '#2e1410' });
     const b=bosses[0],bs=SPR.mobs[b.vis||b.type]||SPR.mobs.boss,k=42/Math.max(bs.w,bs.h);ctx.drawImage(bs.c,x+2+(42-bs.w*k)/2,y-6+(42-bs.h*k)/2,bs.w*k,bs.h*k);
     gauge(x + 48, y + 8, w - 58, 18, hp / mx, '#e5483a', '#2e1410');
-    text(`보스${bosses.length > 1 ? ' x' + bosses.length : ''}  ${fmt(hp)}`, x + 48 + (w - 58) / 2, y + 18, 15, '#fff', { stroke: COL.ink, lw: 4 });
+    const bossNames=[...new Set(bosses.map(mobName))],bossTitle=bossNames.join(' · ')+(bossNames.length===1&&bosses.length>1?' x'+bosses.length:''),hpLabel=fmt(hp);
+    ctx.font=canvasFont(15);
+    const valueRight=x+48+(w-58)/2+ctx.measureText(`보스${bosses.length>1?' x'+bosses.length:''}  ${hpLabel}`).width/2;
+    const nameRight=valueRight-ctx.measureText(hpLabel).width-ctx.measureText('  ').width,maxNameWidth=nameRight-(x+52);
+    const nameSize=Math.max(9,Math.min(15,Math.floor(15*maxNameWidth/Math.max(1,ctx.measureText(bossTitle).width))));
+    text(bossTitle,nameRight,y+18,nameSize,'#fff',{align:'right',stroke:COL.ink,lw:4});
+    text(hpLabel,valueRight,y+18,15,'#fff',{align:'right',stroke:COL.ink,lw:4});
   }
   ctx.restore();
 }
@@ -27332,7 +27344,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <link rel="stylesheet" href="combat/contract-ui.css?v=b186-contract2">
 <script src="combat/contract-ui.js?v=b186-contract2"></script>
 <link rel="stylesheet" href="combat/sword-conversion.css?v=b186-convert4">
-<script src="combat/sword-conversion.js?v=b186-convert4"></script>
+<script src="combat/sword-conversion.js?v=20261202-tapfix1"></script>
 <script src="combat/viewport-flash.js"></script>
 <script src="combat/corner-buttons.js?v=b186-corner4"></script>
 <script src="combat/summon-icons.js?v=b186-summon1"></script>

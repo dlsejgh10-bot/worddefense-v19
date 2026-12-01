@@ -24,14 +24,17 @@
     }
     root.querySelector('.sc-cancel').style.backgroundImage='url("'+native('btn_c_xs_red.webp')+'")';
     root.querySelector('.sc-confirm').style.backgroundImage='url("'+native('btn_c_xs_lime.webp')+'")';
-    root.querySelector('.sc-cancel').onclick=cancel;root.querySelector('.sc-dim').onclick=cancel;
+    root.querySelector('.sc-cancel').onclick=cancel;
+    // A touch opening the panel can synthesize its click on the newly shown dim.
+    // Dismiss only when a new gesture actually began on that dim, with no delay.
+    root.querySelector('.sc-dim').onclick=e=>{if(!model||model.dismissPointer==null)return;if(e.pointerId>0&&e.pointerId!==model.dismissPointer)return;cancel();};
     const confirm=root.querySelector('.sc-confirm');confirm.replaceChildren(document.createTextNode('변환 '));
     const clover=new Image();clover.src=window.__WD_CLOVER||(typeof IMG!=='undefined'?(typeof IMG.clover==='string'?IMG.clover:IMG.clover?.src):'')||'';clover.alt='클로버';confirm.append(clover,document.createTextNode('1'));
     confirm.onclick=()=>{if(!model||model.busy||G!==model.game||G.over)return;const el=model.selected;if(!el||el===WDSword.battleElement()||(G.stones|0)<1)return;model.busy=true;
       if(WDSword.convertBattle(el)){G.stones-=1;sync();SFX.play('success');root.classList.add('sc-success');
         const current=model;setTimeout(()=>{if(model===current)close();},650);
       }else model.busy=false;};
-    root.addEventListener('pointerdown',e=>e.stopPropagation());root.addEventListener('click',e=>e.stopPropagation());
+    root.addEventListener('pointerdown',e=>{if(model)model.dismissPointer=e.target.classList.contains('sc-dim')?e.pointerId:null;e.stopPropagation();});root.addEventListener('pointercancel',()=>{if(model)model.dismissPointer=null;});root.addEventListener('click',e=>e.stopPropagation());
     addEventListener('resize',position,{passive:true});visualViewport?.addEventListener('resize',position,{passive:true});
     addEventListener('wd-summon-frame-ready',paint);new ResizeObserver(paint).observe(panel);
     addEventListener('keydown',e=>{
@@ -69,7 +72,7 @@
   function watch(){clearTimeout(timer);if(!model)return;if(model.game!==G||G.over||!document.getElementById('wdl')?.hidden){close();return;}timer=setTimeout(watch,250);}
   function open(){
     if(!G||G.over||emoBlocked())return false;build();const selected=WDSword.battleElement()||null;
-    model={game:G,selected,focus:document.activeElement};G.swordConvertOpen=true;G.selTower=null;G.drag=null;root.hidden=false;sync();position();watch();
+    model={game:G,selected,focus:document.activeElement,dismissPointer:null};G.swordConvertOpen=true;G.selTower=null;G.drag=null;root.hidden=false;sync();position();watch();
     requestAnimationFrame(()=>{if(model)root.querySelector('.sc-cancel').focus({preventScroll:true});});return true;
   }
   function close(){if(!model)return;const old=model;model=null;clearTimeout(timer);old.game.swordConvertOpen=false;root.hidden=true;root.classList.remove('sc-success');try{old.focus?.focus({preventScroll:true});}catch{}}
