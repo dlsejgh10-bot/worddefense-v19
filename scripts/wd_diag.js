@@ -53,7 +53,7 @@
   const agg = rs => ({ worstFrame: Math.max(...rs.map(r => r.max)), meanWorst: Math.round(rs.reduce((a, r) => a + r.max, 0) / rs.length), jank34: rs.reduce((a, r) => a + r.j33, 0), jank50: rs.reduce((a, r) => a + r.j50, 0), fps: +(rs.reduce((a, r) => a + r.cnt, 0) / rs.reduce((a, r) => a + r.sum, 0) * 1000).toFixed(1) });
   log({ tabs1: agg(res.filter(r => !r.round)), tabs2: agg(res.filter(r => r.round)), per: res.map(r => r.n + r.round + ':' + r.max).join(' ') });
   /* same taps with single changes switched on, to see what the cost is on a real WKWebView */
-  const VAR = [['base', ''], ['layers', '#wdl .view{contain:layout paint;transform:translateZ(0)}#wdl .view.enter,#wdl .view.leave{will-change:transform,opacity}']];
+  const VAR = [['base', '#wdl .view{contain:none;transform:none}#wdl .view.enter,#wdl .view.leave{will-change:auto}'], ['layers', '']];
   for (const [vn, css, jsf] of VAR) {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); const undo = jsf ? jsf() : null; await sl(300);
     const rr = [];

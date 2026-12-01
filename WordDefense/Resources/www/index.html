@@ -175,6 +175,9 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:400}
 .views{position:relative;flex:1;min-height:0}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(4*var(--u)) calc(14*var(--u)) calc(22*var(--u));touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
 .view::-webkit-scrollbar{display:none}
+/* Keep tab transition painting inside its own compositor layer. */
+#wdl .view{contain:layout paint;transform:translateZ(0)}
+#wdl .view.enter,#wdl .view.leave{will-change:transform,opacity}
 .view.enter{animation:view-in .62s var(--spring) both;animation-delay:.02s}
 .view.leave{animation:view-out .22s var(--ease-out) both;pointer-events:none}
 /* keep cached tabs in the tree (no display:none / no detach) so decoded images stay warm */
