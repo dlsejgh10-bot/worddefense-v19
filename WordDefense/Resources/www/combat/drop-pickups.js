@@ -53,19 +53,23 @@
   function flush(B){if(!B)return;for(const f of items(B))grant(B,f);}
   function draw(B,ctx,image,font){
    if(!B||!B.dropItems?.length)return;const t=now();
+   // All fanfare rays are behind all item art, including adjacent drops.
+   for(const f of B.dropItems){
+    if(f.picked)continue;const q=pose(f,t);
+    ctx.save();ctx.fillStyle='rgba(22,16,35,.24)';ctx.beginPath();ctx.ellipse(f.x,f.y+17,16,5,0,0,Math.PI*2);ctx.fill();
+    if(f.special){
+      const a=Math.min(1,q.age/140),radius=48+6*Math.sin(t/900+f.id);
+      ctx.translate(q.x,q.y);ctx.scale(q.sx,q.sy);ctx.globalAlpha=a*.8;ctx.rotate(q.age/1800);
+      for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.fillStyle=i%2?'#fff3b0':'#ffc83d';ctx.beginPath();ctx.moveTo(20,-2);ctx.lineTo(radius,-5);ctx.lineTo(radius+6,0);ctx.lineTo(radius,5);ctx.lineTo(20,2);ctx.closePath();ctx.fill();}
+    }
+    ctx.restore();
+   }
    for(const f of B.dropItems){
     const q=f.picked?f.pickPose:pose(f,t),p=f.picked?clamp((t-f.pickAt)/460,0,1):0;
     if(p>=1)continue;
     ctx.save();
-    if(!f.picked){ctx.fillStyle='rgba(22,16,35,.24)';ctx.beginPath();ctx.ellipse(f.x,f.y+17,16,5,0,0,Math.PI*2);ctx.fill();}
     const pop=f.picked?1+.22*Math.sin(Math.min(1,p*2)*Math.PI):1;
     ctx.globalAlpha=1-p;ctx.translate(q.x,q.y-p*58);ctx.scale(q.sx*pop,q.sy*pop);
-    if(f.special&&!f.picked&&q.age<760){
-      const z=clamp(q.age/760,0,1),a=Math.sin(z*Math.PI),radius=28+26*(1-Math.pow(1-z,3));
-      ctx.save();ctx.globalAlpha*=a*.85;ctx.rotate(z*.5);
-      for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.fillStyle=i%2?'#fff3b0':'#ffc83d';ctx.beginPath();ctx.moveTo(20,-2);ctx.lineTo(radius,-5);ctx.lineTo(radius+6,0);ctx.lineTo(radius,5);ctx.lineTo(20,2);ctx.closePath();ctx.fill();}
-      ctx.restore();
-    }
     const im=image(f.k);if(im?.complete&&im.naturalWidth){const r=Math.min(46/im.naturalWidth,46/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;ctx.drawImage(im,-w/2,-h/2,w,h);}
     ctx.font=font(19);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#251a1a';ctx.fillStyle='#fff9de';
     const label=f.picked?'+'+f.n:'×'+f.n;ctx.strokeText(label,10,25);ctx.fillText(label,10,25);

@@ -131,6 +131,21 @@
   await WDLobby._att.exitToLobby('home');await sl(1000);await WDLobby._att.startGame();await sl(4000);
   if(!G.mobs.length)throw Error('No monsters after battle reentry');
   await shot('battlereentry');
+  if(window.WDSummonTiles && WDSummonSelector.open.toString().includes('sourceTile')){
+    G.tiles=[];G.items.me=[];G.banner=null;G.waveT=30;G.tileT=1;
+    for(let i=0;i<6;i++){const h=homeRect(i);G.tiles.push(mkCard(i<4?'':i===4?'가':'나',h.x+h.w/2,h.y+h.h/2,h.w,h.h,{i,summonTicket:i<4?'sum'+(i+2):null}));}
+    await sl(1200);await shot('summoncards');
+    for(const k of ['sum2','sum3','sum4','sum5']){
+      const tile=G.tiles.find(t=>t.summonTicket===k),r=cv.getBoundingClientRect();
+      const o={bubbles:true,cancelable:true,clientX:r.left+tile.x*r.width/W,clientY:r.top+tile.y*r.height/H,pointerId:41,pointerType:'touch',isPrimary:true};
+      cv.dispatchEvent(new PointerEvent('pointerdown',o));cv.dispatchEvent(new PointerEvent('pointerup',o));await sl(250);
+      if(WDSummonSelector.debug()?.k!==k||tile.state!=='hand'||items('me').some(it=>it.k===k))throw Error('Lower summon card moved or failed to open '+k);
+      if(k==='sum3')await shot('summonselector');
+      document.querySelector('#wd-summon-selector .ss-cancel').click();await sl(450);
+      if(WDSummonSelector.opened||tile.state!=='hand'||tile.summonClaimed)throw Error('Cancel consumed lower card '+k);
+    }
+    await shot('summoncancel');log({summonCards:{kinds:['sum2','sum3','sum4','sum5'],openWithoutTransfer:true,cancelKeepsCard:true}});
+  }
   // Confirm custom-scheme fetch and native decoding of the exact bundled MP3s.
   // Run after frame sampling so this extra verification does not skew FPS.
   const audioPaths=[...new Set([...document.scripts].flatMap(s=>(s.textContent||'').match(/runtime-audio\/[a-f0-9]+\.mp3/g)||[]))];

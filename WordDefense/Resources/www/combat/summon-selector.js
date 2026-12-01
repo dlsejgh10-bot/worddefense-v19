@@ -85,11 +85,14 @@
     confirm.disabled = model.busy || model.role == null;
     status.textContent = '';
   }
-  function open(k) {
+  function open(k, sourceTile = null) {
     if (!/^sum[2-5]$/.test(k)) return false;
-    if (!G || G.over || !ITEM_DEF[k] || !items('me').some(it => it.k === k && it.n > 0)) return false;
+    if (!G || G.over || !ITEM_DEF[k]) return false;
+    if (sourceTile) {
+      if (!G.tiles.includes(sourceTile) || sourceTile.summonTicket !== k || sourceTile.summonClaimed || sourceTile.state !== 'hand') return false;
+    } else if (!items('me').some(it => it.k === k && it.n > 0)) return false;
     build(); close();
-    model = { k, game: G, role: null, busy: false, previousFocus: document.activeElement };
+    model = { k, sourceTile, game: G, role: null, busy: false, previousFocus: document.activeElement };
     G.summonOpen = true; root.hidden = false; refreshSpec(); position();
     panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = '';
     requestAnimationFrame(() => { if (model) { position(); root.querySelector('.ss-cancel').focus({ preventScroll: true }); } });
@@ -98,7 +101,7 @@
   function watch() {
     clearTimeout(timer);
     if (!model) return;
-    if (G !== model.game || G.over || window.WDLobby?.open === true) { close(); return; }
+    if (G !== model.game || G.over || window.WDLobby?.open === true || (model.sourceTile && (!G.tiles.includes(model.sourceTile) || model.sourceTile.summonClaimed || model.sourceTile.state !== 'hand'))) { close(); return; }
     timer = setTimeout(watch, 250);
   }
   function close() {
@@ -112,9 +115,9 @@
     const role = model.role; refreshSpec();
     if (model.role == null) { status.textContent = '현재 주속성에 맞는 직업을 선택해 주세요'; return; }
     model.busy = true; confirm.disabled = true;
-    const T = summonReward(model.k, 'me', role);
+    const T = summonReward(model.k, 'me', role, model.sourceTile);
     if (T) close();
-    else if (!items('me').some(it => it.k === model.k && it.n > 0)) close();
+    else if (!model.sourceTile && !items('me').some(it => it.k === model.k && it.n > 0)) close();
     else { model.busy = false; confirm.disabled = false; status.textContent = emptyCells('me').length ? '다시 소환해 주세요' : '내 칸이 가득 찼어요'; }
   }
   function keyboard(e) {

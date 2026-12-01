@@ -9753,9 +9753,13 @@ const fmtX = v => 'x' + (+v.toFixed(2));
 function elEmbRect() { return { x: W / 2 - 34, y: HUD.frame.y - 20, w: 68, h: 42 }; }
 /* 속성 레벨 창: 제목 = 주속성(딱 하나). 진행도(4단계 막대) + 현재 효과 + 다음 효과(줄바꿈) + 다른 속성(작은 칸). 공용 UI 키트 사용. */
 function elSelNow() { const e = mainElement(); return e > 0 ? e : -1; }
+function equippedElementInfo() {
+  const el = Math.max(0, window.WDSword?.battleElement() || 0), name = el === 9 ? '암' : ELEMS[el].name;
+  return { el, title: name + '속성', message: el ? '현재 ' + name + '속성 장착중이에요' : '장착한 속성검이 없어요' };
+}
 function elLayout() {
-  const c = elCounts(), sel = elSelNow(), iw = W - 80 - 32, thr = EL_LEVEL.thresholds, lv = sel >= 0 ? elLevelOf(c[sel]) : 0, LH = 36;
-  const L = { c, sel, lv, iw, hh: 76, hProg: 112, LH };
+  const c = elCounts(), sel = G.elEquipInfo ? -1 : elSelNow(), iw = W - 80 - 32, thr = EL_LEVEL.thresholds, lv = sel >= 0 ? elLevelOf(c[sel]) : 0, LH = 36;
+  const L = { c, sel, lv, iw, hh: 76, hProg: 112, LH, equipped: G.elEquipInfo ? equippedElementInfo() : null };
   if (sel >= 0) {
     L.n = c[sel]; L.max = lv >= 3;
     L.curL = wrapLines(lv > 0 ? elFx10(sel, lv) : '효과 없음', 29, iw - 36);
@@ -9780,7 +9784,7 @@ function drawElPanel() {
     kitPill(P.x + 78, hy, 104, 34, '주속성', 'orange', 22);
     emblem(sel, P.x + 168, hy + 1, 54);
     text(ELEMS[sel].name + ' Lv ' + L.lv, P.x + 204, hy + 2, 42, '#fff2c8', { align: 'left', stroke: INK, lw: 8 });
-  } else text('주속성', P.x + P.w / 2 - 20, hy + 1, 38, '#fff2c8', { stroke: INK, lw: 8 });
+  } else text(L.equipped ? L.equipped.title : '주속성', P.x + P.w / 2 - 20, hy + 1, 38, '#fff2c8', { stroke: INK, lw: 8 });
   const X = elCloseRect(); kitClose(X.x, X.y, X.w);
   const ix = P.x + 16; let y = P.y + L.hh + 14; G.elRows = [];
   if (sel >= 0) {
@@ -9809,7 +9813,7 @@ function drawElPanel() {
     elBold(L.max ? '최대 레벨' : '다음 Lv' + (L.lv + 1), ix + 18, y + 26, 24, L.max ? '#b8620a' : BR);
     L.nxtL.forEach((s, i) => elBold(s, ix + 18, y + 56 + 14 + i * L.LH - 4, 29, L.max ? '#b8620a' : INK));
     y += L.h2 + 10;
-  } else { elBold('속성 유닛을 놓으면 주속성이 정해져요', P.x + P.w / 2, y + 32, 26, '#6a5240', 'center'); y += 84; }
+  } else { elBold(L.equipped ? L.equipped.message : '속성 유닛을 놓으면 주속성이 정해져요', P.x + P.w / 2, y + 32, 26, '#6a5240', 'center'); y += 84; }
 }
 /* ---- 주속성 ground aura v4: clean soft disc under the feet (drawn BEFORE the unit sprite) + a few tiny particles rising beside the unit; normal source-over blending, pre-tinted sprites ---- */
 /* AuraV4.drawBack(ctx, el, x, footY, sc, t, lv) = disc (+ Lv4 dashed ring) under the unit · AuraV4.drawFront(...) = tiny particles beside the unit (Lv3+)
@@ -10727,16 +10731,18 @@ function summonRewardOptions(k, side = 'me') {
   }
   return { n, element, roles };
 }
-function summonReward(k, side = 'me', selectedRole = null) {
+function summonReward(k, side = 'me', selectedRole = null, sourceTile = null) {
+  if (sourceTile && (side !== 'me' || !G.tiles.includes(sourceTile) || sourceTile.summonTicket !== k || sourceTile.summonClaimed || sourceTile.state !== 'hand')) return false;
   const empty = emptyCells(side);
   if (!empty.length) { if (side === 'me') { toast('내 칸이 가득 찼어요 · 자리를 비운 뒤 다시 시도', '#b5432f'); SFX.play('fail'); } return false; }
   const { n, element, roles } = summonRewardOptions(k, side);
   const choices = selectedRole == null ? roles : roles.filter(words => DICT[words[0]][0] === selectedRole);
   if (!choices.length) { if (side === 'me') toast('해당 속성의 소환 유닛이 없어요', '#b5432f'); return false; }
   const word = pick(pick(choices));
-  if (!useItem(side, k)) return false;
+  if (!sourceTile && !useItem(side, k)) return false;
   const T = placeTower(side, word, pick(empty));
-  if (!T) { addItem(side, k); return false; }
+  if (!T) { if (!sourceTile) addItem(side, k); return false; }
+  if (sourceTile) { sourceTile.summonClaimed = true; vanishTile(sourceTile); }
   if (side === 'me') { G.made++; SFX.play('success'); successBurst(T.x, T.y - 30); toast(n + '글자 소환 · ' + word + ' · ' + ELEMS[element].name, '#8a4fc0'); }
   return T;
 }
@@ -10777,7 +10783,7 @@ window.addEventListener('pointerdown', e => {
   if (G.elOpen) { e.stopImmediatePropagation(); e.preventDefault(); const p = toLocal(e); if (inR(p, elCloseRect()) || !inR(p, elPanelRect())) { SFX.play('back'); G.elOpen = false; } else { const _rw = (G.elRows || []).find(r => inR(p, r)); if (_rw) { G.elSel = _rw.el; SFX.play('click'); } } return; }
   if (G.over || G.settingsOpen || G.merge || G.choice || G.upgOpen || G.boxOpen || G.boxAnim || G.iqOpen) return;
   if (bi) { e.stopImmediatePropagation(); e.preventDefault(); SFX.unlock(); SFX.play('click'); G.bPop = { kind: bi.kind, el: bi.el, anchor: bi }; G.selTower = null; return; }
-  if (inR(toLocal(e), elEmbRect()) || (elChipRect() && inR(toLocal(e), elChipRect()))) { e.stopImmediatePropagation(); e.preventDefault(); SFX.unlock(); SFX.play('click'); G.elOpen = true; G.elSel = null; G.selTower = null; }
+  if (inR(toLocal(e), elEmbRect()) || (elChipRect() && inR(toLocal(e), elChipRect()))) { e.stopImmediatePropagation(); e.preventDefault(); SFX.unlock(); SFX.play('click'); G.elOpen = true; G.elEquipInfo = inR(toLocal(e), elEmbRect()); G.elSel = null; G.selTower = null; }
 }, true);
 // 3-letter summon input (opens only when the item is used; 취소 keeps the item)
 const BB3 = { el: null };
@@ -14986,10 +14992,15 @@ function wbDigitDy(size) {
     WB_DIG[f] = r; }
   return size * r;
 }
+const WB_LOCAL_PHONE_PREVIEW = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('wdframe');
+function wbHudSafeTop() {
+  const preview = WB_LOCAL_PHONE_PREVIEW && innerWidth <= 640 ? 44 : 0;
+  return Math.max(SAFE.t, window.__wdLiveSafe?.t || 0, preview, parseFloat(cv.style.top) || 0) + 6;
+}
 function wbBossBar() {
   const B = G.wb, F = WBH, rem = B.bossHp - B.dmg - (B.xDmg || 0), fr = clamp(rem / B.maxHp, 0, 1);
   if (!okIm(WB_HPF)) { stoneFrame(F.x, F.y, F.w, F.h); }
-  const S = WB_HPF_S, fw0 = F.w, k = fw0 / S.w, fh = Math.round(S.h * k), fx = F.x, fy = Math.round(((Math.max(SAFE.t,parseFloat(cv.style.top)||0)+1-(parseFloat(cv.style.top)||0))*VIEW.dpr-ctx.getTransform().f)/ctx.getTransform().d);
+  const S = WB_HPF_S, fw0 = F.w, k = fw0 / S.w, fh = Math.round(S.h * k), fx = F.x, fy = Math.round(((wbHudSafeTop()-(parseFloat(cv.style.top)||0))*VIEW.dpr-ctx.getTransform().f)/ctx.getTransform().d);
   const bx = Math.round(fx + S.x0 * k), by = Math.round(fy + S.y0 * k), bw = Math.round((S.x1 - S.x0) * k), bh = Math.round((S.y1 - S.y0) * k), cx = bx + bw / 2;   /* 바 = 틀의 칸 */
   rr(bx - 2, by - 2, bw + 4, bh + 4, 8); ctx.fillStyle = '#121029'; ctx.fill();
   if (fr > 0) { const fw = Math.max(18, Math.round((bw + 4) * fr)); ctx.save(); rr(bx - 2, by - 2, bw + 4, bh + 4, 8); ctx.clip();
@@ -25625,6 +25636,7 @@ window.WDFly = function (list) {
   const envIn = () => { let t = 0, b = 0; try { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)'; (document.body || document.documentElement).appendChild(d); const c = getComputedStyle(d); t = parseFloat(c.paddingTop) || 0; b = parseFloat(c.paddingBottom) || 0; d.remove(); } catch (e) {} return [t, b]; };
   const apply = () => {
     const [et, eb] = envIn(), t = Math.max(qt, et), b = Math.max(qb, eb), h = document.documentElement;
+    window.__wdLiveSafe = { t, b };
     if (t > 0 || b > 0) {
       h.style.setProperty('--wst', t + 'px'); h.style.setProperty('--wsb', b + 'px');
       if (t > 0) h.style.setProperty('--sat', t + 'px');
@@ -27348,7 +27360,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/render-cache.js?v=20261201-perf1"></script>
 <link rel="stylesheet" href="combat/summon-selector.css?v=b186-selector2">
 <script src="combat/summon-frame.js?v=b186-frame1"></script>
-<script src="combat/summon-selector.js?v=b186-selector2"></script>
+<script src="combat/summon-selector.js?v=20261202-retain1"></script>
 <link rel="stylesheet" href="combat/contract-ui.css?v=b186-contract2">
 <script src="combat/contract-ui.js?v=b186-contract2"></script>
 <link rel="stylesheet" href="combat/sword-conversion.css?v=b186-convert4">
@@ -27356,7 +27368,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/viewport-flash.js?v=20261202-danger1"></script>
 <script src="combat/corner-buttons.js?v=b186-corner4"></script>
 <script src="combat/summon-icons.js?v=b186-summon1"></script>
-<script src="combat/summon-tiles.js?v=20261202-ticket1"></script>
+<script src="combat/summon-tiles.js?v=20261202-retain1"></script>
 <script src="combat/partner-formation.js?v=20261202-formation1"></script>
 <link rel="stylesheet" href="hero-ui/popup-illustrations.css?v=b186-popup4">
 <script src="hero-ui/popup-illustrations.js?v=b186-popup4"></script>

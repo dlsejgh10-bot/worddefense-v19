@@ -46,9 +46,9 @@
     if (cancelled || G !== old.game || G.over || gameFrozen()) return;
     const p = toLocal(e), tile = old.tile;
     if (hit(p) !== tile || Math.hypot(p.x - old.x, p.y - old.y) > 14 || tile.summonClaimed) return;
-    // Transfer once to the existing inventory before opening. Cancel retains the ticket.
-    tile.summonClaimed = true; addItem('me', tile.summonTicket); vanishTile(tile); SFX.play('chime');
-    setTimeout(() => { if (G === old.game && !G.over) WDSummonSelector.open(tile.summonTicket); }, 70);
+    // Keep the card in its own letter slot until a confirmed summon succeeds.
+    // Delay opening so this gesture's compatibility click cannot dismiss the dialog.
+    setTimeout(() => { if (G === old.game && !G.over) WDSummonSelector.open(tile.summonTicket, tile); }, 70);
   }
   addEventListener('pointerup', e => finish(e, false), {capture:true,passive:false});
   addEventListener('pointercancel', e => finish(e, true), {capture:true,passive:false});
