@@ -5636,7 +5636,7 @@ function playStop(keep) { clearInterval(playSearch); playSearch = 0; playUI(); i
 let runDiff = 'normal';
 let connectionStarting=false;
 async function startGame(btn, wb) {
-  if(busy||connectionStarting)return;connectionStarting=true;let connected=false;try{connected=!!window.WDConnection&&await window.WDConnection.ensure();}finally{connectionStarting=false;}if(!connected||busy)return;
+  if(busy||connectionStarting)return;connectionStarting=true;let connected=false;try{connected=!!window.WDConnection&&await window.WDConnection.ensure(true);}finally{connectionStarting=false;}if(!connected||busy)return;
   if (busy) return; if (!wb && !window.__wdIntro && !enSpend()) { enPopup(); return; } busy = true; window.WD_WB_RUN = wb || null; try { if (window.WBBGM) window.WBBGM.stop(); } catch (e) {} runDiff = DIFF; window.WD_VIP = vipAny() || URL_VIP; try { if (window.WDOM) window.WDOM.pre(wb, DIFF); } catch (e) {} window.WD_DIFFICULTY = DIFF; // 어려움 규칙 미정: 플래그만 전달
   try {
     const [x, y] = btn ? center(btn) : [innerWidth / 2, innerHeight * 0.8];

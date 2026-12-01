@@ -15,7 +15,7 @@
  function check(){if(pending)return pending;if(navigator.onLine===false){publish('offline');schedule();return Promise.resolve(false);}if(blocked())publish('checking');
   pending=probe().then(ok=>{ok=ok&&navigator.onLine!==false;if(ok)lastOK=Date.now();publish(ok?'connected':'offline');return ok;}).finally(()=>{pending=null;schedule();});return pending;
  }
- window.WDConnection=Object.freeze({get blocked(){return blocked();},get ready(){return !blocked();},get phase(){return phase;},check,ensure(){return !blocked()&&Date.now()-lastOK<15000?Promise.resolve(true):check();}});
+ window.WDConnection=Object.freeze({get blocked(){return blocked();},get ready(){return !blocked();},get phase(){return phase;},check,ensure(force=false){return !force&&!blocked()&&Date.now()-lastOK<15000?Promise.resolve(true):check();}});
  for(const name of ['pointerdown','pointerup','click','touchstart','touchend','keydown','keyup','keypress','wheel'])window.addEventListener(name,e=>{if(blocked()&&!e.target?.closest?.('#wd-network-gate')){e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
  window.addEventListener('offline',()=>{publish('offline');schedule();});window.addEventListener('online',check);window.addEventListener('pageshow',check);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastOK=0;check();}});
