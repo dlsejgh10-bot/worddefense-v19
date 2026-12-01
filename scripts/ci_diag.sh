@@ -32,13 +32,16 @@ PY
 trap cleanup EXIT
 xcrun simctl boot "$UDID" 2>/dev/null || true
 python3 - "$UDID" "$APP" <<'PY'
-import subprocess,sys
-for label,args,timeout in [
+import subprocess,sys,os
+steps=[
  ('boot',['xcrun','simctl','bootstatus',sys.argv[1],'-b'],600),
- ('uninstall',['xcrun','simctl','uninstall',sys.argv[1],'com.wordgame.worddefense'],60),
- ('install',['xcrun','simctl','install',sys.argv[1],sys.argv[2]],120)]:
+ ('install',['xcrun','simctl','install',sys.argv[1],sys.argv[2]],240)]
+# A new simulator has no installed app. Avoid its slow, unnecessary uninstall.
+if os.environ.get('WD_DIAG_RESET_APP')=='1':
+ steps.insert(1,('uninstall',['xcrun','simctl','uninstall',sys.argv[1],'com.wordgame.worddefense'],180))
+for label,args,timeout in steps:
  print('WDDIAG_INFRA '+label+' start',flush=True)
- try: subprocess.run(args,check=label!='uninstall',timeout=timeout)
+ try: subprocess.run(args,check=True,timeout=timeout)
  except (subprocess.TimeoutExpired,subprocess.CalledProcessError):
   print('WDDIAG_INFRA '+label+' failed',flush=True)
   try: subprocess.run(['xcrun','simctl','list','devices','booted'],timeout=15)

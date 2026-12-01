@@ -147,7 +147,15 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin 49715ffc688986479330d33599ff9e4d807d1f41
-          test -z "$(git diff 49715ffc688986479330d33599ff9e4d807d1f41 HEAD -- WordDefense/*.swift project.yml)"
+          test -z "$(git diff 49715ffc688986479330d33599ff9e4d807d1f41 HEAD -- WordDefense/*.swift WordDefense/*.plist WordDefense/*.entitlements)"
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          baseline = subprocess.check_output(['git','show','49715ffc688986479330d33599ff9e4d807d1f41:project.yml'], text=True)
+          current = pathlib.Path('project.yml').read_text()
+          def normalize(text):
+              return re.sub(r'(MARKETING_VERSION|CURRENT_PROJECT_VERSION): [^\n]+', r'\1: DIAGNOSTIC', text)
+          assert normalize(baseline) == normalize(current), 'Native build settings changed; rebuild simulator binary'
+          PY
           mkdir -p dist
           mv reused/WordDefense-simulator.app dist/WordDefense-simulator.app
           chmod +x dist/WordDefense-simulator.app/WordDefense
