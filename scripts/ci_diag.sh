@@ -39,6 +39,7 @@ python3 - "$UDID" "$APP" <<'PY'
 import subprocess,sys,os
 steps=[
  ('boot',['xcrun','simctl','bootstatus',sys.argv[1],'-b'],600),
+ ('simulator-ui',['open','-a','Simulator','--args','-CurrentDeviceUDID',sys.argv[1]],60),
  ('install',['xcrun','simctl','install',sys.argv[1],sys.argv[2]],480)]
 # A new simulator has no installed app. Avoid its slow, unnecessary uninstall.
 if os.environ.get('WD_DIAG_RESET_APP')=='1':

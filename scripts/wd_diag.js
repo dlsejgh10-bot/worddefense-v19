@@ -50,7 +50,11 @@
     window.WDWeekendHost?.exitToLobby();await sl(800);
   } catch(e){log('weekend error '+e);}
   /* Capture every frame until the 1.7s timer actually resumes, including stalls longer than that window. */
-  window.__fd = []; let last = 0; const f = t => { if (last) window.__fd.push([t, t - last]); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
+  window.__fd = []; let last = 0, rafClock = null;
+  const f = timestamp => { const now=performance.now(); rafClock={timestamp,now,gap:now-timestamp}; if(last)window.__fd.push([now,now-last]);last=now;requestAnimationFrame(f);};requestAnimationFrame(f);
+  for(let i=0;i<100&&window.__fd.length<2;i++)await sl(100);
+  log({frameClock:rafClock,visibility:document.visibilityState,framesBeforeTabs:window.__fd.length});
+  if(window.__fd.length<2)throw Error('Simulator produced no animation frames before tab measurements');
   const tabEl = n => [...document.querySelectorAll('#wdl-tabs .tab')].find(x => x.textContent.includes(n));
   const tap = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true };
     el.dispatchEvent(new PointerEvent('pointerdown', o)); try { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t] })); } catch (e) {}
@@ -115,6 +119,7 @@
   for(let i=0;i<96;i++){spawnMob({type:'slime',wave:30,portal:i%2?'bot':'top'});const m=G.mobs.at(-1);m.d=m.path.entryLen+(i%48)/48*m.path.loopLen;m.hp=m.maxHp=1e12;m.spawnT=2;}
   await sl(3000);
   const start=performance.now();await sl(20000);const frames=window.__fd.filter(a=>a[0]>start).map(a=>a[1]).sort((a,b)=>a-b);
+  if(!frames.length)throw Error('No animation frame samples during heavy combat');
   log({combat:{frames:frames.length,p50:frames[Math.floor(frames.length*.5)],p95:frames[Math.floor(frames.length*.95)],mobs:G.mobs.length,towers:G.towers.length,frameErrors:window.__frameErr||0,scope:'iOS simulator, 96 monsters and 30 towers, 20 seconds'}});
   if(window.__frameErr)throw Error('Combat render errors');
   await shot('battleheavy');
