@@ -50,26 +50,39 @@
     queued = false;
     const app = document.getElementById('wdl-app');
     if (!app) return;
-    const covered = !!document.querySelector('#wdl-ov > .mback, #wdl-app > .hr-ov');
-    if (app.classList.contains('wd-modal-covered') !== covered)
-      app.classList.toggle('wd-modal-covered', covered);
+    const covered = app.classList.contains('wd-modal-covered');
     // Pause the Animation objects too: inherited pseudo-element animations can
     // retain a running timeline even when the host's computed CSS says paused.
+    const toPause = [], toPlay = [];
     for (const animation of document.getAnimations()) {
       const target = animation.effect?.target;
+      const state = animation.playState;
+      if (!target?.isConnected || state === 'idle') { suspended.delete(animation); continue; }
       if (!target?.closest) continue;
       const inactive = target.closest('.wd-parked') ||
         (covered && target.closest('#wdl-app') && !target.closest('.hr-ov'));
       if (inactive) {
-        if (animation.playState === 'running') { animation.pause(); suspended.add(animation); }
-      } else if (suspended.delete(animation)) animation.play();
+        if (state === 'running') toPause.push(animation);
+      } else if (suspended.has(animation)) toPlay.push(animation);
     }
+    // Reading CSSAnimation.playState can resolve pending styles. Finish every
+    // state read before pause()/play() writes, avoiding one flush per effect.
+    for (const animation of toPause) { animation.pause(); suspended.add(animation); }
+    for (const animation of toPlay) { animation.play(); suspended.delete(animation); }
     for (const animation of suspended) if (!animation.effect?.target?.isConnected) suspended.delete(animation);
   }
   function schedule() {
+    const app = document.getElementById('wdl-app');
+    if (app) {
+      const covered = !!document.querySelector('#wdl-ov > .mback, #wdl-app > .hr-ov');
+      if (app.classList.contains('wd-modal-covered') !== covered)
+        app.classList.toggle('wd-modal-covered', covered);
+    }
     if (queued) return;
     queued = true;
-    requestAnimationFrame(sync);
+    // Let the browser paint before reading CSSAnimation state. Reading it in
+    // the pre-paint rAF callback forces the whole new tab to resolve styles.
+    requestAnimationFrame(() => setTimeout(sync, 0));
   }
   function boot() {
     new MutationObserver(records => {
@@ -85,7 +98,7 @@
       new ResizeObserver(cacheBackdrop).observe(backdrop);
       cacheBackdrop();
     }
-    sync();
+    schedule();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
   else boot();
