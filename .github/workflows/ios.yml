@@ -27,8 +27,12 @@ on:
       diagnostics_runner:
         description: "Standard runner for simulator diagnostics"
         type: choice
-        options: [macos-15, macos-26, xcode-27]
-        default: macos-15
+        options: [macos-26-intel, macos-15, macos-26, xcode-27]
+        default: macos-26-intel
+      validate_then_upload:
+        description: "Compare build 73 and current simulator diagnostics, then upload only on success"
+        type: boolean
+        default: false
       submit_review:
         description: "Submit the verified uploaded version for App Store review and release after approval"
         type: boolean
@@ -66,8 +70,8 @@ jobs:
           if-no-files-found: error
   build:
     name: Unsigned simulator + device
-    if: github.event_name != 'push' && github.event.inputs.upload_appstore != 'true' && !inputs.store_metadata_only
-    runs-on: ${{ inputs.diagnostics_runner || 'macos-15' }}
+    if: github.event_name != 'push' && (github.event.inputs.upload_appstore != 'true' || inputs.validate_then_upload) && !inputs.store_metadata_only
+    runs-on: ${{ inputs.diagnostics_runner || 'macos-26-intel' }}
     steps:
       - name: Check out iOS branch
         uses: actions/checkout@v4
@@ -166,9 +170,14 @@ jobs:
           ./scripts/ci_screenshot.sh dist/WordDefense-simulator.app dist/shots
 
       - name: iPhone 11 tab / layout diagnostics (screenshots + frame times)
-        if: github.event.inputs.upload_appstore != 'true'
-        timeout-minutes: 25
-        run: ./scripts/ci_diag.sh dist/WordDefense-simulator.app dist/diag
+        if: github.event.inputs.upload_appstore != 'true' || inputs.validate_then_upload
+        timeout-minutes: 45
+        run: |
+          if [ '${{ inputs.validate_then_upload }}' = 'true' ]; then
+            bash scripts/ci_diag_pair.sh dist/WordDefense-simulator.app
+          else
+            ./scripts/ci_diag.sh dist/WordDefense-simulator.app dist/diag
+          fi
 
       - name: Upload unsigned artifacts
         if: always()
@@ -182,12 +191,15 @@ jobs:
             dist/WordDefense-unsigned.xcarchive
             dist/shots/
             dist/diag/
+            dist/diag-baseline/
+            dist/ui-performance-comparison.json
 
   # Prepared only. This job is skipped on push/PR. It runs solely when someone
   # starts the workflow by hand and ticks "upload_appstore".
   appstore:
+    needs: [build]
     name: Sign and upload to App Store Connect
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.upload_appstore == 'true'
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && github.event.inputs.upload_appstore == 'true' && (!inputs.validate_then_upload || needs.build.result == 'success') }}
     # macos-latest / macos-15 / macos-26 are macOS arm64 and are capacity-constrained
     # (cancelled after ~15m with "not acquired" plus an arm64 queue-time notice).
     # macos-15-intel built 33, but at 05:40 KST it also failed to acquire (no arm64
