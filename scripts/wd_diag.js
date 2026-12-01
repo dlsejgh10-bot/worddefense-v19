@@ -71,11 +71,11 @@
   const agg = rs => ({ worstFrame: Math.max(...rs.map(r => r.max)), meanWorst: Math.round(rs.reduce((a, r) => a + r.max, 0) / rs.length), jank34: rs.reduce((a, r) => a + r.j33, 0), jank50: rs.reduce((a, r) => a + r.j50, 0), fps: +(rs.reduce((a, r) => a + r.cnt, 0) / rs.reduce((a, r) => a + r.sum, 0) * 1000).toFixed(1) });
   log({ tabs1: agg(res.filter(r => !r.round)), tabs2: agg(res.filter(r => r.round)), per: res.map(r => r.n + r.round + ':' + r.max).join(' ') });
   const steadyFrames=async(label,scroll)=>{
-    const times=[],begin=performance.now();let previous=begin;
+    const times=[],scrollWork=[],begin=performance.now();let previous=begin;
     await new Promise(resolve=>{const tick=()=>{const now=performance.now();times.push(now-previous);previous=now;
-      if(scroll)scroll.scrollTop=(Math.sin((now-begin)/900-Math.PI/2)+1)/2*(scroll.scrollHeight-scroll.clientHeight);
+      if(scroll){const workStart=performance.now();scroll.scrollTop=(Math.sin((now-begin)/900-Math.PI/2)+1)/2*(scroll.scrollHeight-scroll.clientHeight);scrollWork.push(performance.now()-workStart);}
       if(now-begin<4000)requestAnimationFrame(tick);else resolve();};requestAnimationFrame(tick);});
-    times.sort((a,b)=>a-b);log({steady:label,frames:times.length,p50:times[Math.floor(times.length*.5)],p95:times[Math.floor(times.length*.95)],max:times.at(-1)});
+    times.sort((a,b)=>a-b);scrollWork.sort((a,b)=>a-b);log({steady:label,frames:times.length,p50:times[Math.floor(times.length*.5)],p95:times[Math.floor(times.length*.95)],max:times.at(-1),...(scroll?{scrollWorkP95:scrollWork[Math.floor(scrollWork.length*.95)],scrollWorkMax:scrollWork.at(-1),scrollExtent:scroll.scrollHeight-scroll.clientHeight}: {})});
   };
   for(const r of ['home','sword','relic','hero','shop']){
     tap(tabEl({home:'전투',sword:'속성검',relic:'유물',hero:'영웅',shop:'상점'}[r]));await sl(1000);const paintsBefore=heroPaints;await steadyFrames(r,null);if(r==='hero'){log({visibleHeroPaints:heroPaints-paintsBefore});if(heroPaints<=paintsBefore)throw Error('Visible hero effects did not paint');}
