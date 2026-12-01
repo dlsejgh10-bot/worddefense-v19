@@ -133,9 +133,9 @@
   await shot('battlereentry');
   if(window.WDSummonTiles && WDSummonSelector.open.toString().includes('sourceTile')){
     G.tiles=[];G.items.me=[];G.banner=null;G.waveT=30;G.tileT=1;
-    for(let i=0;i<6;i++){const h=homeRect(i);G.tiles.push(mkCard(i<4?'':i===4?'가':'나',h.x+h.w/2,h.y+h.h/2,h.w,h.h,{i,summonTicket:i<4?'sum'+(i+2):null}));}
+    for(let i=0;i<6;i++){const h=homeRect(i);G.tiles.push(mkCard(i<5?'':'가',h.x+h.w/2,h.y+h.h/2,h.w,h.h,{i,summonTicket:i<5?'sum'+(i+2):null}));}
     await sl(1200);await shot('summoncards');
-    for(const k of ['sum2','sum3','sum4','sum5']){
+    for(const k of ['sum2','sum3','sum4','sum5','sum6']){
       const tile=G.tiles.find(t=>t.summonTicket===k),r=cv.getBoundingClientRect();
       const o={bubbles:true,cancelable:true,clientX:r.left+tile.x*r.width/W,clientY:r.top+tile.y*r.height/H,pointerId:41,pointerType:'touch',isPrimary:true};
       cv.dispatchEvent(new PointerEvent('pointerdown',o));cv.dispatchEvent(new PointerEvent('pointerup',o));await sl(250);
@@ -144,7 +144,7 @@
       document.querySelector('#wd-summon-selector .ss-cancel').click();await sl(450);
       if(WDSummonSelector.opened||tile.state!=='hand'||tile.summonClaimed)throw Error('Cancel consumed lower card '+k);
     }
-    await shot('summoncancel');log({summonCards:{kinds:['sum2','sum3','sum4','sum5'],openWithoutTransfer:true,cancelKeepsCard:true}});
+    await shot('summoncancel');log({summonCards:{kinds:['sum2','sum3','sum4','sum5','sum6'],openWithoutTransfer:true,cancelKeepsCard:true}});
   }
   // Confirm custom-scheme fetch and native decoding of the exact bundled MP3s.
   // Run after frame sampling so this extra verification does not skew FPS.

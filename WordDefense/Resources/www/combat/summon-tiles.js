@@ -1,10 +1,15 @@
-/* A dealt letter slot has a total 1% chance of becoming a summon ticket.
-   The four lengths share that chance equally (0.25% each). */
+/* Each new letter slot: 2-5 letter tickets total 1% (0.25% each),
+   plus a separate 1% for a six-letter hero ticket. Total replacement chance: 2%. */
 (() => {
   'use strict';
-  const CHANCE = .01, KINDS = Object.freeze(['sum2', 'sum3', 'sum4', 'sum5']);
-  const art = new Map(KINDS.map(k => { const im = new Image(); im.src = 'combat/summon-tile-assets/' + k + '.png'; return [k, im]; }));
-  const roll = (random = Math.random) => random() < CHANCE ? KINDS[Math.min(3, Math.floor(random() * 4))] : null;
+  const STANDARD_CHANCE = .01, HERO_CHANCE = .01, CHANCE = STANDARD_CHANCE + HERO_CHANCE;
+  const STANDARD_KINDS = Object.freeze(['sum2', 'sum3', 'sum4', 'sum5']), KINDS = Object.freeze([...STANDARD_KINDS, 'sum6']);
+  const art = new Map(KINDS.map(k => { const im = new Image(); im.src = 'combat/summon-tile-assets/' + (k === 'sum6' ? 'hero' : k) + '.png'; return [k, im]; }));
+  const roll = (random = Math.random) => {
+    const chance = random();
+    if (chance < STANDARD_CHANCE) return STANDARD_KINDS[Math.min(3, Math.floor(random() * 4))];
+    return chance < CHANCE ? 'sum6' : null;
+  };
   const deal = dealTiles;
   dealTiles = function () {
     const value = deal.apply(this, arguments);
@@ -64,5 +69,5 @@
   addEventListener('pointerup', e => finish(e, false), {capture:true,passive:false});
   addEventListener('pointercancel', e => finish(e, true), {capture:true,passive:false});
   addEventListener('blur', () => { press = null; });
-  window.WDSummonTiles = Object.freeze({chance:CHANCE,kinds:KINDS,roll});
+  window.WDSummonTiles = Object.freeze({chance:CHANCE,standardChance:STANDARD_CHANCE,heroChance:HERO_CHANCE,kinds:KINDS,roll});
 })();

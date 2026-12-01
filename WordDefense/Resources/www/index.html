@@ -10694,7 +10694,7 @@ window.addEventListener('pointerdown', e => {
   if (G.fuses && G.fuses.length && G.towers.some(T => T.fuse && dist2(fzS(p).x, fzS(p).y, T.x, T.y) < 45 * 45)) { e.stopPropagation(); e.preventDefault(); }
 }, true);
 /* ---------- boss reward items: stored in a slot bar at the right of each player's area; used only when tapped ---------- */
-const ITEM_DEF = { sum2: { name: '두 글자 소환', short: '2글자', col: '#8dc544' }, sum4: { name: '네 글자 소환', short: '4글자', col: '#b280e5' }, sum3: { name: '세 글자 소환', short: '3글자', col: '#65bff0' }, merc: { name: '용병 계약서', short: '용병', col: '#e5483f' }, sum5: { name: '다섯 글자 소환', short: '5글자', col: '#e8873a' } };
+const ITEM_DEF = { sum2: { name: '두 글자 소환', short: '2글자', col: '#8dc544' }, sum4: { name: '네 글자 소환', short: '4글자', col: '#b280e5' }, sum3: { name: '세 글자 소환', short: '3글자', col: '#65bff0' }, merc: { name: '용병 계약서', short: '용병', col: '#e5483f' }, sum5: { name: '다섯 글자 소환', short: '5글자', col: '#e8873a' }, sum6: { name: '여섯 글자 영웅소환', short: '6글자', col: '#ed6153' } };
 for (const n of [3, 4, 5]) ITEM_DEF['merc' + n] = { name: n + '글자 용병계약서', short: n + '글자 계약', col: '#e5483f' };
 const ITEM_SLOTS = 6;
 function items(side) { if (!G.items) G.items = { me: [], partner: [] }; return G.items[side]; }
@@ -27362,15 +27362,15 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/render-cache.js?v=20261201-perf1"></script>
 <link rel="stylesheet" href="combat/summon-selector.css?v=b186-selector2">
 <script src="combat/summon-frame.js?v=b186-frame1"></script>
-<script src="combat/summon-selector.js?v=20261202-retain1"></script>
+<script src="combat/summon-selector.js?v=20261202-six1"></script>
 <link rel="stylesheet" href="combat/contract-ui.css?v=b186-contract2">
 <script src="combat/contract-ui.js?v=b186-contract2"></script>
 <link rel="stylesheet" href="combat/sword-conversion.css?v=b186-convert4">
 <script src="combat/sword-conversion.js?v=20261202-tapfix1"></script>
 <script src="combat/viewport-flash.js?v=20261202-danger1"></script>
 <script src="combat/corner-buttons.js?v=b186-corner4"></script>
-<script src="combat/summon-icons.js?v=b186-summon1"></script>
-<script src="combat/summon-tiles.js?v=20261202-retain1"></script>
+<script src="combat/summon-icons.js?v=20261202-six1"></script>
+<script src="combat/summon-tiles.js?v=20261202-six1"></script>
 <script src="combat/partner-formation.js?v=20261202-formation1"></script>
 <link rel="stylesheet" href="hero-ui/popup-illustrations.css?v=b186-popup4">
 <script src="hero-ui/popup-illustrations.js?v=b186-popup4"></script>

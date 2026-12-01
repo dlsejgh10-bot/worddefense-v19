@@ -5,12 +5,13 @@
   for (const key of ['merc', 'sum2', 'sum3', 'sum4', 'sum5', 'hero']) {
     const im = new Image(); im.src = 'combat/summon-assets/' + key + '.webp'; art[key] = im;
   }
+  art.sum6 = art.hero;
   for (const key of ['merc3', 'merc4', 'merc5']) art[key] = art.merc;
   let game = null, states = new Map(), pressed = null, visible = 0;
   const now = () => performance.now();
   const clamp01 = x => Math.max(0, Math.min(1, x));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const labels = { merc: '용병계약', sum2: '2글자소환!', sum3: '3글자소환!', sum4: '4글자소환!', sum5: '5글자소환!', hero: '영웅소환!' };
+  const labels = { merc: '용병계약', sum2: '2글자소환!', sum3: '3글자소환!', sum4: '4글자소환!', sum5: '5글자소환!', hero: '영웅소환!', sum6: '6글자소환!' };
   // Small cached gold rays, using the acquisition effect's cream/gold palette.
   const rays = document.createElement('canvas'); rays.width = rays.height = 160;
   const rg = rays.getContext('2d'); rg.translate(80, 80);
@@ -125,7 +126,7 @@
     setTimeout(() => {
       if (G !== press.game || G.over || !items('me').some(o => o.k === press.key && o.n > 0)) return;
       if (press.key.startsWith('merc')) mercOpen(press.key);
-      else if (/^sum[2-5]$/.test(press.key) && window.WDSummonSelector) WDSummonSelector.open(press.key);
+      else if (/^sum[2-6]$/.test(press.key) && window.WDSummonSelector) WDSummonSelector.open(press.key);
       else if (ITEM_DEF[press.key]) summonReward(press.key);
     }, reduce.matches ? 0 : 70);
   }

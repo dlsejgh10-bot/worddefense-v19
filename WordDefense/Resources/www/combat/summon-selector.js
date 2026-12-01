@@ -71,7 +71,7 @@
   }
   function refreshSpec() {
     const spec = summonRewardOptions(model.k, 'me'); model.spec = spec;
-    title.textContent = model.k === 'merc' ? '용병계약 · ' + spec.n + '글자' : spec.n + '글자 소환!';
+    title.textContent = model.k === 'sum6' ? '6글자 영웅소환!' : model.k === 'merc' ? '용병계약 · ' + spec.n + '글자' : spec.n + '글자 소환!';
     const element = ELEMS[spec.element];
     badge.querySelector('img').src = ASSETS.emb[spec.element]; badge.querySelector('span').textContent = '주속성: ' + element.name;
     badge.style.setProperty('--ss-el', element.color); badge.style.setProperty('--ss-tint', element.color + 'a6'); badge.dataset.element = spec.element;
@@ -86,7 +86,7 @@
     status.textContent = '';
   }
   function open(k, sourceTile = null) {
-    if (!/^sum[2-5]$/.test(k)) return false;
+    if (!/^sum[2-6]$/.test(k)) return false;
     if (!G || G.over || !ITEM_DEF[k]) return false;
     if (sourceTile) {
       if (!G.tiles.includes(sourceTile) || sourceTile.summonTicket !== k || sourceTile.summonClaimed || sourceTile.state !== 'hand') return false;
