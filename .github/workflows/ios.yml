@@ -62,7 +62,7 @@ jobs:
   build:
     name: Unsigned simulator + device
     if: github.event_name != 'push' && github.event.inputs.upload_appstore != 'true' && !inputs.store_metadata_only
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - name: Check out iOS branch
         uses: actions/checkout@v4

@@ -4329,6 +4329,7 @@ function go(r, o) {
   el._wdEnterAt = performance.now();
   cur = el;
   if(r==='shop')el._wdShopHydrate?.();
+  if(r==='hero')requestAnimationFrame(()=>heroAuraStart());
   if (r === 'home') { if (rebuilt || !el.querySelector('#wdl-rtrack')) renderTrack(false); showVipToast(); try { window.__wdSpdSync && window.__wdSpdSync(); } catch (e) {} try { window.WDWeekendHost && window.WDWeekendHost.refreshBtn && window.WDWeekendHost.refreshBtn(); } catch (e) {} }
   if (r === 'worldBoss') setTimeout(wbFailPop, 60);
   if (old && old !== el) {
@@ -4397,6 +4398,7 @@ async function warmAll(deadline) {
       el.classList.remove('wd-parked'); el.removeAttribute('aria-hidden');
       if (r === 'shop') el._wdShopHydrate?.();
       wakeView(el);
+      if(r==='hero')heroAuraStart();
       await raf2(); await raf2(); await raf2();
       el.classList.add('wd-parked'); el.setAttribute('aria-hidden', 'true'); el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; });
     }
@@ -6027,21 +6029,28 @@ function heroApplyBodyCenter(root) {
     });
   } catch (e) {}
 }
-let _hrStarRAF = 0, _hrStarT0 = 0;
+let _hrStarRAF = 0, _hrStarT0 = 0, _hrStarCanvases = [];
 const _hrStarLayout = new WeakMap();
+const _hrStarVisibility = typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries){const layout=_hrStarLayout.get(entry.target);if(layout)layout.visible=entry.isIntersecting;}
+}):null;
 const _hrStarResize = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
   for (const e of entries) { const m = _hrStarLayout.get(e.target); if (m) { m.w = e.target.clientWidth; m.h = e.target.clientHeight; } }
 }) : null;
 function heroStarlightTick(ts) {
+  _hrStarRAF = 0;
+  const app=document.getElementById('wdl-app');
+  if(app?.dataset.route!=='hero'||document.getElementById('wdl')?.hidden){_hrStarCanvases=[];_hrStarResize?.disconnect();_hrStarVisibility?.disconnect();return;}
   _hrStarRAF = requestAnimationFrame(heroStarlightTick);
-  if (document.hidden || document.getElementById('wdl-app')?.dataset.route !== 'hero') return;
+  if(document.hidden||app.classList.contains('wd-modal-covered'))return;
   if (!_hrStarT0) _hrStarT0 = ts;
   const t = (ts - _hrStarT0) / 1000;
   try {
-    document.querySelectorAll('#wdl .view:not(.wd-parked) canvas.hr-starlight').forEach(cv => {
+    _hrStarCanvases.forEach(cv => {
       const art = cv.parentElement; if (!art) return;
       let layout = _hrStarLayout.get(art);
-      if (!layout) { layout = {w:art.clientWidth,h:art.clientHeight,style:null,rgb:''}; _hrStarLayout.set(art,layout); _hrStarResize?.observe(art); }
+      if (!layout) { layout = {w:art.clientWidth,h:art.clientHeight,style:null,rgb:'',visible:true,glow:null}; _hrStarLayout.set(art,layout); _hrStarResize?.observe(art); _hrStarVisibility?.observe(art); }
+      if(!layout.visible)return;
       if (!_hrStarResize) { layout.w=art.clientWidth; layout.h=art.clientHeight; }
       const w = layout.w, h = layout.h; if (w < 4 || h < 4) return;
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -6050,10 +6059,17 @@ function heroStarlightTick(ts) {
       if(layout.style!==styleKey){layout.style=styleKey;layout.rgb=(getComputedStyle(art).getPropertyValue('--hr-el-rgb')||'255,230,160').trim()||'255,230,160';}
       const rgb = layout.rgb;
       const cx = w * 0.5 + (parseFloat(art.style.getPropertyValue('--hr-body-x')) || 0), cy = h * 0.55;
-      // soft glow
-      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, Math.max(w, h) * 0.55);
-      g.addColorStop(0, 'rgba(' + rgb + ',0.32)'); g.addColorStop(0.45, 'rgba(' + rgb + ',0.12)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, Math.max(w, h) * 0.55, 0, 6.283); ctx.fill();
+      // The radial glow is static; cache its exact pixels instead of building
+      // and rasterizing the same gradient for every card on every frame.
+      const glowKey=[w,h,cx,cy,rgb].join('|');
+      if(layout.glowKey!==glowKey){
+        const glow=document.createElement('canvas');glow.width=w;glow.height=h;
+        const gx=glow.getContext('2d'),g=gx.createRadialGradient(cx,cy,2,cx,cy,Math.max(w,h)*.55);
+        g.addColorStop(0,'rgba('+rgb+',0.32)');g.addColorStop(.45,'rgba('+rgb+',0.12)');g.addColorStop(1,'rgba('+rgb+',0)');
+        gx.fillStyle=g;gx.beginPath();gx.arc(cx,cy,Math.max(w,h)*.55,0,6.283);gx.fill();
+        layout.glow=glow;layout.glowKey=glowKey;
+      }
+      ctx.drawImage(layout.glow,0,0);
       // shaak radial wave
       const wave = (t % 2.2) / 2.2, wr = 8 + wave * Math.max(w, h) * 0.5, wa = (1 - wave) * 0.35;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(' + rgb + ',' + wa + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, wr, 0, 6.283); ctx.stroke();
@@ -6075,6 +6091,9 @@ function heroStarlightTick(ts) {
 }
 function heroAuraStart() {
   heroApplyBodyCenter(document.getElementById('wdl') || document);
+  _hrStarResize?.disconnect();_hrStarVisibility?.disconnect();
+  _hrStarCanvases=Array.from(document.querySelectorAll('#wdl .view:not(.wd-parked) canvas.hr-starlight'));
+  for(const cv of _hrStarCanvases){const art=cv.parentElement,layout=_hrStarLayout.get(art);if(layout){layout.w=art.clientWidth;layout.h=art.clientHeight;layout.visible=true;}_hrStarResize?.observe(art);_hrStarVisibility?.observe(art);}
   if (!_hrStarRAF) _hrStarRAF = requestAnimationFrame(heroStarlightTick);
 }
 function heroStatPaper() {   // 사용자 3칸 프레임의 남색 칸만 지워 종이 배경이 비치게 (테두리·구분선은 그대로)
