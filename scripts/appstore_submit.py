@@ -67,6 +67,8 @@ try:
                 time.sleep(5)
             assert state=='DEVELOPER_REJECTED', 'Review cancellation has not completed'
     if state not in ('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED','METADATA_REJECTED'):
+        attached=api('GET',f'appStoreVersions/{vid}/relationships/build').get('data')
+        assert attached and attached['id']==BUILD, 'This version is closed or has a different build. Increment the marketing version before submitting this update.'
         status['state']=state
         status['alreadySubmitted']=True
     else:
