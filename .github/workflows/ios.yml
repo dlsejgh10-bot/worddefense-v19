@@ -29,6 +29,10 @@ on:
         type: choice
         options: [macos-26-intel, macos-15, macos-26, xcode-27]
         default: macos-26-intel
+      diagnostics_runtime:
+        description: "Installed iOS simulator runtime version (empty uses latest)"
+        type: string
+        default: ""
       diagnostics_artifact_run:
         description: "Reuse an unchanged simulator binary from this repository run (web and native source verified)"
         type: string
@@ -204,6 +208,8 @@ jobs:
       - name: iPhone 11 tab / layout diagnostics (screenshots + frame times)
         if: github.event.inputs.upload_appstore != 'true' || inputs.validate_then_upload
         timeout-minutes: 45
+        env:
+          WD_DIAG_RUNTIME: ${{ inputs.diagnostics_runtime }}
         run: |
           if [ '${{ inputs.validate_then_upload }}' = 'true' ]; then
             bash scripts/ci_diag_pair.sh dist/WordDefense-simulator.app
@@ -211,8 +217,19 @@ jobs:
             ./scripts/ci_diag.sh dist/WordDefense-simulator.app dist/diag
           fi
 
+      - name: Upload paired diagnostic results
+        if: ${{ always() && inputs.diagnostics_artifact_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: worddefense-ios-diagnostics
+          path: |
+            dist/diag/
+            dist/diag-baseline/
+            dist/ui-performance-comparison.json
+          if-no-files-found: error
+
       - name: Upload unsigned artifacts
-        if: always()
+        if: ${{ always() && !inputs.diagnostics_artifact_run }}
         uses: actions/upload-artifact@v4
         with:
           name: worddefense-ios-unsigned

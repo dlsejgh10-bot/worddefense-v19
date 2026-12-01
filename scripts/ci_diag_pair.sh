@@ -8,7 +8,7 @@ if [ ! -f "$INDEX" ]; then INDEX="$APP/index.html"; fi
 test -s "$INDEX"
 cmp "$INDEX" WordDefense/Resources/www/index.html
 cp "$INDEX" dist/current-diagnostic-index.html
-RT="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x.get("isAvailable") and x["platform"]=="iOS"]; print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"])')"
+RT="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x.get("isAvailable") and x["platform"]=="iOS"]; wanted=__import__("os").environ.get("WD_DIAG_RUNTIME"); r=[x for x in r if not wanted or x["version"]==wanted]; assert r,"Requested iOS runtime unavailable"; print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"])')"
 export WD_DIAG_UDID="$(xcrun simctl create diag-paired-iphone11 com.apple.CoreSimulator.SimDeviceType.iPhone-11 "$RT")"
 export WD_DIAG_KEEP_SIM=1
 cleanup_pair() {

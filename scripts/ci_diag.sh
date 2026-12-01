@@ -7,9 +7,11 @@ cp -f "$(dirname "$0")/wd_diag.js" "$APP/wd_diag.js"
 # Bound simulator infrastructure failures separately from game diagnostics.
 xcrun simctl list runtimes -j > "$OUT/runtimes.json"
 RT="$(python3 - "$OUT/runtimes.json" <<'PY'
-import json,sys
+import json,sys,os
 r=[x for x in json.load(open(sys.argv[1]))['runtimes'] if x.get('isAvailable') and x['platform']=='iOS']
-assert r, 'No available iOS simulator runtime'
+wanted=os.environ.get('WD_DIAG_RUNTIME')
+r=[x for x in r if not wanted or x['version']==wanted]
+assert r, 'Requested iOS simulator runtime unavailable'
 print(sorted(r,key=lambda x:[int(p) for p in x['version'].split('.')])[-1]['identifier'])
 PY
 )"
@@ -39,7 +41,8 @@ for label,args,timeout in [
  try: subprocess.run(args,check=label!='uninstall',timeout=timeout)
  except (subprocess.TimeoutExpired,subprocess.CalledProcessError):
   print('WDDIAG_INFRA '+label+' failed',flush=True)
-  subprocess.run(['xcrun','simctl','list','devices','booted'])
+  try: subprocess.run(['xcrun','simctl','list','devices','booted'],timeout=15)
+  except subprocess.TimeoutExpired: print('WDDIAG_INFRA device list timed out',flush=True)
   raise
  print('WDDIAG_INFRA '+label+' complete',flush=True)
 PY
