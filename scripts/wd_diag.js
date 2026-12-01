@@ -107,8 +107,27 @@
   log({combat:{frames:frames.length,p50:frames[Math.floor(frames.length*.5)],p95:frames[Math.floor(frames.length*.95)],mobs:G.mobs.length,towers:G.towers.length,frameErrors:window.__frameErr||0,scope:'iOS simulator, 96 monsters and 30 towers, 20 seconds'}});
   if(window.__frameErr)throw Error('Combat render errors');
   await shot('battleheavy');
+  if(window.WDViewportFlash?.danger){
+    WDViewportFlash.danger(1);
+    const c=document.getElementById('wd-danger-viewport'),r=c?.getBoundingClientRect();
+    if(!c||c.hidden||r.x!==0||r.y!==0||Math.abs(r.width-innerWidth)>1||Math.abs(r.height-innerHeight)>1)throw Error('Danger border did not cover the viewport');
+    const g=c.getContext('2d'),sx=c.width/innerWidth,sy=c.height/innerHeight;
+    const alpha=(x,y)=>g.getImageData(Math.min(c.width-1,Math.round(x*sx)),Math.min(c.height-1,Math.round(y*sy)),1,1).data[3];
+    const edges=[alpha(innerWidth/2,1),alpha(innerWidth/2,innerHeight-2),alpha(1,innerHeight/2),alpha(innerWidth-2,innerHeight/2)];
+    if(edges.some(a=>!a)||getComputedStyle(c).pointerEvents!=='none')throw Error('Danger border missing an edge or blocking input');
+    log({dangerViewport:{width:r.width,height:r.height,edges,safeTop:SAFE.t}});
+  }
   await WDLobby._att.exitToLobby('home');await sl(1000);await WDLobby._att.startGame();await sl(4000);
   if(!G.mobs.length)throw Error('No monsters after battle reentry');
   await shot('battlereentry');
+  // Confirm custom-scheme fetch and native decoding of the exact bundled MP3s.
+  // Run after frame sampling so this extra verification does not skew FPS.
+  const audioPaths=[...new Set([...document.scripts].flatMap(s=>(s.textContent||'').match(/runtime-audio\/[a-f0-9]+\.mp3/g)||[]))];
+  if(audioPaths.length){
+    if(audioPaths.length!==3)throw Error('Expected three bundled BGM sources');
+    const ac=new (window.AudioContext||window.webkitAudioContext)(),audio=[];
+    try{for(const src of audioPaths){const response=await fetch(new URL(src,document.baseURI));if(!response.ok)throw Error('Bundled audio fetch failed');const bytes=await response.arrayBuffer(),buffer=await ac.decodeAudioData(bytes);if(!buffer.length||!buffer.numberOfChannels)throw Error('Empty bundled BGM');audio.push({src,frames:buffer.length,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate});}}finally{await ac.close();}
+    log({bundledAudio:audio});
+  }
   log('DONE');
 })().catch(e=>{try{window.webkit.messageHandlers.WDNative.postMessage({method:'diagLog',id:'0',msg:'ERROR '+String(e.message||e)+' '+String(e.stack||'')})}catch(_){}});
