@@ -6,9 +6,10 @@
   if(!boss&&!elite)continue;
   for(const p of ['top','bot'])for(let i=1;i<=(w===70?10:1);i++)a.push(w+':'+p+':'+i);
  }return a;}
- const SLOTS=slots(),RATES=Object.freeze({gem:.01,stone:.01,sk:.01,key:.01,lotto:.03});
+ const SLOTS=slots(),RATES=Object.freeze({gem:.01,stone:.01,sk:.01,key:.01,lotto:.03,relic:.005});
  const weight=s=>{const w=Number(s.split(':')[0]);return w===75||(w%10===0&&w!==70)?2:1;};
  const WEIGHTED=SLOTS.flatMap(s=>Array(weight(s)).fill(s));
+ const BOSS_SLOTS=Object.freeze(SLOTS.filter(s=>weight(s)===2));
  // Basic monster rewards are independent of the unchanged per-run special rolls.
  // 34 elites, 12 bosses, 2 final bosses: E[gold]=2500, E[gems]=30.
  const BASIC=Object.freeze({eliteGold:74/187,bossGold:1,bossGem:2/7});
@@ -19,8 +20,12 @@
   if(boss&&random()<BASIC.bossGem)out.push({k:'gem',n:random()<.5?5:10});
   return out;
  }
- function plan(random=Math.random,lotto=true){const events=[];for(const k of Object.keys(RATES)){
+ function plan(random=Math.random,lotto=true,relicCount=(typeof window==='object'?window.WDLobby?.RELICS?.length:0)||0){const events=[];for(const k of Object.keys(RATES)){
   if(k==='lotto'&&!lotto)continue;
+  if(k==='relic'){
+   if(Number.isSafeInteger(relicCount)&&relicCount>0&&random()<RATES.relic)events.push({slot:BOSS_SLOTS[Math.floor(random()*BOSS_SLOTS.length)],k,n:1,ri:Math.floor(random()*relicCount)});
+   continue;
+  }
   if(random()<RATES[k])events.push({slot:WEIGHTED[Math.floor(random()*WEIGHTED.length)],k,n:k==='gem'?100:k==='sk'?1+Math.floor(random()*5):1});
  }return events;}
  function seeded(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
@@ -56,5 +61,5 @@
   return {kill:killed,
    update(g){if(!g||g.wb)return;start(g);const d=g.runDrops;if(!d.events&&performance.now()>=d.retryAt)prepare(g);},start};
  }
- return {SLOTS,RATES,BASIC,basicRoll,WEIGHTED,weight,plan,seeded,install};
+ return {SLOTS,BOSS_SLOTS,RATES,BASIC,basicRoll,WEIGHTED,weight,plan,seeded,install};
 });

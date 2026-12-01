@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="network/online-gate.css?v=20261202-online1">
 <script src="hero-ui/mail-senders.js?v=b186-mail1"></script>
 <link rel="stylesheet" href="combat/drop-results.css?v=b186-drop-result1">
-<script src="combat/drop-pickups.js?v=20261201-drop6"></script><script src="combat/run-drops.js?v=20261201-run3"></script>
+<script src="combat/drop-pickups.js?v=20261202-relic1"></script><script src="combat/run-drops.js?v=20261202-relic1"></script>
 <link rel="stylesheet" href="lotto-ui/lobby-menu.css?v=20261130-menu2"><style>@layer knightOath;</style><link rel="stylesheet" href="knight-oath/oath.css?v=20261130-title-r29">
 <meta charset="utf-8">
 <script>/* b174c 앱 전용 문: 이 게임은 앱(안드로이드 appassets WebView + WDNativeRaw, iOS wdgame:// WKWebView + webkit WDNative)에서만 돈다.
@@ -5714,7 +5714,7 @@ function recordRun(g) {
   try { if (window.WDOM) window.WDOM.runEnd(g, runDiff); } catch (e) {}
   try { if (window.WDInv) window.WDInv.runEnd(g); } catch (e) {}
   qAdd('runs', 1); qAdd('wave', wave, true); qAdd('kills', g.kills | 0);
-  pendingRun = { wave, gold, stone, sk, key, gem, fieldDrops:{...(g.drops||{})}, basicDrops:{...(g.basicDropsTotal||{})}, specialDrops:{...(g.specialDropsTotal||{})}, rec: wave > prevBest && wave > 0, win: !!(g.over && g.over.win), boss: !!(g.over && g.over.reason === 'boss'), claimed: false };
+  pendingRun = { wave, gold, stone, sk, key, gem, fieldDrops:{...(g.drops||{})}, basicDrops:{...(g.basicDropsTotal||{})}, specialDrops:{...(g.specialDropsTotal||{})}, relicDrops:{...(g.relicDrops||{})}, rec: wave > prevBest && wave > 0, win: !!(g.over && g.over.win), boss: !!(g.over && g.over.reason === 'boss'), claimed: false };
   S.pendRun = { gold, stone, sk, key, gem }; save(true);   // 앱이 꺼져도 다음 실행 때 1배로 지급 (fixState)
   try { if (window.WDCoop && g.netGid) window.WDCoop.runEnd(pendingRun, g); } catch (e) {}   /* 11/18 같이하기(인터넷) 판: 서버 기록이 받아들여질 때 지급 (보류·한 번만) */
 }
@@ -5800,6 +5800,7 @@ function openResult(g) {
   const items = [['coin', '골드', ordinary.gold], ['gem', '보석', ordinary.gem]].filter(x => x[2] > 0);
   const D=P.specialDrops||P.fieldDrops||{};
   const specialItems=[['coin','골드',D.gold|0],['gem','보석',D.gem|0],['stone','강화석',(D.stone|0)+(P.stone|0)],['skst','스킬석',(D.sk|0)+(P.sk|0)],['key','열쇠',(D.key|0)+(P.key|0)],['lotto','로또',D.lotto|0]].filter(x=>x[2]>0);
+  for(const [key,n]of Object.entries(P.relicDrops||{})){const ri=Number(key);if(Number.isSafeInteger(ri)&&RELICS[ri]&&Number.isSafeInteger(n)&&n>0)specialItems.push(['relic:'+ri,RELICS[ri].name,n]);}
   const el = document.createElement('div'); el.id = 'wdl-res'; el.className = 'rsx ' + (P.win ? 'win' : 'lose');
   const msg = P.win ? '모든 웨이브를 막아냈어요!' : P.boss ? '제한시간 안에 보스를 처치하지 못했어요.' : '방어선이 무너졌어요.';
   const listHtml = items.length
@@ -5807,7 +5808,7 @@ function openResult(g) {
     : (specialItems.length ? '' : '<div class="rsx-it none"><small>받은 보상이 없어요</small></div>');
   const listBlock = (items.length || !specialItems.length) ? `<div class="rsx-sub rsx-normal-sub">일반 드랍</div><div class="rsx-list rsx-normal-list">${listHtml}</div>` : '';
   const special = specialItems.length
-    ? `<div class="rsx-sp v19"><div class="rsx-sub">특별 드랍</div><div class="rsx-list rsx-sp-list">${specialItems.map(([icon,label,n]) => `<div class="rsx-it on"><img src="${icon==='lotto'?'lotto-ui/assets/lotto-icon.webp':IMG[icon]}" alt=""><b>+${num(n)}</b><small>${label}</small></div>`).join('')}</div></div>`
+    ? `<div class="rsx-sp v19"><div class="rsx-sub">특별 드랍</div><div class="rsx-list rsx-sp-list">${specialItems.map(([icon,label,n]) => `<div class="rsx-it on"><img src="${icon==='lotto'?'lotto-ui/assets/lotto-icon.webp':icon.startsWith('relic:')?IMG[RELICS[Number(icon.slice(6))].img]:IMG[icon]}" alt=""><b>+${num(n)}</b><small>${label}</small></div>`).join('')}</div></div>`
     : '';
   const inner = `<p class="rsx-msg">${msg}</p>
     <div class="rsx-wave"><span>클리어 웨이브</span><b id="rs-wn">0</b>${P.rec ? '<em class="rs-rec">최고 기록!</em>' : ''}</div>
@@ -6669,6 +6670,16 @@ window.WDLobby = {
   } }; },
   get _drops() { return { credit(k,n,f={}) {
     if(k==='lotto')return n===1&&window.WDLotto?.queueDrop(f)===true;
+    if(k==='relic'){
+      if(f.uid&&S.lottoLocal?.walletId!==f.uid)return false;
+      const i=f.ri,id=f.receiptId;if(n!==1||!Number.isSafeInteger(i)||i<0||i>=RELICS.length||typeof id!=='string'||!id)return false;
+      const got=S.dropGot||(S.dropGot={});if(got[id])return true;
+      const old=S.relics[i]?{...S.relics[i]}:null,gems=S.gems;
+      if(!old)S.relics[i]={lv:1,n:1,p:0,isNew:true};
+      else{S.relics[i]={...old,n:(old.n|0)+1};if(old.lv<RMAXLV)S.relics[i].p=(old.p|0)+1;else S.gems+=RELIC_DUP_GEM;}
+      got[id]=Date.now();let saved=false;try{saved=save(true);}catch(e){}if(!saved){if(old)S.relics[i]=old;else delete S.relics[i];S.gems=gems;delete got[id];return false;}
+      try{rebuildRC();viewDirty.relic=true;renderTop();}catch(e){}return true;
+    }
     const field={gold:'gold',gem:'gems',stone:'enhStone',key:'keys',sk:'skStone'}[k];
     if(!field||!Number.isSafeInteger(n)||n<=0)return false;
     const old=S[field]||0,got=S.dropGot||(S.dropGot={}),id=f.receiptId;
@@ -15047,9 +15058,9 @@ function drawGateHp() {   /* 내 체력 판: 성문 그림 바로 위 가운데 
   ctx.restore();
 }
 /* Elite drops: short hop and soft landing; touch or 10 real seconds to collect. */
-const DROP_IM = {}; const dropIm = k => {const src=k==='lotto'?'lotto-ui/assets/lotto-icon.webp':window.WD_RWIMG?.[k];if(!DROP_IM[k]&&src)DROP_IM[k]=Object.assign(new Image(),{src});return DROP_IM[k];};
+const DROP_IM = {}; const dropIm = (k,f) => {const relic=k==='relic'?window.WDLobby?._acq.RELICS[f?.ri]:null,src=relic?window.WDLobby._acq.IMG[relic.img]:k==='lotto'?'lotto-ui/assets/lotto-icon.webp':window.WD_RWIMG?.[k],key=relic?'relic:'+f.ri:k;if(!DROP_IM[key]&&src)DROP_IM[key]=Object.assign(new Image(),{src});return DROP_IM[key];};
 const dropVisibleBounds=()=>{const a=fzS({x:62,y:164}),b=fzS({x:W-62,y:HUD_Y-54});return{minX:a.x,maxX:b.x,minY:a.y,maxY:b.y};};
-const DROP_PICKUPS=window.WDDropPickups.create({now:nowMs,credit:(k,n,f)=>window.WDLobby?._drops.credit(k,n,f)??false,onDrop:f=>{SFX.play(f.special?'chime':'coin');},onCollect:f=>{SFX.play('coin');const labels={gold:'골드',gem:'보석',stone:'강화석',key:'열쇠',sk:'스킬석',lotto:'로또'};if(G){const p=fzS({x:clamp(fzX(f.x),100,W-100),y:fzY(f.y)-30});floatText(p.x,p.y,f.n.toLocaleString('ko-KR')+' '+labels[f.k]+' 획득',f.k==='gem'?'#8de8ff':'#ffe08a',22,.9);}try{navigator.vibrate?.(8);}catch(e){}}});
+const DROP_PICKUPS=window.WDDropPickups.create({now:nowMs,credit:(k,n,f)=>window.WDLobby?._drops.credit(k,n,f)??false,onDrop:f=>{SFX.play(f.special?'chime':'coin');},onCollect:f=>{SFX.play('coin');if(f.k==='relic')return;const labels={gold:'골드',gem:'보석',stone:'강화석',key:'열쇠',sk:'스킬석',lotto:'로또'};if(G){const p=fzS({x:clamp(fzX(f.x),100,W-100),y:fzY(f.y)-30});floatText(p.x,p.y,f.n.toLocaleString('ko-KR')+' '+labels[f.k]+' 획득',f.k==='gem'?'#8de8ff':'#ffe08a',22,.9);}try{navigator.vibrate?.(8);}catch(e){}}});
 const _killMobD = killMob;
 killMob = function (m) {
   const live = m && !m.dead, r = _killMobD.apply(this, arguments);
@@ -15066,7 +15077,7 @@ killMob = function (m) {
 };
 Object.assign(window.__wd, { killMob });
 window.__wd.dropPickup={pose:window.WDDropPickups.pose,tap:p=>G?DROP_PICKUPS.tap(G.wb||G,p):false,flush:g=>DROP_PICKUPS.flush(g?.wb||g),
-spawnRun:(g,e,m,meta)=>DROP_PICKUPS.spawn(g,e.k,e.n,m.x,m.y,{...dropVisibleBounds(),offsetX:0,...meta}),
+spawnRun:(g,e,m,meta)=>DROP_PICKUPS.spawn(g,e.k,e.n,m.x,m.y,{...dropVisibleBounds(),offsetX:0,...meta,...(e.k==='relic'?{ri:e.ri}:{})}),
 screenPosition:f=>{const p=window.WDDropPickups.pose(f,nowMs());return {x:fzX(p.x),y:fzY(p.y)};}};
 function drawDrops() {
   if(!G)return;window.__wd.runDrops?.update(G);const B=G.wb||G;if(!B.dropItems?.length)return;

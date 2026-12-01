@@ -1,5 +1,5 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WDDropPickups=api;})(typeof window==='object'?window:globalThis,function(){'use strict';
- const AUTO_MS=10000,KEYS=['gold','gem','stone','key','sk','lotto'];
+ const AUTO_MS=10000,KEYS=['gold','gem','stone','key','sk','lotto','relic'];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const reflect=(v,a,b)=>{const w=b-a;if(!(w>0))return a;const t=((v-a)%(2*w)+2*w)%(2*w);return a+(t>w?2*w-t:t);};
  function pose(f,now){
@@ -14,12 +14,21 @@
   const items=B=>B.dropItems||(B.dropItems=[]);
   function spawn(B,k,n,x,y,bounds={}){
    if(!B||!KEYS.includes(k)||!Number.isSafeInteger(n)||n<=0)return null;
+   if(k==='relic'&&(n!==1||!Number.isSafeInteger(bounds.ri)||bounds.ri<0))return null;
    if(bounds.receiptId){B.dropSeen=B.dropSeen||{};if(B.dropSeen[bounds.receiptId])return null;B.dropSeen[bounds.receiptId]=true;}
    const minX=bounds.minX??28,maxX=bounds.maxX??692,minY=bounds.minY??120,maxY=bounds.maxY??1400;
-   const x0=clamp(x,minX,maxX),y0=clamp(y-22,minY,maxY),rawX=x0+(bounds.offsetX||0)+(random()-.5)*76,rawY=clamp(y,minY,maxY)+20+(random()-.5)*36;
+   const x0=clamp(x,minX,maxX),y0=clamp(y-22,minY,maxY);
+   let rawX=x0+(bounds.offsetX||0)+(random()-.5)*76,rawY=clamp(y,minY,maxY)+20+(random()-.5)*36;
+   if(k==='relic'){
+    const nearby=items(B).filter(o=>!o.picked),candidates=[[0,0],[0,-86],[86,0],[-86,0],[0,86],[86,-86],[-86,-86],[86,86],[-86,86]];
+    let best=candidates[0],score=-1;
+    for(const delta of candidates){const px=reflect(rawX+delta[0],minX,maxX),py=reflect(rawY+delta[1],minY,maxY),d=Math.min(Infinity,...nearby.map(o=>Math.hypot(px-o.x,py-o.y)));if(d>score){score=d;best=delta;}if(d>=68)break;}
+    rawX+=best[0];rawY+=best[1];
+   }
    const f={id:++serial,k,n,...bounds,minX,maxX,minY,maxY,x0,y0,rawX,rawY,x:reflect(rawX,minX,maxX),y:reflect(rawY,minY,maxY),t0:now(),picked:false};
    items(B).push(f);B.drops=B.drops||{};B.drops[k]=(B.drops[k]||0)+n;
    const group=f.special?'specialDropsTotal':'basicDropsTotal';B[group]=B[group]||{};B[group][k]=(B[group][k]||0)+n;
+   if(k==='relic'){B.relicDrops=B.relicDrops||{};B.relicDrops[f.ri]=(B.relicDrops[f.ri]||0)+n;}
    grant(B,f);try{onDrop(f);}catch(e){}return f;
   }
   // The reward is secured when it drops. Touch/auto-collection is visual only.
@@ -70,7 +79,8 @@
     ctx.save();
     const pop=f.picked?1+.22*Math.sin(Math.min(1,p*2)*Math.PI):1;
     ctx.globalAlpha=1-p;ctx.translate(q.x,q.y-p*58);ctx.scale(q.sx*pop,q.sy*pop);
-    const im=image(f.k);if(im?.complete&&im.naturalWidth){const r=Math.min(46/im.naturalWidth,46/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;ctx.drawImage(im,-w/2,-h/2,w,h);}
+    const im=image(f.k,f);if(im?.complete&&im.naturalWidth){const r=Math.min(46/im.naturalWidth,46/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;ctx.drawImage(im,-w/2,-h/2,w,h);}
+    if(f.k==='relic'){ctx.restore();continue;}
     ctx.font=font(19);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#251a1a';ctx.fillStyle='#fff9de';
     const label=f.picked?'+'+f.n:'×'+f.n;ctx.strokeText(label,10,25);ctx.fillText(label,10,25);
     ctx.restore();
