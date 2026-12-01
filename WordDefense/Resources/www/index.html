@@ -6803,7 +6803,7 @@ const CFG = {
   GOLD_PER_BOSS: 20,
   STONE_CHANCE: 0.005,     // per normal mob kill
   STONES_PER_BOSS: 2,
-  REROLL_BASE: 10,        // doubles each reroll within a wave
+  REROLL_BASE: 10,         // first reroll; remaining prices use REROLL_COSTS
   // spawning
   MOBS_PER_PORTAL: 20,    // normal mobs per portal per wave (2 portals -> 40 per wave)
   BOSS_WAVE_EXTRA: 4,     // normal mobs per portal on boss waves
@@ -8163,8 +8163,9 @@ function evaluateRow() {
   SFX.play('fail');
   toast(`'${w}' 은(는) 없는 단어`, '#b5432f');
 }
-const REROLL_MAX = 5;
-function rerollCost() { return Math.max(1, Math.round(CFG.REROLL_BASE * Math.pow(2, G.rerollN))); }
+const REROLL_COSTS = Object.freeze([10, 100, 300]);
+const REROLL_MAX = REROLL_COSTS.length;
+function rerollCost() { return REROLL_COSTS[Math.min(G.rerollN, REROLL_MAX - 1)]; }
 // g = group index (GROUPS)
 function upgCost(g) { const n = G.upg[g] + 1; return Math.round(CFG.UPG_BASE + CFG.UPG_K * n * n); }
 function buyUpg(g) {
@@ -8218,7 +8219,7 @@ function addGold(g, x, y, size) {
   return g;
 }
 function reroll() {
-  if (G.rerollN >= REROLL_MAX) { toast('이번 글자 묶음의 리롤 5회를 다 썼어요'); return; }
+  if (G.rerollN >= REROLL_MAX) { toast('이번 글자 묶음의 리롤 3회를 다 썼어요'); return; }
   if (G.tileT <= 0 || G.wipeT > 0 || G.lockT > 0 || keptTiles().length < 1) { toast('지금은 리롤할 수 없어요'); return; }
   const cost = rerollCost();
   if (G.gold < cost) { toast(`골드가 부족해요 (${cost})`, '#b5432f'); return; }
@@ -10229,7 +10230,7 @@ function drawHud() {
   plaque(HUD.gold, 'coin', fmt(G.gold)); plaque(HUD.stone, 'stone', '' + G.stones);
   const rerollUsed = G.rerollN >= REROLL_MAX;
   const canR = !rerollUsed && G.tileT > 0 && G.wipeT <= 0 && G.lockT <= 0 && keptTiles().length > 0 && G.gold >= rerollCost();
-  bevelButton('reroll', HUD.reroll, '리롤', rerollUsed ? '5/5' : String(rerollCost()), '#4f8fe0', canR, iconReroll);
+  bevelButton('reroll', HUD.reroll, '리롤', rerollUsed ? '3/3' : String(rerollCost()), '#4f8fe0', canR, iconReroll);
   bevelButton('upg', HUD.upg, '강화', null, '#5fb84a', true, iconUpg, 30);
   bevelButton('box', HUD.box, '상자', `${BOXES[0].cost}~`, '#e79a45', G.stones >= BOXES[0].cost, iconChest, 30, 'stone');
   for (const t of G.tiles) if (t.state === 'hand' || t.state === 'vanish' || t.state === 'fade') drawTile(t);

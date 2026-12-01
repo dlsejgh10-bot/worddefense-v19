@@ -1,8 +1,8 @@
-/* A dealt letter slot has a total 0.5% chance of becoming a summon ticket.
-   The four lengths share that chance equally (0.125% each). */
+/* A dealt letter slot has a total 1% chance of becoming a summon ticket.
+   The four lengths share that chance equally (0.25% each). */
 (() => {
   'use strict';
-  const CHANCE = .005, KINDS = Object.freeze(['sum2', 'sum3', 'sum4', 'sum5']);
+  const CHANCE = .01, KINDS = Object.freeze(['sum2', 'sum3', 'sum4', 'sum5']);
   const art = new Map(KINDS.map(k => { const im = new Image(); im.src = 'combat/summon-tile-assets/' + k + '.png'; return [k, im]; }));
   const roll = (random = Math.random) => random() < CHANCE ? KINDS[Math.min(3, Math.floor(random() * 4))] : null;
   const deal = dealTiles;
