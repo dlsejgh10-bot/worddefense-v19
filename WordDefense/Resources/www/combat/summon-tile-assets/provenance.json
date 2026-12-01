@@ -1,0 +1,60 @@
+{
+  "assets": [
+    {
+      "crop": [
+        72,
+        54,
+        426,
+        427
+      ],
+      "key": "merc"
+    },
+    {
+      "crop": [
+        555,
+        54,
+        426,
+        428
+      ],
+      "key": "sum2"
+    },
+    {
+      "crop": [
+        1039,
+        54,
+        425,
+        427
+      ],
+      "key": "sum3"
+    },
+    {
+      "crop": [
+        72,
+        541,
+        426,
+        428
+      ],
+      "key": "sum4"
+    },
+    {
+      "crop": [
+        555,
+        541,
+        426,
+        428
+      ],
+      "key": "sum5"
+    },
+    {
+      "crop": [
+        1039,
+        541,
+        426,
+        429
+      ],
+      "key": "hero"
+    }
+  ],
+  "operation": "Exact alpha-bounded crops, 2px edge padding, no redraw, no color change, no text",
+  "source": "C:/Users/fanta/AppData/Local/Temp/codex-clipboard-74397fed-aed5-40b9-b02e-a0a1fdf057be.png"
+}
