@@ -4408,7 +4408,7 @@ async function warmAll(deadline) {
   catch (e) {}
   finally { try { if (m) { m.remove(); mstack = mstack.filter(x => x !== m); if (m._onclose) m._onclose(); } } catch (e) {} if (tf) T.fire = tf; window.__wdWarming = false; }
 }
-window.__wdWarm = () => Promise.all([warmAll(performance.now()+6000),window.WBBGM?.warm?.()]).catch(e=>console.warn('warm',e));
+window.__wdWarm = () => warmAll(performance.now() + 6000).catch(e => console.warn('warm', e));
 
 /* ---------- detail popup ---------- */
 function showDetail(kind, i) { return kind === 'sword' ? showSwordDetail(i) : showRelicDetail(i); }
@@ -15137,7 +15137,7 @@ const WBBGM = (() => {
     }
     return wbGain;
   }
-  async function makeSeamless(buf, ac, xfade) {
+  function makeSeamless(buf, ac, xfade) {
     xfade = xfade || 0.06;
     const sr = buf.sampleRate, nX = Math.min(Math.floor(xfade * sr), Math.floor(buf.length / 4));
     if (nX < 32) return buf;
@@ -15152,17 +15152,16 @@ const WBBGM = (() => {
       dst.set(src.subarray(nX, outLen), nX);
       /* light peak normalize to avoid clipping after mix */
     }
-    let peak = 0, sliceStart = performance.now();
-    const yieldAudio = async () => { if(performance.now()-sliceStart>4){await new Promise(resolve=>setTimeout(resolve,0));sliceStart=performance.now();} };
+    let peak = 0;
     for (let c = 0; c < out.numberOfChannels; c++) {
       const d = out.getChannelData(c);
-      for(let start=0;start<d.length;start+=32768){const end=Math.min(d.length,start+32768);for(let i=start;i<end;i++){const v=Math.abs(d[i]);if(v>peak)peak=v;}await yieldAudio();}
+      for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; }
     }
     if (peak > 0.89) {
       const sc = 0.89 / peak;
       for (let c = 0; c < out.numberOfChannels; c++) {
         const d = out.getChannelData(c);
-        for(let start=0;start<d.length;start+=32768){const end=Math.min(d.length,start+32768);for(let i=start;i<end;i++)d[i]*=sc;await yieldAudio();}
+        for (let i = 0; i < d.length; i++) d[i] *= sc;
       }
     }
     return out;
@@ -15171,8 +15170,8 @@ const WBBGM = (() => {
     if (wbBuf[k]) return Promise.resolve(wbBuf[k]);
     if (wbPending[k]) return wbPending[k];
     const ac = wbAc(); if (!ac) return Promise.reject();
-    return wbPending[k] = fetch(url(k)).then(r => r.arrayBuffer()).then(ab => ac.decodeAudioData(ab.slice(0))).then(async buf => {
-      const seam = await makeSeamless(buf, ac, 0.06);
+    return wbPending[k] = fetch(url(k)).then(r => r.arrayBuffer()).then(ab => ac.decodeAudioData(ab.slice(0))).then(buf => {
+      const seam = makeSeamless(buf, ac, 0.06);
       wbBuf[k] = seam;
       return seam;
     }).finally(() => { delete wbPending[k]; });
@@ -15223,7 +15222,7 @@ const WBBGM = (() => {
     const ac = wbAc();
     if (ac && !document.hidden && !window.__wdAudioHeld && ac.state !== 'running' && want > 0) { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); }
   }, 400);
-  return { play, stop, warm:()=>{try{if(SET.bgmOn)return decodeWb('hero').catch(()=>{});}catch(_){}return Promise.resolve();}, get cur() { return cur; } };
+  return { play, stop, get cur() { return cur; } };
 })();
 window.WBBGM = WBBGM;
 /* 11/10r: 태블릿 등 넓은 화면: 캔버스 좌우 남는 곳 = 같은 넓은 맵 판의 좌우 여분을 캔버스와 딱 맞춰 이어 보임 (자르지 않고 더 보여 줌).
@@ -22858,26 +22857,21 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
   const PRICE = '.sc-pr:is(.cash,.gold,.gems):not(.ad):not(.off):not(.stock-out):not(:disabled)';
   const SKIP_SELF = '.bpw,.x,.wd-x,.sc-pr,.kb,.sh-sign,.sc-name,.tab,.qt,.sb,.dp,.wb-trigger,.wb-back,.cell,[class*="hit"],#wdl-exit';
   const SKIP_IN = '.shopv,.vip-pass,#wdl-top,#wdl-tabs,.tabbar';
-  const ro = ('ResizeObserver' in window) ? new ResizeObserver(es=>{for(const e of es){buttonMetrics.delete(e.target);kick(e.target);}}) : null;
-  const seen = new WeakSet(), buttonMetrics = new WeakMap();
-  let buttonMetricEpoch = 0;
+  const ro = ('ResizeObserver' in window) ? new ResizeObserver((es) => es.forEach((e) => kick(e.target))) : null;
+  const seen = new WeakSet();
   function measureButton(b) {
     const view=b.closest('.view[data-vr]');
     if(view && (view.classList.contains('wd-parked') || view.dataset.vr!==document.getElementById('wdl-app')?.dataset.route))return {inactive:true};
     const isPrice=b.matches(PRICE), isDaily=b.matches('.shop-daily .sc-pr'), skip=!isPrice&&!isDaily&&(b.matches(SKIP_SELF)||b.closest(SKIP_IN));
     const tx=(b.textContent||'').trim(), empty=!tx&&!b.classList.contains('btn-play');
     if(skip||empty)return {isPrice,skip,empty,tx};
-    const metricKey=buttonMetricEpoch+'|'+b.className+'|'+b.disabled+'|'+tx+'|'+b.style.getPropertyValue('--bc-col');
-    const previous=buttonMetrics.get(b);
-    if(previous?.key===metricKey)return previous.info;
     const w=b.offsetWidth,h=b.offsetHeight;if(!w||!h)return {isPrice,tx,w,h};
     const css=getComputedStyle(b),rect=b.getBoundingClientRect();
     let col=colOf((css.getPropertyValue('--bc-col')||'').trim()||'green');
     if(isDaily&&!isPrice)col=b.disabled||b.classList.contains('stock-out')?'gray':'lime';
     if(isPrice){const im=b.querySelector('img'),I=window.WDLobby?._att?.IMG||{},src=im&&im.getAttribute('src');col=!b.classList.contains('cash')&&src&&I.coin&&src===I.coin?'orange':'blue';}
     if(isDaily&&isPrice&&b.classList.contains('gold'))col='yellow';
-    const info={isPrice,tx,w,h,rect,col,color:css.color,display:css.display};
-    buttonMetrics.set(b,{key:metricKey,info});return info;
+    return {isPrice,tx,w,h,rect,col,color:css.color,display:css.display};
   }
   function applyButtons(buttons) {
     // Every read completes before the first class/style write in this group.
@@ -22928,7 +22922,7 @@ window.__WD_DONGNE={"win":{"10":["흥, 운이 좋았구만","몬스터들이 배
      → 탭 한 번에 30~40번 전체 훑기. 이제 바뀐 부분 안의 버튼(+그 부분을 품은 버튼)만 다시 봄. 버튼 하나를 보는 방법(apply)은 그대로라 모양 같음.
      창 크기 바뀜 / 그림 로드 / 바깥에서 부르는 __wdBtnCScan 은 예전처럼 전체 */
   let q = false, full = false; const dirty = new Set();
-  function scan() { q = false; full = false; dirty.clear(); buttonMetricEpoch++; applyButtons(document.querySelectorAll(TARGET)); }
+  function scan() { q = false; full = false; dirty.clear(); applyButtons(document.querySelectorAll(TARGET)); }
   function flush() {
     if (full) { scan(); return; }
     q = false; const roots = Array.from(dirty); dirty.clear(); const set = new Set();
@@ -27299,8 +27293,6 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 </html>
 
 <!-- Lotto: approved artwork, authenticated server draws, daily verified-ad reward. Lazy UI load. -->
-<link rel="stylesheet" href="hero-ui/render-lifecycle.css?v=20261201-tabs1">
-<script src="hero-ui/render-lifecycle.js?v=20261201-tabs1"></script>
 <script src="combat/render-cache.js?v=20261201-perf1"></script>
 <link rel="stylesheet" href="combat/summon-selector.css?v=b186-selector2">
 <script src="combat/summon-frame.js?v=b186-frame1"></script>
