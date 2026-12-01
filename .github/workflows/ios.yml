@@ -24,10 +24,14 @@ on:
         description: "Build the simulator and run the iPhone 11 layout diagnostics only"
         type: boolean
         default: false
+      paired_diagnostics:
+        description: "Compare baseline and current on one simulator without uploading a build"
+        type: boolean
+        default: false
       diagnostics_runner:
         description: "Standard runner for simulator diagnostics"
         type: choice
-        options: [macos-26-intel, macos-15-intel, macos-15, macos-26, xcode-27]
+        options: [macos-26-intel, macos-15-intel, macos-14, macos-15, macos-26, xcode-27]
         default: macos-26-intel
       diagnostics_runtime:
         description: "Installed iOS simulator runtime version (empty uses latest)"
@@ -233,7 +237,7 @@ jobs:
         env:
           WD_DIAG_RUNTIME: ${{ inputs.diagnostics_runtime }}
         run: |
-          if [ '${{ inputs.validate_then_upload }}' = 'true' ]; then
+          if [ '${{ inputs.validate_then_upload }}' = 'true' ] || [ '${{ inputs.paired_diagnostics }}' = 'true' ]; then
             bash scripts/ci_diag_pair.sh dist/WordDefense-simulator.app
           else
             ./scripts/ci_diag.sh dist/WordDefense-simulator.app dist/diag
