@@ -15,6 +15,17 @@
     }
     return value;
   };
+  const rerollBefore = reroll;
+  reroll = function () {
+    const game = G, count = G.rerollN, value = rerollBefore.apply(this, arguments);
+    if (G !== game || G.rerollN === count) return value;
+    for (const tile of G.tiles) {
+      if (tile.state !== 'deal' || tile.summonTicket) continue;
+      const k = roll(rand); if (!k) continue;
+      tile.summonTicket = k; tile.ch = ''; tile.wild = false;
+    }
+    return value;
+  };
   const draw = drawTile;
   drawTile = function (t) {
     if (!t.summonTicket || t.flip < .5 || t.state === 'deal') return draw(t);

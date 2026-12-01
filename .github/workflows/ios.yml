@@ -185,7 +185,7 @@ jobs:
           cmp dist/WordDefense-simulator.app/www/index.html WordDefense/Resources/www/index.html
           shasum -a 256 WordDefense/Resources/www/index.html
       - name: Archive unsigned device build
-        if: ${{ !inputs.diagnostics_only }}
+        if: ${{ !inputs.diagnostics_only && !inputs.diagnostics_artifact_run }}
         run: |
           set -euo pipefail
           # Prefer a real .xcarchive. If signing infrastructure still blocks archive,

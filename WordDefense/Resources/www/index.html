@@ -8221,13 +8221,14 @@ function addGold(g, x, y, size) {
 function reroll() {
   if (G.rerollN >= REROLL_MAX) { toast('이번 글자 묶음의 리롤 3회를 다 썼어요'); return; }
   if (G.tileT <= 0 || G.wipeT > 0 || G.lockT > 0 || keptTiles().length < 1) { toast('지금은 리롤할 수 없어요'); return; }
+  if (!G.tiles.some(t => !t.summonTicket && (t.state === 'hand' || t.state === 'deal'))) { toast('리롤할 글자가 없어요'); return; }
   const cost = rerollCost();
   if (G.gold < cost) { toast(`골드가 부족해요 (${cost})`, '#b5432f'); return; }
   G.gold -= cost; G.rerollN++; SFX.play('coin');
   // only the remaining unused cards change, in place; used/faded slots stay empty
   for (const t of G.tiles) if (t.state === 'row') t.state = 'hand';
   G.sel = []; G.evalT = 0;
-  const left = G.tiles.filter(t => t.state === 'hand' || t.state === 'deal');
+  const left = G.tiles.filter(t => !t.summonTicket && (t.state === 'hand' || t.state === 'deal'));
   const chars = genChars(left.length);
   left.forEach((t, k) => { t.ch = chars[k]; t.wild = rand() < CFG.WILD_CHANCE; if (t.wild) t.ch = WILD; t.state = 'deal'; t.delay = 0.05 + k * CFG.DEAL_GAP; t.flip = 0; t.vq = 6; t.rot = rnd(-0.3, 0.3); t.fails = 0; });
 }
@@ -10229,7 +10230,7 @@ function drawHud() {
   if (0) for (let i = 0; i < CFG.DEAL_MAX_FAILS; i++) { const px = tr.x + tr.w - 18 - i * 22, py = tr.y + 2; ctx.beginPath(); ctx.arc(px, py, 9, 0, 6.283); ctx.fillStyle = i < (G.dealFails || 0) ? '#e5533c' : '#3b2a20'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.ink; ctx.stroke(); if (i < (G.dealFails || 0)) text('✕', px, py + 1, 12, '#fff'); }
   plaque(HUD.gold, 'coin', fmt(G.gold)); plaque(HUD.stone, 'stone', '' + G.stones);
   const rerollUsed = G.rerollN >= REROLL_MAX;
-  const canR = !rerollUsed && G.tileT > 0 && G.wipeT <= 0 && G.lockT <= 0 && keptTiles().length > 0 && G.gold >= rerollCost();
+  const canR = !rerollUsed && G.tileT > 0 && G.wipeT <= 0 && G.lockT <= 0 && keptTiles().some(t => !t.summonTicket) && G.gold >= rerollCost();
   bevelButton('reroll', HUD.reroll, '리롤', rerollUsed ? '3/3' : String(rerollCost()), '#4f8fe0', canR, iconReroll);
   bevelButton('upg', HUD.upg, '강화', null, '#5fb84a', true, iconUpg, 30);
   bevelButton('box', HUD.box, '상자', `${BOXES[0].cost}~`, '#e79a45', G.stones >= BOXES[0].cost, iconChest, 30, 'stone');
