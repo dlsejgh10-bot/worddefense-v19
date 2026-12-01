@@ -34,7 +34,7 @@ xcrun simctl boot "$UDID" 2>/dev/null || true
 python3 - "$UDID" "$APP" <<'PY'
 import subprocess,sys
 for label,args,timeout in [
- ('boot',['xcrun','simctl','bootstatus',sys.argv[1],'-b'],240),
+ ('boot',['xcrun','simctl','bootstatus',sys.argv[1],'-b'],600),
  ('uninstall',['xcrun','simctl','uninstall',sys.argv[1],'com.wordgame.worddefense'],60),
  ('install',['xcrun','simctl','install',sys.argv[1],sys.argv[2]],120)]:
  print('WDDIAG_INFRA '+label+' start',flush=True)
