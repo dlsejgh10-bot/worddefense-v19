@@ -8,7 +8,18 @@ if [ ! -f "$INDEX" ]; then INDEX="$APP/index.html"; fi
 test -s "$INDEX"
 cmp "$INDEX" WordDefense/Resources/www/index.html
 cp "$INDEX" dist/current-diagnostic-index.html
-trap 'cp dist/current-diagnostic-index.html "$INDEX"' EXIT
+RT="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x.get("isAvailable") and x["platform"]=="iOS"]; print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"])')"
+export WD_DIAG_UDID="$(xcrun simctl create diag-paired-iphone11 com.apple.CoreSimulator.SimDeviceType.iPhone-11 "$RT")"
+export WD_DIAG_KEEP_SIM=1
+cleanup_pair() {
+  cp dist/current-diagnostic-index.html "$INDEX"
+  python3 - "$WD_DIAG_UDID" <<'PY'
+import subprocess,sys
+try: subprocess.run(['xcrun','simctl','shutdown',sys.argv[1]],timeout=30,check=False)
+except subprocess.TimeoutExpired: print('WDDIAG_INFRA shutdown timed out',flush=True)
+PY
+}
+trap cleanup_pair EXIT
 git fetch --no-tags --depth=1 origin "$BASELINE"
 git show "$BASELINE:WordDefense/Resources/www/index.html" > "$INDEX"
 ./scripts/ci_diag.sh "$APP" dist/diag-baseline

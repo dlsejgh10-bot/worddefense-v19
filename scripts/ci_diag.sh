@@ -14,18 +14,29 @@ print(sorted(r,key=lambda x:[int(p) for p in x['version'].split('.')])[-1]['iden
 PY
 )"
 echo "WDDIAG_INFRA runtime $RT"
-UDID="$(xcrun simctl create diag-iphone11 com.apple.CoreSimulator.SimDeviceType.iPhone-11 "$RT")"
+UDID="${WD_DIAG_UDID:-}"
+if [ -z "$UDID" ]; then UDID="$(xcrun simctl create diag-iphone11 com.apple.CoreSimulator.SimDeviceType.iPhone-11 "$RT")"; fi
 LP=""
-cleanup() { [ -z "$LP" ] || kill "$LP" 2>/dev/null || true; xcrun simctl shutdown "$UDID" 2>/dev/null || true; }
+cleanup() {
+  [ -z "$LP" ] || kill "$LP" 2>/dev/null || true
+  if [ "${WD_DIAG_KEEP_SIM:-0}" != 1 ]; then
+    python3 - "$UDID" <<'PY'
+import subprocess,sys
+try: subprocess.run(['xcrun','simctl','shutdown',sys.argv[1]],timeout=30,check=False)
+except subprocess.TimeoutExpired: print('WDDIAG_INFRA shutdown timed out',flush=True)
+PY
+  fi
+}
 trap cleanup EXIT
-xcrun simctl boot "$UDID"
+xcrun simctl boot "$UDID" 2>/dev/null || true
 python3 - "$UDID" "$APP" <<'PY'
 import subprocess,sys
 for label,args,timeout in [
  ('boot',['xcrun','simctl','bootstatus',sys.argv[1],'-b'],240),
+ ('uninstall',['xcrun','simctl','uninstall',sys.argv[1],'com.wordgame.worddefense'],60),
  ('install',['xcrun','simctl','install',sys.argv[1],sys.argv[2]],120)]:
  print('WDDIAG_INFRA '+label+' start',flush=True)
- try: subprocess.run(args,check=True,timeout=timeout)
+ try: subprocess.run(args,check=label!='uninstall',timeout=timeout)
  except (subprocess.TimeoutExpired,subprocess.CalledProcessError):
   print('WDDIAG_INFRA '+label+' failed',flush=True)
   subprocess.run(['xcrun','simctl','list','devices','booted'])
