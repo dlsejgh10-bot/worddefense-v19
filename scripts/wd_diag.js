@@ -31,7 +31,8 @@
     log('SAVED '+n);
   };
   await shot('lobby');
-  try {
+  log('Main-tab diagnostics exclude the separately hosted weekend game.');
+  if(window.__wdDiagIncludeWeekend)try {
     document.querySelector('.wd-weekend-trigger')?.click();
     let home;
     for(let i=0;i<100&&!home;i++){await sl(200);const w=document.querySelector('#wd-weekend-view iframe')?.contentWindow;const h=w?.document.querySelector('#home-frame')?.contentWindow;if(h?.compositionReady)home=h;}

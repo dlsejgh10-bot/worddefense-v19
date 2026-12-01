@@ -30,7 +30,11 @@ PY
   fi
 }
 trap cleanup EXIT
-xcrun simctl boot "$UDID" 2>/dev/null || true
+python3 - "$UDID" <<'PY'
+import subprocess,sys
+try: subprocess.run(['xcrun','simctl','boot',sys.argv[1]],timeout=90,check=False)
+except subprocess.TimeoutExpired: print('WDDIAG_INFRA boot request timed out; checking bootstatus',flush=True)
+PY
 python3 - "$UDID" "$APP" <<'PY'
 import subprocess,sys,os
 steps=[
