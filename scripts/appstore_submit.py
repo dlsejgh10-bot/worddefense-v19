@@ -6,13 +6,14 @@ Never logs review credentials or modifies pricing, availability or user data.
 import json
 import time
 import os
+import re
 from pathlib import Path
 import urllib.request
 import urllib.error
 import urllib.parse
 import testflight_status as asc
 
-VERSION = '1.0.36'
+VERSION = re.search(r'MARKETING_VERSION:\s*"([^"]+)"', Path('project.yml').read_text()).group(1)
 APP = asc.app
 BUILD = asc.build['id']
 
