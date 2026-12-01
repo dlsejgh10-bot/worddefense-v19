@@ -24,6 +24,11 @@ on:
         description: "Build the simulator and run the iPhone 11 layout diagnostics only"
         type: boolean
         default: false
+      diagnostics_runner:
+        description: "Standard runner for simulator diagnostics"
+        type: choice
+        options: [macos-15, macos-26, xcode-27]
+        default: macos-15
       submit_review:
         description: "Submit the verified uploaded version for App Store review and release after approval"
         type: boolean
@@ -62,7 +67,7 @@ jobs:
   build:
     name: Unsigned simulator + device
     if: github.event_name != 'push' && github.event.inputs.upload_appstore != 'true' && !inputs.store_metadata_only
-    runs-on: macos-15
+    runs-on: ${{ inputs.diagnostics_runner || 'macos-15' }}
     steps:
       - name: Check out iOS branch
         uses: actions/checkout@v4
