@@ -8163,7 +8163,7 @@ function evaluateRow() {
   SFX.play('fail');
   toast(`'${w}' 은(는) 없는 단어`, '#b5432f');
 }
-const REROLL_COSTS = Object.freeze([10, 100, 300]);
+const REROLL_COSTS = Object.freeze([10, 50, 100]);
 const REROLL_MAX = REROLL_COSTS.length;
 function rerollCost() { return REROLL_COSTS[Math.min(G.rerollN, REROLL_MAX - 1)]; }
 // g = group index (GROUPS)
