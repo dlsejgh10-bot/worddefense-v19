@@ -4359,7 +4359,7 @@ function prewarmViews(delay) {
     const order = ['shop', 'relic', 'sword', 'hero'];
     const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 60));
     const step = () => {
-      if (!LOBBY.open || !views || document.hidden) { prewarmViews(3000); return; }
+      if (!LOBBY.open || !views || document.hidden || window.__wdWarming || route !== 'home') { prewarmViews(3000); return; }
       if (mstack.length || (pressAt && pressAt.b)) { idle(step); return; }
       const r = order.find(k => k !== route && (!viewCache[k] || viewDirty[k]) && (k !== 'hero' || heroOpen()));
       if (!r) return;
@@ -4385,6 +4385,7 @@ const wakeView = el => { if (!el || !el._wdFresh) return; el._wdFresh = false; c
    그림 해독·글자 모양·버튼 판 그림(캔버스→PNG)·상점 이름 맞춤 같은 첫 진입 작업이 로딩 중에 끝남. 사용자는 로딩 화면만 봄. 소리·튜토리얼 안 건드림 */
 async function warmAll(deadline) {
   if (!LOBBY.open || !views || !app || !viewCache.home) return;
+  clearTimeout(_pwT);
   const raf2 = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
   const late = () => performance.now() > deadline || window.__wdStartupClosed;
   for (const r of ['shop', 'relic', 'sword', 'hero']) { if (late()) return; if ((!viewCache[r] || viewDirty[r]) && (r !== 'hero' || heroOpen())) buildParked(r); }
@@ -4396,6 +4397,7 @@ async function warmAll(deadline) {
       el.classList.remove('wd-parked'); el.removeAttribute('aria-hidden');
       if (r === 'shop') el._wdShopHydrate?.();
       wakeView(el);
+      await Promise.all(Array.from(el.querySelectorAll('img'),im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()));
       if(r==='hero')heroAuraStart();
       await raf2(); await raf2(); await raf2();
       el.classList.add('wd-parked'); el.setAttribute('aria-hidden', 'true'); el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; });
@@ -4408,7 +4410,7 @@ async function warmAll(deadline) {
   catch (e) {}
   finally { try { if (m) { m.remove(); mstack = mstack.filter(x => x !== m); if (m._onclose) m._onclose(); } } catch (e) {} if (tf) T.fire = tf; window.__wdWarming = false; }
 }
-window.__wdWarm = () => Promise.all([warmAll(performance.now()+6000),window.WBBGM?.warm?.()]).catch(e=>console.warn('warm',e));
+window.__wdWarm = () => Promise.all([warmAll(performance.now()+30000),window.WBBGM?.warm?.()]).catch(e=>console.warn('warm',e));
 
 /* ---------- detail popup ---------- */
 function showDetail(kind, i) { return kind === 'sword' ? showSwordDetail(i) : showRelicDetail(i); }
@@ -8221,16 +8223,15 @@ function addGold(g, x, y, size) {
 function reroll() {
   if (G.rerollN >= REROLL_MAX) { toast('이번 글자 묶음의 리롤 3회를 다 썼어요'); return; }
   if (G.tileT <= 0 || G.wipeT > 0 || G.lockT > 0 || keptTiles().length < 1) { toast('지금은 리롤할 수 없어요'); return; }
-  if (!G.tiles.some(t => !t.summonTicket && (t.state === 'hand' || t.state === 'deal'))) { toast('리롤할 글자가 없어요'); return; }
   const cost = rerollCost();
   if (G.gold < cost) { toast(`골드가 부족해요 (${cost})`, '#b5432f'); return; }
   G.gold -= cost; G.rerollN++; SFX.play('coin');
   // only the remaining unused cards change, in place; used/faded slots stay empty
-  for (const t of G.tiles) if (t.state === 'row') t.state = 'hand';
+  for (const t of G.tiles) if (t.state === 'row' || t.state === 'fail') t.state = 'hand';
   G.sel = []; G.evalT = 0;
-  const left = G.tiles.filter(t => !t.summonTicket && (t.state === 'hand' || t.state === 'deal'));
+  const left = G.tiles.filter(t => t.state === 'hand' || t.state === 'deal');
   const chars = genChars(left.length);
-  left.forEach((t, k) => { t.ch = chars[k]; t.wild = rand() < CFG.WILD_CHANCE; if (t.wild) t.ch = WILD; t.state = 'deal'; t.delay = 0.05 + k * CFG.DEAL_GAP; t.flip = 0; t.vq = 6; t.rot = rnd(-0.3, 0.3); t.fails = 0; });
+  left.forEach((t, k) => { delete t.summonTicket; delete t.summonClaimed; t.ch = chars[k]; t.wild = rand() < CFG.WILD_CHANCE; if (t.wild) t.ch = WILD; t.state = 'deal'; t.delay = 0.05 + k * CFG.DEAL_GAP; t.flip = 0; t.vq = 6; t.rot = rnd(-0.3, 0.3); t.fails = 0; });
 }
 
 /* ---------- merge (합성): two units of length N -> one unit of length N+1 ---------- */
@@ -10230,7 +10231,7 @@ function drawHud() {
   if (0) for (let i = 0; i < CFG.DEAL_MAX_FAILS; i++) { const px = tr.x + tr.w - 18 - i * 22, py = tr.y + 2; ctx.beginPath(); ctx.arc(px, py, 9, 0, 6.283); ctx.fillStyle = i < (G.dealFails || 0) ? '#e5533c' : '#3b2a20'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = COL.ink; ctx.stroke(); if (i < (G.dealFails || 0)) text('✕', px, py + 1, 12, '#fff'); }
   plaque(HUD.gold, 'coin', fmt(G.gold)); plaque(HUD.stone, 'stone', '' + G.stones);
   const rerollUsed = G.rerollN >= REROLL_MAX;
-  const canR = !rerollUsed && G.tileT > 0 && G.wipeT <= 0 && G.lockT <= 0 && keptTiles().some(t => !t.summonTicket) && G.gold >= rerollCost();
+  const canR = !rerollUsed && G.tileT > 0 && G.wipeT <= 0 && G.lockT <= 0 && keptTiles().length > 0 && G.gold >= rerollCost();
   bevelButton('reroll', HUD.reroll, '리롤', rerollUsed ? '3/3' : String(rerollCost()), '#4f8fe0', canR, iconReroll);
   bevelButton('upg', HUD.upg, '강화', null, '#5fb84a', true, iconUpg, 30);
   bevelButton('box', HUD.box, '상자', `${BOXES[0].cost}~`, '#e79a45', G.stones >= BOXES[0].cost, iconChest, 30, 'stone');
@@ -10713,7 +10714,7 @@ function bossBonus(w) {
 function summonRewardOptions(k, side = 'me') {
   const n = k === 'merc' ? (RLG('startFlag') | 0) || 2 : /^merc[3-5]$/.test(k) ? Number(k.slice(4)) : Number(k.slice(3));
   let element = 0;
-  if (side === 'me') element = Math.max(0, mainElement());
+  if (side === 'me') element = Math.max(0, window.WDSword?.battleElement() || 0);
   else {
     const counts = ELEMS.map(() => 0);
     for (const T of G.towers) if (T.side === side && T.el > 0) counts[T.el]++;

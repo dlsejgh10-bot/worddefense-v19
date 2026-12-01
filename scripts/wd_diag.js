@@ -146,7 +146,7 @@
       cv.dispatchEvent(new PointerEvent('pointerdown',o));cv.dispatchEvent(new PointerEvent('pointerup',o));await sl(250);
       if(WDSummonSelector.debug()?.k!==k||tile.state!=='hand'||items('me').some(it=>it.k===k))throw Error('Lower summon card moved or failed to open '+k);
       if(k==='sum3')await shot('summonselector');
-      document.querySelector('#wd-summon-selector .ss-cancel').click();await sl(450);
+      document.querySelector('#wd-summon-selector .ss-cancel, #wd-summon-selector .ss-dim').click();await sl(450);
       if(WDSummonSelector.opened||tile.state!=='hand'||tile.summonClaimed)throw Error('Cancel consumed lower card '+k);
     }
     await shot('summoncancel');log({summonCards:{kinds:['sum2','sum3','sum4','sum5','sum6'],openWithoutTransfer:true,cancelKeepsCard:true}});

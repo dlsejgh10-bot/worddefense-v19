@@ -149,14 +149,17 @@ jobs:
       - name: Verify reused native binary and current web source
         env:
           DIAGNOSTIC_BUILD_NUMBER: ${{ inputs.build_number || '42' }}
+          GH_TOKEN: ${{ github.token }}
+          DIAGNOSTIC_ARTIFACT_RUN: ${{ inputs.diagnostics_artifact_run }}
         if: ${{ inputs.diagnostics_artifact_run }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin 49715ffc688986479330d33599ff9e4d807d1f41
-          test -z "$(git diff 49715ffc688986479330d33599ff9e4d807d1f41 HEAD -- WordDefense/*.swift WordDefense/*.plist WordDefense/*.entitlements)"
+          export DIAGNOSTIC_SOURCE_SHA="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DIAGNOSTIC_ARTIFACT_RUN" --jq '.head_sha')"
+          git fetch --no-tags --depth=1 origin "$DIAGNOSTIC_SOURCE_SHA"
+          test -z "$(git diff "$DIAGNOSTIC_SOURCE_SHA" HEAD -- WordDefense/*.swift WordDefense/*.plist WordDefense/*.entitlements)"
           python3 - <<'PY'
-          import pathlib, re, subprocess
-          baseline = subprocess.check_output(['git','show','49715ffc688986479330d33599ff9e4d807d1f41:project.yml'], text=True)
+          import os, pathlib, re, subprocess
+          baseline = subprocess.check_output(['git','show',os.environ['DIAGNOSTIC_SOURCE_SHA']+':project.yml'], text=True)
           current = pathlib.Path('project.yml').read_text()
           def normalize(text):
               return re.sub(r'(MARKETING_VERSION|CURRENT_PROJECT_VERSION): [^\n]+', r'\1: DIAGNOSTIC', text)

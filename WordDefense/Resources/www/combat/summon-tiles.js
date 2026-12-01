@@ -1,4 +1,4 @@
-/* Each new letter slot has a total 1% chance of a 2-6 letter summon card (0.2% each). */
+/* Each new slot: 1% summon card; conditional on a card, 1% hero (6 letters). */
 (() => {
   'use strict';
   const CHANCE = .01;
@@ -6,7 +6,9 @@
   const art = new Map(KINDS.map(k => { const im = new Image(); im.src = 'combat/summon-tile-assets/' + (k === 'sum6' ? 'hero' : k) + '.png'; return [k, im]; }));
   const roll = (random = Math.random) => {
     const chance = random();
-    return chance < CHANCE ? KINDS[Math.min(KINDS.length - 1, Math.floor(random() * KINDS.length))] : null;
+    if (chance >= CHANCE) return null;
+    const kind = random();
+    return kind < .01 ? 'sum6' : kind < .2575 ? 'sum2' : kind < .505 ? 'sum3' : kind < .7525 ? 'sum4' : 'sum5';
   };
   const deal = dealTiles;
   dealTiles = function () {
@@ -39,7 +41,8 @@
     else { sy += stretch; sx -= stretch * .7; }
     const scale = t.state === 'vanish' || t.state === 'fade' ? 1 - t.t * .8 : 1;
     ctx.save(); ctx.globalAlpha = clamp(t.a, 0, 1); ctx.translate(t.x, t.y); ctx.rotate(t.rot);
-    ctx.scale(sx * Math.max(.04, Math.abs(Math.cos(t.flip * Math.PI))) * scale, sy * scale);
+    const pressed = press?.game === G && press.tile === t;
+    ctx.scale(sx * Math.max(.04, Math.abs(Math.cos(t.flip * Math.PI))) * scale * (pressed ? .92 : 1), sy * scale * (pressed ? .90 : 1));
     if (im?.complete && im.naturalWidth) ctx.drawImage(im, -w / 2, -h / 2, w, h);
     else panel(-w / 2, -h / 2, w, h, {r:13,fill:ITEM_DEF[t.summonTicket].col,stroke:COL.ink});
     ctx.restore();
@@ -56,6 +59,7 @@
   function finish(e, cancelled) {
     if (!press || e.pointerId !== press.id) return;
     const old = press; press = null; e.preventDefault(); e.stopImmediatePropagation();
+    old.tile.vq = -4;
     try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
     if (cancelled || G !== old.game || G.over || gameFrozen()) return;
     const p = toLocal(e), tile = old.tile;

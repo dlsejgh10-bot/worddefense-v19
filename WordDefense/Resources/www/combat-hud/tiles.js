@@ -61,11 +61,7 @@
     panel(tr.x,tr.y,tr.w,tr.h,{r:16,lw:4,fill:'#3e2717'});
     ctx.fillStyle='#00000035';rr(tr.x+3,tr.y+3,tr.w-6,10,8);ctx.fill();
     const waiting=G.tileT<=0&&!G.tiles.some(t=>t.state==='hand'||t.state==='deal');
-    if(waiting){
-      ctx.save();ctx.strokeStyle='#6e4a2c';ctx.lineWidth=2;
-      for(let i=1;i<CFG.TILE_COUNT;i++){const r=homeRect(i),x=r.x-TILE.gap/2;ctx.beginPath();ctx.moveTo(x,tr.y+4);ctx.lineTo(x,tr.y+tr.h-4);ctx.stroke();}
-      ctx.restore();
-    }else for(let i=0;i<CFG.TILE_COUNT;i++)api.drawSlot(homeRect(i));
+    if(!waiting)for(let i=0;i<CFG.TILE_COUNT;i++)api.drawSlot(homeRect(i));
     return true;
   };
   const oldTile=drawTile;

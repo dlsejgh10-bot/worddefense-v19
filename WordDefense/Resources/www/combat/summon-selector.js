@@ -1,10 +1,9 @@
 /* Live summon dialog: existing native panel/button/element art and hero-tab emblems. */
 (function () {
   'use strict';
-  let root, panel, title, grid, status, confirm, badge, frame, model = null, timer = 0;
+  let root, panel, title, grid, status, confirm, badge, frame, portrait, model = null, timer = 0, animation = 0;
   const native = key => (window.__V19A || {})[key] || '';
   const socket = new URL('summon-selector-assets/job-circle.webp', document.currentScript.src).href;
-  const illustration = new URL('summon-selector-assets/summon-illustration.webp', document.currentScript.src).href;
   const order = ['archer','rapid','sniper','artillery','warrior','miner','zone','mage','buffer','debuffer','merchant'];
   function buttonArt(button, key) {
     const source = native(key), image = new Image();
@@ -15,31 +14,32 @@
   function build() {
     if (root) return;
     root = document.createElement('div'); root.id = 'wd-summon-selector'; root.hidden = true;
-    root.innerHTML = '<div class="ss-dim"></div><div class="ss-wrap"><section class="ss-panel" role="dialog" aria-modal="true" aria-labelledby="wd-ss-title"><canvas class="ss-background" aria-hidden="true"></canvas><div class="ss-title"><img alt=""><h2 id="wd-ss-title"></h2></div><div class="ss-element"><img alt=""><span></span></div><div class="ss-grid" role="radiogroup" aria-label="소환 직업"></div><p class="ss-status" role="status"></p><div class="ss-footer"><button class="ss-button ss-cancel" type="button">취소</button><button class="ss-button ss-confirm" type="button" disabled>소환!</button></div></section></div>';
+    root.innerHTML = '<div class="ss-dim"></div><div class="ss-wrap"><section class="ss-panel" role="dialog" aria-modal="true" aria-labelledby="wd-ss-title"><div class="ss-wheel"></div><div class="ss-title"><img alt=""><h2 id="wd-ss-title"></h2></div><div class="ss-preview"><canvas aria-hidden="true"></canvas><img class="ss-character" alt="선택한 소환 캐릭터"></div><div class="ss-element"><img alt=""><span></span></div><div class="ss-grid" role="radiogroup" aria-label="소환 직업"></div><p class="ss-status" role="status"></p><div class="ss-footer"><button class="ss-button ss-confirm" type="button" disabled>소환!</button></div></section></div>';
     document.body.appendChild(root);
     panel = root.querySelector('.ss-panel'); title = root.querySelector('h2'); grid = root.querySelector('.ss-grid');
-    status = root.querySelector('.ss-status'); confirm = root.querySelector('.ss-confirm'); badge = root.querySelector('.ss-element'); frame = root.querySelector('canvas');
-    root.querySelector('.ss-title img').onload = paintFrame;
-    root.querySelector('.ss-title img').src = illustration;
-    buttonArt(root.querySelector('.ss-cancel'), 'btn_w_red.webp');
+    status = root.querySelector('.ss-status'); confirm = root.querySelector('.ss-confirm'); badge = root.querySelector('.ss-element'); frame = root.querySelector('canvas'); portrait = root.querySelector('.ss-character');
     buttonArt(confirm, 'btn_w_green.webp');
     for (const key of order) {
       const index = ROLES.findIndex(R => R.key === key); if (index < 0) continue;
       const button = document.createElement('button'); button.type = 'button'; button.className = 'ss-job'; button.dataset.role = index;
       button.setAttribute('role', 'radio'); button.setAttribute('aria-checked', 'false'); button.setAttribute('aria-label', ROLES[index].name);
+      const i = order.indexOf(key), a = (-90 + i * 360 / order.length) * Math.PI / 180;
+      button.style.setProperty('--ss-x', (50 + Math.cos(a) * 33.5) + '%'); button.style.setProperty('--ss-y', (50 + Math.sin(a) * 33.5) + '%');
+      button.style.setProperty('--ss-delay', (i * 28) + 'ms'); button.style.setProperty('--ss-turn', (-45 + i * 360 / order.length) + 'deg');
+      button.style.setProperty('--ss-dx', ((Math.cos(a-.8)-Math.cos(a))*620*.335).toFixed(2));
+      button.style.setProperty('--ss-dy', ((Math.sin(a-.8)-Math.sin(a))*620*.335).toFixed(2));
       const disc = document.createElement('span'); disc.className = 'ss-disc';
       const bg = new Image(); bg.src = socket; bg.className = 'ss-socket'; bg.alt = '';
       const emblem = new Image(); emblem.src = (window.WDSummonJobIcons || {})[key] || ''; emblem.className = 'ss-emblem'; emblem.alt = '';
-      const check = document.createElement('i'); check.className = 'ss-check'; check.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span'); label.className = 'ss-job-label'; label.textContent = ROLES[index].name;
-      disc.append(bg, emblem, check); button.append(disc, label); grid.appendChild(button);
+      disc.append(bg, emblem); button.append(disc, label); grid.appendChild(button);
       button.onclick = () => {
         if (!model || button.disabled) return;
         model.role = index; SFX.play('click'); refreshSelection();
       };
     }
     root.querySelector('.ss-dim').onclick = cancel;
-    root.querySelector('.ss-cancel').onclick = cancel;
+    root.querySelector('.ss-wrap').onclick = e => { if(e.target === e.currentTarget) cancel(); };
     confirm.onclick = submit;
     root.addEventListener('pointerdown', e => e.stopPropagation());
     root.addEventListener('click', e => e.stopPropagation());
@@ -51,27 +51,32 @@
   }
   function paintFrame() {
     if (!model || root.hidden) return;
-    const w = panel.clientWidth, h = panel.clientHeight; if (!(w > 0 && h > 0)) return;
-    const dpr = Math.min(2, devicePixelRatio || 1), u = parseFloat(root.style.getPropertyValue('--ss-u'));
-    frame.width = Math.round(w * dpr); frame.height = Math.round(h * dpr);
-    const c = frame.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const header = root.querySelector('.ss-title');
-    if (window.WDSummonFrame?.draw(c, w, h, header.offsetTop + header.offsetHeight)) return;
-    __wdNineFrame(c, 0, 0, w, h, 28 * u, true);
-    __wdNinePaper(c, 28 * u, 28 * u, w - 56 * u, h - 56 * u, 12 * u);
+    const dpr = Math.min(2, devicePixelRatio || 1), size = root.querySelector('.ss-preview').clientWidth;
+    frame.width = Math.round(size * dpr); frame.height = Math.round(size * dpr);
+    frame.getContext('2d').setTransform(frame.width / 240, 0, 0, frame.height / 240, 0, 0);
+  }
+  function animate(time) {
+    animation = 0; if (!model || root.hidden || document.hidden) return;
+    const c = frame.getContext('2d'), t = time / 1000, el = ELEMS[model.spec.element].color;
+    c.clearRect(0, 0, 240, 240);
+    const halo = c.createRadialGradient(120,130,10,120,130,100); halo.addColorStop(0,el+'65'); halo.addColorStop(1,el+'00'); c.fillStyle=halo;c.fillRect(0,0,240,240);
+    c.save();c.translate(120,186);c.scale(1,.28);c.rotate(t*.32);
+    for(const [r,color,lw] of [[100,'#ffe978',3],[76,el,4]]){c.strokeStyle=color;c.lineWidth=lw;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke();}
+    c.strokeStyle='#ffef98';c.lineWidth=2;for(let i=0;i<12;i++){const a=i*Math.PI/6;c.save();c.rotate(a);c.beginPath();c.moveTo(84,-5);c.lineTo(92,0);c.lineTo(84,5);c.closePath();c.stroke();c.restore();}c.restore();
+    animation = requestAnimationFrame(animate);
   }
   function position() {
     if (!model || !root) return;
     const r = cv.getBoundingClientRect();
-    const width = Math.min(r.width * .92, (r.height - 60) / 1.25, 620);
+    const width = Math.min(r.width * .82, r.height * .66 * 620 / 770, 460);
     root.style.left = r.left + 'px'; root.style.top = r.top + 'px'; root.style.width = r.width + 'px'; root.style.height = r.height + 'px';
-    root.style.setProperty('--ss-u', Math.max(1, width) / 640 + 'px');
-    if (panel.offsetHeight > r.height - 32) root.style.setProperty('--ss-u', Math.max(1, width) / 640 * (r.height - 32) / panel.offsetHeight + 'px');
+    root.style.setProperty('--ss-u', Math.max(1, width) / 620 + 'px');
     paintFrame();
   }
   function refreshSpec() {
     const spec = summonRewardOptions(model.k, 'me'); model.spec = spec;
     title.textContent = model.k === 'sum6' ? '6글자 영웅소환!' : model.k === 'merc' ? '용병계약 · ' + spec.n + '글자' : spec.n + '글자 소환!';
+    root.querySelector('.ss-title img').src = 'combat/summon-tile-assets/' + (model.k === 'sum6' ? 'hero' : model.k) + '.png';
     const element = ELEMS[spec.element];
     badge.querySelector('img').src = ASSETS.emb[spec.element]; badge.querySelector('span').textContent = '주속성: ' + element.name;
     badge.style.setProperty('--ss-el', element.color); badge.style.setProperty('--ss-tint', element.color + 'a6'); badge.dataset.element = spec.element;
@@ -84,6 +89,9 @@
     for (const b of grid.children) b.setAttribute('aria-checked', String(Number(b.dataset.role) === model.role));
     confirm.disabled = model.busy || model.role == null;
     status.textContent = '';
+    const role = model.role == null ? ROLES.findIndex(r => r.key === 'warrior') : model.role, key = model.spec.n + '_' + model.spec.element + '_' + ROLES[role].key + '_i';
+    const source = ASSETS.u2?.img[key]; portrait.hidden = !source;
+    if (source && portrait.dataset.key !== key) { portrait.dataset.key = key; portrait.src = 'data:image/webp;base64,' + source; }
   }
   function open(k, sourceTile = null) {
     if (!/^sum[2-6]$/.test(k)) return false;
@@ -95,8 +103,9 @@
     model = { k, sourceTile, game: G, role: null, busy: false, previousFocus: document.activeElement };
     G.summonOpen = true; root.hidden = false; refreshSpec(); position();
     panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = '';
-    requestAnimationFrame(() => { if (model) { position(); root.querySelector('.ss-cancel').focus({ preventScroll: true }); } });
-    watch(); return true;
+    requestAnimationFrame(() => { if (model) { position(); root.querySelector('.ss-job:not(:disabled)').focus({ preventScroll: true }); } });
+    root.classList.remove('ss-opening'); void root.offsetWidth; root.classList.add('ss-opening');
+    animation = requestAnimationFrame(animate); watch(); return true;
   }
   function watch() {
     clearTimeout(timer);
@@ -106,7 +115,7 @@
   }
   function close() {
     if (!model) return;
-    const old = model; model = null; clearTimeout(timer); old.game.summonOpen = false; root.hidden = true;
+    const old = model; model = null; clearTimeout(timer); cancelAnimationFrame(animation); animation = 0; old.game.summonOpen = false; root.hidden = true;
     try { if (old.previousFocus?.isConnected) old.previousFocus.focus({ preventScroll: true }); } catch (_) {}
   }
   function cancel() { if (model) { SFX.play('back'); close(); } }
@@ -131,4 +140,5 @@
     }
   }
   window.WDSummonSelector = { open, close, get opened() { return !!model; }, debug: () => model ? { k: model.k, n: model.spec.n, element: model.spec.element, role: model.role, available: model.spec.roles.map(words => DICT[words[0]][0]) } : null };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(animation); animation = 0; } else if(model && !animation) animation = requestAnimationFrame(animate); });
 })();

@@ -1,0 +1,9 @@
+{
+  "tool": "built-in image_gen",
+  "reference": "codex-clipboard-1e65bc5f-c62b-42f2-96b3-6bd0ee505d27.png",
+  "assets": {
+    "summon-wheel-v1.png": "Extract only circular dark filled disc and illustrated copper/wood rim. Remove characters, labels, controls, scenery and effects. Transparent outside.",
+    "summon-header-v1.png": "Extract top horizontal rounded brown wooden title badge with gold bolts. Remove text, icon, close control and background. Transparent outside."
+  },
+  "runtime": "Titles and original card emblems are composed by the game. Actual ASSETS.u2 character depends on letter count, role and battle sword; breathing, magic circle and orbit entrance are code."
+}
