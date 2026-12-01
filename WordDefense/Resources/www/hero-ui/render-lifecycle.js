@@ -1,0 +1,92 @@
+/* Suspend only artwork covered by an opaque modal; resume it on dismiss. */
+(() => {
+  let queued = false;
+  const suspended = new Set();
+  let backdrop = null, backdropSource = '', backdropOutput = '', backdropKey = '', backdropGeneration = 0;
+  const loadImage = src => new Promise((resolve, reject) => {
+    const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src;
+  });
+  async function cacheBackdrop() {
+    const host = document.getElementById('wdl-bgfill');
+    if (!host) return;
+    const current = host.style.backgroundImage;
+    if (current && current !== backdropOutput) backdropSource = current;
+    const source = backdropSource.match(/url\(["']?(.*?)["']?\)/)?.[1];
+    const w = Math.ceil(host.clientWidth), h = Math.ceil(host.clientHeight);
+    if (!source || !w || !h) return;
+    const key = source + '|' + w + '|' + h;
+    if (key === backdropKey) return;
+    backdropKey = key;
+    const generation = ++backdropGeneration;
+    try {
+      const image = await loadImage(source), canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d'), scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+      const iw = image.naturalWidth * scale, ih = image.naturalHeight * scale;
+      ctx.drawImage(image, (w-iw)/2, (h-ih)/2, iw, ih);
+      // Rasterize the existing CSS filter once. SVG provides the same filter
+      // primitives on Safari versions without CanvasRenderingContext2D.filter.
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+
+        '<defs><filter id="f" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">'+
+        '<feGaussianBlur stdDeviation="14"/><feComponentTransfer><feFuncR type="linear" slope=".55"/>'+
+        '<feFuncG type="linear" slope=".55"/><feFuncB type="linear" slope=".55"/></feComponentTransfer>'+
+        '<feColorMatrix type="saturate" values=".9"/></filter></defs><image width="100%" height="100%" filter="url(#f)" href="'+canvas.toDataURL('image/png')+'"/></svg>';
+      const svgURL = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+      try {
+        const filtered = await loadImage(svgURL); ctx.clearRect(0,0,w,h); ctx.drawImage(filtered,0,0);
+      } finally { URL.revokeObjectURL(svgURL); }
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!blob || generation !== backdropGeneration) return;
+      const url = URL.createObjectURL(blob); await loadImage(url);
+      if (generation !== backdropGeneration) { URL.revokeObjectURL(url); return; }
+      const previous = backdropOutput.match(/url\("(.*?)"\)/)?.[1];
+      backdropOutput = 'url("'+url+'")'; host.style.backgroundImage = backdropOutput;
+      host.style.setProperty('filter','none'); host.style.backgroundSize = '100% 100%';
+      host.dataset.rasterBackdrop = '1';
+      if (previous) URL.revokeObjectURL(previous);
+    } catch (_) { backdropKey = ''; } // Keep the original CSS background on failure.
+  }
+  function sync() {
+    queued = false;
+    const app = document.getElementById('wdl-app');
+    if (!app) return;
+    const covered = !!document.querySelector('#wdl-ov > .mback, #wdl-app > .hr-ov');
+    if (app.classList.contains('wd-modal-covered') !== covered)
+      app.classList.toggle('wd-modal-covered', covered);
+    // Pause the Animation objects too: inherited pseudo-element animations can
+    // retain a running timeline even when the host's computed CSS says paused.
+    for (const animation of document.getAnimations()) {
+      const target = animation.effect?.target;
+      if (!target?.closest) continue;
+      const inactive = target.closest('.wd-parked') ||
+        (covered && target.closest('#wdl-app') && !target.closest('.hr-ov'));
+      if (inactive) {
+        if (animation.playState === 'running') { animation.pause(); suspended.add(animation); }
+      } else if (suspended.delete(animation)) animation.play();
+    }
+    for (const animation of suspended) if (!animation.effect?.target?.isConnected) suspended.delete(animation);
+  }
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(sync);
+  }
+  function boot() {
+    new MutationObserver(records => {
+      if (records.some(r => (r.type === 'attributes' &&
+          ((r.target.id === 'wdl-app' && r.attributeName === 'data-route') || r.target.classList?.contains('view'))) ||
+          r.target.id === 'wdl-ov' ||
+          (r.target.id === 'wdl-app' && [...r.addedNodes, ...r.removedNodes]
+            .some(n => n.nodeType === 1 && n.classList.contains('hr-ov'))))) schedule();
+    }).observe(document.body, {childList: true, subtree: true, attributes:true, attributeFilter:['class','data-route']});
+    backdrop = document.getElementById('wdl-bgfill');
+    if (backdrop) {
+      new MutationObserver(cacheBackdrop).observe(backdrop,{attributes:true,attributeFilter:['style']});
+      new ResizeObserver(cacheBackdrop).observe(backdrop);
+      cacheBackdrop();
+    }
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
+  else boot();
+})();

@@ -123,7 +123,7 @@
   "hero-ui/relic-stone.css": "adb1ecfd46a3bd267f73201b60af2735cf63d1be2611e12cb9e295ec0825bc2e",
   "hero-ui/ui-boundary-fixes.css": "88177735685d82928d9065a7236b16208f1dbedbcf4420c23a549e538265b045",
   "hero-ui/ui-layout.js": "a4caf80242eb20194980e1782cf87845d08ede1cc15ec887fea123076a5958a5",
-  "index.html": "1055a3c76f1764e07eafbe2ed02a3afe0386882a73e15348a6bde0c432b56814",
+  "index.html": "6fc0166c27973f2ee3b124af5819c3be4bfd49e804c290cb6dc39a739ad90542",
   "knight-oath/assets/banner.png": "9a066895473804d3526f776e88d19fd4e9ff85f70c47d69d214c8bc1d0e7eb97",
   "knight-oath/assets/crossed-swords.png": "05bd77d05fb3b89be4db2a1c504f2ef7a66a4734f0c6daa61d71e26338e251dc",
   "knight-oath/assets/gold-button.png": "67c7fca0d775431f5e358c25dea79d4bb99d91bb8af1c1b5c74c4f58766c92c8",
@@ -529,5 +529,7 @@
   "weekend/weekend-game-loader.js": "8e7140ca972e876dfa0c5130c0023a729d83ab6b1f6aea1a40273e32e145bc0a",
   "weekend/weekend-rewards.js": "eabf56ea89b3791fece0419bdc6d2944ea2fe9ca20ddf0a6677a5af17ca31949",
   "weekend/weekend-rewards.json": "397abbe6dc87d5ff10996493a51ffdb5e29592f84de0b429f5e1b189dba5035d",
-  "weekend/weekend-rules.js": "9046a396663b8ec66be81223a36410b340a13ee77047ffbde2046240bb910b00"
+  "weekend/weekend-rules.js": "9046a396663b8ec66be81223a36410b340a13ee77047ffbde2046240bb910b00",
+  "hero-ui/render-lifecycle.js": "7a2fef35520ce815fb4bf6740c34b74fc3837509bdc7af9f314c146ba3261229",
+  "hero-ui/render-lifecycle.css": "b298eb7fc2dda54cee1b169b5b4170848802a2b882e100ac5bd20c0b497776c7"
 }

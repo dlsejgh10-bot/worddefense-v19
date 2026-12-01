@@ -1,0 +1,21 @@
+/* Cached views retain their decoded images and resume the same effects on entry. */
+html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked *,
+html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked *::before,
+html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked *::after {
+  animation-play-state: paused !important;
+  will-change: auto !important;
+}
+
+/* A modal's blurred backdrop must not redraw the animated lobby every frame. */
+html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov),
+html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov) *,
+html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov) *::before,
+html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov) *::after {
+  animation-play-state: paused !important;
+}
+
+/* Offscreen pass rewards already pause; also release their unused GPU layers. */
+#wdl-ov .bpq2 .bpc.p:not(.bp-vis) .bp-sh::before,
+#wdl-ov .bpq2 .bpc.p:not(.bp-vis) .bp-sh::after {
+  will-change: auto !important;
+}

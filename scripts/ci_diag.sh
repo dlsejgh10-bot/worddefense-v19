@@ -8,7 +8,7 @@ RT="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in
 echo "runtime $RT"
 UDID="$(xcrun simctl create diag-iphone11 com.apple.CoreSimulator.SimDeviceType.iPhone-11 "$RT" 2>/dev/null || true)"
 if [ -z "$UDID" ]; then echo "iPhone 11 sim not available; using iPhone 11 Pro Max size fallback"; UDID="$(xcrun simctl create diag-xr com.apple.CoreSimulator.SimDeviceType.iPhone-XR "$RT" 2>/dev/null || true)"; fi
-[ -z "$UDID" ] && { echo "no sim"; exit 0; }
+[ -z "$UDID" ] && { echo "no sim"; exit 1; }
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" "$APP"
@@ -27,4 +27,4 @@ kill $LP 2>/dev/null || true
 xcrun simctl shutdown "$UDID" || true
 grep -q 'WDDIAG ERROR' "$OUT/console.log" && exit 1
 grep -q 'WDDIAG DONE' "$OUT/console.log" || exit 1
-for name in lobby herotop heroend shop relic battle battleheavy battlereentry; do test -s "$OUT/$name.png" || exit 1; done
+for name in lobby herotop heroend battlepass shop relic battle battleheavy battlereentry; do test -s "$OUT/$name.png" || exit 1; done

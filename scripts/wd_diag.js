@@ -43,7 +43,7 @@
     el.dispatchEvent(new PointerEvent('pointerdown', o)); try { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t] })); } catch (e) {}
     el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new MouseEvent('click', o)); };
   try { WDLobby.go('hero'); await sl(1200); await shot('herotop'); const grid=document.querySelector('.hr-grid'); if(grid){grid.scrollTop=grid.scrollHeight;await sl(600);await shot('heroend');log({heroCards:document.querySelectorAll('.hr-card').length,heroScroll:grid.scrollTop,heroTestButtons:document.querySelectorAll('.hr-qa-combat').length});} WDLobby.go('home');await sl(500); } catch(e){log('hero error '+e);}
-  const seq = ['상점', '유물', '속성검', '상점', '전투', '유물', '전투', '속성검', '상점', '전투'];
+  const seq = ['상점', '유물', '속성검', '영웅', '전투', '유물', '영웅', '속성검', '상점', '전투'];
   const res = [];
   for (let round = 0; round < 2; round++) for (const n of seq) {
     const t0 = performance.now(); tap(tabEl(n)); await sl(1700);
@@ -52,6 +52,22 @@
   }
   const agg = rs => ({ worstFrame: Math.max(...rs.map(r => r.max)), meanWorst: Math.round(rs.reduce((a, r) => a + r.max, 0) / rs.length), jank34: rs.reduce((a, r) => a + r.j33, 0), jank50: rs.reduce((a, r) => a + r.j50, 0), fps: +(rs.reduce((a, r) => a + r.cnt, 0) / rs.reduce((a, r) => a + r.sum, 0) * 1000).toFixed(1) });
   log({ tabs1: agg(res.filter(r => !r.round)), tabs2: agg(res.filter(r => r.round)), per: res.map(r => r.n + r.round + ':' + r.max).join(' ') });
+  const steadyFrames=async(label,scroll)=>{
+    const times=[],begin=performance.now();let previous=begin;
+    await new Promise(resolve=>{const tick=()=>{const now=performance.now();times.push(now-previous);previous=now;
+      if(scroll)scroll.scrollTop=(Math.sin((now-begin)/900-Math.PI/2)+1)/2*(scroll.scrollHeight-scroll.clientHeight);
+      if(now-begin<4000)requestAnimationFrame(tick);else resolve();};requestAnimationFrame(tick);});
+    times.sort((a,b)=>a-b);log({steady:label,frames:times.length,p50:times[Math.floor(times.length*.5)],p95:times[Math.floor(times.length*.95)],max:times.at(-1)});
+  };
+  for(const r of ['home','sword','relic','hero','shop']){
+    WDLobby.go(r);await sl(1000);await steadyFrames(r,null);
+    if(r==='hero')await steadyFrames('heroScroll',document.querySelector('.hr-grid'));
+  }
+  WDBP.open();await sl(1200);await shot('battlepass');await steadyFrames('battlepass',null);await steadyFrames('battlepassScroll',document.querySelector('#wdl-ov .bpl'));
+  log({renderLifecycle:{backdrop:document.getElementById('wdl-bgfill')?.dataset.rasterBackdrop||null,covered:document.getElementById('wdl-app')?.classList.contains('wd-modal-covered'),hiddenRunning:document.getAnimations().filter(a=>a.playState==='running'&&a.effect?.target?.closest('.wd-parked')).length}});
+  if(document.getElementById('wdl-bgfill')?.dataset.rasterBackdrop!=='1')throw Error('Static backdrop cache did not render');
+  if(document.getAnimations().some(a=>a.playState==='running'&&a.effect?.target?.closest('.wd-parked')))throw Error('Parked tab animation still running');
+  clean();await sl(500);
   /* same taps with single changes switched on, to see what the cost is on a real WKWebView */
   const VAR = [['base', '#wdl .view{contain:none;transform:none}#wdl .view.enter,#wdl .view.leave{will-change:auto}'], ['layers', '']];
   for (const [vn, css, jsf] of VAR) {
