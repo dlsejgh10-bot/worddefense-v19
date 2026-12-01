@@ -163,10 +163,10 @@ jobs:
       - name: iPhone 11 tab / layout diagnostics (screenshots + frame times)
         if: github.event.inputs.upload_appstore != 'true'
         timeout-minutes: 25
-        continue-on-error: true
         run: ./scripts/ci_diag.sh dist/WordDefense-simulator.app dist/diag
 
       - name: Upload unsigned artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: worddefense-ios-unsigned

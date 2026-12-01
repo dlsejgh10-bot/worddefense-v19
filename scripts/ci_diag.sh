@@ -25,5 +25,6 @@ DATA=$(xcrun simctl get_app_container "$UDID" com.wordgame.worddefense data)
 cp "$DATA"/Documents/diag-shots/*.png "$OUT/" 2>/dev/null || true
 kill $LP 2>/dev/null || true
 xcrun simctl shutdown "$UDID" || true
+grep -q 'WDDIAG ERROR' "$OUT/console.log" && exit 1
 grep -q 'WDDIAG DONE' "$OUT/console.log" || exit 1
-for name in lobby herotop heroend shop relic battle; do test -s "$OUT/$name.png" || exit 1; done
+for name in lobby herotop heroend shop relic battle battleheavy battlereentry; do test -s "$OUT/$name.png" || exit 1; done

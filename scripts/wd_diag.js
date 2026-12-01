@@ -53,7 +53,7 @@
   const agg = rs => ({ worstFrame: Math.max(...rs.map(r => r.max)), meanWorst: Math.round(rs.reduce((a, r) => a + r.max, 0) / rs.length), jank34: rs.reduce((a, r) => a + r.j33, 0), jank50: rs.reduce((a, r) => a + r.j50, 0), fps: +(rs.reduce((a, r) => a + r.cnt, 0) / rs.reduce((a, r) => a + r.sum, 0) * 1000).toFixed(1) });
   log({ tabs1: agg(res.filter(r => !r.round)), tabs2: agg(res.filter(r => r.round)), per: res.map(r => r.n + r.round + ':' + r.max).join(' ') });
   /* same taps with single changes switched on, to see what the cost is on a real WKWebView */
-  const VAR = [['base', '']];
+  const VAR = [['base', ''], ['layers', '#wdl .view{contain:layout paint;transform:translateZ(0)}#wdl .view.enter,#wdl .view.leave{will-change:transform,opacity}']];
   for (const [vn, css, jsf] of VAR) {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); const undo = jsf ? jsf() : null; await sl(300);
     const rr = [];
@@ -86,9 +86,9 @@
   const start=performance.now();await sl(20000);const frames=window.__fd.filter(a=>a[0]>start).map(a=>a[1]).sort((a,b)=>a-b);
   log({combat:{frames:frames.length,p50:frames[Math.floor(frames.length*.5)],p95:frames[Math.floor(frames.length*.95)],mobs:G.mobs.length,towers:G.towers.length,frameErrors:window.__frameErr||0,scope:'iOS simulator, 96 monsters and 30 towers, 20 seconds'}});
   if(window.__frameErr)throw Error('Combat render errors');
-  await shot('battle-heavy');
+  await shot('battleheavy');
   await WDLobby._att.exitToLobby('home');await sl(1000);await WDLobby._att.startGame();await sl(4000);
   if(!G.mobs.length)throw Error('No monsters after battle reentry');
-  await shot('battle-reentry');
+  await shot('battlereentry');
   log('DONE');
-})().catch(e=>{try{window.webkit.messageHandlers.WDNative.postMessage({method:'diagLog',id:'0',msg:'ERROR '+String(e.stack||e)})}catch(_){}});
+})().catch(e=>{try{window.webkit.messageHandlers.WDNative.postMessage({method:'diagLog',id:'0',msg:'ERROR '+String(e.message||e)+' '+String(e.stack||'')})}catch(_){}});
