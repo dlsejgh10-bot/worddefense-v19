@@ -57,7 +57,15 @@ final class BundledSchemeHandler: NSObject, WKURLSchemeHandler {
                     urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
                     return
                 }
-                let response = URLResponse(url: url, mimeType: mime, expectedContentLength: data.count, textEncodingName: nil)
+                // Fetch consumers (including decoded sound effects) need a success status.
+                // A plain URLResponse has no HTTP status and WebKit reports response.ok=false.
+                guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
+                    "Content-Type": mime,
+                    "Content-Length": String(data.count)
+                ]) else {
+                    urlSchemeTask.didFailWithError(URLError(.badServerResponse))
+                    return
+                }
                 urlSchemeTask.didReceive(response)
                 urlSchemeTask.didReceive(data)
                 urlSchemeTask.didFinish()

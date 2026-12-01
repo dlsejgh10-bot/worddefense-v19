@@ -157,7 +157,7 @@
   if(audioPaths.length){
     if(audioPaths.length!==3)throw Error('Expected three bundled BGM sources');
     const ac=new (window.AudioContext||window.webkitAudioContext)(),audio=[];
-    try{for(const src of audioPaths){const response=await fetch(new URL(src,document.baseURI));if(!response.ok)throw Error('Bundled audio fetch failed');const bytes=await response.arrayBuffer(),buffer=await ac.decodeAudioData(bytes);if(!buffer.length||!buffer.numberOfChannels)throw Error('Empty bundled BGM');audio.push({src,frames:buffer.length,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate});}}finally{await ac.close();}
+    try{for(const src of audioPaths){const response=await fetch(new URL(src,document.baseURI));if(!response.ok)throw Error('Bundled audio fetch failed: '+src+' status='+response.status+' type='+response.type);const bytes=await response.arrayBuffer(),buffer=await ac.decodeAudioData(bytes);if(!buffer.length||!buffer.numberOfChannels)throw Error('Empty bundled BGM');audio.push({src,status:response.status,frames:buffer.length,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate});}}finally{await ac.close();}
     log({bundledAudio:audio});
   }
   log('DONE');
