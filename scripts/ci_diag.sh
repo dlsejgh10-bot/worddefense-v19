@@ -36,17 +36,34 @@ try: subprocess.run(['xcrun','simctl','boot',sys.argv[1]],timeout=90,check=False
 except subprocess.TimeoutExpired: print('WDDIAG_INFRA boot request timed out; checking bootstatus',flush=True)
 PY
 python3 - "$UDID" "$APP" <<'PY'
-import subprocess,sys,os
+import subprocess,sys,os,pathlib,time
 steps=[
  ('boot',['xcrun','simctl','bootstatus',sys.argv[1],'-b'],600),
- ('simulator-ui',['open','-a','Simulator','--args','-CurrentDeviceUDID',sys.argv[1]],60),
+ ('simulator-ui',None,60),
  ('install',['xcrun','simctl','install',sys.argv[1],sys.argv[2]],480)]
 # A new simulator has no installed app. Avoid its slow, unnecessary uninstall.
 if os.environ.get('WD_DIAG_RESET_APP')=='1':
  steps.insert(1,('uninstall',['xcrun','simctl','uninstall',sys.argv[1],'com.wordgame.worddefense'],180))
 for label,args,timeout in steps:
  print('WDDIAG_INFRA '+label+' start',flush=True)
- try: subprocess.run(args,check=True,timeout=timeout)
+ try:
+  if label=='simulator-ui':
+   # LaunchServices can hang after a fresh simulator's data migration. Launch
+   # the same Apple Simulator executable directly; keep all frame/snapshot gates.
+   pid_file=pathlib.Path('dist')/('simulator-ui-'+sys.argv[1]+'.pid')
+   running=False
+   if pid_file.exists():
+    try: os.kill(int(pid_file.read_text()),0);running=True
+    except (OSError,ValueError): pass
+   if not running:
+    developer=subprocess.check_output(['xcode-select','-p'],text=True,timeout=15).strip()
+    executable=pathlib.Path(developer)/'Applications/Simulator.app/Contents/MacOS/Simulator'
+    if not executable.is_file():raise RuntimeError('Apple Simulator executable unavailable')
+    with open('dist/simulator-ui.log','ab') as log:
+     process=subprocess.Popen([str(executable),'-CurrentDeviceUDID',sys.argv[1]],stdout=log,stderr=subprocess.STDOUT)
+    pid_file.write_text(str(process.pid));time.sleep(2)
+    if process.poll() is not None:raise RuntimeError('Simulator UI exited before app installation')
+  else: subprocess.run(args,check=True,timeout=timeout)
  except (subprocess.TimeoutExpired,subprocess.CalledProcessError):
   print('WDDIAG_INFRA '+label+' failed',flush=True)
   try: subprocess.run(['xcrun','simctl','list','devices','booted'],timeout=15)
