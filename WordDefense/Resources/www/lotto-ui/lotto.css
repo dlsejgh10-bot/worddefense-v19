@@ -30,10 +30,10 @@
 .lt-float{will-change:transform}
 .lt-opening :is(.lt-impact,.lt-label,.lt-shine,.lt-shine i,.lt-flash,.lt-halo,.lt-rays,.lt-star){will-change:transform,opacity}
 .lt-odds-open .lt-float{animation-play-state:paused}
-.lt-lock-plate,.lt-lock-text{display:none}
-.lt-condition>img{visibility:hidden}
-.lt-condition .lt-lock-plate{display:block;position:absolute;inset:0;width:100%;height:100%;border:3px solid #342820;border-radius:18px;background:linear-gradient(#b6b4ad,#84827c)}
-.lt-condition.lt-native-condition .lt-lock-plate{background:none;border:0;border-radius:0}
+.lt-button>.lt-lock-plate,.lt-lock-text{display:none}
+.lt-condition>img:not(.lt-lock-plate){display:none}
+.lt-condition .lt-lock-plate{display:block;position:static;width:100%;height:auto;border:0;background:none;border-radius:0}
+.lt-relic-locked .lt-open{left:18%;top:58%;width:64%}
 .lt-condition .lt-lock-text{position:absolute;inset:0;display:grid;place-content:center;gap:.5cqw;text-align:center;line-height:1.1;color:#fff9e9;text-shadow:1px 1px 0 #30251c,-1px -1px 0 #30251c}
 .lt-condition:disabled{opacity:1;filter:none}
 .lt-lock-text b{font:400 5.6cqw/1.1 LottoGame,system-ui,sans-serif;-webkit-text-stroke:.65cqw #30251c;paint-order:stroke fill}

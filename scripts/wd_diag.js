@@ -131,6 +131,7 @@
     for(let i=0;i<100&&WDLotto.popup?.snapshot().phase!=='locked';i++)await sl(100);
     if(WDLotto.popup?.snapshot().phase!=='locked'||document.querySelector('[data-lotto-ad]').disabled||!document.querySelector('[data-lotto-open]').disabled)throw Error('Lv0 lottery ad/open conditions incorrect');
     tap(document.querySelector('.lt-count'));if(WDLotto.popup.element.hidden)throw Error('Inside lottery tap closed the popup');
+    const longPlate=document.querySelector('.lt-lock-plate');await longPlate.decode();const plate=longPlate.getBoundingClientRect(),ad=document.querySelector('[data-lotto-ad]').getBoundingClientRect(),odds=document.querySelector('[data-lotto-odds]').getBoundingClientRect();if(Math.abs(plate.width/plate.height-longPlate.naturalWidth/longPlate.naturalHeight)>.01||plate.bottom>=ad.top||ad.bottom>=odds.top)throw Error('Lottery native wide button distorted or overlapped');
     await shot('lottolv0');tap(WDLotto.popup.element);if(!WDLotto.popup.element.hidden)throw Error('Lottery outside tap did not close');
     WDLobby.state.relics=oldRelics;WDLotto.mount();
     const rw=WDBP.RW;if(rw.f[46].gold!==30000||rw.p[46].gold!==300000||rw.p[48].sk!==100||rw.p[49].stone!==10)throw Error('Updated battlepass payouts mismatch');

@@ -21,7 +21,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  <button class="lt-ticket" aria-label="로또 열기" data-lotto-ticket><div class="lt-float"><div class="lt-impact"><img src="${assetURL('ticket.webp')}" alt=""><span class="lt-label">로또</span><div class="lt-shine"><i></i></div><div class="lt-flash" aria-hidden="true"></div></div></div></button>
  <div class="lt-stars" aria-hidden="true">${[[16,30,4],[79,31,3],[21,49,3],[77,49,4],[48,24,2],...Array.from({length:18},(_,i)=>[18+(i*19)%64,29+(i*7)%24,1.2+(i%3)*.6])].map(([x,y,s])=>`<i class="lt-star" style="--x:${x}%;--y:${y}%;--s:${s}%"></i>`).join('')}</div>
  <button type="button" class="lt-hint" data-lotto-claim>탭하여 수령</button>
- <button class="lt-button lt-open" data-lotto-open aria-label="로또 1개 열기"><img src="${assetURL('open.webp')}" alt=""><canvas class="lt-lock-plate" aria-hidden="true"></canvas><span class="lt-lock-text"><b>모든 유물 Lv.1 이상</b></span></button>
+ <button class="lt-button lt-open" data-lotto-open aria-label="로또 1개 열기"><img src="${assetURL('open.webp')}" alt=""><img class="lt-lock-plate" src="${window.__V19A?.['btn_w_gray.webp']||new URL('runtime-images/1fc44428ea7d653251a3176b.webp',document.baseURI).href}" alt=""><span class="lt-lock-text"><b>모든 유물 Lv.1 이상</b></span></button>
  <button class="lt-button lt-ad" data-lotto-ad aria-label="광고보기, 로또 1개 얻기"><img src="${assetURL('ad.webp')}" alt=""></button>
  <button class="lt-button lt-odds-button" data-lotto-odds aria-label="확률보기"><img src="${assetURL('odds.webp')}" alt=""></button>
  <div class="lt-odds-back" hidden><section class="lt-odds-panel" role="dialog" aria-modal="true" aria-label="로또 당첨 확률"><h3>당첨 확률</h3><table><thead><tr><th>등수</th><th>확률</th></tr></thead><tbody>${LOTTO_RANKS.map(r=>`<tr><td>${r.rank}등</td><td>${(r.weight/LOTTO_TOTAL*100).toFixed(r.rank===1?9:6)}%</td></tr>`).join('')}</tbody></table><button data-odds-close>확인</button></section></div>
@@ -33,20 +33,12 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  const adText=()=>adAvailable?'광고보상 오늘 0/1':'광고보상 오늘 1/1';
  const emit=(type,detail={})=>{events.push({type,at:performance.now(),...detail});if(events.length>80)events.shift();root.dispatchEvent(new CustomEvent('lotto:'+type,{detail}));};
  function setPhase(next){phase=next;root.dataset.phase=next;dialog.classList.toggle('lt-opening',next==='opening');dialog.classList.toggle('lt-ready',next==='revealed');dialog.classList.toggle('lt-claiming',next==='claiming');dialog.classList.toggle('lt-locked',next==='locked');
-  const locked=!canOpen(),openButton=$('[data-lotto-open]');openButton.classList.toggle('lt-condition',locked);openButton.setAttribute('aria-label',locked?'해금 조건: 모든 유물 Lv.1 이상':'로또 1개 열기');drawLockedButton();
+  const locked=!canOpen(),openButton=$('[data-lotto-open]');openButton.classList.toggle('lt-condition',locked);dialog.classList.toggle('lt-relic-locked',locked);openButton.setAttribute('aria-label',locked?'해금 조건: 모든 유물 Lv.1 이상':'로또 1개 열기');
   if(visible&&!['closed','loading','error'].includes(next)&&!status.textContent)status.textContent=adText();
   $('[data-lotto-open]').disabled=!visible||adBusy||!canOpen()||!['idle','empty'].includes(next)||tickets<1;
   $('[data-lotto-ad]').disabled=!visible||adBusy||!adAvailable||['loading','opening','claiming','requesting'].includes(next);
   ticket.disabled=!visible||adBusy||(!canOpen()&&next!=='revealed')||!['idle','revealed'].includes(next);$('[data-lotto-claim]').disabled=adBusy||next!=='revealed';ticket.setAttribute('aria-label',next==='revealed'?`${receipt.rank}등, 탭하여 수령`:'로또 열기');emit('phase',{phase:next});
  }
- function drawLockedButton(){
-  const b=$('[data-lotto-open]');if(!b.classList.contains('lt-condition'))return;
-  const canvas=$('.lt-lock-plate'),r=b.getBoundingClientRect();if(!(r.width>0&&r.height>0))return;
-  const dpr=devicePixelRatio||1;canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);
-  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  b.classList.toggle('lt-native-condition',!!window.__wdDrawBtnC?.(c,'gray',0,0,r.width,r.height));
- }
- const lockResize=new ResizeObserver(drawLockedButton);lockResize.observe(dialog);$('[data-lotto-open]>img').addEventListener('load',drawLockedButton);
  function updateCount(n){if(!Number.isInteger(n)||n<0)throw Error('보유 수량을 확인하지 못했어요.');tickets=n;$('[data-count]').textContent=n;}
  const fail=e=>{status.textContent=e?.message||'잠시 후 다시 시도해주세요.';};
  function animate(node,keyframes,options){if(matchMedia('(prefers-reduced-motion: reduce)').matches)options={...options,duration:1,delay:0};const a=node.animate(keyframes,options);animations.add(a);a.finished.finally(()=>animations.delete(a)).catch(()=>{});return a;}
@@ -122,7 +114,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  const keydown=e=>{if(!visible)return;if(e.key==='Escape'){e.preventDefault();odds.hidden?hide():closeOdds();}if(e.key==='Tab'){const scope=odds.hidden?dialog:odds;const nodes=[...scope.querySelectorAll('button:not(:disabled)')].filter(n=>n.getClientRects().length&&!n.closest('[hidden]'));if(!nodes.length)return;const i=nodes.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();nodes.at(-1).focus();}else if(!e.shiftKey&&i===nodes.length-1){e.preventDefault();nodes[0].focus();}}};
  root.addEventListener('click',e=>{if(e.target===root){e.preventDefault();e.stopPropagation();hide();}else if(e.target===odds){e.preventDefault();e.stopPropagation();closeOdds();}});
  root.addEventListener('keydown',keydown);const visibility=()=>root.classList.toggle('lt-hidden',document.hidden);document.addEventListener('visibilitychange',visibility);
- return {show,hide,open:openTicket,receive,watchAd,openOdds,closeOdds,element:root,snapshot:()=>({phase,tickets,adAvailable,receipt:receipt?{...receipt}:null,events:[...events]}),destroy(){hide();destroyed=true;lockResize.disconnect();document.removeEventListener('visibilitychange',visibility);root.remove();}};
+ return {show,hide,open:openTicket,receive,watchAd,openOdds,closeOdds,element:root,snapshot:()=>({phase,tickets,adAvailable,receipt:receipt?{...receipt}:null,events:[...events]}),destroy(){hide();destroyed=true;document.removeEventListener('visibilitychange',visibility);root.remove();}};
 }
 
 function createPreviewSound(){
