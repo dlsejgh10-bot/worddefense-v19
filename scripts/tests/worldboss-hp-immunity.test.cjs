@@ -6,7 +6,7 @@ const test = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../../WordDefense/Resources/www/index.html'), 'utf8');
 const source = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
 
-function dusk(wbBoss) {
+function dusk(wbBoss, impactHp = 200) {
   const tasks = [], hits = [];
   const m = {hp: 10000, maxHp: 900000, x: 100, y: 100, dead: false, wbBoss};
   const T = {role: 0, len: 4, dmgMult: 2, el: 0, x: 0};
@@ -22,17 +22,21 @@ function dusk(wbBoss) {
   vm.runInNewContext(source('  function warriorFive(', '  window.WDWarriorFive='), context);
   context.warriorFive(T, m, 10);
   tasks.slice(0, -1).forEach(run => run());
-  m.hp = 200;
+  m.hp = impactHp;
   tasks.at(-1)();
   return {hits, hp: m.hp};
 }
 
 test('Gaulbi finishing cut reads current HP at impact, never maximum HP', () => {
-  assert.deepEqual(dusk(false), {hits: [60, 60, 60, 30], hp: 170});
+  assert.deepEqual(dusk(false, 1000), {hits: [60, 60, 60, 150], hp: 850});
 });
 
-test('world boss ignores Gaulbi HP damage and keeps the preceding attack damage', () => {
-  assert.deepEqual(dusk(true), {hits: [60, 60, 60, 0], hp: 200});
+test('Gaulbi finishing cut deals at least one basic attack at low current HP', () => {
+  assert.deepEqual(dusk(false), {hits: [60, 60, 60, 60], hp: 140});
+});
+
+test('world boss ignores HP damage but receives the basic attack floor on the final cut', () => {
+  assert.deepEqual(dusk(true, 1e8), {hits: [60, 60, 60, 60], hp: 1e8 - 60});
 });
 
 test('generic HP-based damage excludes only the world boss', () => {

@@ -9643,7 +9643,7 @@ function fireBoom11(f, p) {
 function drawFx(ui) {
   for (const f of G.fx) {
     if (!!f.ui !== !!ui) continue;
-    const p = f.t / f.life; if (f.dk && f.minerEcho && window.WDSkillVFX?.drawMinerEcho) { WDSkillVFX.drawMinerEcho(f, p); continue; } if (f.dk) { wdSilOn(0.6); try { if (f.el !== undefined && (f.k === 'burst' || f.k === 'boom' || f.k === 'line' || f.k === 'slash' || f.k === 'slam')) drawFx6(f, Math.min(1, p)); } finally { wdSilOff(); } continue; }   /* 11/16k 그림자 공격 효과 = 검은 톤 */
+    const p = f.t / f.life; if (f.dk && !f.minerEcho) { wdSilOn(0.6); try { if (f.el !== undefined && (f.k === 'burst' || f.k === 'boom' || f.k === 'line' || f.k === 'slash' || f.k === 'slam')) drawFx6(f, Math.min(1, p)); } finally { wdSilOff(); } continue; }   /* 11/16k 그림자 공격 효과 = 검은 톤 */
     if (f.el !== undefined && (f.k === 'burst' || f.k === 'boom' || f.k === 'line' || f.k === 'slash' || f.k === 'slam')) { ctx.save(); drawFx6(f, Math.min(1, p)); ctx.restore(); ctx.globalAlpha = 1; continue; }
     switch (f.k) {
       case 'shadow': break;   /* 11/16k b: 그림자는 바닥 층(drawField)에서 유닛보다 먼저 = 본체 뒤 */
@@ -26238,7 +26238,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     rapid:     { total: L => 20 * 1.3 * f25(L), n: shots, gap: 0.10, R: 156, hsP: 0.05, hsX: L => pv(1.5, 7.77, L) * (0.077 / 0.05), hsN: L => L >= 10 ? 3 : L >= 5 ? 2 : 1, cd: 10 },
     archer:    { total: L => 16.5 * f3(L), n: shots, gap: 0.1, lhX: L => pv(3, 6, L), cd: 11 },
     sniper:    { p: L => 2.4 * f3(L), aim: 1.0, len: 800, w: 22, isolationX: L => L<=0?0:pv(.10,1.00,L), isolationR: 150, isolationOthers: 2, cd: 12 },
-    warrior:   { p: L => 6.48 * 2 * 0.75 * 0.75 * f3(L), finishBonus: L => lin(.10,.50,Math.max(1,Math.min(15,L))), R: 150, len: 236, w: 50, wind: 0.2, duskP: L => L <= 0 ? 0 : 0.15, duskHp: L => L <= 0 ? 0 : pv(.03,.15,L), duskN: L => L <= 0 ? 0 : L >= 10 ? 4 : L >= 5 ? 3 : 2, duskR: 70, duskSpeed: .8, cd: 12 },   /* 발도 판정·연출 = 자기 중심 360° 베기 (passive_mock/v4 sc4a.js), 기준 반경 150. len/w 는 가을비 직선 전용 */
+    warrior:   { p: L => 6.48 * 2 * 0.75 * 0.75 * f3(L), finishBonus: L => lin(.10,.50,Math.max(1,Math.min(15,L))), R: 150, len: 236, w: 50, wind: 0.2, duskP: L => L <= 0 ? 0 : 0.12, duskHp: L => L <= 0 ? 0 : pv(.03,.15,L), duskN: L => L <= 0 ? 0 : L >= 10 ? 4 : L >= 5 ? 3 : 2, duskR: 70, duskSpeed: .8, cd: 12 },   /* 발도 판정·연출 = 자기 중심 360° 베기 (passive_mock/v4 sc4a.js), 기준 반경 150. len/w 는 가을비 직선 전용 */
     miner:     { p: L => 4.8 * 1.4 * f3(L), R: 70, stun: L => L >= 10 ? 3 : L >= 5 ? 2 : 1, sleepP: .01, sleepAtk: L => L<=0?0:pv(.05,.10,L), cd: 8 },   /* 진심 펀치: 대상+주변 R70 (포병 폭발 범위와 같음) · 기절 1/2/3초 (Lv1~4/5~9/10+) */
     artillery: { p: L => 3.45 * 1.2 * f3(L), fly: 0.6, R: 90, stun: L => lin(1,3,Math.max(1,Math.min(15,L))), delay: 1, dudP: 0.15, dudX: L => pv(1.3, 3.9, L) * (4/3) * 2, dudMinFuse: 1, dudMaxDelay: 10, dudR: 70, cd: 10 },
     mage:      { p: L => 6.325 * 1.3 * f3(L), R: 101, rangeMul: L => 1 + Math.floor(Math.min(15, Math.max(0, L)) / 5) / 3, fall: 0.5, stun: L => lin(1,2,Math.max(1,Math.min(15,L))), stP: L => pv(.10, .30, L), stDur: L => pv(1, 3, L), amp: L => pv(.10, 1.00, L), cd: 11 },
@@ -26576,7 +26576,8 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       const ms=lineMobs(cut.x-ux*cut.len/2,cut.y-uy*cut.len/2,ux,uy,cut.len,cut.width);
       for(const m of ms){
         // Only the finishing cut reads current HP, at its own impact time.
-        const amount=i===count-1?(m.wbBoss?0:Math.max(0,m.hp)*fraction):ROLES[T.role].dmg*TIER_MULT[T.len]*T.dmgMult*(T.el===0?EL.PHYS_DMG:1);
+        const basic=ROLES[T.role].dmg*TIER_MULT[T.len]*T.dmgMult*(T.el===0?EL.PHYS_DMG:1);
+        const amount=i===count-1?Math.max(basic,m.wbBoss?0:Math.max(0,m.hp)*fraction):basic;
         const src=Object.assign(Object.create(T),{_sk:1,_passiveHit:1,_skillOwner:T,_noPassiveProc:1,_gaulbiTrue:1});
         damageFixed(m,amount,'#f2e5d7',true,false,src);
       }
