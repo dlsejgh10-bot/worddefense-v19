@@ -3,6 +3,19 @@
   if (window.__wdDiagRan) return; window.__wdDiagRan = 1;
   const log = m => { const s = typeof m === 'string' ? m : JSON.stringify(m); try { window.webkit.messageHandlers.WDNative.postMessage({ method: 'diagLog', id: '0', msg: s }); } catch (e) {} try { (window.__diagOut || (window.__diagOut = [])).push(s); console.log('WDDIAG ' + s); } catch (e) {} };
   const sl = ms => new Promise(r => setTimeout(r, ms));
+  const visibleAssetsReady=async label=>{
+    const began=performance.now(),images=[...document.images].filter(im=>{
+      const r=im.getBoundingClientRect(),c=getComputedStyle(im);
+      return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth&&c.visibility!=='hidden'&&c.display!=='none';
+    });
+    let timer;try{await Promise.race([
+      Promise.all(images.map(async im=>{if(!im.getAttribute('src'))throw Error('Visible image has no source: '+label);await im.decode();if(!im.naturalWidth)throw Error('Visible image decoded empty: '+label);})),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Visible image preparation timed out: '+label)),10000);})
+    ]);}finally{clearTimeout(timer);}
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    log({visiblePreparation:{label,images:images.length,elapsedMs:Math.round(performance.now()-began)},scope:'Visible image decode and two paint frames; transition metrics remain separate and unchanged'});
+  };
+
   try {
     if (!localStorage.getItem('wd_diag_seed')) {
       const S = { nick: '배고픈여우', gold: 50000, gems: 5000, tut: { intro: 3, lobby: 3, battle: 3, defeat: 3, draw: 3, sword: 3, relic: 3, inbox: 3, wb: 3, bp: 3, win1: 3 } };
@@ -34,7 +47,7 @@
   const cs = getComputedStyle(document.documentElement);
   log({ ua: navigator.userAgent, inner: [innerWidth, innerHeight], dpr: devicePixelRatio, cls: document.documentElement.className, wst: cs.getPropertyValue('--wst'), wsb: cs.getPropertyValue('--wsb'), q: location.search });
   const shot = async n => {
-    await sl(300);
+    await sl(300);await visibleAssetsReady('shot:'+n);
     if(document.getElementById('wd-startup'))throw Error('Startup overlay reappeared before '+n);
     const cover=document.elementFromPoint(innerWidth/2,Math.max(60,SAFE.t+24));
     if(cover?.closest('#wd-startup,#wdl-login,#wdl-intro'))throw Error('A blocking screen covers '+n);
@@ -96,7 +109,7 @@
     times.sort((a,b)=>a-b);scrollWork.sort((a,b)=>a-b);log({steady:label,frames:times.length,p50:times[Math.floor(times.length*.5)],p95:times[Math.floor(times.length*.95)],max:times.at(-1),...(scroll?{scrollWorkP95:scrollWork[Math.floor(scrollWork.length*.95)],scrollWorkMax:scrollWork.at(-1),scrollExtent:scroll.scrollHeight-scroll.clientHeight}: {})});
   };
   for(const r of ['home','sword','relic','hero','shop']){
-    tap(tabEl({home:'전투',sword:'속성검',relic:'유물',hero:'영웅',shop:'상점'}[r]));await sl(1000);const paintsBefore=heroPaints;await steadyFrames(r,null);if(r==='hero'){log({visibleHeroPaints:heroPaints-paintsBefore});if(heroPaints<=paintsBefore)throw Error('Visible hero effects did not paint');}
+    tap(tabEl({home:'전투',sword:'속성검',relic:'유물',hero:'영웅',shop:'상점'}[r]));await sl(1000);await visibleAssetsReady('steady:'+r);const paintsBefore=heroPaints;await steadyFrames(r,null);if(r==='hero'){log({visibleHeroPaints:heroPaints-paintsBefore});if(heroPaints<=paintsBefore)throw Error('Visible hero effects did not paint');}
     if(r==='hero')await steadyFrames('heroScroll',document.querySelector('.hr-grid'));
   }
   WDBP.open();await sl(1200);await shot('battlepass');await steadyFrames('battlepass',null);await steadyFrames('battlepassScroll',document.querySelector('#wdl-ov .bpl'));
