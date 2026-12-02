@@ -163,7 +163,7 @@
     WDLobby.state.relics=oldRelics;WDLotto.mount();
     tap(tabEl('상점'));await sl(700);
     const stoneButton=document.querySelector('[data-act="sbuy"][data-i="0"]');
-    if(!stoneButton||stoneButton.innerText.replace(/[,\s]/g,'')!=='500'||!stoneButton.querySelector('img[alt="골드"]'))throw Error('Enhancement stone must display 500 gold');
+    if(!stoneButton||stoneButton.innerText.replace(/[,\s]/g,'')!=='500'||!stoneButton.classList.contains('gold'))throw Error('Enhancement stone must display 500 gold');
     log({stoneShopPrice:500,currency:'gold'});await shot('stoneprice500');
     const rw=WDBP.RW;if(rw.f[46].gold!==30000||rw.p[46].gold!==300000||rw.p[48].sk!==100||rw.p[49].stone!==50||rw.f[49].stone!==5||rw.f[50].key!==5)throw Error('Updated battlepass payouts mismatch');
     const oldBP=JSON.parse(JSON.stringify(WDBP.st()));Object.assign(WDBP.st(),{exp:4900,prem:1,pfx:1});WDBP.open();await sl(600);
