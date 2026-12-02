@@ -1,5 +1,5 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WDDropPickups=api;})(typeof window==='object'?window:globalThis,function(){'use strict';
- const AUTO_MS=10000,KEYS=['gold','gem','stone','key','sk','lotto','relic'];
+ const AUTO_MS=20000,KEYS=['gold','gem','stone','key','sk','lotto','relic'];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const reflect=(v,a,b)=>{const w=b-a;if(!(w>0))return a;const t=((v-a)%(2*w)+2*w)%(2*w);return a+(t>w?2*w-t:t);};
  function pose(f,now){
@@ -7,7 +7,12 @@
   if(t<.38){const p=t/.38,e=1-Math.pow(1-p,2);return {x:reflect(f.x0+((f.rawX??f.x)-f.x0)*e,f.minX??28,f.maxX??692),y:reflect(f.y0+((f.rawY??f.y)-f.y0)*p-Math.sin(p*Math.PI)*52,f.minY??120,f.maxY??1400),sx:1-.14*Math.sin(p*Math.PI),sy:1+.16*Math.sin(p*Math.PI),age};}
   const land=t-.38,bounce=land<.2?Math.sin(land/.2*Math.PI)*15:land<.35?Math.sin((land-.2)/.15*Math.PI)*5:0;
   const squash=land<.12?Math.sin(land/.12*Math.PI)*.23:0;
-  return {x:f.x,y:f.y-bounce,sx:1+squash,sy:1-squash,age};
+  // Short grounded hops, separated by several quiet seconds; no idle floating.
+  const phase=((f.id||0)*.61803398875)%1,first=2.2+phase*1.4,period=3.6+phase*2.1;
+  const idle=land-first,hop=idle>=0?idle%period:-1;
+  const lift=hop>=0&&hop<.18?Math.sin(hop/.18*Math.PI)*10:hop>=.18&&hop<.32?Math.sin((hop-.18)/.14*Math.PI)*4:0;
+  const settle=hop>=.32&&hop<.42?Math.sin((hop-.32)/.1*Math.PI)*.1:0;
+  return {x:f.x,y:clamp(f.y-bounce-lift,f.minY??120,f.maxY??1400),sx:1+squash+settle,sy:1-squash-settle,age};
  }
  function create({now=()=>performance.now(),random=Math.random,credit=()=>false,onDrop=()=>{},onCollect=()=>{}}={}){
   let serial=0;

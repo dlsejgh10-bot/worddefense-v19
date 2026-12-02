@@ -86,7 +86,10 @@
     badge.style.setProperty('--ss-el', element.color); badge.style.setProperty('--ss-tint', element.color + 'a6'); badge.dataset.element = spec.element;
     const available = new Set(spec.roles.map(words => DICT[words[0]][0]));
     for (const b of grid.children) b.disabled = !available.has(Number(b.dataset.role));
-    if (!available.has(model.role)) model.role = null;
+    if (!available.has(model.role)) {
+      const warrior = ROLES.findIndex(r => r.key === 'warrior');
+      model.role = available.has(warrior) ? warrior : (available.values().next().value ?? null);
+    }
     refreshSelection();
   }
   function refreshSelection() {
@@ -107,7 +110,7 @@
     model = { k, sourceTile, game: G, role: null, busy: false, previousFocus: document.activeElement };
     G.summonOpen = true; root.hidden = false; refreshSpec(); position();
     panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = '';
-    requestAnimationFrame(() => { if (model) { position(); root.querySelector('.ss-job:not(:disabled)').focus({ preventScroll: true }); } });
+    requestAnimationFrame(() => { if (model) { position(); root.querySelector('.ss-job[aria-checked="true"]')?.focus({ preventScroll: true }); } });
     root.classList.remove('ss-opening'); void root.offsetWidth; root.classList.add('ss-opening');
     animation = requestAnimationFrame(animate); watch(); return true;
   }
@@ -131,10 +134,10 @@
   }
   function submit() {
     if (!model || model.busy || model.role == null || G !== model.game || G.over) return;
-    const role = model.role; refreshSpec();
+    refreshSpec();
     if (model.role == null) { status.textContent = '현재 주속성에 맞는 직업을 선택해 주세요'; return; }
     model.busy = true; confirm.disabled = true;
-    const T = summonReward(model.k, 'me', role, model.sourceTile);
+    const T = summonReward(model.k, 'me', model.role, model.sourceTile);
     if (T) dismissSummoned();
     else if (!model.sourceTile && !items('me').some(it => it.k === model.k && it.n > 0)) close();
     else { model.busy = false; confirm.disabled = false; status.textContent = emptyCells('me').length ? '다시 소환해 주세요' : '내 칸이 가득 찼어요'; }
