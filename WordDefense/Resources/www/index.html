@@ -26543,7 +26543,8 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   }
   window.WDWarriorDuskCut=warriorDuskCut;
   function warriorFive(T,tgt,P) {
-    if(!alive(T)||!tgt||tgt.dead)return false;
+    // The triggering basic hit may kill its target; keep its impact position for the combo.
+    if(!alive(T)||!tgt)return false;
     const v=V.warrior,fraction=v.duskHp(P),count=v.duskN(P),game=G,start=G.t,speed=v.duskSpeed;
     if(!count)return false;
     T.face=tgt.x<T.x?-1:1;

@@ -6,7 +6,7 @@ const test = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../../WordDefense/Resources/www/index.html'), 'utf8');
 const source = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
 
-function dusk(wbBoss, impactHp = 200) {
+function dusk(wbBoss, impactHp = 200, triggeringTargetDead = false) {
   const tasks = [], hits = [];
   const m = {hp: 10000, maxHp: 900000, x: 100, y: 100, dead: false, wbBoss};
   const T = {role: 0, len: 4, dmgMult: 2, el: 0, x: 0};
@@ -20,7 +20,7 @@ function dusk(wbBoss, impactHp = 200) {
     damageFixed(target, amount) { hits.push(amount); target.hp -= amount; }
   };
   vm.runInNewContext(source('  function warriorFive(', '  window.WDWarriorFive='), context);
-  context.warriorFive(T, m, 10);
+  context.warriorFive(T, triggeringTargetDead ? {...m, dead: true} : m, 10);
   tasks.slice(0, -1).forEach(run => run());
   m.hp = impactHp;
   tasks.at(-1)();
@@ -29,6 +29,10 @@ function dusk(wbBoss, impactHp = 200) {
 
 test('Gaulbi finishing cut reads current HP at impact, never maximum HP', () => {
   assert.deepEqual(dusk(false, 1000), {hits: [60, 60, 60, 150], hp: 850});
+});
+
+test('Gaulbi still slashes nearby living enemies when its triggering basic hit kills the target', () => {
+  assert.deepEqual(dusk(false, 1000, true), {hits: [60, 60, 60, 150], hp: 850});
 });
 
 test('Gaulbi finishing cut deals at least one basic attack at low current HP', () => {
