@@ -6,16 +6,20 @@
     "Stored-unit tap-out blocked if field full; breathing, spring transfer, pulsing empty hint",
     "Coop protocol c3store75, full and delta snapshots include stored state; remote bag transfer",
     "Judgment A/Rhythm B drawing functions extracted from user HTML; B ring and wave omitted; B motion1.2x, native rhythm hit still0.2s",
-    "Previous narrow comet reused for basic archer: straight, cosmetic speed0.8, native damage/hit timing/sound unchanged"
+    "Latest: ordinary archer projectile fully restored to native renderer, hit timing and sound unchanged",
+    "Judgment native wings and dark echo retained; reference projectile begins at bow anchor, sound gains1.15, impact spark size/spread0.8",
+    "Attribute projectile colors use non-additive composition on bright grass to avoid clipping to yellow/white"
   ],
   "localEvidence": [
     "check-unit-storage.cjs:390x844,1035x1207 actual pointer drag/tap, capacity, field-full, merchant interest, isolated wire codec",
     "compare-original-comet-art.cjs: flight/hit geometry at t0.08, particles excluded, zero differing pixel channels for A/B; B circle omitted in both",
     "check-comet-reference.cjs: native active shots/contacts10, rhythm0.2 timing, no errors, quieter PCM peak",
     "hero-popup-input-check.cjs: before wide outside app false, after expected true; footer close/no click-through",
-    "hud-gap-check.cjs: measured chip/emblem gap7.66/7.91/8.37px"
+    "hud-gap-check.cjs: measured chip/emblem gap7.66/7.91/8.37px",
+    "check-archer-original-arrow.cjs: all10 element native projectile pixel hashes and fireAttack function match original",
+    "check-archer-followup.cjs: phone/wide wing restoration, bow anchor, colors, spark scale, sound gains"
   ],
-  "native": "not yet run for these changes",
+  "native": "prior iOS80 run canceled before upload to incorporate latest user corrections; replacement pending",
   "physicalDevice": "not verified",
   "balance": "1.5x/2x DPS comparison is analysis only; no skill damage balance changes shipped"
 }
