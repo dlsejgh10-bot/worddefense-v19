@@ -33,7 +33,7 @@
 .lt-button>.lt-lock-plate,.lt-lock-text{display:none}
 .lt-condition>img:not(.lt-lock-plate){display:none}
 .lt-condition .lt-lock-plate{display:block;position:static;width:100%;height:auto;border:0;background:none;border-radius:0}
-.lt-relic-locked .lt-open{left:18%;top:58%;width:64%}
+.lt-relic-locked .lt-open{left:22%;top:59.5%;width:56%}
 .lt-condition .lt-lock-text{position:absolute;inset:0;display:grid;place-content:center;gap:.5cqw;text-align:center;line-height:1.1;color:#fff9e9;text-shadow:1px 1px 0 #30251c,-1px -1px 0 #30251c}
 .lt-condition:disabled{opacity:1;filter:none}
-.lt-lock-text b{font:400 5.6cqw/1.1 LottoGame,system-ui,sans-serif;-webkit-text-stroke:.65cqw #30251c;paint-order:stroke fill}
+.lt-lock-text b{font:400 4.9cqw/1.1 LottoGame,system-ui,sans-serif;-webkit-text-stroke:.65cqw #30251c;paint-order:stroke fill}
