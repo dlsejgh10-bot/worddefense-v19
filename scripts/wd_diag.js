@@ -195,14 +195,30 @@
     await sl(1200);await shot('summoncards');
     for(const k of ['sum2','sum3','sum4','sum5','sum6']){
       const tile=G.tiles.find(t=>t.summonTicket===k),r=cv.getBoundingClientRect();
-      const o={bubbles:true,cancelable:true,clientX:r.left+tile.x*r.width/W,clientY:r.top+tile.y*r.height/H,pointerId:41,pointerType:'touch',isPrimary:true};
+      const l=window.WDWoodHUD?.viewportLayout;
+      const o={bubbles:true,cancelable:true,clientX:l?l.left+tile.x/W*l.width:r.left+tile.x*r.width/W,clientY:l?l.top+(tile.y-l.sy/l.k)/((cv.height-l.sy)/l.k)*l.height:r.top+tile.y*r.height/H,pointerId:41,pointerType:'touch',isPrimary:true};
       cv.dispatchEvent(new PointerEvent('pointerdown',o));cv.dispatchEvent(new PointerEvent('pointerup',o));await sl(250);
       if(WDSummonSelector.debug()?.k!==k||tile.state!=='hand'||items('me').some(it=>it.k===k))throw Error('Lower summon card moved or failed to open '+k);
+      if(l){const d=document.querySelector('#wd-summon-selector .ss-dim').getBoundingClientRect();if(Math.abs(d.left)>1||Math.abs(d.top)>1||Math.abs(d.right-innerWidth)>1||Math.abs(d.bottom-innerHeight)>1)throw Error('Summon popup did not dim full viewport');}
       if(k==='sum3')await shot('summonselector');
       document.querySelector('#wd-summon-selector .ss-cancel, #wd-summon-selector .ss-dim').click();await sl(450);
       if(WDSummonSelector.opened||tile.state!=='hand'||tile.summonClaimed)throw Error('Cancel consumed lower card '+k);
     }
     await shot('summoncancel');log({summonCards:{kinds:['sum2','sum3','sum4','sum5','sum6'],openWithoutTransfer:true,cancelKeepsCard:true}});
+  }
+  if(window.WDWoodHUD?.viewportLayout){
+    const costs=WDHero.GOLD;if(costs.length!==29||costs.reduce((a,b)=>a+b,0)!==1995000||costs.some(n=>n%5000))throw Error('Rounded hero prices mismatch');
+    const l=WDWoodHUD.viewportLayout,p=toLocal({clientX:l.left+l.width/2,clientY:l.top+l.height/2});
+    if(Math.abs(p.x-W/2)>.05||l.scale<1||l.scale>1.081||l.bottom>innerHeight+1)throw Error('Bottom panel layout/input mismatch');
+    G.elOpen=true;await sl(250);await shot('cameradim');
+    const c=document.getElementById('wd-popup-exterior');if(!c||c.hidden)throw Error('Missing exterior popup shade');
+    const cg=c.getContext('2d');if(cg.getImageData(c.width/2,c.height/2,1,1).data[3])throw Error('Popup exterior shade doubled the game center');
+    if(SAFE.t>2&&!cg.getImageData(c.width/2,1,1,1).data[3])throw Error('Camera safe area stayed bright during popup');
+    G.elOpen=false;await sl(100);if(!c.hidden)throw Error('Exterior popup shade survived close');
+    log({nextBuildUI:{heroTotal:1995000,bottomScale:l.scale,bottom:l.bottom,cameraDim:true,centerNotDoubled:true}});await shot('bottompanel');
+    window.WD_WB_RUN={hp:500000000,maxHp:500000000};newGame();G.banner=null;G.spawnQ=[];G.wb.radio=null;
+    await sl(700);await shot('wbtop');log({worldBossSafeTop:{safe:SAFE.t,canvasTop:parseFloat(cv.style.top)||0,scope:'Actual WKWebView rendering; screenshot must be inspected'}});
+    window.WD_WB_RUN=null;newGame();await sl(300);
   }
   // Confirm custom-scheme fetch and native decoding of the exact bundled MP3s.
   // Run after frame sampling so this extra verification does not skew FPS.
