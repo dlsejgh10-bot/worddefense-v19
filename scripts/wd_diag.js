@@ -161,10 +161,14 @@
     tap(WDLotto.popup.element);if(oldLotto)WDLobby.state.lottoLocal=oldLotto;else delete WDLobby.state.lottoLocal;WDLobby._att.save(true);
     log({lottoPlaceholderAdGrantedOne:true,realAdsDisconnected:true,dailyLimitRetainedAfterReopen:true});
     WDLobby.state.relics=oldRelics;WDLotto.mount();
-    const rw=WDBP.RW;if(rw.f[46].gold!==30000||rw.p[46].gold!==300000||rw.p[48].sk!==100||rw.p[49].stone!==30||rw.f[49].stone!==3||rw.f[50].key!==5)throw Error('Updated battlepass payouts mismatch');
+    tap(tabEl('상점'));await sl(700);
+    const stoneButton=document.querySelector('[data-act="sbuy"][data-i="0"]');
+    if(!stoneButton||stoneButton.innerText.replace(/[,\s]/g,'')!=='500'||!stoneButton.querySelector('img[alt="골드"]'))throw Error('Enhancement stone must display 500 gold');
+    log({stoneShopPrice:500,currency:'gold'});await shot('stoneprice500');
+    const rw=WDBP.RW;if(rw.f[46].gold!==30000||rw.p[46].gold!==300000||rw.p[48].sk!==100||rw.p[49].stone!==50||rw.f[49].stone!==5||rw.f[50].key!==5)throw Error('Updated battlepass payouts mismatch');
     const oldBP=JSON.parse(JSON.stringify(WDBP.st()));Object.assign(WDBP.st(),{exp:4900,prem:1,pfx:1});WDBP.open();await sl(600);
     document.querySelector('.bpr[data-lv="47"]').scrollIntoView({block:'center'});await shot('bpupdated');clean();WDLobby.state.bp=oldBP;
-    log({lottoLv0AdEnabled:true,lottoOpeningStillLocked:true,lottoOutsideClose:true,battlepassUpdated:{free46:30000,premium46:300000,premium48SkillStones:100,premium49EnhanceStones:30,free49EnhanceStones:3,free50Keys:5}});
+    log({lottoLv0AdEnabled:true,lottoOpeningStillLocked:true,lottoOutsideClose:true,battlepassUpdated:{free46:30000,premium46:300000,premium48SkillStones:100,premium49EnhanceStones:50,free49EnhanceStones:5,free50Keys:5}});
   }
   tap(tabEl('유물')); await sl(1500);
   log({ relic: [...document.querySelectorAll('#wdl .rl-grid > *, #wdl .grid .rcell')].slice(0, 6).map(e => R(e)[1]) });

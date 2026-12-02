@@ -3982,7 +3982,7 @@ const packHTML = (p, id, i) => `<div ${stc('pack panel', i)}>${p.tg ? `<span cla
 /* v24: 일일 열쇠 = 1 / 10 / 50개, 각 묶음 하루 1회 구매 (KST 자정 초기화, 일일 강화석과 같은 기준). 50개만 낱개 합계에서 5% 할인 */
 const KEYPACKS = [{ n: 1, p: 300, off: 0 }, { n: 10, p: 3000, off: 0 }, { n: 50, p: Math.round(300 * 50 * 0.95), base: 300 * 50, off: 5 }];
 const keySold = () => shopStock('keyShop', kstDay());
-const STONE_PRICE = 1000;
+const STONE_PRICE = 500;
 const STONE_STOCK = 3;
 const STONE_PACKS = [{ n: 1, p: STONE_PRICE, off: 0 }, { n: 2, p: STONE_PRICE * 2, off: 0 }, { n: 3, p: Math.round(STONE_PRICE * 3 * 0.95), base: STONE_PRICE * 3, off: 5 }];   // 11/12: 1·2·3개 묶음, 3개 -5%
 function shopStock(key, period) {
@@ -4177,7 +4177,7 @@ V.shop = () => {
   const keys = KEYPACKS.map((k, i) => cardHTML({ name: `열쇠 ×${k.n}`, icon: KEYSVG('big'), q: '×' + k.n, off: k.off, k: 'keys', stockOut: !!keySold()[i], btn: keySold()[i] ? soldOut : priceBtn('gems', k.p, 'kbuy', `data-i="${i}"`, false, k.base) }, i + 8)).join('');
   const stones = Array.from({ length: STONE_STOCK }, (_, i) => cardHTML({
     name: '강화석 ×' + STONE_PACKS[i].n, icon: giveIcon('stone', STONE_PACKS[i].n), q: '×' + STONE_PACKS[i].n, off: STONE_PACKS[i].off, k: 'stone', stockOut: !!stoneSold()[i],
-    btn: stoneSold()[i] ? soldOut : priceBtn('gems', STONE_PACKS[i].p, 'sbuy', 'data-i="' + i + '"', false, STONE_PACKS[i].base)
+    btn: stoneSold()[i] ? soldOut : priceBtn('gold', STONE_PACKS[i].p, 'sbuy', 'data-i="' + i + '"', false, STONE_PACKS[i].base)
   }, i + 11)).join('');
   const pk = (arr, g, base, cash) => arr.map((p, i) => {
     const gp = !cash ? (+String(p.p).replace(/[^0-9]/g, '') || 0) : 0;
@@ -5212,8 +5212,8 @@ Object.assign(ACT, {
   sbuy: t => {
     const slot = +t.dataset.i, sold = stoneSold(), sp = stoneDeals()[slot];
     if (!Number.isInteger(slot) || slot < 0 || slot >= STONE_STOCK || sold[slot] || !sp) return;
-    if (S.gems < sp.p) { toast('보석이 부족해요'); sfx('fail'); vib([20, 30, 20]); return; }
-    S.gems -= sp.p;
+    if (S.gold < sp.p) { toast('골드가 부족해요'); sfx('fail'); vib([20, 30, 20]); return; }
+    S.gold -= sp.p;
     S.enhStone = (S.enhStone | 0) + sp.n;
     sold[slot] = 1;
     save(true); renderTop(); shopAcquire(t, 'stone', sp.n); if (!window.WDAcq) toast(`강화석 ${sp.n}개를 샀어요`); refresh();
@@ -24247,8 +24247,8 @@ ${s.ul ? '' : `<div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i><b>${
   (function () {
     const cb = [5, 10, 15, 30, 35, 40], cu = [20, 25, 45], st = [8, 18, 28, 38, 48]; let alt = 0;
     for (let lv = 1; lv <= MAXLV; lv++) {
-      RW.f[lv] = lv === 47 ? { vipDays: 1 } : lv === 48 ? { sk: 5 } : lv === 49 ? { stone: 3 } : lv === 50 ? { key: 5 } : lv % 5 ? { gold: 1250 } : [5, 15, 25, 35, 45].includes(lv) ? { gem: 100 } : [10, 30, 50].includes(lv) ? { key: 1 } : { stone: 1 };
-      RW.p[lv] = lv === 47 ? { vipDays: 3 } : [40].includes(lv) ? { ch: 'b' } : [45].includes(lv) ? { ch: 'u' } : lv === 50 ? { ch: 'r' } : cb.includes(lv) ? { key: 5 } : cu.includes(lv) ? { key: 10 } : lv === 48 ? { sk: 100 } : lv === 49 ? { stone: 30 } : st.includes(lv) ? { stone: 2 } : (alt++ % 2 === 0 ? { gold: 10000 } : { gem: 300 });   /* 11/17e 열쇠상자: 40 소 · 45 중 · 50 대만 남김. 그 밖 소 상자 = 열쇠 5 (기대값 5.1), 중 상자 = 열쇠 10 (기대값 10), 고급 48 = 스킬석 100 · 49 = 강화석 10, 47단계 무료 VIP 1일 · 고급 VIP 3일 · 48 = 스킬석 5 · 49 = 강화석 1 · 50 = 열쇠 3 */
+      RW.f[lv] = lv === 47 ? { vipDays: 1 } : lv === 48 ? { sk: 5 } : lv === 49 ? { stone: 5 } : lv === 50 ? { key: 5 } : lv % 5 ? { gold: 1250 } : [5, 15, 25, 35, 45].includes(lv) ? { gem: 100 } : [10, 30, 50].includes(lv) ? { key: 1 } : { stone: 1 };
+      RW.p[lv] = lv === 47 ? { vipDays: 3 } : [40].includes(lv) ? { ch: 'b' } : [45].includes(lv) ? { ch: 'u' } : lv === 50 ? { ch: 'r' } : cb.includes(lv) ? { key: 5 } : cu.includes(lv) ? { key: 10 } : lv === 48 ? { sk: 100 } : lv === 49 ? { stone: 50 } : st.includes(lv) ? { stone: 2 } : (alt++ % 2 === 0 ? { gold: 10000 } : { gem: 300 });   /* 11/17e 열쇠상자: 40 소 · 45 중 · 50 대만 남김. 그 밖 소 상자 = 열쇠 5 (기대값 5.1), 중 상자 = 열쇠 10 (기대값 10), 고급 48 = 스킬석 100 · 49 = 강화석 10, 47단계 무료 VIP 1일 · 고급 VIP 3일 · 48 = 스킬석 5 · 49 = 강화석 1 · 50 = 열쇠 3 */
     }
     RW.f[46] = { gold: 30000 };
     RW.p[46] = { gold: 300000 };   // 46단계: 무료 3만 골드 / 고급 30만 골드
