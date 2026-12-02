@@ -23,7 +23,7 @@
    if(!css){css=document.createElement('link');css.id='wd-lotto-css';css.rel='stylesheet';css.href='lotto-ui/lotto.css?v=20261202-native-wide';document.head.append(css);}
    if(!window.WDLottoRules)await script('lotto-ui/lotto-rules.js');
    if(!window.WDLottoUI)await script('lotto-ui/lotto-ui.js?v=20261202-native-wide');
-   if(!window.WDLottoService)await script('lotto-ui/game-service.js?v=20261202-lv0-ad');
+   if(!window.WDLottoService)await script('lotto-ui/game-service.js?v=20261203-placeholder-ad');
   })().catch(e=>{loading=null;throw e;});
   await loading;
  }
