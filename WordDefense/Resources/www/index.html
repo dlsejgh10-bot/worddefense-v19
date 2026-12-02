@@ -6525,7 +6525,7 @@ ACT.heroDim = () => heroPopHide();
 let heroOutsidePointer = null;
 window.addEventListener('pointerdown', e => {
   const ov = app && $('#wdl-hov', app);
-  if (!ov || ov._closing || e.target.closest?.('#wdl-hov .hr-pan')) return;
+  if (!ov || ov._closing || document.getElementById('wd-acq') || e.target.closest?.('#wdl-hov .hr-pan')) return;
   e.preventDefault(); e.stopImmediatePropagation(); heroOutsidePointer = e.pointerId;
   heroPopHide();
 }, { capture: true, passive: false });
@@ -6571,9 +6571,9 @@ function heroAcqShow(opt) {   // 기존 #wd-acq 획득 연출(가운데 금줄�
     try { if (window.__wdAcqHold) window.__wdAcqHold(700); } catch (e) {}
     const t0 = performance.now();
     const close = ev => {
+      if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); }
       if (performance.now() - t0 < 300) return;
-      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-      el.removeEventListener('pointerdown', close, true);
+      window.removeEventListener('pointerdown', close, true);
       el.classList.add('out');
       try { const a = window.WDLobby && WDLobby._att; a && a.sfx && a.sfx('tap'); } catch (e) {}
       setTimeout(() => {
@@ -6583,7 +6583,7 @@ function heroAcqShow(opt) {   // 기존 #wd-acq 획득 연출(가운데 금줄�
         try { window.dispatchEvent(new Event('wd-acq-done')); } catch (e) {}
       }, 140);
     };
-    el.addEventListener('pointerdown', close, true);
+    window.addEventListener('pointerdown', close, { capture: true, passive: false });
     try { const a = window.WDLobby && WDLobby._att; a && a.sfx && a.sfx('boxpop'); setTimeout(() => { try { a.sfx('coin'); } catch (e) {} }, 170); } catch (e) {}
   };
   document.body.appendChild(el);
@@ -6764,7 +6764,7 @@ window.WDLobby = {
       if (fresh) { until = 0; dp = null; } else { eat(e); return; }
     }
     if (k === 'pointerdown') {
-      dp = (e.target && e.target.closest && e.target.closest(POP)) || null;
+      dp = (e.target && e.target.closest && e.target.closest(POP)) || document.getElementById('wd-acq') || null;
       const p = dp, c0 = cvOpen();
       setTimeout(() => { if ((p && gone(p)) || (c0 && !cvOpen())) { arm(); if (!p) dp = { cv: 1 }; } }, 0);
     }

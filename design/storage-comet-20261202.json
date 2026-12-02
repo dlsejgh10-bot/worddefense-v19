@@ -8,7 +8,8 @@
     "Judgment A/Rhythm B drawing functions extracted from user HTML; B ring and wave omitted; B motion1.2x, native rhythm hit still0.2s",
     "Latest: ordinary archer projectile fully restored to native renderer, hit timing and sound unchanged",
     "Judgment native wings and dark echo retained; reference projectile begins at bow anchor, sound gains1.15, impact spark size/spread0.8",
-    "Attribute projectile colors use non-additive composition on bright grass to avoid clipping to yellow/white"
+    "Attribute projectile colors use non-additive composition on bright grass to avoid clipping to yellow/white",
+    "Hero level/skill acquisition dismisses only the result layer; hero detail stays open, including taps outside the narrow game frame"
   ],
   "localEvidence": [
     "check-unit-storage.cjs:390x844,1035x1207 actual pointer drag/tap, capacity, field-full, merchant interest, isolated wire codec",
@@ -17,7 +18,8 @@
     "hero-popup-input-check.cjs: before wide outside app false, after expected true; footer close/no click-through",
     "hud-gap-check.cjs: measured chip/emblem gap7.66/7.91/8.37px",
     "check-archer-original-arrow.cjs: all10 element native projectile pixel hashes and fireAttack function match original",
-    "check-archer-followup.cjs: phone/wide wing restoration, bow anchor, colors, spark scale, sound gains"
+    "check-archer-followup.cjs: phone/wide wing restoration, bow anchor, colors, spark scale, sound gains",
+    "check-hero-acq-dismiss.cjs: before detail closed/result remained in phone and wide; after result-only dismiss, skill-up held gesture, fresh detail outside dismissal pass"
   ],
   "native": "prior iOS80 run canceled before upload to incorporate latest user corrections; replacement pending",
   "physicalDevice": "not verified",
