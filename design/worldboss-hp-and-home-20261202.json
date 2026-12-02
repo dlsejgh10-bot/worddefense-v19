@@ -1,0 +1,25 @@
+{
+  "changes": [
+    "Gaulbi: finishing cut keeps current HP at impact for normal enemies and stage bosses; HP-based component is zero for wbBoss only. Preceding attack damage is preserved.",
+    "World boss also excluded from generic HP percentage, relic source-HP chain explosion, max-HP burn and dark instant execution.",
+    "Real lobby navigation cancels in-flight loader tab painting synchronously. An old async warm pass cannot expose relic/sword/hero above home or restore its stale route.",
+    "Inactive cached/transitioning views cannot dispatch lobby actions."
+  ],
+  "verification": {
+    "before": "Local phone and wide reproduction: home navigation during slow image preparation was followed by sword/hero route changes and two visible views. Gaulbi final cut dealt about 15m to a boss at current HP 100m.",
+    "after": "Same race: only home remained visible. Actual relic detail opening, outside dismissal, and home return passed on phone390x844 and wide1035x1207.",
+    "nativeWorldBoss": "Actual world-boss setup and decoded wb_boss sprite: max HP50m, current HP20m, preceding cuts475.2 each, final HP damage0, ordinary1000 damage still applies and dark execution cannot kill it.",
+    "evidence": "outputs/worldboss-warm-20261202/{before,after,native}/report.json",
+    "scope": "Local Chromium, controlled clocks and slow-decode fixture; not physical-device or native-store verification."
+  },
+  "records": {
+    "readOnly": true,
+    "snapshot": "outputs/worldboss-warm-20261202/audit/s1-scores-original.json",
+    "entries": 7,
+    "cumulativeAtLeast100m": 2,
+    "ofThoseAtLeast200m": 1,
+    "attribution": "Cumulative damage and best only; no per-skill attribution in score documents. Queried Firestore audit logs since2026-12-01 returned no entries. Exact bug-only subtraction cannot be established from these sources.",
+    "liveRecordsChanged": false
+  },
+  "deployment": "Not yet included in a new uploaded native build."
+}
