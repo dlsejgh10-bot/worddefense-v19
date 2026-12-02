@@ -19,10 +19,13 @@ class References(HTMLParser):
         attrs = dict(attrs)
         value = attrs.get('src') if tag == 'script' else attrs.get('href') if tag == 'link' and attrs.get('rel') == 'stylesheet' else None
         if value and not urlsplit(value).scheme: self.files.append(urlsplit(value).path)
-for page in ['weekend/index.html','weekend/home/index.html']:
+for page in ['index.html','weekend/index.html','weekend/home/index.html']:
     file = root/page
     parser = References(); parser.feed(file.read_text(encoding='utf8'))
     for name in parser.files:
-        assert (file.parent/name).is_file(), name
+        target=(file.parent/name).resolve()
+        assert target.is_file(), name
+        bundled=target.relative_to(root.resolve()).as_posix()
+        assert bundled in manifest, 'Referenced asset omitted from manifest: '+bundled
 assert (root/'weekend/assets/hud-glow-v54.png').is_file()
 print('Verified bundled rhythm v58, 9 source audio hashes, scripts and styles')

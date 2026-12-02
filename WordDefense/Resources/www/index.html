@@ -24247,8 +24247,8 @@ ${s.ul ? '' : `<div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i><b>${
   (function () {
     const cb = [5, 10, 15, 30, 35, 40], cu = [20, 25, 45], st = [8, 18, 28, 38, 48]; let alt = 0;
     for (let lv = 1; lv <= MAXLV; lv++) {
-      RW.f[lv] = lv === 47 ? { vipDays: 1 } : lv === 48 ? { sk: 5 } : lv === 49 ? { stone: 1 } : lv === 50 ? { key: 3 } : lv % 5 ? { gold: 1250 } : [5, 15, 25, 35, 45].includes(lv) ? { gem: 100 } : [10, 30, 50].includes(lv) ? { key: 1 } : { stone: 1 };
-      RW.p[lv] = lv === 47 ? { vipDays: 3 } : [40].includes(lv) ? { ch: 'b' } : [45].includes(lv) ? { ch: 'u' } : lv === 50 ? { ch: 'r' } : cb.includes(lv) ? { key: 5 } : cu.includes(lv) ? { key: 10 } : lv === 48 ? { sk: 100 } : lv === 49 ? { stone: 10 } : st.includes(lv) ? { stone: 2 } : (alt++ % 2 === 0 ? { gold: 10000 } : { gem: 300 });   /* 11/17e 열쇠상자: 40 소 · 45 중 · 50 대만 남김. 그 밖 소 상자 = 열쇠 5 (기대값 5.1), 중 상자 = 열쇠 10 (기대값 10), 고급 48 = 스킬석 100 · 49 = 강화석 10, 47단계 무료 VIP 1일 · 고급 VIP 3일 · 48 = 스킬석 5 · 49 = 강화석 1 · 50 = 열쇠 3 */
+      RW.f[lv] = lv === 47 ? { vipDays: 1 } : lv === 48 ? { sk: 5 } : lv === 49 ? { stone: 3 } : lv === 50 ? { key: 5 } : lv % 5 ? { gold: 1250 } : [5, 15, 25, 35, 45].includes(lv) ? { gem: 100 } : [10, 30, 50].includes(lv) ? { key: 1 } : { stone: 1 };
+      RW.p[lv] = lv === 47 ? { vipDays: 3 } : [40].includes(lv) ? { ch: 'b' } : [45].includes(lv) ? { ch: 'u' } : lv === 50 ? { ch: 'r' } : cb.includes(lv) ? { key: 5 } : cu.includes(lv) ? { key: 10 } : lv === 48 ? { sk: 100 } : lv === 49 ? { stone: 30 } : st.includes(lv) ? { stone: 2 } : (alt++ % 2 === 0 ? { gold: 10000 } : { gem: 300 });   /* 11/17e 열쇠상자: 40 소 · 45 중 · 50 대만 남김. 그 밖 소 상자 = 열쇠 5 (기대값 5.1), 중 상자 = 열쇠 10 (기대값 10), 고급 48 = 스킬석 100 · 49 = 강화석 10, 47단계 무료 VIP 1일 · 고급 VIP 3일 · 48 = 스킬석 5 · 49 = 강화석 1 · 50 = 열쇠 3 */
     }
     RW.f[46] = { gold: 30000 };
     RW.p[46] = { gold: 300000 };   // 46단계: 무료 3만 골드 / 고급 30만 골드
@@ -26605,7 +26605,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     // Rhythm is a committed 0.2s on-kill hit, never a stored next-attack buff.
     if (key === 'sniper') { T._sniperLoaded=false; return _faSK(T,tgt); }
     if (key === 'warrior') {   /* 가을비: 기본 공격이 맞힌 적을 지나는 직선 베기. 수치는 기존 duskA, 길이·폭은 발도와 같은 v.len=236 / v.w=50. 세로/가로 길은 그 위치의 경로 방향 */
-      const r = _faSK(T, tgt); if (!passiveRoll(T,V.warrior.duskP(P))) return r;
+      const targetWasAlive=!tgt.dead,r = _faSK(T, tgt); if (!targetWasAlive||!passiveRoll(T,V.warrior.duskP(P))) return r;
       warriorFive(T,tgt,P); return r; }
     if (key === 'artillery' && passiveRoll(T,V.artillery.dudP)) { const game=G,r = _faSK(T, tgt); const x = tgt.x, y = tgt.y, fl = Math.min(V.artillery.dudMaxDelay-V.artillery.dudMinFuse,Math.max(0.35, Math.hypot(x - T.x, y - T.y) / (R.speed || 430))), X = V.artillery.dudX(P), rr = V.artillery.dudR, fuse = V.artillery.dudMinFuse + rand()*Math.max(0,V.artillery.dudMaxDelay-fl-V.artillery.dudMinFuse);
       T._dudTiming={flight:fl,fuse};
