@@ -117,6 +117,27 @@
   log({ shop: [...document.querySelectorAll('#wdl .sgrid .sc')].slice(0, 6).map(e => R(e)[1]), tabs: R(document.querySelector('#wdl-tabs')), app: R(document.querySelector('#wdl .wdl-app')), view: R(document.querySelector('#wdl .view.on') || document.querySelector('#wdl .view')) });
   const dailyHeights=[...document.querySelectorAll('.shop-daily>.sc')].map(c=>c.getBoundingClientRect().height);log({dailyHeights});if(dailyHeights.length!==6||dailyHeights.some(h=>h<100))throw new Error('Daily shop card collapsed');
   await shot('shop');
+  if(window.__wdWarmStatus){
+    const section=document.querySelector('.view[data-vr="shop"] .sgrid.g2');section.scrollIntoView({block:'center'});
+    for(let i=0;i<100&&section.querySelectorAll('.sc.k-gem').length!==6;i++)await sl(100);
+    const cards=[...section.querySelectorAll('.sc.k-gem')];if(cards.length!==6)throw Error('Missing weekly gem products');
+    cards[5].scrollIntoView({block:'center'});await sl(1000);
+    const chest=cards[5].querySelector('.sc-art img');await Promise.race([chest.decode(),sl(10000).then(()=>{throw Error('Gem chest decode timeout');})]);
+    await sl(500);const cr=chest.getBoundingClientRect(),sr=cards[5].querySelector('.sc-slot').getBoundingClientRect();
+    if(cr.height<10||cr.top<sr.top-2||cr.bottom>sr.bottom+2||cr.left<sr.left-2||cr.right>sr.right+2)throw Error('67,000 gem chest escaped its product slot');
+    await shot('gem67000');log({gem67000InsideSlot:true,chest:R(chest),slot:R(cards[5].querySelector('.sc-slot'))});
+    tap(tabEl('전투'));await sl(800);const oldRelics=WDLobby.state.relics;WDLobby.state.relics={};WDLotto.mount();
+    tap(document.querySelector('.home [data-act="lottoOpen"]'));
+    for(let i=0;i<100&&WDLotto.popup?.snapshot().phase!=='locked';i++)await sl(100);
+    if(WDLotto.popup?.snapshot().phase!=='locked'||document.querySelector('[data-lotto-ad]').disabled||!document.querySelector('[data-lotto-open]').disabled)throw Error('Lv0 lottery ad/open conditions incorrect');
+    tap(document.querySelector('.lt-count'));if(WDLotto.popup.element.hidden)throw Error('Inside lottery tap closed the popup');
+    await shot('lottolv0');tap(WDLotto.popup.element);if(!WDLotto.popup.element.hidden)throw Error('Lottery outside tap did not close');
+    WDLobby.state.relics=oldRelics;WDLotto.mount();
+    const rw=WDBP.RW;if(rw.f[46].gold!==30000||rw.p[46].gold!==300000||rw.p[48].sk!==100||rw.p[49].stone!==10)throw Error('Updated battlepass payouts mismatch');
+    const oldBP=JSON.parse(JSON.stringify(WDBP.st()));Object.assign(WDBP.st(),{exp:4900,prem:1,pfx:1});WDBP.open();await sl(600);
+    document.querySelector('.bpr[data-lv="47"]').scrollIntoView({block:'center'});await shot('bpupdated');clean();WDLobby.state.bp=oldBP;
+    log({lottoLv0AdEnabled:true,lottoOpeningStillLocked:true,lottoOutsideClose:true,battlepassUpdated:{free46:30000,premium46:300000,premium48SkillStones:100,premium49EnhanceStones:10}});
+  }
   tap(tabEl('유물')); await sl(1500);
   log({ relic: [...document.querySelectorAll('#wdl .rl-grid > *, #wdl .grid .rcell')].slice(0, 6).map(e => R(e)[1]) });
   await shot('relic');

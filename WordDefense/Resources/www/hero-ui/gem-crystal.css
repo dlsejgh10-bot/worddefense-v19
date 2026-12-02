@@ -50,3 +50,6 @@ html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem
 
 /* Restoring the taller native card must not enlarge the separately sized product art. */
 html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:not(#crystal-layer):not(#product-height) .sc-art img{max-height:calc(var(--gem-product-scale,100%) * .9199486166)!important}
+
+/* Anchor the 67,000-gem chest inside its display slot after lazy image decode. */
+html body #wdl#wdl#wdl #wdl-views#wdl-views#wdl-views .shopv .sgrid.g2 .sc.k-gem:nth-child(6):not(#crystal-layer):not(#product-height) .sc-art img{position:absolute!important;left:50%!important;top:auto!important;bottom:0!important;max-height:92%!important;transform:translate(-50%,var(--gem-foot-inset,0%))!important}
