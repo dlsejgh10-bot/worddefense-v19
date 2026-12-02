@@ -4835,7 +4835,7 @@ const QDEF = {
     { id: 'draw', t: '유물 뽑기 5회 하기', k: 'draw', max: 5, rw: { key: 1 } },
   ],
 };
-const QALL = { d: { gem: 150 }, w: { stone: 1 } };
+const QALL = { d: { gem: 150 }, w: { stone: 3 } };
 function qEnsure() {
   const dk = String(kstDay()), wk = String(kstWeek()), q = S.q; let ch = wkEnsure();
   if (q.dk !== dk || !q.d) { q.dk = dk; q.d = { p: {}, c: [] }; ch = true; }
