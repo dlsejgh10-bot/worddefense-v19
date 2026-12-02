@@ -42,7 +42,7 @@ on:
         type: string
         default: ""
       validate_then_upload:
-        description: "Compare build 73 and current simulator diagnostics, then upload only on success"
+        description: "Compare the last verified TestFlight source and current simulator diagnostics, then upload only on success"
         type: boolean
         default: false
       submit_review:

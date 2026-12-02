@@ -23,7 +23,7 @@ for key in required:
     rows.append(row)
     if b['p95']>max(a['p95']*2,a['p95']+50):regressions.append(key)
 report={'scope':'Same CI host, iPhone 11 simulator; physical iPhone unverified',
-        'baselineSource':'1b90066','rows':rows,'severeRegressions':regressions,
+        'baselineSource':sys.argv[4] if len(sys.argv)>4 else 'unspecified','rows':rows,'severeRegressions':regressions,
         'releaseGate':'Complete UI scenarios, functional diagnostics and no severe p95 regressions; not a claim of 60 FPS'}
 Path(sys.argv[3]).write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
 print(json.dumps(report))

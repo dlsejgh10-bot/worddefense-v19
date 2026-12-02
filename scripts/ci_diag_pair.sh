@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 APP="${1:?app}"
-BASELINE=1b90066a1da902166724267b5ba4308cdb28562e
+# Compare against the last verified TestFlight upload (79), with the same full
+# image, battle and reentry checks on both sides. The older pre-release source
+# failed its own monster-pixel gate before the candidate was ever exercised.
+BASELINE=55265a55634bd03ea58c0e1b41f9cf85e476a9c4
 mkdir -p dist
 INDEX="$APP/www/index.html"
 if [ ! -f "$INDEX" ]; then INDEX="$APP/index.html"; fi
@@ -32,4 +35,4 @@ rsync -a --delete dist/current-diagnostic-www/ "$WEB/"
 export WD_DIAG_RESET_APP=1
 cmp "$INDEX" WordDefense/Resources/www/index.html
 ./scripts/ci_diag.sh "$APP" dist/diag
-python3 scripts/compare_ui_perf.py dist/diag-baseline/diag.log dist/diag/diag.log dist/ui-performance-comparison.json
+python3 scripts/compare_ui_perf.py dist/diag-baseline/diag.log dist/diag/diag.log dist/ui-performance-comparison.json "$BASELINE"
