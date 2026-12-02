@@ -69,6 +69,9 @@ public class MainActivity extends AppCompatActivity {
     // 11/17 Google Play Billing (one-time products). JS: WDNativeRaw.iapBuy(id, sku) / iapFinish(token, sku) / iapRestore()
     private BillingClient billing;
     private String buyCb, buySku;
+    private boolean billingConnecting;
+    private final List<Runnable> billingReadyWaiters = new ArrayList<>();
+    private final List<String> billingFailureWaiters = new ArrayList<>();
     private RewardedAdsBridge rewardedAds;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -223,16 +226,36 @@ public class MainActivity extends AppCompatActivity {
     private void connectBilling(final Runnable ok, final String failCb) {
         if (billing == null) { if (failCb != null) iapCb(failCb, null, "billing/unavailable"); return; }
         if (billing.isReady()) { if (ok != null) ok.run(); return; }
+        if (ok != null) billingReadyWaiters.add(ok);
+        if (failCb != null) billingFailureWaiters.add(failCb);
+        // Startup, restore and a purchase can request the same pending connection.
+        // Starting another connection in that state returns DEVELOPER_ERROR.
+        if (billingConnecting) return;
+        billingConnecting = true;
         billing.startConnection(new BillingClientStateListener() {
             @Override
             public void onBillingSetupFinished(BillingResult r) {
                 runOnUiThread(() -> {
-                    if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) { if (ok != null) ok.run(); }
-                    else if (failCb != null) iapCb(failCb, null, "billing/" + r.getResponseCode());
+                    billingConnecting = false;
+                    List<Runnable> ready = new ArrayList<>(billingReadyWaiters);
+                    List<String> failed = new ArrayList<>(billingFailureWaiters);
+                    billingReadyWaiters.clear(); billingFailureWaiters.clear();
+                    if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                        for (Runnable task : ready) task.run();
+                    } else {
+                        for (String id : failed) iapCb(id, null, "billing/" + r.getResponseCode());
+                    }
                 });
             }
             @Override
-            public void onBillingServiceDisconnected() { }
+            public void onBillingServiceDisconnected() {
+                runOnUiThread(() -> {
+                    billingConnecting = false;
+                    List<String> failed = new ArrayList<>(billingFailureWaiters);
+                    billingReadyWaiters.clear(); billingFailureWaiters.clear();
+                    for (String id : failed) iapCb(id, null, "billing/disconnected");
+                });
+            }
         });
     }
 
