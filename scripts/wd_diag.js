@@ -18,6 +18,16 @@
   }
   if(!window.__wdStartupClosed||document.getElementById('wd-startup'))throw Error('Startup still covers the game; refusing hidden-tab measurements');
   log({startupClosed:true,waitMs:Math.round(performance.now()-startupBegin)});
+  // CI-only cold reload without deleting the existing profile. A fresh seed alone
+  // does not verify startup after an update with saved progress.
+  if(window.WD_APP?.platform==='ios'){
+    const key='wd_diag_cold_reload_v1',S=WDLobby.state;
+    const retained=()=>Object.fromEntries(['uid','gold','gems','enhStone','skStone','keys'].map(k=>[k,S[k]??0]));
+    const saved=localStorage.getItem(key);
+    if(!saved){localStorage.setItem('wd_main_v1',JSON.stringify(S));localStorage.setItem(key,JSON.stringify(retained()));log('cold-reload with existing progress');location.reload();return;}
+    if(JSON.stringify(retained())!==saved)throw Error('Existing progress changed during cold startup');
+    log({nativeColdReloadVerified:true,retained:retained(),app:window.WD_APP,warm:window.__wdWarmStatus||null});
+  }
   await sl(1000);
   if(window.WDConnection){for(let i=0;i<100&&!WDConnection.ready;i++)await sl(200);if(!WDConnection.ready)throw Error('Online gate did not confirm backend access');}
   let heroPaints=0;const originalClear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.classList?.contains('hr-starlight'))heroPaints++;return originalClear.apply(this,args);};
