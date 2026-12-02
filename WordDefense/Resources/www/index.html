@@ -13709,7 +13709,9 @@ coinIcon = function (x, y, r) { if (_coinImg4.complete && _coinImg4.naturalWidth
     const n = a.channel === 'practice' ? c.minBuildAndroidPractice : a.channel === 'testflight' ? c.minBuildIOSTestFlight : a.platform === 'ios' ? c.minBuildIOS : c.minBuildAndroid;
     return Number.isSafeInteger(Number(n)) && Number(n)>0 ? Number(n) : 0;
   }
-  function adsOn(c, a) { c = c || cfg; a = a || app(); return !!(a && c && c.ads && c.ads.enabled === true); }
+  // Ad buttons grant their rewards directly until the real ad integration is enabled.
+  const ADS_CONNECTED = false;
+  function adsOn(c, a) { c = c || cfg; a = a || app(); return !!(ADS_CONNECTED && a && c && c.ads && c.ads.enabled === true); }
   function adUnit(placement) {
     const a = app(), u = cfg && cfg.ads && cfg.ads[a ? a.platform : ''];
     if (!u) return '';
@@ -13834,7 +13836,7 @@ coinIcon = function (x, y, r) { if (_coinImg4.complete && _coinImg4.naturalWidth
   window.WDAds = {
     enabled: () => window.WDAdsNative.available(),
     showRewarded(cb, placement) {
-      if (!window.WDAdsNative.available()) { cb && cb(); return; }
+      if (!window.WDAdsNative.available()) { window.dispatchEvent(new Event('wd-rewarded-ad-complete')); cb && cb(); return; }
       window.WDAdsNative.showRewarded(placement).then(r => { if (r.rewarded) { window.dispatchEvent(new Event('wd-rewarded-ad-complete')); cb && cb(); } else if (r.error && r.error !== 'dismissed') { cb && cb(); } });   /* 광고를 못 불러오면 보상은 그대로 */
     }
   };
