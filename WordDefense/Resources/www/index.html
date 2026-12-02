@@ -2495,6 +2495,17 @@ const FRAME_META = (window.WDPF && window.WDPF.META) || [];           // build-t
 const IMG = {};
 (function registerBundleImages() { for(const k in ASSET_URLS) IMG[k]=ASSET_URLS[k]; })();
 window.IMG = IMG;
+// User supplied elemental sword cutouts, preserving all equipment progression data.
+IMG.sw1='sword-ui/assets/fire-v1.webp';
+IMG.sw2='sword-ui/assets/water-v1.webp';
+IMG.sw3='sword-ui/assets/ice-v1.webp';
+IMG.sw4='sword-ui/assets/lightning-v1.webp';
+IMG.sw5='sword-ui/assets/wind-v1.webp';
+IMG.sw6='sword-ui/assets/earth-v1.webp';
+IMG.sw7='sword-ui/assets/poison-v1.webp';
+IMG.sw8='sword-ui/assets/light-v1.webp';
+IMG.sw9='sword-ui/assets/dark-v1.webp';
+
 (function(){
 IMG['rx1']='runtime-images/0212e7de1129546a1a01ccf1.webp';
 IMG['rx2']='runtime-images/9300a7074d3079687a62ed03.webp';
@@ -4447,28 +4458,21 @@ function enhNeed(curLv) {
 function swOthersMin(except) {
   let m = 99; for (let i = 0; i < SWORDS.length; i++) if (i !== except) m = Math.min(m, (S.swords[i] && S.swords[i].lv | 0) || 0); return m === 99 ? 0 : m;
 }
-function swordBody(i, m) {   /* 11/10p: 강화 창 = 유물 창과 같은 틀 (머리줄: 속성 아이콘 · 등급 · 이름 · +Lv / 속성색 그림판 / '+1 >> +2' 줄 / 비용 줄 / 초록 버튼) */
-  const it = SWORDS[i], o = S.swords[i], lv = o.lv, max = lv >= MAXLV, e = max ? null : ENH[lv], col = EL_COL[it.el], g = swGrade(lv);
-  const cur = atkPct(lv), nxt = max ? cur : atkPct(lv + 1);
-  const need = max ? 0 : enhNeed(lv), omin = swOthersMin(i), gateOk = !need || omin >= need;
-  const okS = !max && S.enhStone >= e.stone, okG = !max && S.gold >= e.gold, ok = okS && okG && gateOk;
-  const why = max ? '' : (!gateOk ? `다른 속성검 전부 +${need} 필요` : (!okS && !okG ? '강화석 · 골드 부족' : !okS ? '강화석 부족' : !okG ? '골드 부족' : ''));
-  const price = max ? '' : `<div class="eprice wdp-cost"><span class="${e.rate < 50 ? 'low' : ''}"><small>성공률</small><b>${e.rate}%</b></span><span class="${okS ? '' : 'no'}"><small>강화석</small><b><img src="${IMG.stone}" alt="">${e.stone}</b></span><span class="${okG ? '' : 'no'}"><small>골드</small><b><img src="${IMG.coin}" alt="">${num(e.gold)}</b></span></div>`;
-  return `<div class="wdp wdp-sw" style="--gc:${col};--gcol:${g.hex}">
-    <div class="wdp-hd"><span class="wdp-ic"><img src="${IMG['el' + it.el]}" alt=""></span><span class="wdp-tag">${g.n}</span><b class="wdp-nm" data-fit1>${it.name}</b><span class="wdp-eq${S.equip === i ? '' : ' off'}">주무기</span><span class="wdp-lv">+${lv}</span></div>
-    <div class="ehero wdp-art" id="wdl-ehero" style="--gc:${col};--gcol:${g.hex}"><i class="rays"></i><i class="aura"></i><img class="swi" src="${IMG[it.img]}" alt=""><span class="estn wdp-stn" id="wdl-estn"><img src="${IMG.stone}" alt="강화석"><b>${num(S.enhStone)}</b></span></div>
-    <div class="wdp-rows">
-      <div class="wdp-row"><span class="lb">강화</span><span class="vv"><b class="cu">+${lv}</b>${max ? '<b class="nx mx">MAX</b>' : `<i class="wd-gg sm"></i><b class="nx">+${lv + 1}</b>`}</span></div>
-      <div class="wdp-stat"><small>속성 공격력</small><div class="vv"><b class="cu">${num(cur)}%</b>${max ? '' : `<i class="wd-gg sm"></i><b class="nx">${num(nxt)}%</b><i class="up">+${num(nxt - cur)}%</i>`}</div></div>
-    </div>
-    ${price}
-    ${why ? `<div class="wdp-why">${why}</div>` : ''}
-    <button class="wd-btn ${max || !ok ? 'gray' : 'green'} big ebtn${max ? '' : (ok ? '' : ' lack')}" data-act="enhance" data-k="sword" data-i="${i}" ${max ? 'disabled' : ''}><b>${max ? '최대 강화' : '강화'}</b></button>
-    <div class="enhbtns">${S.equip === i ? `<button class="btn2" data-act="equip" data-i="${i}">주무기 해제</button>` : `<button class="btn2 equip-choice" data-act="equip" data-i="${i}">주무기로 설정</button>`}</div>
+function swordBody(i, m) {
+  const it=SWORDS[i],lv=S.swords[i].lv,max=lv>=MAXLV,e=max?null:ENH[lv],g=swGrade(lv),cur=atkPct(lv),nxt=max?cur:atkPct(lv+1);
+  const need=max?0:enhNeed(lv),gateOk=!need||swOthersMin(i)>=need,okS=!max&&S.enhStone>=e.stone,okG=!max&&S.gold>=e.gold,ok=gateOk&&okS&&okG;
+  const why=max?'':!gateOk?`다른 속성검 전부 +${need} 필요` : !okS&&!okG?'강화석 · 골드 부족':!okS?'강화석 부족':!okG?'골드 부족':'';
+  return `<div class="wdp-sw swu-panel" style="--gc:${EL_COL[it.el]};--gcol:${g.hex}">
+    <img class="swu-frame" src="sword-ui/assets/upgrade-frame-v1.webp" alt="">
+    <header class="swu-header"><img src="${IMG['el'+it.el]}" alt=""><b class="swu-name">${it.name}</b><span class="swu-tag">${g.n}</span><span class="swu-tag equip${S.equip===i?'':' off'}">주무기</span></header>
+    <div class="swu-core"><div class="ehero wdp-art" id="wdl-ehero"><img class="swi" src="${IMG[it.img]}" alt="${it.name}"></div><div class="swu-values"><div class="swu-level"><b>+${lv}</b>${max?'<b class="next">MAX</b>':`<i class="swu-arrow">➜</i><b class="next">+${lv+1}</b>`}</div><div class="swu-damage"><span>속성 공격력</span><b>${num(cur)}%</b>${max?'':`<i class="swu-arrow">➜</i><b class="next">${num(nxt)}%</b><b class="delta">,+${num(nxt-cur)}%</b>`}</div></div></div>
+    <div class="eprice swu-cost">${max?'<span>최대 강화</span>':`<span>성공률 <b class="rate">${e.rate}%</b></span><span class="${okS?'':'no'}"><img src="${IMG.stone}" alt="">강화석 <b>${e.stone}</b></span><span class="${okG?'':'no'}"><img src="${IMG.coin}" alt="">골드 <b>${num(e.gold)}</b></span>`}</div>
+    <div class="wdp-why swu-why">${why}</div>
+    <div class="swu-actions"><button class="wd-btn swu-enhance ebtn${ok?'':' lack'}" data-act="enhance" data-k="sword" data-i="${i}" ${max?'disabled':''}><b>${max?'최대 강화':'강화'}</b></button><button class="btn2 swu-equip" data-act="equip" data-i="${i}">${S.equip===i?'주무기 해제':'주무기 설정'}</button></div>
   </div>`;
 }
 function showSwordDetail(i) {
-  const m = modal(`<div id="wdl-mbody"></div>`, { cls: 'emd' });
+  const m = modal(`<div id="wdl-mbody"></div>`, { cls: 'emd swu-modal' });
   m._render = () => { $('#wdl-mbody', m).innerHTML = swordBody(i, m); m._just = 0; };
   m._render();
   return m;
@@ -6679,6 +6683,8 @@ window.WDSword = {
   mult: el => swMult(el | 0),
   chance: () => { const el=battleEquippedEl();return el?Math.min(1,CONV_PER_LV*swLv(el)):0; },
   chanceFor: el => Number.isInteger(el) && el > 0 && el < 10 ? Math.min(1, CONV_PER_LV * swLv(el)) : 0,
+  info(el) { const i=(el|0)-1,it=SWORDS[i],o=S.swords[i];return it&&o?{el:it.el,name:it.name,level:o.lv|0,attackPct:atkPct(o.lv),chance:Math.min(1,CONV_PER_LV*o.lv)}:null; },
+  art(el) { const key='sw'+(el|0),src=IMG[key];if(!src)return null;const cache=this._artCache||(this._artCache={});if(!cache[key]||cache[key].src!==new URL(src,document.baseURI).href){const im=new Image();im.src=src;cache[key]=im;}return cache[key]; },
   equipped: () => equippedEl(),
   battleElement: () => battleEquippedEl(),
   icon: el => IMG['el' + el] || '',
@@ -9822,15 +9828,29 @@ function elLayout() {
   L.els = [];   // b7: 다른 속성은 표시하지 않음 (주속성만)
   L.rows = Math.ceil(L.els.length / 2); L.hOth = L.els.length ? 40 + L.rows * 54 : 0;
   L.h = L.hh + 14 + (sel >= 0 ? L.hProg + 10 + L.h1 + 10 + L.h2 : 74) + (L.hOth ? 10 + L.hOth : 0) + 14 + 14;
+  if(L.equipped?.el>0)L.h=Math.round((W-80)*.60);
   return L;
 }
 function elPanelRect() { const L = elLayout(); return { x: 40, y: Math.max(40, Math.round(HUD.frame.y - 36 - L.h)), w: W - 80, h: L.h }; }
 function elCloseRect() { const P = elPanelRect(); return { x: P.x + P.w - 62, y: P.y + 15, w: 46, h: 46 }; }
 function elBold(s, x, y, size, col, align, base) { text(s, x, y, size, col, { align: align || 'left', base, fb: true }); }
+function drawEquippedSwordInfo(P,el) {
+  const info=window.WDSword?.info(el);if(!info)return;
+  const scale=P.w/600,ink='#362215';ctx.save();ctx.translate(P.x,P.y);ctx.scale(scale,scale);
+  const image=WDSword.art(el);if(image?.complete&&image.naturalWidth){ctx.save();ctx.translate(130,169);ctx.rotate(.42);const q=Math.min(220/image.naturalWidth,278/image.naturalHeight);ctx.drawImage(image,-image.naturalWidth*q/2,-image.naturalHeight*q/2,image.naturalWidth*q,image.naturalHeight*q);ctx.restore();}
+  emblem(el,283,67,41);kitPill(432,66,124,37,'장착 중','orange',25);
+  text(info.name+' +'+info.level,383,130,39,'#fff5dc',{stroke:ink,lw:8});
+  rr(246,165,313,48,18);ctx.fillStyle='#352a21';ctx.fill();text('속성 공격력 +'+info.attackPct+'%',402,190,26,'#ffe15a',{stroke:'#17120d',lw:5});
+  ctx.beginPath();ctx.moveTo(214,239);ctx.lineTo(560,239);ctx.strokeStyle='#b99866';ctx.lineWidth=2;ctx.stroke();
+  text('물리 유닛 소환 시 '+Math.round(info.chance*100)+'% 확률로',385,279,25,ink);
+  text(WDSword.label(el)+' 속성 변환',385,315,27,EL_RECOLOR[el]||ink,{stroke:'#f7e8c9',lw:2});
+  ctx.restore();const X=elCloseRect();kitClose(X.x,X.y,X.w);G.elRows=[];
+}
 function drawElPanel() {
   const L = elLayout(), P = elPanelRect(), c = L.c, sel = L.sel, INK = '#3a2a20', BR = '#7a5530';
   ctx.fillStyle = '#00000066'; ctx.fillRect(0, 0, W, H);
   const B = kitWin(P.x, P.y, P.w, P.h, null, { size: 'L' });
+  if(L.equipped?.el>0){drawEquippedSwordInfo(P,L.equipped.el);return;}
   // 헤더: [주속성 알약] [아이콘] 번개 Lv 0
   const hy = P.y + L.hh / 2;
   if (sel >= 0) {
@@ -27447,3 +27467,5 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="hero-ui/popup-illustrations.js?v=b186-popup4"></script>
 <script src="network/online-gate.js?v=20261202-online1"></script>
 <script src="lotto-ui/bootstrap.js?v=20261202-native-wide"></script>
+
+<link rel="stylesheet" href="sword-ui/sword-ui.css?v=20261202-r1">

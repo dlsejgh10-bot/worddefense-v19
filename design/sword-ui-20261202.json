@@ -1,0 +1,18 @@
+{
+  "scope": "Sword tab follows reference4 left; gray card frame/element and level positions preserved. Upgrade follows reference3 right. Battle equipped-sword info uses existing kitWin wood/paper.",
+  "runtime": "local browser QA only; not uploaded in Android77 or iOS80",
+  "checks": [
+    "before9f04f99 and after card geometry/frame match for390x844 and1035x1207",
+    "all9 images decode",
+    "gate blocks without consuming",
+    "equip/un-equip works",
+    "real enhance success and failure with test-controlled RNG; costs and saved levels verified",
+    "actual projected combat emblem click opens fire+7/104%/14% with wood frame; outside-canvas-panel tap closes"
+  ],
+  "assets": "built-in image_gen, 11 alpha/background extracts compiled as WebP624246bytes; original generated PNGs preserved outside runtime",
+  "unchanged": "combat damage, skill levels, upgrade probabilities, prices, other-sword level gate, conversion chance and save IDs",
+  "notVerified": [
+    "physical iPhone/Android",
+    "new native build for this sword UI"
+  ]
+}

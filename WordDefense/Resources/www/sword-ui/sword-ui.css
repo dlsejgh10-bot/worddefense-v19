@@ -1,0 +1,42 @@
+/* Approved forge backdrop and horizontal weapon popup. Existing gray sword cards stay native. */
+html body #wdl .wdl-app[data-route="sword"]:not(#swu-legacy){background:#292b4b url('assets/forge-background-v1.webp') center top/100% auto no-repeat!important}
+html body #wdl .wdl-app[data-route="sword"] .sw2h .sw2-pd{visibility:hidden}
+html body #wdl .wdl-app[data-route="sword"] .sw2h .sw2-ped[data-act]{cursor:pointer;touch-action:manipulation}
+html body #wdl .wdl-app[data-route="sword"] .sw2h:not(#_sw):not(#_t):not(#_f) .sw2-sw{height:calc(162*var(--u));bottom:calc(41*var(--u));transform:translateX(-50%) rotate(-9deg);--tx:50%}
+html body #wdl-ov .mback .modal.emd.swu-modal{position:relative;width:min(calc(374*var(--u)),96vw)!important;aspect-ratio:1100/803;border:0!important;border-image:none!important;border-radius:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+html body #wdl-ov .modal.swu-modal .mbody{height:100%;margin:0!important;padding:0!important;background:none!important;overflow:visible!important}
+html body #wdl-ov .swu-modal .wdp-sw.swu-panel:not(#swu-legacy){isolation:isolate;min-height:0;position:relative;height:100%;width:100%;box-sizing:border-box;padding:calc(22*var(--u)) calc(18*var(--u)) calc(17*var(--u));border:0!important;border-image:none!important;background:none!important;display:grid;grid-template-rows:calc(30*var(--u)) minmax(calc(75*var(--u)),1fr) calc(34*var(--u)) calc(23*var(--u)) calc(47*var(--u));gap:calc(4*var(--u));color:#fff;font-family:var(--fd);text-shadow:none}
+html body #wdl-ov .swu-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:-1}
+html body #wdl-ov .swu-header{display:flex;align-items:center;gap:calc(6*var(--u));padding:0 calc(5*var(--u));white-space:nowrap;min-width:0}
+html body #wdl-ov .swu-header>img{width:calc(28*var(--u));height:calc(28*var(--u));object-fit:contain}
+html body #wdl-ov .swu-name{font:400 calc(24*var(--u))/1.1 var(--fd);color:#fff8e4;-webkit-text-stroke:calc(4.8*var(--u)) #18120f;paint-order:stroke fill;flex:1;min-width:0}
+html body #wdl-ov .swu-tag{font:400 calc(13*var(--u))/1 var(--fd);padding:calc(4*var(--u)) calc(9*var(--u));border:calc(1.8*var(--u)) solid #16111d;border-radius:calc(9*var(--u));box-shadow:inset 0 calc(2*var(--u)) #fff6;background:linear-gradient(#559fff,#2151ac);color:#fff;-webkit-text-stroke:calc(2.5*var(--u)) #1a2440;paint-order:stroke fill}
+html body #wdl-ov .swu-tag.equip{background:linear-gradient(#ad7f42,#69431d);-webkit-text-stroke-color:#362214}
+html body #wdl-ov .swu-tag.off{opacity:.5}
+html body #wdl-ov .swu-core{display:grid;grid-template-columns:calc(100*var(--u)) 1fr;gap:calc(7*var(--u));min-height:0}
+html body #wdl-ov .swu-core .ehero.wdp-art#wdl-ehero{height:100%!important;min-height:0;margin:0!important;border:calc(1.5*var(--u)) solid #81778f!important;border-radius:calc(9*var(--u))!important;background:linear-gradient(135deg,#353344,#1d1c2a)!important;box-shadow:inset 0 calc(2*var(--u)) #ffffff12!important}
+html body #wdl-ov .swu-core .ehero.wdp-art#wdl-ehero .swi{height:92%!important;width:90%!important;max-width:90%!important;object-fit:contain;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 calc(2*var(--u)) calc(3*var(--u)) #0008)!important}
+html body #wdl-ov .swu-values{border:calc(1.5*var(--u)) solid #81778f;border-radius:calc(9*var(--u));padding:calc(7*var(--u)) calc(9*var(--u));background:linear-gradient(135deg,#292735,#34303f);display:flex;flex-direction:column;justify-content:center;gap:calc(12*var(--u));min-width:0}
+html body #wdl-ov .swu-level{display:flex;align-items:center;gap:calc(12*var(--u));font:400 calc(30*var(--u))/1 var(--fd);color:#fff;-webkit-text-stroke:calc(4.8*var(--u)) #17121c;paint-order:stroke fill}
+html body #wdl-ov .swu-level .next{color:#ffe641}
+html body #wdl-ov .swu-arrow{color:#c8c1d7;font-size:calc(25*var(--u));font-style:normal}
+html body #wdl-ov .swu-damage{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;column-gap:calc(4*var(--u));row-gap:calc(3*var(--u));font:400 calc(14*var(--u))/1.15 var(--fd);color:#fff;-webkit-text-stroke:calc(2.6*var(--u)) #16121c;paint-order:stroke fill;white-space:nowrap}
+html body #wdl-ov .swu-damage .next,html body #wdl-ov .swu-damage .delta{color:#ffe641}
+html body #wdl-ov .swu-panel .eprice.swu-cost{display:flex;align-items:center;justify-content:space-around;margin:0!important;padding:calc(2*var(--u)) calc(3*var(--u))!important;border:calc(1.5*var(--u)) solid #70667f!important;border-radius:calc(7*var(--u));background:#252333;color:#fff;gap:calc(7*var(--u))}
+html body #wdl-ov .swu-cost>span{display:flex!important;align-items:center!important;justify-content:center;gap:calc(4*var(--u))!important;min-width:0;white-space:nowrap;color:#fff!important;font:400 calc(14*var(--u))/1 var(--fd)!important;-webkit-text-stroke:calc(2.4*var(--u)) #17121b;paint-order:stroke fill}
+html body #wdl-ov .swu-cost b{font:inherit!important;display:inline-flex;align-items:center;gap:calc(3*var(--u))}
+html body #wdl-ov .swu-cost img{width:calc(21*var(--u));height:calc(21*var(--u));object-fit:contain}
+html body #wdl-ov .swu-cost .rate{font-size:calc(23*var(--u));color:#ffe641}
+html body #wdl-ov .swu-cost .no{color:#ff9a8c!important}
+html body #wdl-ov .swu-panel .wdp-why.swu-why{margin:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;color:#ff6b6e;background:none;border:0;font:400 calc(17*var(--u))/1 var(--fd);-webkit-text-stroke:calc(3*var(--u)) #231522;paint-order:stroke fill;white-space:nowrap}
+html body #wdl-ov .swu-actions{display:grid;grid-template-columns:1fr calc(111*var(--u));gap:calc(9*var(--u));align-items:stretch}
+html body #wdl-ov .swu-actions .wd-btn.swu-enhance,html body #wdl-ov .swu-actions .btn2.swu-equip{height:100%!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:calc(2.3*var(--u)) solid #17101b!important;border-radius:calc(13*var(--u))!important;box-shadow:inset 0 calc(3*var(--u)) #ffffff75,inset 0 calc(-4*var(--u)) #0003!important;display:flex;align-items:center;justify-content:center;white-space:nowrap;text-shadow:none!important;background:linear-gradient(#ffbd47,#ff8b16 58%,#ec7210)!important;color:#fff7e9!important;font:400 calc(29*var(--u))/1 var(--fd)!important;-webkit-text-stroke:calc(5*var(--u)) #3b1b10!important;paint-order:stroke fill}
+html body #wdl-ov .swu-actions .btn2.swu-equip{font-size:calc(19*var(--u))!important;background:linear-gradient(#a99ab9,#70617f)!important;-webkit-text-stroke:calc(3.2*var(--u)) #292032!important;border-radius:calc(11*var(--u))!important}
+html body #wdl-ov .swu-actions .wd-btn.swu-enhance::before,html body #wdl-ov .swu-actions .wd-btn.swu-enhance::after{display:none!important}
+html body #wdl-ov .swu-actions button:active{translate:0 calc(2*var(--u));scale:.98}
+html body #wdl-ov .swu-modal.wdp-done .swu-panel{visibility:hidden}
+
+html body #wdl-ov .mback:has(.swu-modal){align-items:flex-end;padding-bottom:calc(90*var(--u));box-sizing:border-box}
+
+html body #wdl-ov .swu-modal #wdl-ehero .swi{left:50%!important;top:50%!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important;max-height:92%!important;object-fit:contain!important}
+

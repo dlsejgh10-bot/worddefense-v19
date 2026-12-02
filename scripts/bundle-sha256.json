@@ -143,7 +143,7 @@
   "hero-ui/ui-layout.js": "a4caf80242eb20194980e1782cf87845d08ede1cc15ec887fea123076a5958a5",
   "icon-192.png": "83b211cf16d043467124cf4696fc232495a2112911842992c2bf4f23788a9294",
   "icon-512.png": "4f8c97c3363330308c0e725725e92eb426014745c4d6bfc302885dcf28619820",
-  "index.html": "917ea3d799f973c3ab70d20dc945bda618393e9e2ae8c8c877071c54d9e2216d",
+  "index.html": "53df7326d3b7831809805230c9831029534d0888772224471fc57a00032bcbab",
   "knight-oath/assets/banner.png": "9a066895473804d3526f776e88d19fd4e9ff85f70c47d69d214c8bc1d0e7eb97",
   "knight-oath/assets/crossed-swords.png": "05bd77d05fb3b89be4db2a1c504f2ef7a66a4734f0c6daa61d71e26338e251dc",
   "knight-oath/assets/gold-button.png": "67c7fca0d775431f5e358c25dea79d4bb99d91bb8af1c1b5c74c4f58766c92c8",
@@ -1181,5 +1181,18 @@
   "weekend/weekend-game-loader.js": "8e7140ca972e876dfa0c5130c0023a729d83ab6b1f6aea1a40273e32e145bc0a",
   "weekend/weekend-rewards.js": "eabf56ea89b3791fece0419bdc6d2944ea2fe9ca20ddf0a6677a5af17ca31949",
   "weekend/weekend-rewards.json": "397abbe6dc87d5ff10996493a51ffdb5e29592f84de0b429f5e1b189dba5035d",
-  "weekend/weekend-rules.js": "9046a396663b8ec66be81223a36410b340a13ee77047ffbde2046240bb910b00"
+  "weekend/weekend-rules.js": "9046a396663b8ec66be81223a36410b340a13ee77047ffbde2046240bb910b00",
+  "sword-ui/provenance.json": "dc67c99accc0101b6a10a14fe4c256a0608aa31e24a3244272dd167c83f2cb1e",
+  "sword-ui/sword-ui.css": "676fdbcf1b798b8723a4b52ccf0703350a3fe21f280c498103d8d825cadb59ac",
+  "sword-ui/assets/dark-v1.webp": "9af3e625cef2ceb0229fea8d17bae70c1d650dabd980bb8a451e44049a343a4a",
+  "sword-ui/assets/earth-v1.webp": "5fc9324e2bc3f5535abc0660f1db68d55153796658494bd7e2f64bf6aed9a9a3",
+  "sword-ui/assets/fire-v1.webp": "d5fd60ce6c8c6311f86e27fc6bff00cacbb039877a7ad7c3b427db1f875379e6",
+  "sword-ui/assets/forge-background-v1.webp": "1aca5e251bcf836f64f470b12b03cb8b6ed875d86d5eeb4ad90134d7f2c64322",
+  "sword-ui/assets/ice-v1.webp": "5188bc415a00799b758d71e5a4113b3ec5d806acafb35c8dbf868202bfc124f8",
+  "sword-ui/assets/light-v1.webp": "32ed1d164e8d0adb7285400f1c8f366df2e75a16cea85bf2702ed7622bd8ce4b",
+  "sword-ui/assets/lightning-v1.webp": "e139611ff2a83ca877866105642e9c3b85db1c8e1caf4f0a21fe08316442ece1",
+  "sword-ui/assets/poison-v1.webp": "8fd06bc1e1f99073ff47f77fb3f886e915d0ea3ac032164e72aedf6a954355e8",
+  "sword-ui/assets/upgrade-frame-v1.webp": "343d14909e05adeda1318740fa9e2f6262fcd3ae201e333baf8736e418474385",
+  "sword-ui/assets/water-v1.webp": "b664adc07b4245fe0fb172cc722541a81507fe543af075f9a0306a6f1d822680",
+  "sword-ui/assets/wind-v1.webp": "c6f2f14161695c3f040db4726544c0560dbd75b8d14c7c081f0c7ef157b18959"
 }

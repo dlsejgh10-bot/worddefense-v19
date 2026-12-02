@@ -1,0 +1,325 @@
+{
+  "tool": "built-in image_gen",
+  "useCase": "background-extraction / precise-object-edit",
+  "referenceSwordSheet": "codex-clipboard-4fcb0aa3-9009-4ec2-89a1-e70eb8dc059c.png",
+  "referenceForge": "codex-clipboard-1cd95b93-4e3c-49c1-923b-cd876c8806d9.png left",
+  "referenceUpgrade": "codex-clipboard-fc42f677-a64b-48a3-a195-f8f8e2758181.png right",
+  "constraints": [
+    "Keep current gray sword card frames, icon/level positions",
+    "Use existing wooden/paper battle info frame",
+    "Keep all upgrade prices, chances, gates and saved equipment IDs",
+    "Damage balance +50% calculation not applied"
+  ],
+  "promptTemplate": "Extract ONLY the named sword from its reference-sheet cell; preserve silhouette, proportions, outline, colours and highlights; handle top/blade down; genuinely transparent background; remove all labels, sheet background, UI and decoration. Forge: remove all UI/weapon overlays and reconstruct the original illustrated workshop. Upgrade frame: extract only original dark slate panel with gold top edge and rivets, remove all contents/text/buttons, transparent outside.",
+  "textureCompilation": "Alpha-bounds crop with 8px safety margin and uniform resizing only; WebP quality .96. Sources preserved in outputs/sword-ui-assets-source-20261202.",
+  "assets": {
+    "fire": {
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 1116115,
+      "compiledFile": "sword-ui/assets/fire-v1.webp",
+      "compiled": {
+        "source": [
+          1024,
+          1536
+        ],
+        "alphaBounds": [
+          213,
+          89,
+          808,
+          1476
+        ],
+        "size": [
+          257,
+          600
+        ],
+        "transparentFraction": 0.7250944773356119,
+        "bytes": 39186,
+        "sha256": "d5fd60ce6c8c6311f86e27fc6bff00cacbb039877a7ad7c3b427db1f875379e6"
+      },
+      "generatedFile": "exec-6f8074ea-8faf-4576-b879-74e8320d517a.png"
+    },
+    "water": {
+      "size": [
+        907,
+        1733
+      ],
+      "bytes": 668858,
+      "compiledFile": "sword-ui/assets/water-v1.webp",
+      "compiled": {
+        "source": [
+          907,
+          1733
+        ],
+        "alphaBounds": [
+          150,
+          100,
+          731,
+          1651
+        ],
+        "size": [
+          225,
+          600
+        ],
+        "transparentFraction": 0.695558873695709,
+        "bytes": 34310,
+        "sha256": "b664adc07b4245fe0fb172cc722541a81507fe543af075f9a0306a6f1d822680"
+      },
+      "generatedFile": "exec-2b9ca88f-fd1f-4fb0-b8ef-110a5e7b799a.png"
+    },
+    "ice": {
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 1066170,
+      "compiledFile": "sword-ui/assets/ice-v1.webp",
+      "compiled": {
+        "source": [
+          1024,
+          1536
+        ],
+        "alphaBounds": [
+          243,
+          33,
+          779,
+          1513
+        ],
+        "size": [
+          217,
+          600
+        ],
+        "transparentFraction": 0.7460530598958334,
+        "bytes": 30936,
+        "sha256": "5188bc415a00799b758d71e5a4113b3ec5d806acafb35c8dbf868202bfc124f8"
+      },
+      "generatedFile": "exec-dee8bc7f-7fbf-49d3-92a3-a961fe297754.png"
+    },
+    "lightning": {
+      "size": [
+        887,
+        1774
+      ],
+      "bytes": 574476,
+      "compiledFile": "sword-ui/assets/lightning-v1.webp",
+      "compiled": {
+        "source": [
+          887,
+          1774
+        ],
+        "alphaBounds": [
+          155,
+          79,
+          695,
+          1648
+        ],
+        "size": [
+          207,
+          600
+        ],
+        "transparentFraction": 0.7451386620469287,
+        "bytes": 32252,
+        "sha256": "e139611ff2a83ca877866105642e9c3b85db1c8e1caf4f0a21fe08316442ece1"
+      },
+      "generatedFile": "exec-98db7dd6-c372-4a57-98c4-c427f3ee0992.png"
+    },
+    "wind": {
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 1008275,
+      "compiledFile": "sword-ui/assets/wind-v1.webp",
+      "compiled": {
+        "source": [
+          1024,
+          1536
+        ],
+        "alphaBounds": [
+          216,
+          110,
+          811,
+          1476
+        ],
+        "size": [
+          261,
+          600
+        ],
+        "transparentFraction": 0.7459220886230469,
+        "bytes": 34170,
+        "sha256": "c6f2f14161695c3f040db4726544c0560dbd75b8d14c7c081f0c7ef157b18959"
+      },
+      "generatedFile": "exec-5e0ec5df-af14-4177-8bef-a06fdd2c4663.png"
+    },
+    "earth": {
+      "size": [
+        887,
+        1774
+      ],
+      "bytes": 704820,
+      "compiledFile": "sword-ui/assets/earth-v1.webp",
+      "compiled": {
+        "source": [
+          887,
+          1774
+        ],
+        "alphaBounds": [
+          187,
+          136,
+          701,
+          1604
+        ],
+        "size": [
+          210,
+          600
+        ],
+        "transparentFraction": 0.6801214841967591,
+        "bytes": 38710,
+        "sha256": "5fc9324e2bc3f5535abc0660f1db68d55153796658494bd7e2f64bf6aed9a9a3"
+      },
+      "generatedFile": "exec-50886111-e3a7-4a32-8158-e4b3b9e77ea1.png"
+    },
+    "poison": {
+      "size": [
+        887,
+        1774
+      ],
+      "bytes": 696816,
+      "compiledFile": "sword-ui/assets/poison-v1.webp",
+      "compiled": {
+        "source": [
+          887,
+          1774
+        ],
+        "alphaBounds": [
+          133,
+          111,
+          742,
+          1679
+        ],
+        "size": [
+          233,
+          600
+        ],
+        "transparentFraction": 0.6974455017927753,
+        "bytes": 37734,
+        "sha256": "8fd06bc1e1f99073ff47f77fb3f886e915d0ea3ac032164e72aedf6a954355e8"
+      },
+      "generatedFile": "exec-44bdf559-dfa9-4904-ad0b-001e1a6244cf.png"
+    },
+    "light": {
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 1001793,
+      "compiledFile": "sword-ui/assets/light-v1.webp",
+      "compiled": {
+        "source": [
+          1024,
+          1536
+        ],
+        "alphaBounds": [
+          236,
+          138,
+          787,
+          1377
+        ],
+        "size": [
+          267,
+          600
+        ],
+        "transparentFraction": 0.7931950887044271,
+        "bytes": 33968,
+        "sha256": "32ed1d164e8d0adb7285400f1c8f366df2e75a16cea85bf2702ed7622bd8ce4b"
+      },
+      "generatedFile": "exec-34c4d79d-160b-45cd-bc0c-50cf782d3b41.png"
+    },
+    "dark": {
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 1193742,
+      "compiledFile": "sword-ui/assets/dark-v1.webp",
+      "compiled": {
+        "source": [
+          1024,
+          1536
+        ],
+        "alphaBounds": [
+          173,
+          60,
+          851,
+          1474
+        ],
+        "size": [
+          288,
+          600
+        ],
+        "transparentFraction": 0.7300637563069662,
+        "bytes": 31090,
+        "sha256": "9af3e625cef2ceb0229fea8d17bae70c1d650dabd980bb8a451e44049a343a4a"
+      },
+      "generatedFile": "exec-6de96b88-e3f0-48ee-87c6-080238e4357e.png"
+    },
+    "forge-background": {
+      "size": [
+        1086,
+        1448
+      ],
+      "bytes": 1713507,
+      "compiledFile": "sword-ui/assets/forge-background-v1.webp",
+      "compiled": {
+        "source": [
+          1086,
+          1448
+        ],
+        "alphaBounds": [
+          0,
+          0,
+          1086,
+          1448
+        ],
+        "size": [
+          1000,
+          1333
+        ],
+        "transparentFraction": 0,
+        "bytes": 212970,
+        "sha256": "1aca5e251bcf836f64f470b12b03cb8b6ed875d86d5eeb4ad90134d7f2c64322"
+      },
+      "generatedFile": "exec-b72fab90-5994-4966-bae0-8ad5312d050b.png"
+    },
+    "upgrade-frame": {
+      "size": [
+        1457,
+        1080
+      ],
+      "bytes": 1893297,
+      "compiledFile": "sword-ui/assets/upgrade-frame-v1.webp",
+      "compiled": {
+        "source": [
+          1457,
+          1080
+        ],
+        "alphaBounds": [
+          18,
+          20,
+          1440,
+          1058
+        ],
+        "size": [
+          1100,
+          803
+        ],
+        "transparentFraction": 0.09774841760085412,
+        "bytes": 98920,
+        "sha256": "343d14909e05adeda1318740fa9e2f6262fcd3ae201e333baf8736e418474385"
+      },
+      "generatedFile": "exec-66425758-152a-4bbc-9e5d-d8fc296bcae7.png"
+    }
+  }
+}
