@@ -6422,7 +6422,7 @@ function heroFxOf(k, kind, lv) {
     return empty;
   }
   if (k === 'rapid') return { story: `공격 시 ${skPct(v.hsP)} 확률로 적 ${v.hsN(L)}마리 조준 후<br>각각 ${skPct(v.hsX(L))} 피해를 입힌다`, cmp: `${skPct(v.hsP)} 확률 · 적 ${v.hsN(L)}마리 · ${skPct(v.hsX(L))} 피해` };
-  if (k === 'archer') return { story: `적 처치 시 사거리 안의 적에게<br>0.2초 뒤 ${skPct(v.lhX(L))} 피해를 입힌다`, cmp: `0.2초 뒤 ${skPct(v.lhX(L))} 피해` };
+  if (k === 'archer') return { story: `적 처치 시 사거리 안의 적에게<br>${skPct(v.lhX(L))} 피해를 입힌다`, cmp: `${skPct(v.lhX(L))} 피해` };
   if (k === 'sniper') return { story: `대상 주변에 다른 적이 2마리 이하일 때<br>공격 피해의 ${skPct(v.isolationX(L))}를 추가 고정피해로 입힌다`, cmp: `추가 고정피해 ${skPct(v.isolationX(L))}` };
   if (k === 'warrior') return { story: `평타 시 ${skPct(v.duskP(L))} 확률로 적을 ${v.duskN(L)}번 벤다.<br>마지막 베기는 적 현재 체력의 ${skPct(v.duskHp(L))} 피해를 준다`, cmp: `발동 확률 ${skPct(v.duskP(L0))} · ${v.duskN(L0)}타 · 마지막 베기 현재 체력 ${skPct(v.duskHp(L0))}` };
   if (k === 'miner') return { story: '깊이 잠들어 힘을 모은다.<br>낮은 확률로 힘이 쎄진다.', cmp: ['쎄진다','약간 더 쎄진다','더 쎄진다','제법 쎄진다','꽤 쎄진다','많이 쎄진다','훨씬 쎄진다','엄청 쎄진다','무지막지하게 쎄진다','말도 안 되게 쎄진다'][Math.max(0,Math.min(9,L-1))] };
@@ -26785,7 +26785,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     }
     if (P) {
       if (k === 'rapid') o.p = pctTxt(v.hsP) + ' 확률로 적 ' + v.hsN(P) + '마리 조준 후 각각 ' + pctTxt(v.hsX(P)) + ' 피해';
-      if (k === 'archer') o.p = '처치 시 사거리 안의 적에게 0.2초 뒤 ' + pctTxt(v.lhX(P)) + ' 피해';
+      if (k === 'archer') o.p = '처치 시 사거리 안의 적에게 ' + pctTxt(v.lhX(P)) + ' 피해';
       if (k === 'sniper') o.p = '대상 주변의 다른 적 2마리 이하일 때 추가 고정피해 ' + pctTxt(v.isolationX(P));
       if (k === 'warrior') o.p = '평타 시 ' + pctTxt(v.duskP(P)) + ' 확률로 적을 ' + v.duskN(P) + '번 벤다. 마지막 베기는 적 현재 체력의 ' + pctTxt(v.duskHp(P)) + ' 피해를 준다';
       if (k === 'miner') o.p = '깊이 잠들어 힘을 모은다. 낮은 확률로 힘이 쎄진다.';
