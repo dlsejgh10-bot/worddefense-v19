@@ -17,7 +17,7 @@
       Object.assign(s,{M:{x:T.x+(point.x<T.x?-27:27),y:T.y-3},targetRefs,tg:targetRefs.map(cp)});
       s.followTargets=function(){this.targetRefs.forEach((m,i)=>{this.tg[i].x=m.x;this.tg[i].y=m.y;});};
     }
-    if(key==='archer')Object.assign(s,{B:{x:T.x-22,y:T.y-10},N:point,V:cp(T._rhythmVictim||m),t1:-.2,t2:0,tc:.08,tr:.18,th:.28,soundAt:.28,sound:'holyHit'});
+    if(key==='archer')Object.assign(s,{B:{x:T.x-22,y:T.y-10},N:point,V:cp(T._rhythmVictim||m),t1:-.2,t2:0,tc:0,tr:.10,th:.20,soundAt:.20,sound:'holyHit'});
     if(key==='sniper'){
       const M={x:T.x+(point.x<T.x?-40:40),y:T.y-6},dx=point.x-M.x,dy=point.y-M.y,d=Math.hypot(dx,dy)||1,u={x:dx/d,y:dy/d};
       const pm=live.map(m=>({m:cp(m),al:(m.x-M.x)*u.x+(m.y-M.y)*u.y})).filter(p=>p.al>=0&&p.al<=SK.V.sniper.len&&Math.abs((p.m.x-M.x)*u.y-(p.m.y-M.y)*u.x)<=11+(p.m.r||12));
@@ -91,7 +91,7 @@
   api.passive=passive;
   api.passiveSnapshot=()=>list().map(s=>({key:s.key,t:G.t-s.start,dur:s.dur}));
   const oldRhythm=api.rhythm;
-  api.rhythm=(T,m)=>m?passive(T,'archer',m):oldRhythm(T);
+  api.rhythm=(T,m)=>{if(!m)return oldRhythm(T);if(!passive(T,'archer',m))return null;const s=list().at(-1);s.followTargets=function(){this.N.x=m.x;this.N.y=m.y;if(this.cancelled){this.dur=0;this.sound=null;}};return s;};
   const oldFire=fireAttack;
   fireAttack=function(T,m){
     if(!T||T._sk||(T._dk2&&!T._mageShot)||(T._noPassiveProc&&!T._mageShot)||!G)return oldFire(T,m);

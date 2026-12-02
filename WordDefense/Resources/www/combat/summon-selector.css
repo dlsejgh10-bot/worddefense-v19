@@ -1,7 +1,7 @@
 #wd-summon-selector[hidden]{display:none!important}
 #wd-summon-selector{position:fixed;z-index:180;isolation:isolate;--ss-u:1px;font-family:GWTT,"Malgun Gothic",sans-serif;color:#fff9e7}
 #wd-summon-selector *{box-sizing:border-box}
-#wd-summon-selector .ss-dim{position:absolute;inset:0;background:rgba(0,0,0,.48)}
+#wd-summon-selector .ss-dim{position:fixed;inset:0;background:rgba(0,0,0,.48)}
 #wd-summon-selector .ss-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(620*var(--ss-u))}
 #wd-summon-selector .ss-panel{position:relative;width:100%;height:calc(770*var(--ss-u));animation:wdSummonOpen .2s ease-out both}
 #wd-summon-selector .ss-wheel{position:absolute;left:0;top:calc(74*var(--ss-u));width:100%;aspect-ratio:1;background: url("summon-selector-assets/summon-wheel-v1.png") center/contain no-repeat;pointer-events:none}

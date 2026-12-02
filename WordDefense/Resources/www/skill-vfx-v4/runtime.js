@@ -189,7 +189,7 @@
     if(!api.ready||!G)return;
     for(const s of list()){
       const t=G.t-s.start;if(t<0||t>=s.dur||!G.towers.includes(s.source))continue;
-      ctx.save();try{if(s.shadow){ctx.translate(18,-7);ctx.globalAlpha=.45;}const el=['buffer','debuffer','merchant'].includes(s.key)?0:s.source.el;palette(el,()=>{if(s.key==='debuffer'){if(layer==='top')markCast(s,t);}else{pose(s);if(s.key==='buffer')magicShield(s,t,layer);else if(s.key==='mage'&&s.source.el===3&&t>=s.tb&&window.WDElementFX)WDElementFX.drawIceImpact(s.C.x,s.C.y,s.R,t-s.tb,layer);else if(s.key==='artillery'&&t>=s.tb)energyExplosion(s,t,layer);else { if(s.key==='zone')s.vic=nearby(s.o.x,s.o.y,s.R).map(m=>({...m,_source:m})); s[layer]?.(t); }}},!!s.shadow);}catch(e){if(errors.length<20)errors.push(s.key+': '+e.message);console.error(e);}finally{ctx.restore();}
+      ctx.save();try{if(s.shadow&&s.key==='miner'){api.drawMinerEcho({x:s.F.x,y:s.F.y,r:s.R},(t-s.ti)/.38,layer);continue;}if(s.shadow){ctx.translate(18,-7);ctx.globalAlpha=.45;}const el=['buffer','debuffer','merchant'].includes(s.key)?0:s.source.el;palette(el,()=>{if(s.key==='debuffer'){if(layer==='top')markCast(s,t);}else{pose(s);if(s.key==='buffer')magicShield(s,t,layer);else if(s.key==='mage'&&s.source.el===3&&t>=s.tb&&window.WDElementFX)WDElementFX.drawIceImpact(s.C.x,s.C.y,s.R,t-s.tb,layer);else if(s.key==='artillery'&&t>=s.tb)energyExplosion(s,t,layer);else { if(s.key==='zone')s.vic=nearby(s.o.x,s.o.y,s.R).map(m=>({...m,_source:m})); s[layer]?.(t); }}},!!s.shadow);}catch(e){if(errors.length<20)errors.push(s.key+': '+e.message);console.error(e);}finally{ctx.restore();}
     }
     if(layer==='ground')for(const b of bursts())if(b.key==='ghost'){ctx.save();try{burst(b);}finally{ctx.restore();}}
     if(layer==='top'){for(const b of bursts()){if(b.key==='ghost'){spectralWave(b,G.t-b.start,'top');continue;}ctx.save();try{palette(['dusk','duskSingle'].includes(b.key)?b.el:0,()=>burst(b));}finally{ctx.restore();}}for(const m of G.mobs){/* Fear body-aura options are under review; no orbiting head markers. */if((m.nakinT>0||m._markCutVisual)&&!m.dead)brand(m);}}
@@ -218,6 +218,15 @@
     if(last)bursts().push({...last,start:G.t+.08,col:'#29183e',el:9});
     addFx({k:'shadow',T,ox:18,oy:-7,aD:.3,life:.46});
   }
+  // Reuse the selected fractured-rock drawing: a grounded second hit, not a black disc.
+  api.drawMinerEcho=function(f,p,layer){
+    const style=window.WDMinerPassiveStyle;if(!style||p<0||p>=1)return;
+    const age=p*2,scale=f.r*style.scale/165;
+    ctx.save();try{ctx.translate(f.x,f.y);ctx.scale(scale,scale);
+      if(layer!=='top')style.draw(ctx,style.index,age,0,0,false,9);
+      if(layer!=='ground')style.draw(ctx,style.index,age,0,0,true,9);
+    }finally{ctx.restore();}
+  };
   // Slow the whole combo to 80% while keeping impact, pose, sound and slash aligned.
   const duskSpeed=V.warrior.duskSpeed,duskFxRate=.7*duskSpeed,duskCutSpeed=.9*duskFxRate;
   function dusk(a,b,col,el=0,T=null){if(!api.ready)return false;SFX.approved('duskSlash',.55);bursts().push({key:'dusk',a,b,col,el,T,start:G.t,dur:.55/duskFxRate});return true;}

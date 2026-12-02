@@ -37,3 +37,26 @@
   const go=WDLobby.go;WDLobby.go=function(){sync(0);danger(0);return go.apply(this,arguments);};
   const lobby=document.getElementById('wdl');if(lobby)new MutationObserver(()=>{if(!lobby.hidden){sync(0);danger(0);}}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
 })();
+
+/* Continue native canvas popup shades into the exterior scenery, once per layer. */
+(() => {
+  let painting=false,shades=[],surface,g,layout;
+  const fill=ctx.fillRect;
+  ctx.fillRect=function(x,y,w,h){
+    if(painting&&x===0&&y===0&&w===W&&h===H&&this.globalCompositeOperation==='source-over'){
+      const color=this.fillStyle;
+      if(typeof color==='string'&&(/^#000000[0-9a-f]{2}$/i.test(color)||/^rgba\((?:0,\s*0,\s*0|8,\s*6,\s*18),/.test(color)))shades.push({color,alpha:this.globalAlpha});
+    }
+    return fill.apply(this,arguments);
+  };
+  function finish(){
+    if(!shades.length||(WDLobby.open&&!G?.skillSandbox)){if(surface)surface.hidden=true;return;}
+    if(!surface){surface=document.createElement('canvas');surface.id='wd-popup-exterior';surface.setAttribute('aria-hidden','true');surface.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:13';document.body.append(surface);g=surface.getContext('2d');}
+    const key=[innerWidth,innerHeight,devicePixelRatio,cv.style.left,cv.style.top,cv.style.width,cv.style.height].join('|');
+    if(!layout||layout.key!==key){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);layout={key,r,dpr};surface.width=Math.ceil(innerWidth*dpr);surface.height=Math.ceil(innerHeight*dpr);}
+    const {r,dpr}=layout;surface.hidden=false;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,innerWidth,innerHeight);
+    g.save();g.beginPath();g.rect(0,0,innerWidth,innerHeight);g.rect(r.left,r.top,r.width,r.height);g.clip('evenodd');
+    for(const s of shades){g.globalAlpha=s.alpha;g.fillStyle=s.color;g.fillRect(0,0,innerWidth,innerHeight);}g.restore();
+  }
+  const original=render;render=function(){shades=[];painting=true;try{return original.apply(this,arguments);}finally{painting=false;finish();}};
+})();

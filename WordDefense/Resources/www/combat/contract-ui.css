@@ -1,6 +1,6 @@
 html body #bb3[data-mode].wd-contract:not(#_a):not(#_b):not(#_c){--mc-u:1px;isolation:isolate;background:none!important;background-image:none!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;padding:calc(28*var(--mc-u)) calc(34*var(--mc-u)) calc(32*var(--mc-u))!important;overflow:visible!important;color:#39291c!important;font-family:GWTT,sans-serif!important}
 #bb3.wd-contract .mc-frame{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.wd-contract-dim{position:fixed;z-index:19;background:rgba(0,0,0,.55);touch-action:none}
+.wd-contract-dim{position:fixed;inset:0!important;width:auto!important;height:auto!important;z-index:19;background:rgba(0,0,0,.55);touch-action:none}
 .wd-contract-dim[hidden]{display:none!important}
 #bb3.wd-contract .mc-banner{position:relative;width:100%;height:calc(224*var(--mc-u));margin:0 0 calc(18*var(--mc-u));box-sizing:border-box}
 #bb3.wd-contract .mc-illustration{position:absolute;left:0;bottom:0;display:block;width:100%;height:auto;max-height:calc(200*var(--mc-u));object-fit:contain;object-position:center bottom;margin:0;border:0}

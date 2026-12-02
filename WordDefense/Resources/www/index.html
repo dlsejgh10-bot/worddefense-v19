@@ -6010,8 +6010,8 @@ const HERO_SK_UNIT = '5글자 이상 유닛', HERO_PS_UNIT = '4글자 이상 유
 const HERO_MAX = 30, HERO_SK_MAX = 15, HERO_PS_MAX = 10;   // 영웅 Lv30 · 액티브 Lv15 · 패시브 Lv10
 const heroSkCost = lv => { const n = Math.max(1, lv | 0); return n >= 11 ? 30 : n >= 6 ? 20 : 10; };   // 액티브 강화: Lv1–5 = 10, Lv6–10 = 20, Lv11–14 = 30 (합 270)
 const HERO_ATK = 0.05, HERO_CRITD = 0.03, HERO_ASPD = 0.05, HERO_BRK = [10, 20, 30], HERO_DB_RAD = 0.35, HERO_DB_ASPD = 0.3;   // 레벨마다 공격력 +5% · 치명타 피해 +3% / 돌파 Lv10·20·30 공속 +5%
-/* 영웅 레벨업 골드: [i] = Lv(i+1) → Lv(i+2). 총 3,000,000 유지, 시작 10,000부터 동일 증가폭으로 분산. 10골드 단위 반올림 잔차도 총합에 맞춘다. */
-const HERO_GOLD = [10000, 16670, 23350, 30020, 36700, 43370, 50050, 56720, 63400, 70070, 76750, 83420, 90100, 96770, 103450, 110120, 116800, 123470, 130150, 136820, 143500, 150170, 156850, 163520, 170200, 176870, 183550, 190230, 196910];
+/* 영웅 레벨업 골드: [i] = Lv(i+1) → Lv(i+2). 총 1,995,000골드. 기존 구간별 비용을 약 2/3로 낮추고 5,000골드 단위로 반올림. */
+const HERO_GOLD = [5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 80000, 85000, 90000, 95000, 100000, 105000, 110000, 115000, 120000, 120000, 125000, 130000];
 const HERO_LOCK_TXT = '모든 유물 1레벨 달성 시 해금', HERO_ACT_LOCK_TXT = '모든 유물 3레벨 달성 시 해금';
 const HERO_ART = {"frameGray":"runtime-images/a9a6a310aae9d07bdb34be41.png","frameGold":"runtime-images/3ef6edc9682ea447203a7c4a.png","btnLv":"runtime-images/2d131eb1b1edde674276f68a.webp","btnSk":"runtime-images/d1ff0912241f4a51f9a4650e.webp","plBlue":"runtime-images/d62716a2da173b655f9cac8a.webp","plGreen":"runtime-images/43bc84c9b97cdedc6451aedf.webp","plSteel":"runtime-images/eb9bde637d99fd73ab350d38.webp","plGray":"runtime-images/872e6a1d33ce7df97cd80d62.webp","btnDetail":"runtime-images/c57698dcfaae633ae16fdbaa.webp","cloudW":"runtime-images/f9010404561cee2a6747c087.webp","cloudS":"runtime-images/646344f7f8cb5e2dcfcf29be.webp","skst":"runtime-images/e34e15c879b7c4e23a7b8a4c.png","bgCastle":"runtime-images/d10a893abe57caf9d300a6cf.png","bgRange":"runtime-images/eb383d61a59d6bcf3a53932a.webp","icArrow":"runtime-images/72d7e51db13769abe5fb3ad5.webp","icAtk":"runtime-images/927c28a904adf8e533aa76f4.webp","icCrit":"runtime-images/b25edbfa5583a34f3a37d4f6.webp","statPanel":"runtime-images/35287f83d43b8d9c1059bdd6.png","sk_rapid_a":"runtime-images/ca0028603071a8137f203554.png","sk_archer_a":"runtime-images/af0f041d8e656f3bcf2d57ba.png","sk_sniper_a":"runtime-images/12efd82b01c0aaeb244411c8.png","sk_artillery_a":"hero-ui/assets/skill-active-artillery-blue.png","sk_warrior_a":"runtime-images/ea19ec331cba8d95739a6207.png","sk_miner_a":"runtime-images/ff6447653bf82948de232c34.png","sk_zone_a":"runtime-images/1dc8d270bed72a903cd74ab5.png","sk_mage_a":"runtime-images/336aacf46d2cf32faea57553.png","sk_debuffer_a":"runtime-images/b7d60aab5f49d38ad7e9d260.png","sk_rapid_p":"runtime-images/06b804eb60a086145d019d4a.png","sk_merchant_p":"runtime-images/d1605a52c1e2e3189b0ad23c.png","sk_archer_p":"runtime-images/970b5462000f2e6618777f51.png","sk_sniper_p":"hero-ui/assets/skill-passive-sniper-isolation-5.png","sk_warrior_p":"runtime-images/3feedb68c9b1be24b17fba86.png","sk_miner_p":"hero-ui/assets/skill-passive-miner-selected-3-cutout.png","sk_zone_p":"runtime-images/419bb85227976cdd3c79b068.png","sk_mage_p":"runtime-images/05f188523b104f7c35a06a3b.png","sk_debuffer_p":"runtime-images/e5a9fb1cf70fba1ed2ba23df.png","statRow":"runtime-images/5396bf0c30e0ac9da2a9187b.webp","btn2":"runtime-images/114708f2aa5ef3925c5683e9.webp","nmBadge":"runtime-images/b5516b8fd5bc73cb0ea4df52.webp","btnSkBlue":"runtime-images/02f6d75f6f13980e0fb7bdb0.png","banner":"runtime-images/4d73bbc4361ab1214daf6b48.png","btnBevel":"runtime-images/4d2024b615296c871720e6cc.png","bgFloor":"runtime-images/94e927adb6a3c4b16e17df1a.png","job_archer":"runtime-images/e5c78625d0abf773bebbfca7.webp","job_rapid":"runtime-images/2ab94a5de5e8ebf931675098.webp","job_sniper":"runtime-images/a48df70d7e9ac8dcb1551603.webp","job_artillery":"runtime-images/f4b8efad15a2eadfedf6532a.webp","job_warrior":"runtime-images/5060534bdc4e3edb936f3db2.webp","job_miner":"runtime-images/3aeb15d27fd32b28e8d21d46.webp","job_zone":"runtime-images/f3377adb9862a8e8b2d50a40.webp","job_mage":"runtime-images/50062a6b4539b38403eb75d8.webp","job_debuffer":"runtime-images/bc120c25a966b7ff04cd252a.webp","job_buffer":"runtime-images/0f7af4e0a4ab01d900831c56.webp","job_merchant":"runtime-images/dca8e5966e575cf9bdefcad0.webp","btnBevelRed":"runtime-images/d498b57240d6e4d7fc2bdf9d.png","sk_buffer_a":"hero-ui/assets/skill-active-buffer.png","icAspd":"runtime-images/aea17623fe66bfcd316448d5.png","icBuff":"runtime-images/461041d3b33af5f54357788a.png","icDebuff":"runtime-images/bca0e7feae0b4fb3fad1bf1c.png","sk_merchant_relic":"runtime-images/8eafbf97d53e589749516765.png","sk_buffer_p":"runtime-images/120b40d82eb29b51458f336d.png","sk_artillery_p":"runtime-images/7836975a742ec7a67eac8f5f.png"};
 window.WDSummonJobIcons = Object.fromEntries(Object.entries(HERO_ART).filter(([k]) => k.startsWith('job_')).map(([k, v]) => [k.slice(4), v]));
@@ -6411,7 +6411,7 @@ function heroFxOf(k, kind, lv) {
     return empty;
   }
   if (k === 'rapid') return { story: `공격 시 ${skPct(v.hsP)} 확률로 적 ${v.hsN(L)}마리 조준 후<br>각각 ${skPct(v.hsX(L))} 피해를 입힌다`, cmp: `${skPct(v.hsP)} 확률 · 적 ${v.hsN(L)}마리 · ${skPct(v.hsX(L))} 피해` };
-  if (k === 'archer') return { story: `적을 처치하면<br>즉시 ${skPct(v.lhX(L))} 피해를 입힌다`, cmp: `즉시 ${skPct(v.lhX(L))} 피해` };
+  if (k === 'archer') return { story: `적 처치 시 사거리 안의 적에게<br>0.2초 뒤 ${skPct(v.lhX(L))} 피해를 입힌다`, cmp: `0.2초 뒤 ${skPct(v.lhX(L))} 피해` };
   if (k === 'sniper') return { story: `대상 주변에 다른 적이 2마리 이하일 때<br>공격 피해의 ${skPct(v.isolationX(L))}를 추가 고정피해로 입힌다`, cmp: `추가 고정피해 ${skPct(v.isolationX(L))}` };
   if (k === 'warrior') return { story: `평타 시 ${skPct(v.duskP(L))} 확률로 적을 ${v.duskN(L)}번 벤다.<br>마지막 베기는 적 현재 체력의 ${skPct(v.duskHp(L))} 피해를 준다`, cmp: `발동 확률 ${skPct(v.duskP(L0))} · ${v.duskN(L0)}타 · 마지막 베기 현재 체력 ${skPct(v.duskHp(L0))}` };
   if (k === 'miner') return { story: '깊이 잠들어 힘을 모은다.<br>낮은 확률로 힘이 쎄진다.', cmp: ['쎄진다','약간 더 쎄진다','더 쎄진다','제법 쎄진다','꽤 쎄진다','많이 쎄진다','훨씬 쎄진다','엄청 쎄진다','무지막지하게 쎄진다','말도 안 되게 쎄진다'][Math.max(0,Math.min(9,L-1))] };
@@ -8890,7 +8890,7 @@ function fireAttack(T, tgt) {
       break;
     }
     case 'melee': hit(T, tgt, dmg); addFx({ k: 'slash', x: tgt.x, y: tgt.y - 8, col: ec, life: 0.24, dir: T.face, el: T.el }); break;
-    case 'spin': { const sr = ROLES[T.role].range * (T.areaMult || 1),targets=mobsIn(T.x,T.y,sr);if(tgt&&!tgt.dead&&!targets.includes(tgt))targets.push(tgt); oneStunRoll(T, () => { for (const m of targets) hit(T, m, dmg); }); addFx({ k: 'slam', x: T.x, y: T.y + 4, r: sr, col: ec, life: 0.38, el: T.el }); break; }
+    case 'spin': { const sr = ROLES[T.role].range * (T.areaMult || 1),targets=mobsIn(T.x,T.y,sr);if(tgt&&!tgt.dead&&!targets.includes(tgt))targets.push(tgt); oneStunRoll(T, () => { for (const m of targets) hit(T, m, dmg); }); addFx({ k: 'slam', x: T.x, y: T.y + 4, r: sr, col: ec, life: 0.38, el: T.el, minerEcho: !!T._dk2 && R.key === 'miner' }); break; }
     case 'burst': { const sr = R.splash * (T.areaMult || 1); G.projs.push({ k: 'orb', x: T.x + T.face * 18, y: T.y - 30, tgt, tx: tgt.x, ty: tgt.y - 10, sp: CFG.ORB_SPEED || 1500, T, dmg, col: ec, splash: sr, trail: [] }); break; } // glowing orb flies fast, bursts on impact
     case 'zone': G.zones.push({ x: tgt.x, y: tgt.y, r: R.zoneR * (T.areaMult || 1), t: 0, dur: R.zoneDur, tick: 0, T, dmg, col: ec }); break;
   }
@@ -9612,7 +9612,7 @@ function fireBoom11(f, p) {
 function drawFx(ui) {
   for (const f of G.fx) {
     if (!!f.ui !== !!ui) continue;
-    const p = f.t / f.life; if (f.dk) { wdSilOn(0.6); try { if (f.el !== undefined && (f.k === 'burst' || f.k === 'boom' || f.k === 'line' || f.k === 'slash' || f.k === 'slam')) drawFx6(f, Math.min(1, p)); } finally { wdSilOff(); } continue; }   /* 11/16k 그림자 공격 효과 = 검은 톤 */
+    const p = f.t / f.life; if (f.dk && f.minerEcho && window.WDSkillVFX?.drawMinerEcho) { WDSkillVFX.drawMinerEcho(f, p); continue; } if (f.dk) { wdSilOn(0.6); try { if (f.el !== undefined && (f.k === 'burst' || f.k === 'boom' || f.k === 'line' || f.k === 'slash' || f.k === 'slam')) drawFx6(f, Math.min(1, p)); } finally { wdSilOff(); } continue; }   /* 11/16k 그림자 공격 효과 = 검은 톤 */
     if (f.el !== undefined && (f.k === 'burst' || f.k === 'boom' || f.k === 'line' || f.k === 'slash' || f.k === 'slam')) { ctx.save(); drawFx6(f, Math.min(1, p)); ctx.restore(); ctx.globalAlpha = 1; continue; }
     switch (f.k) {
       case 'shadow': break;   /* 11/16k b: 그림자는 바닥 층(drawField)에서 유닛보다 먼저 = 본체 뒤 */
@@ -15035,8 +15035,7 @@ function wbDigitDy(size) {
 }
 const WB_LOCAL_PHONE_PREVIEW = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('wdframe');
 function wbHudSafeTop() {
-  const preview = WB_LOCAL_PHONE_PREVIEW && innerWidth <= 640 ? 44 : 0;
-  return Math.max(SAFE.t, window.__wdLiveSafe?.t || 0, preview, parseFloat(cv.style.top) || 0) + 6;
+  return Math.max(SAFE.t, window.__wdLiveSafe?.t || 0, parseFloat(cv.style.top) || 0) + 1;
 }
 function wbBossBar() {
   const B = G.wb, F = WBH, rem = B.bossHp - B.dmg - (B.xDmg || 0), fr = clamp(rem / B.maxHp, 0, 1);
@@ -26462,12 +26461,25 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (T._skillCharging) return;
     return _taSK(T, dt);
   };
+  function archerRhythm(T,victim,P) {
+    const game=G,owner=T._skillOwner||T,target=findTarget(owner,trange(owner));
+    owner.lhX=0;
+    if(!target||!alive(owner)||owner.walk)return;
+    owner.lhN=(owner.lhN|0)+1;owner._rhythmVictim={...victim};
+    const scene=window.WDSkillVFX?.rhythm(owner,target);
+    Q(.2,()=>{
+      if(G!==game||G.over||!alive(owner)||owner.walk||target.dead||!G.mobs.includes(target)||dist2(owner.x,owner.y,target.x,target.y)>trange(owner)**2){if(scene){scene.cancelled=true;scene.dur=0;scene.sound=null;}return;}
+      const shot=Object.assign(Object.create(owner),{_rhythmShot:true,_noPassiveProc:true,_passiveHit:1,_skillOwner:owner,dmgMult:owner.dmgMult*V.archer.lhX(P)});
+      hit(shot,target,unitDmg(owner));
+    });
+  }
   /* ---- 패시브: 평타 타격 ---- */
   let NEST = 0;
   function passiveRoll(T,chance){if(G.skillSandbox&&T._qaPassive){T._qaPassive=false;return true;}return rand()<chance;}
   function withMul(T, mul, f) { const d0 = T.dmgMult, oldPassive = T._passiveHit, api = window.WDSkillElements, prev = api?.context; T.dmgMult = d0 * mul; if (mul !== 1 && !T._sk) { T._passiveHit = 1; if (api && !prev) api.context = api.create(T, 'passive'); } NEST++; try { return f(); } finally { T.dmgMult = d0; T._passiveHit = oldPassive; if (api) api.context = prev; NEST--; } }
   const _hitSK = hit;
   hit = function (T, m, base) {
+    if(T?._rhythmShot&&m&&!m.dead&&G){const owner=T._skillOwner,was=!m.dead;const r=_hitSK(T,m,base);if(was&&m.dead&&owner)archerRhythm(owner,m,psLv(owner));return r;}
     if(T?._dk2&&T._mageShot&&m&&!m.dead&&G){const P=psLv(T),result=withMul(T,1+V.mage.amp(P),()=>_hitSK(T,m,base));if(!m.dead)stun(m,V.mage.stDur(P));return result;}
     if (!T || T._dk2 || T._noPassiveProc || NEST || !m || m.dead || !G) return _hitSK(T, m, base);
     const R = ROLES[T.role], P = psLv(T);
@@ -26481,9 +26493,8 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     }
     if(key==='rapid'){const r=deal();if(!T.hsReady&&passiveRoll(T,V.rapid.hsP))T.hsReady=true;return r;}
     if (key === 'archer') {   /* 리듬: 처치하면 다음 공격 즉시 + 강화 */
-      const mul = T.lhX || 1; if (T.lhX) T.lhX = 0;
-      const was = !m.dead; withMul(T, mul, () => _hitSK(T, m, base));
-      if (was && m.dead) { T.lhX = V.archer.lhX(P); T.cd = 0; T.lhN = (T.lhN | 0) + 1; }
+      T.lhX=0;const was=!m.dead;deal();
+      if(was&&m.dead)archerRhythm(T,m,P);
       return;
     }
     if (key === 'mage') { const r = deal(); if (T._mageShot && !m.dead) stun(m, V.mage.stDur(P)); return r; }
@@ -26562,7 +26573,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       if (passiveRoll(T, V.mage.stP(P))) { T.mstN = (T.mstN | 0) + 1; const shot = Object.assign(Object.create(T), { _mageShot: true, _passiveHit: 1, _skillOwner: T }); return _faSK(shot, tgt); }
       return _faSK(T, tgt);
     }
-    if (key === 'archer' && T.lhX > 1) window.WDSkillVFX?.rhythm(T, tgt);
+    // Rhythm is a committed 0.2s on-kill hit, never a stored next-attack buff.
     if (key === 'sniper') { T._sniperLoaded=false; return _faSK(T,tgt); }
     if (key === 'warrior') {   /* 가을비: 기본 공격이 맞힌 적을 지나는 직선 베기. 수치는 기존 duskA, 길이·폭은 발도와 같은 v.len=236 / v.w=50. 세로/가로 길은 그 위치의 경로 방향 */
       const r = _faSK(T, tgt); if (!passiveRoll(T,V.warrior.duskP(P))) return r;
@@ -26745,7 +26756,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     }
     if (P) {
       if (k === 'rapid') o.p = pctTxt(v.hsP) + ' 확률로 적 ' + v.hsN(P) + '마리 조준 후 각각 ' + pctTxt(v.hsX(P)) + ' 피해';
-      if (k === 'archer') o.p = '처치 시 즉시 ' + pctTxt(v.lhX(P)) + ' 피해';
+      if (k === 'archer') o.p = '처치 시 사거리 안의 적에게 0.2초 뒤 ' + pctTxt(v.lhX(P)) + ' 피해';
       if (k === 'sniper') o.p = '대상 주변의 다른 적 2마리 이하일 때 추가 고정피해 ' + pctTxt(v.isolationX(P));
       if (k === 'warrior') o.p = '평타 시 ' + pctTxt(v.duskP(P)) + ' 확률로 적을 ' + v.duskN(P) + '번 벤다. 마지막 베기는 적 현재 체력의 ' + pctTxt(v.duskHp(P)) + ' 피해를 준다';
       if (k === 'miner') o.p = '깊이 잠들어 힘을 모은다. 낮은 확률로 힘이 쎄진다.';
@@ -27268,10 +27279,10 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261202-dusk-final1"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261202-miner-echo2"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
-<script src="skill-vfx-v4/passive-runtime.js?v=20261201-ghost-basic-r19"></script>
+<script src="skill-vfx-v4/passive-runtime.js?v=20261202-rhythm2"></script>
 <script src="skill-vfx-v4/element-fx.js"></script>
 <script src="skill-vfx-v4/chain-options.js"></script>
 <script src="skill-vfx-v4/chain-b.js?v=20261129r56"></script>
@@ -27285,7 +27296,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>
 <script src="skill-vfx-v4/ghost-mark-user.js?v=20261202-mark2"></script>
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
-<script src="combat-hud/tiles.js?v=20261201-r9"></script>
+<script src="combat-hud/tiles.js?v=20261202-bottom-fit2"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
 <script id="t73-perf">
@@ -27401,14 +27412,14 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <link rel="stylesheet" href="hero-ui/render-lifecycle.css?v=20261201-tabs1">
 <script src="hero-ui/render-lifecycle.js?v=20261201-tabs1"></script>
 <script src="combat/render-cache.js?v=20261201-perf1"></script>
-<link rel="stylesheet" href="combat/summon-selector.css?v=b186-selector2">
+<link rel="stylesheet" href="combat/summon-selector.css?v=20261202-selector-dim2">
 <script src="combat/summon-frame.js?v=b186-frame1"></script>
 <script src="combat/summon-selector.js?v=20261202-auto-select1"></script>
-<link rel="stylesheet" href="combat/contract-ui.css?v=b186-contract2">
-<script src="combat/contract-ui.js?v=b186-contract2"></script>
-<link rel="stylesheet" href="combat/sword-conversion.css?v=b186-convert4">
+<link rel="stylesheet" href="combat/contract-ui.css?v=20261202-contract-dim2">
+<script src="combat/contract-ui.js?v=20261202-contract-dim2"></script>
+<link rel="stylesheet" href="combat/sword-conversion.css?v=20261202-convert-dim2">
 <script src="combat/sword-conversion.js?v=20261202-tapfix1"></script>
-<script src="combat/viewport-flash.js?v=20261202-danger1"></script>
+<script src="combat/viewport-flash.js?v=20261202-viewport-dim2"></script>
 <script src="combat/corner-buttons.js?v=b186-corner4"></script>
 <script src="combat/summon-icons.js?v=20261202-pool1"></script>
 <script src="combat/summon-tiles.js?v=20261202-pool1"></script>
