@@ -18,16 +18,11 @@
   }
   if(!window.__wdStartupClosed||document.getElementById('wd-startup'))throw Error('Startup still covers the game; refusing hidden-tab measurements');
   log({startupClosed:true,waitMs:Math.round(performance.now()-startupBegin)});
-  // CI-only cold reload without deleting the existing profile. A fresh seed alone
-  // does not verify startup after an update with saved progress.
-  if(window.WD_APP?.platform==='ios'){
-    const key='wd_diag_cold_reload_v1',S=WDLobby.state;
-    const retained=()=>Object.fromEntries(['uid','gold','gems','enhStone','skStone','keys'].map(k=>[k,S[k]??0]));
-    const saved=localStorage.getItem(key);
-    if(!saved){localStorage.setItem('wd_main_v1',JSON.stringify(S));localStorage.setItem(key,JSON.stringify(retained()));log('cold-reload with existing progress');location.reload();return;}
-    if(JSON.stringify(retained())!==saved)throw Error('Existing progress changed during cold startup');
-    log({nativeColdReloadVerified:true,retained:retained(),app:window.WD_APP,warm:window.__wdWarmStatus||null});
-  }
+  // Run the fixed source's saved-progress reload after the normal checks.
+  // Keep the historical baseline's original first-start frame measurements.
+  const coldKey='wd_diag_cold_after_checks';
+  const coldState=()=>{const s=WDLobby.state,levels=v=>Object.entries(v||{}).sort(([a],[b])=>a.localeCompare(b)).map(([k,o])=>[k,o.lv,o.s||0,o.p||0]);return {uid:s.uid,gold:s.gold,gems:s.gems,enhStone:s.enhStone,skStone:s.skStone,keys:s.keys,equip:s.equip,heroes:levels(s.heroLv),relics:levels(s.relics),swords:levels(s.swords)};};
+  const coldSaved=window.WD_APP?.platform==='ios'&&window.__wdWarmStatus?localStorage.getItem(coldKey):null;
   await sl(1000);
   if(window.WDConnection){for(let i=0;i<100&&!WDConnection.ready;i++)await sl(200);if(!WDConnection.ready)throw Error('Online gate did not confirm backend access');}
   let heroPaints=0;const originalClear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.classList?.contains('hr-starlight'))heroPaints++;return originalClear.apply(this,args);};
@@ -50,6 +45,13 @@
     });
     log('SAVED '+n);
   };
+  if(coldSaved){
+    if(!WDLobby._b146.loaded())throw Error('Existing save is not loaded after restart');
+    if(JSON.stringify(coldState())!==coldSaved)throw Error('Existing progress changed during cold startup');
+    const pixels=Object.fromEntries(Object.entries(__wd.SPR.mobs).map(([k,v])=>{const d=v.c.getContext('2d').getImageData(0,0,v.c.width,v.c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>16)n++;return[k,n];}));
+    if(Object.keys(pixels).length<20||Object.values(pixels).some(n=>n<50))throw Error('Missing monster pixels after cold startup');
+    await shot('lobbycold');log({nativeColdReloadVerified:true,retained:coldState(),monsterPixelsAfterColdReload:pixels,app:window.WD_APP,warm:window.__wdWarmStatus});log('DONE');return;
+  }
   await shot('lobby');
   log('Main-tab diagnostics exclude the separately hosted weekend game.');
   if(window.__wdDiagIncludeWeekend)try {
@@ -175,6 +177,11 @@
     const ac=new (window.AudioContext||window.webkitAudioContext)(),audio=[];
     try{for(const src of audioPaths){const response=await fetch(new URL(src,document.baseURI));if(!response.ok)throw Error('Bundled audio fetch failed: '+src+' status='+response.status+' type='+response.type);const bytes=await response.arrayBuffer(),buffer=await ac.decodeAudioData(bytes);if(!buffer.length||!buffer.numberOfChannels)throw Error('Empty bundled BGM');audio.push({src,status:response.status,frames:buffer.length,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate});}}finally{await ac.close();}
     log({bundledAudio:audio});
+  }
+  if(window.WD_APP?.platform==='ios'&&window.__wdWarmStatus){
+    await WDLobby._att.exitToLobby('home');await sl(700);
+    if(!WDLobby._b146.loaded()||!WDLobby._att.save(true))throw Error('Unable to save existing progress before cold reload');
+    localStorage.setItem(coldKey,JSON.stringify(coldState()));log('cold-reload after completed frame/combat/audio checks');location.reload();return;
   }
   log('DONE');
 })().catch(e=>{try{window.webkit.messageHandlers.WDNative.postMessage({method:'diagLog',id:'0',msg:'ERROR '+String(e.message||e)+' '+String(e.stack||'')})}catch(_){}});
