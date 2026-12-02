@@ -4301,7 +4301,10 @@ function setViewContent(el, r) {
   state.io=new IntersectionObserver(entries=>{if(route!=='shop')return;hydrate(entries.filter(e=>e.isIntersecting).map(e=>e.target));},{root:el,rootMargin:'160px 0px'});
   for(const section of pending.keys())state.io.observe(section);
 }
+let _warmPaintCancel = null;
 function go(r, o) {
+  // A real navigation owns the visible route, including a same-route home reset.
+  if (_warmPaintCancel) _warmPaintCancel();
   o = o || {};
   if (r === route && !o.force) { if (cur) cur.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   try { if (r !== route && window.WDWeekendHost && window.WDWeekendHost.isOpen && window.WDWeekendHost.isOpen()) window.WDWeekendHost.exitToLobby(); } catch (e) {}   /* b174: 다른 화면으로 가면 불타는 주말 로비 BGM 정지 */
@@ -4404,26 +4407,32 @@ async function warmAll(deadline) {
   const raf2 = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
   const late = () => performance.now() >= deadline || window.__wdStartupClosed;
   for (const r of ['shop', 'relic', 'sword', 'hero']) { if (late()) return; if ((!viewCache[r] || viewDirty[r]) && (r !== 'hero' || heroOpen())) buildParked(r); }
-  const r0 = route, shown = []; window.__wdWarming = true;
+  const r0 = route, shown = []; let cancelled = false;
+  const cancel = () => {
+    cancelled = true;
+    for (const el of shown) { el.classList.add('wd-parked'); el.setAttribute('aria-hidden', 'true'); }
+    route = r0; app.dataset.route = r0; window.__wdWarming = false;
+    if (_warmPaintCancel === cancel) _warmPaintCancel = null;
+  };
+  _warmPaintCancel = cancel; window.__wdWarming = true;
   try {
     for (const r of ['shop', 'relic', 'sword', 'hero']) {
-      const el = viewCache[r]; if (!el || late() || r === r0) continue;
+      const el = viewCache[r]; if (cancelled || late()) break; if (!el || r === r0) continue;
       route = r; app.dataset.route = r;
       el.classList.remove('wd-parked'); el.removeAttribute('aria-hidden'); shown.push(el);
       if (r === 'shop') el._wdShopHydrate?.();
       wakeView(el);
       const decoded = await warmBefore(Promise.all(Array.from(el.querySelectorAll('img'), im => im.decode ? im.decode().catch(() => {}) : Promise.resolve())), deadline, 'images:' + r);
-      if (!decoded || late()) break;
+      if (!decoded || cancelled || late()) break;
       if (r === 'hero') heroAuraStart();
-      if (!await warmBefore((async () => { await raf2(); await raf2(); await raf2(); })(), deadline, 'paint:' + r)) break;
+      if (!await warmBefore((async () => { await raf2(); await raf2(); await raf2(); })(), deadline, 'paint:' + r) || cancelled) break;
       el.classList.add('wd-parked'); el.setAttribute('aria-hidden', 'true'); el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; });
     }
   } finally {
-    // A timed-out decode/paint must not leave the shop/hero over the home screen.
-    for (const el of shown) { el.classList.add('wd-parked'); el.setAttribute('aria-hidden', 'true'); el.querySelectorAll('.st').forEach(n => { n.style.animation = 'none'; }); }
-    route = r0; app.dataset.route = r0; window.__wdWarming = false;
+    // Never restore a stale route after real navigation cancelled this warm pass.
+    if (_warmPaintCancel === cancel) { cancel(); cancelled = false; }
   }
-  if (late() || !window.WDBP || mstack.length) return;
+  if (cancelled || late() || !window.WDBP || mstack.length) return;
   const T = window.WDTut, tf = T && T.fire; let m = null;
   window.__wdWarming = true;
   try { if (tf) T.fire = () => {}; m = window.WDBP.open(); m && m.classList.add('wd-warm'); await warmBefore((async () => { await raf2(); await raf2(); })(), deadline, 'paint:battlepass'); }
@@ -5237,6 +5246,8 @@ setInterval(() => {
 
 function onClick(e) {
   const t = e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  const view = t.closest('.view');
+  if (view && (view !== cur || view.dataset.vr !== route || view.classList.contains('wd-parked') || view.classList.contains('leave'))) return;
   const f = ACT[t.dataset.act]; if (f) f(t, e);
 }
 
@@ -8667,7 +8678,7 @@ function killMob(m, how, src) {
   }
   if (!m.noBoom && (G._bm | 0) < 3 && rand() < RLG('chainBoom')) { /* 연쇄 폭발: 죽을 때 주변 폭발 */
     G._bm = (G._bm | 0) + 1; addFx({ k: 'slam', x: m.x, y: m.y, r: 76, col: '#ff9a3c', life: 0.3, el: 1 }); SFX.play('boom');
-    for (const o of mobsIn(m.x, m.y, 76)) if (o !== m && !o.dead) damage(o, Math.max(8, m.maxHp * 0.25), DMG_COL[1], true, false, null);
+    for (const o of mobsIn(m.x, m.y, 76)) if (o !== m && !o.dead && !o.wbBoss) damage(o, Math.max(8, m.maxHp * 0.25), DMG_COL[1], true, false, null);
     G._bm--; }
   // (old 어둠 buffer on-kill haste removed: 어둠 buffer is now execute)
   const g = m.boss ? CFG.GOLD_PER_BOSS : CFG.GOLD_PER_MOB + Math.floor(((m.wave || G.wave) - 1) / CFG.GOLD_MOB_STEP); // shared gold: every kill (either portal, bosses too) pays the one gold pool
@@ -8704,7 +8715,7 @@ function damage(m, amt, col, show, crit, src, isolationRaw = amt) {
   amt *= dmgTaken10(m);
   combatContact(m,src,amt);
   m.hp -= amt; if (m.flashCd <= 0) { m.flash = 0.08; m.flashCd = 0.22; }
-  if (m.hp > 0 && src && src.darkExec > 0 && (!m.boss || SUP.B_DARK_BOSS) && m.hp <= m.maxHp * src.darkExec * (m.boss ? 0.5 : 1)) { m.hp = 0; if (typeof execFx === 'function') execFx(m); } // 어둠 buffer execute (보스 임계 절반)
+  if (!m.wbBoss && m.hp > 0 && src && src.darkExec > 0 && (!m.boss || SUP.B_DARK_BOSS) && m.hp <= m.maxHp * src.darkExec * (m.boss ? 0.5 : 1)) { m.hp = 0; if (typeof execFx === 'function') execFx(m); } // 어둠 buffer execute (보스 임계 절반)
   if (show !== false) mobDmgNum(m,m.x, m.y - MOBS[m.type].size * 0.5, amt, col, crit, src ? src.side === 'me' : (show === 'me' ? true : show === 'partner' ? false : undefined), !!(src && (src._sk || src._passiveHit || src._sharedSkill)));
   isolationExtra(m, isolationRaw, src);
   if (m.hp <= 0 && !m.wbBoss && !m.dead) killMob(m, null, src);
@@ -8762,7 +8773,7 @@ function dotTickDamage(e, dt) {
   }
   return damage;
 }
-function pctOf(T, m, pct) { return m.maxHp * pct * EL.PCT_TIER[T.len] * (m.boss ? EL.BOSS_PCT_MULT : 1); }
+function pctOf(T, m, pct) { if (m.wbBoss) return 0; return m.maxHp * pct * EL.PCT_TIER[T.len] * (m.boss ? EL.BOSS_PCT_MULT : 1); }
 // main hit pipeline: role damage -> element modifiers -> on-hit effects
 let STUN_ROLL = null;   /* v23/v24: area attacks (shell, orb burst, spin, zone tick, sniper pierce) = ONE earth-stun roll per attack, shared by every enemy it hits */
 function oneStunRoll(T, f) { if (!T || T.el !== 6) return f(); const prev = STUN_ROLL; STUN_ROLL = rand(); try { f(); } finally { STUN_ROLL = prev; } }
@@ -9082,7 +9093,7 @@ function update(dt) {
     if (m.burns) { let bs = 0, mx = 0; for (const k in m.burns) { const e = m.burns[k]; if (e.t <= 0) { delete m.burns[k]; continue; } let bd = dotTickDamage(e, dt); const ix=(e.iso && (dotIsolated ??= window.WDSniperIsolation?.qualifies(m))) ? bd*(1+m.vuln)*e.iso._isolationRatio : 0; if(ix>0){m.hp-=ix;m.isoDotMe=(m.isoDotMe||0)+(e.me?ix:0);m.isoDotPartner=(m.isoDotPartner||0)+(e.me?0:ix);} if(e.me && e.tickHadCrit)m.bCrit = true; if (!e.mag) bd *= armorMult(m); bs += bd; if (e.me) m.bMe = (m.bMe || 0) + bd; e.t -= dt; if (e.t > mx) mx = e.t; } m.burnT = mx; dot += bs; } else if (m.burnT > 0) m.burnT -= dt;   /* 물리직업 화상만 방어력 */
     if (m.pois && m.pois.length) { let s = 0, ex = false; for (const e of m.pois) { let pd = dotTickDamage(e, dt); const ix=(e.iso && (dotIsolated ??= window.WDSniperIsolation?.qualifies(m))) ? pd*(1+m.vuln)*e.iso._isolationRatio : 0; if(ix>0){m.hp-=ix;m.isoDotMe=(m.isoDotMe||0)+(e.me?ix:0);m.isoDotPartner=(m.isoDotPartner||0)+(e.me?0:ix);} if(e.me && e.tickHadCrit)m.pCrit = true; if (!e.mag) pd *= armorMult(m); s += pd; if (e.me) m.pMe = (m.pMe || 0) + pd; e.t -= dt; if (e.t <= 0) ex = true; } if (ex) m.pois = m.pois.filter(e => e.t > 0); pdot += s; }   /* 독: 인스턴스 합산, 물리직업만 방어력 */
     m.poison = m.pois ? m.pois.length : 0;
-    if (m.auraBurn > 0 && !m.boss) dot += m.maxHp * m.auraBurn * dt;
+    if (m.auraBurn > 0 && !m.boss && !m.wbBoss) dot += m.maxHp * m.auraBurn * dt;
     if (dot + pdot > 0) { const tk = (1 + m.vuln) * dmgTaken10(m); m.hp -= (dot + pdot) * tk; m.dotAcc += dot * tk; m.pAcc = (m.pAcc || 0) + pdot * tk; m.dotT += dt; if (m.dotT > 0.6) { const ny = m.y - MOBS[m.type].size * 0.5; if(m.isoDotMe>0)mobDmgNum(m,m.x,ny-24,m.isoDotMe,'#e9b9bd',false,true,true);if(m.isoDotPartner>0)mobDmgNum(m,m.x,ny-24,m.isoDotPartner,'#e9b9bd',false,false,true);m.isoDotMe=0;m.isoDotPartner=0; const tkk = (1 + m.vuln) * dmgTaken10(m); if (m.bMe > 0) mobDmgNum(m,m.x - 10, ny, m.bMe * tkk, DMG_COL[1], !!m.bCrit); m.bMe = 0; m.bCrit = false; if (m.pMe > 0) mobDmgNum(m,m.x + 10, ny - 12, m.pMe * tkk, DMG_COL[7], !!m.pCrit); m.pCrit = false; m.dotAcc = 0; m.pAcc = 0; m.pMe = 0; m.dotT = 0; } if (m.hp <= 0) { killMob(m); continue; } } // burn (orange) and poison (green): one combined number each per tick
     // movement
     let sp = m.speed * (1 - Math.min(0.20, (G && G.slowAll) || RLG('slow') || 0));   /* 초강력 본드 + 팀 합산 최대 -20% */
@@ -26545,7 +26556,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       const ms=lineMobs(cut.x-ux*cut.len/2,cut.y-uy*cut.len/2,ux,uy,cut.len,cut.width);
       for(const m of ms){
         // Only the finishing cut reads current HP, at its own impact time.
-        const amount=i===count-1?Math.max(0,m.hp)*fraction:ROLES[T.role].dmg*TIER_MULT[T.len]*T.dmgMult*(T.el===0?EL.PHYS_DMG:1);
+        const amount=i===count-1?(m.wbBoss?0:Math.max(0,m.hp)*fraction):ROLES[T.role].dmg*TIER_MULT[T.len]*T.dmgMult*(T.el===0?EL.PHYS_DMG:1);
         const src=Object.assign(Object.create(T),{_sk:1,_passiveHit:1,_skillOwner:T,_noPassiveProc:1,_gaulbiTrue:1});
         damageFixed(m,amount,'#f2e5d7',true,false,src);
       }
