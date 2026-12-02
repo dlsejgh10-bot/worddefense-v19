@@ -4177,7 +4177,7 @@ V.shop = () => {
   const keys = KEYPACKS.map((k, i) => cardHTML({ name: `열쇠 ×${k.n}`, icon: KEYSVG('big'), q: '×' + k.n, off: k.off, k: 'keys', stockOut: !!keySold()[i], btn: keySold()[i] ? soldOut : priceBtn('gems', k.p, 'kbuy', `data-i="${i}"`, false, k.base) }, i + 8)).join('');
   const stones = Array.from({ length: STONE_STOCK }, (_, i) => cardHTML({
     name: '강화석 ×' + STONE_PACKS[i].n, icon: giveIcon('stone', STONE_PACKS[i].n), q: '×' + STONE_PACKS[i].n, off: STONE_PACKS[i].off, k: 'stone', stockOut: !!stoneSold()[i],
-    btn: stoneSold()[i] ? soldOut : priceBtn('gold', STONE_PACKS[i].p, 'sbuy', 'data-i="' + i + '"', false, STONE_PACKS[i].base)
+    btn: stoneSold()[i] ? soldOut : priceBtn('gems', STONE_PACKS[i].p, 'sbuy', 'data-i="' + i + '"', false, STONE_PACKS[i].base)
   }, i + 11)).join('');
   const pk = (arr, g, base, cash) => arr.map((p, i) => {
     const gp = !cash ? (+String(p.p).replace(/[^0-9]/g, '') || 0) : 0;
@@ -5212,8 +5212,8 @@ Object.assign(ACT, {
   sbuy: t => {
     const slot = +t.dataset.i, sold = stoneSold(), sp = stoneDeals()[slot];
     if (!Number.isInteger(slot) || slot < 0 || slot >= STONE_STOCK || sold[slot] || !sp) return;
-    if (S.gold < sp.p) { toast('골드가 부족해요'); sfx('fail'); vib([20, 30, 20]); return; }
-    S.gold -= sp.p;
+    if (S.gems < sp.p) { toast('보석이 부족해요'); sfx('fail'); vib([20, 30, 20]); return; }
+    S.gems -= sp.p;
     S.enhStone = (S.enhStone | 0) + sp.n;
     sold[slot] = 1;
     save(true); renderTop(); shopAcquire(t, 'stone', sp.n); if (!window.WDAcq) toast(`강화석 ${sp.n}개를 샀어요`); refresh();
@@ -13631,12 +13631,12 @@ coinIcon = function (x, y, r) { if (_coinImg4.complete && _coinImg4.naturalWidth
 /* remaining days: own row on the board */
 #wdl-ov .vu .vu-left{display:flex;align-items:center;justify-content:center;gap:calc(8*var(--u));height:calc(40*var(--u));margin:calc(12*var(--u)) auto 0;width:max-content;padding:0 calc(18*var(--u));
   background:linear-gradient(#4a2c16,#38200f);border:calc(2.5*var(--u)) solid #1a0f07;border-radius:calc(20*var(--u));box-shadow:inset 0 calc(2*var(--u)) 0 rgba(255,220,160,.18),0 calc(2*var(--u)) 0 rgba(0,0,0,.35);
-  font:400 calc(21*var(--u))/1 var(--fd);color:#ffe08a;-webkit-text-stroke:calc(2.6*var(--u)) #ffe08a}
+  font:400 calc(21*var(--u))/1 var(--fd);color:#ffe08a;-webkit-text-stroke:0}
 #wdl-ov .vu .vu-left img{height:calc(24*var(--u));width:auto}
-#wdl-ov .vu .vu-left em{font-style:normal;color:#fff;-webkit-text-stroke:calc(2.6*var(--u)) #fff;font-size:1.12em}
+#wdl-ov .vu .vu-left em{font-style:normal;color:#fff;-webkit-text-stroke:0;font-size:1.12em}
 /* main button = our plates */
 #wdl-ov .vu .vu-btn{display:block;width:100%;height:calc(66*var(--u));margin:calc(12*var(--u)) 0 0;padding:0 0 calc(5*var(--u));background:none;border-style:solid;border-width:0 calc(33*var(--u));
-  font:400 calc(30*var(--u))/1 var(--fd);color:#3a2410;letter-spacing:-.01em;white-space:nowrap;-webkit-text-stroke:calc(2.6*var(--u)) #3a2410}
+  font:400 calc(30*var(--u))/1 var(--fd);color:#3a2410;letter-spacing:-.01em;white-space:nowrap;-webkit-text-stroke:0}
 #wdl-ov .vu .vu-btn{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;background-color:transparent}
 #wdl-ov .vu .vu-btn:active{transform:translateY(calc(2*var(--u)))}
 #wdl-ov .vu .vu-left + .vu-btn{margin-top:calc(10*var(--u))}
