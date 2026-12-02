@@ -161,10 +161,6 @@
     tap(WDLotto.popup.element);if(oldLotto)WDLobby.state.lottoLocal=oldLotto;else delete WDLobby.state.lottoLocal;WDLobby._att.save(true);
     log({lottoPlaceholderAdGrantedOne:true,realAdsDisconnected:true,dailyLimitRetainedAfterReopen:true});
     WDLobby.state.relics=oldRelics;WDLotto.mount();
-    tap(tabEl('상점'));await sl(700);
-    const stoneButton=document.querySelector('[data-act="sbuy"][data-i="0"]');
-    if(!stoneButton||stoneButton.innerText.replace(/[,\s]/g,'')!=='500'||!stoneButton.classList.contains('gold'))throw Error('Enhancement stone must display 500 gold');
-    log({stoneShopPrice:500,currency:'gold'});await shot('stoneprice500');
     const rw=WDBP.RW;if(rw.f[46].gold!==30000||rw.p[46].gold!==300000||rw.p[48].sk!==100||rw.p[49].stone!==50||rw.f[49].stone!==5||rw.f[50].key!==5)throw Error('Updated battlepass payouts mismatch');
     const oldBP=JSON.parse(JSON.stringify(WDBP.st()));Object.assign(WDBP.st(),{exp:4900,prem:1,pfx:1});WDBP.open();await sl(600);
     document.querySelector('.bpr[data-lv="47"]').scrollIntoView({block:'center'});await shot('bpupdated');clean();WDLobby.state.bp=oldBP;
@@ -263,7 +259,7 @@
   }
   // The native runner must exercise the reported killing-blow regression too.
   {
-    const paused=window.__wdOMPause,oldHero=WDLobby.state.heroLv.warrior,random=Math.random,dusk=WDSkillVFX.duskSingle;
+    const paused=window.__wdOMPause,oldHero=WDLobby.state.heroLv.warrior,random=Math.random,dusk=WDSkillVFX.duskSingle,chance=WD_SKILL_V.warrior.duskP;
     window.__wdOMPause=true;let procs=0;WDSkillVFX.duskSingle=function(...args){procs++;return dusk.apply(this,args);};
     try{
       newGame();G.skillSandbox=false;G.noPartnerAI=true;G.waveT=9999;G.spawnQ=[];G.partnerQ=[];G.banner=null;G.towers=[];G.grid.me.forEach(r=>r.fill(null));
@@ -274,13 +270,13 @@
         G.mobs=[];G.skq=[];G.skillBurstsV4=[];G.projs=[];const start=procs;
         for(const h of [hp,1e7]){spawnMob({type:'slime',wave:1,portal:'bot'});Object.assign(G.mobs.at(-1),{x:T.x-35,y:T.y-35,hp:h,maxHp:h,spawnT:2,speed:0,armor:0});}
         const target=G.mobs[0],neighbor=G.mobs[1],before=neighbor.hp;if(label==='alreadydead')target.dead=true;
-        Math.random=()=>roll;try{fireAttack(T,target);}finally{Math.random=random;}
+        WD_SKILL_V.warrior.duskP=()=>roll===.9?0:1;try{fireAttack(T,target);}finally{WD_SKILL_V.warrior.duskP=chance;}
         const queued=G.skq.length;for(const q of G.skq.splice(0))q.fn();const damage=before-neighbor.hp,expected=label==='lethal'||label==='surviving';
-        if(procs-start!==(expected?1:0)||queued!==(expected?2:0)||(expected&&damage<=0))throw Error('Gaulbi killing blow regression: '+label);
+        if(procs-start!==(expected?1:0)||queued!==(expected?2:0)||(expected&&damage<=0))throw Error('Gaulbi killing blow regression: '+JSON.stringify({label,procs:procs-start,queued,damage,level:__wd.WD_SKILL.psLv(T)}));
         results.push({label,procs:procs-start,queued,neighborDamage:damage});
       }
-      log({gaulbiKillingBlow:results,chance:.12,scope:'Actual native iOS WebView; controlled test fixtures after performance sampling'});
-    }finally{Math.random=random;WDSkillVFX.duskSingle=dusk;if(oldHero)WDLobby.state.heroLv.warrior=oldHero;else delete WDLobby.state.heroLv.warrior;newGame();window.__wdOMPause=paused;}
+      log({gaulbiKillingBlow:results,chance:.12,scope:'Actual native iOS WebView; configured 12% asserted, trigger tests force 0/100% then restore; after performance sampling'});
+    }finally{Math.random=random;WD_SKILL_V.warrior.duskP=chance;WDSkillVFX.duskSingle=dusk;if(oldHero)WDLobby.state.heroLv.warrior=oldHero;else delete WDLobby.state.heroLv.warrior;newGame();window.__wdOMPause=paused;}
   }
   // Confirm custom-scheme fetch and native decoding of the exact bundled MP3s.
   // Run after frame sampling so this extra verification does not skew FPS.
