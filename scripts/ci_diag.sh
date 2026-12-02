@@ -74,16 +74,25 @@ PY
 xcrun simctl launch --console --terminate-running-process "$UDID" com.wordgame.worddefense > "$OUT/console.log" 2>&1 &
 LP=$!
 echo "WDDIAG_INFRA app launched, waiting for driver"
-for i in $(seq 1 1600); do
-  sleep 0.3
+# The full paired suite on the Intel runner exceeded the old poll-count budget
+# before reaching battle. Bound wall time and retain every DONE/screenshot gate.
+DIAG_WAIT_START=$SECONDS
+DIAG_WAIT_SECONDS=${WD_DIAG_TIMEOUT_SECONDS:-1800}
+i=0
+while [ $((SECONDS - DIAG_WAIT_START)) -lt "$DIAG_WAIT_SECONDS" ]; do
+  sleep 1
+  i=$((i + 1))
   grep -q 'WDDIAG DONE' "$OUT/console.log" 2>/dev/null && break
   grep -q 'WDDIAG ERROR' "$OUT/console.log" 2>/dev/null && break
-  if [ $((i % 100)) -eq 0 ]; then
+  if [ $((i % 30)) -eq 0 ]; then
     echo "WDDIAG_INFRA waiting tick $i"
     grep 'WDDIAG' "$OUT/console.log" | tail -n 3 || true
   fi
   kill -0 "$LP" 2>/dev/null || { echo 'WDDIAG_INFRA app console exited'; break; }
 done
+if ! grep -q 'WDDIAG DONE\|WDDIAG ERROR' "$OUT/console.log"; then
+  echo "WDDIAG_INFRA driver wait expired after $((SECONDS - DIAG_WAIT_START))s"
+fi
 grep 'WDDIAG' "$OUT/console.log" | tee "$OUT/diag.log" || true
 if ! grep -q 'WDDIAG DONE' "$OUT/console.log"; then tail -n 60 "$OUT/console.log"; fi
 DATA=$(xcrun simctl get_app_container "$UDID" com.wordgame.worddefense data)
