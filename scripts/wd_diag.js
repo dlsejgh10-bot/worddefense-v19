@@ -3,6 +3,10 @@
   if (window.__wdDiagRan) return; window.__wdDiagRan = 1;
   const log = m => { const s = typeof m === 'string' ? m : JSON.stringify(m); try { window.webkit.messageHandlers.WDNative.postMessage({ method: 'diagLog', id: '0', msg: s }); } catch (e) {} try { (window.__diagOut || (window.__diagOut = [])).push(s); console.log('WDDIAG ' + s); } catch (e) {} };
   const sl = ms => new Promise(r => setTimeout(r, ms));
+  const canvasState=stage=>{
+    const summary=c=>{if(!c)return null;const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let pixels=0;for(let i=3;i<d.length;i+=4)if(d[i]>16)pixels++;return{width:c.width,height:c.height,pixels,lost:g.isContextLost?.()??null};};
+    log({canvasState:{stage,background:typeof BG==='undefined'?null:summary(BG),monsters:Object.fromEntries(Object.entries(window.__wd?.SPR.mobs||{}).map(([k,v])=>[k,summary(v.c)]))}});
+  };
   const visibleAssetsReady=async label=>{
     const began=performance.now(),images=[...document.images].filter(im=>{
       const r=im.getBoundingClientRect(),c=getComputedStyle(im);
@@ -31,6 +35,7 @@
   }
   if(!window.__wdStartupClosed||document.getElementById('wd-startup'))throw Error('Startup still covers the game; refusing hidden-tab measurements');
   log({startupClosed:true,waitMs:Math.round(performance.now()-startupBegin)});
+  canvasState('startup');
   // Run the fixed source's saved-progress reload after the normal checks.
   // Keep the historical baseline's original first-start frame measurements.
   const coldKey='wd_diag_cold_after_checks';
@@ -165,7 +170,13 @@
   const nonempty = c => { const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>16)n++;return n; };
   const monsters=Object.fromEntries(Object.entries(__wd.SPR.mobs).map(([k,v])=>[k,nonempty(v.c)]));
   log({monsterPixels:monsters});
-  if(Object.keys(monsters).length<20||Object.values(monsters).some(n=>n<50))throw Error('Missing monster pixels');
+  if(Object.keys(monsters).length<20||Object.values(monsters).some(n=>n<50)){
+    canvasState('battle-failure');
+    const im=new Image();im.src=new URL(ASSETS.mobs.slime,document.baseURI);await im.decode();
+    const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,64,64);
+    log({rawMonsterProbe:{naturalWidth:im.naturalWidth,naturalHeight:im.naturalHeight,pixels:nonempty(c),lost:g.isContextLost?.()??null}});
+    throw Error('Missing monster pixels');
+  }
   for(const [key,a] of Object.entries(__wd.ANIM))if(a.frames.some(c=>nonempty(c)<50))throw Error('Blank attack frame '+key);
   G.noPartnerAI=true;G.partnerQ=[];G.spawnQ=[];G.towers=[];G.grid.me.forEach(r=>r.fill(null));G.grid.partner.forEach(r=>r.fill(null));G.mobs=[];G.banner=null;G.over=null;G.waveT=9999;G.speed=1;
   for(const side of ['me','partner'])for(let i=0;i<15;i++){const w=Object.keys(DICT).find(w=>w.length===5&&DICT[w][0]===i%11);if(w){const t=placeTower(side,w,{r:Math.floor(i/5),c:i%5});t.born=0;t.hideUntil=0;t.desc7=0;anim3(t);}}
