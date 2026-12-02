@@ -5,7 +5,8 @@
  drawHud=function(){
   drawBeforeLocks.apply(this,arguments);if(!G||G.wb)return;
   const cap=cardCapacity();if(cap>=CFG.TILE_COUNT)return;
-  for(let i=cap;i<CFG.TILE_COUNT;i++){
+  // The first closed slot is the pocket; the remaining letters start at index one.
+  for(let i=cap+1;i<CFG.TILE_COUNT;i++){
    const r=homeRect(i),fresh=G.cardLockIndex===i,t=fresh?Math.max(0,G.t-(G.cardLockAt??-10)):10;
    const drop=Math.min(1,t/.14)**3,bounce=t>=.14&&t<.30?-Math.sin((t-.14)/.16*Math.PI)*3:0;
    if(fresh&&t>=.14&&G.cardLockSoundAt!==G.cardLockAt){G.cardLockSoundAt=G.cardLockAt;SFX.play('wbthud');}

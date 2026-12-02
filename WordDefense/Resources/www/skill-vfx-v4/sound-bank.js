@@ -11,6 +11,11 @@ const syn = (t, f, d, o) => { const s = oac.createOscillator(), fl = oac.createB
 const swell = (t, d, o) => { const s = oac.createBufferSource(), f = oac.createBiquadFilter(), g = oac.createGain(); s.buffer = NB(); s.loop = true; f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f, t); f.frequency.exponentialRampToValueAtTime(o.f2 || o.f, t + d); f.Q.value = o.q || 1; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.v, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + (o.rel || 0.02)); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + d + 0.1); };
 const R = (a, b) => a + Math.random() * (b - a);
 const X = {
+  cometLaunchA:(t,k)=>noise(t,.06,{type:'highpass',f:4000,f2:9000,v:.1*k}),
+  cometLaunchB:(t,k)=>noise(t,.05,{type:'highpass',f:6000,f2:12000,v:.1*k}),
+  cometHitA:(t,k,last)=>{tone(t,1500,.08,{type:'triangle',to:2600,v:.1*k});noise(t,.05,{type:'bandpass',f:5000,f2:1500,v:.2*k});tone(t,700,.06,{type:'square',to:250,v:.08*k});if(last)tone(t,120,.22,{to:50,v:.18*k});},
+  cometHitB:(t,k)=>{tone(t,2400,.07,{type:'sawtooth',to:500,v:.1*k});noise(t,.06,{type:'bandpass',f:7000,f2:2000,v:.25*k});},
+
   // 챡: crisp sheath release - metallic click + short bright scrape
   sheath: (t, k) => { noise(t, 0.012, { type: 'highpass', f: 3500, v: 0.22 * k, a: 0.001 }); tone(t, 2650, 0.07, { type: 'triangle', v: 0.05 * k, a: 0.001 }); tone(t, 3980, 0.05, { v: 0.03 * k, a: 0.001 }); noise(t + 0.008, 0.07, { type: 'bandpass', f: 5200, f2: 2600, q: 2.2, v: 0.12 * k, a: 0.003 }); },
   // 샥: sharp blade swoosh

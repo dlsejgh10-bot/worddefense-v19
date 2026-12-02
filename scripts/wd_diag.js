@@ -209,7 +209,7 @@
   if(window.WDWoodHUD?.viewportLayout){
     const costs=WDHero.GOLD;if(costs.length!==29||costs.reduce((a,b)=>a+b,0)!==1995000||costs.some(n=>n%5000))throw Error('Rounded hero prices mismatch');
     const l=WDWoodHUD.viewportLayout,p=toLocal({clientX:l.left+l.width/2,clientY:l.top+l.height/2});
-    if(Math.abs(p.x-W/2)>.05||l.scale<1||l.scale>1.081||l.bottom>innerHeight+1)throw Error('Bottom panel layout/input mismatch');
+    if(Math.abs(p.x-W/2)>.05||l.scale<1||l.bottom>innerHeight+1||(innerWidth/innerHeight<=.75?(l.left>1||l.left+l.width<innerWidth-1):l.scale>1.081))throw Error('Bottom panel layout/input mismatch');
     G.elOpen=true;await sl(250);await shot('cameradim');
     const c=document.getElementById('wd-popup-exterior');if(!c||c.hidden)throw Error('Missing exterior popup shade');
     const cg=c.getContext('2d');if(cg.getImageData(c.width/2,c.height/2,1,1).data[3])throw Error('Popup exterior shade doubled the game center');
@@ -219,6 +219,23 @@
     window.WD_WB_RUN={hp:500000000,maxHp:500000000};newGame();G.banner=null;G.spawnQ=[];G.wb.radio=null;
     await sl(700);await shot('wbtop');log({worldBossSafeTop:{safe:SAFE.t,canvasTop:parseFloat(cv.style.top)||0,scope:'Actual WKWebView rendering; screenshot must be inspected'}});
     window.WD_WB_RUN=null;newGame();await sl(300);
+  }
+  if(window.WDStorage){
+    for(let i=0;i<100&&!WDStorage.ready;i++)await sl(200);if(!WDStorage.ready)throw Error('Storage artwork failed to load');
+    const paused=window.__wdOMPause;window.__wdOMPause=true;window.WD_WB_RUN=null;newGame();G.wave=41;G.banner=null;G.toasts=[];G.spawnQ=[];G.partnerQ=[];G.mobs=[];G.towers=[];G.storage=[];G.grid.me.forEach(r=>r.fill(null));G.grid.partner.forEach(r=>r.fill(null));G.storageOpen=true;
+    await sl(350);await shot('storageempty');
+    const role=ROLES.findIndex(r=>r.key==='warrior'),word=BYLEN[4].find(w=>DICT[w][0]===role);
+    for(let i=0;i<3;i++){const T=placeTower('me',word,{r:0,c:i});T.born=0;T.hideUntil=0;if(!WDStorage.store(T))throw Error('Storage put failed');}
+    const first=G.storage[0],id=first.id;
+    if(G.storage.length!==3||G.towers.length||G.grid.me.flat().some(Boolean))throw Error('Storage duplicated or left an active unit');
+    G.fx=[];G.toasts=[];await sl(400);await shot('storagethree');
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)placeTower('me',word,{r,c});
+    if(WDStorage.take(first)||G.storage.length!==3)throw Error('Full field consumed stored unit');
+    G.towers=[];G.grid.me.forEach(r=>r.fill(null));
+    if(!WDStorage.take(first)||!G.towers.includes(first)||first.id!==id||G.storage.length!==2)throw Error('Storage take identity failed');
+    G.fx=[];G.toasts=[];await sl(400);await shot('storagetake');
+    log({storage:{capacity:3,storedUnitsInactive:true,fullFieldBlocked:true,takePreservesIdentity:true,artErrors:WDStorage.errors}});
+    G.storageOpen=false;newGame();window.__wdOMPause=paused;
   }
   // Confirm custom-scheme fetch and native decoding of the exact bundled MP3s.
   // Run after frame sampling so this extra verification does not skew FPS.

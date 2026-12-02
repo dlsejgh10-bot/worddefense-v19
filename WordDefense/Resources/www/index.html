@@ -6501,7 +6501,7 @@ function heroPopSync() {
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'wdl-hov'; ov.className = 'hr-ov';
     ov.setAttribute('aria-hidden', 'false');
-    ov.addEventListener('pointerdown', e => { if (e.target === ov) ACT.heroDim(); });
+    // Outside dismissal is captured at the window so navigation cannot receive the same touch.
     (app || views).appendChild(ov);
   }
   const changed = opening || ov.dataset.kind !== kind || ov.dataset.k !== heroSel;
@@ -6521,7 +6521,20 @@ ACT.heroWait = ACT.heroTab;
 ACT.advTab = () => { toast('업데이트 준비중'); };   /* 모험 탭: 잠김, 화면 전환 없이 기존 준비중 안내만 */
 ACT.heroOpen = t => { heroSel = heroLast = t.dataset.k; heroSub = null; try { document.querySelectorAll('#wdl .hr-card').forEach(c => c.classList.toggle('on', c.dataset.k === heroLast)); } catch (e) {} heroPopSync(); try { requestAnimationFrame(() => heroAuraStart()); } catch (e) {} };
 ACT.heroBack = () => { if (heroSub) { heroSub = null; heroPopSync(); return; } heroPopHide(); };
-ACT.heroDim = () => ACT.heroBack();
+ACT.heroDim = () => heroPopHide();
+let heroOutsidePointer = null;
+window.addEventListener('pointerdown', e => {
+  const ov = app && $('#wdl-hov', app);
+  if (!ov || ov._closing || e.target.closest?.('#wdl-hov .hr-pan')) return;
+  e.preventDefault(); e.stopImmediatePropagation(); heroOutsidePointer = e.pointerId;
+  heroPopHide();
+}, { capture: true, passive: false });
+for (const type of ['pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => {
+  if (heroOutsidePointer == null) return;
+  if (type !== 'click' && e.pointerId !== heroOutsidePointer) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (type !== 'click') setTimeout(() => { heroOutsidePointer = null; }, 0);
+}, { capture: true, passive: false });
 
 function heroAcqShow(opt) {   // 기존 #wd-acq 획득 연출(가운데 금줄이 샤악 갈라지며 띠가 열림)을 그대로 재사용
   if (window.__wdHeroSkipAcq) return;
@@ -7556,7 +7569,7 @@ const SFX = (() => {
   const contactMix={sizzle:1.38,hWind:1.25,hEarth:.50,hPoison:1.33,hDark:.71};
   const sampleMix={gaulbiAir:.612,refHeadshotLock:1.4875,refHeadshotShot:.7803,refHeadshotHit:1.7,basicBlessing41:.5,refMarkSlash:1.8,refMarkHit:1.65};
   const nativeContacts=new Set(['sizzle','wsplash','frost','pajik','hWind','hEarth','hPoison','hLight','hDark','shine']);
-  const authoredContacts=new Set(['sniperFourthHit','holyHit','cutHit2','mageCrack','iceCrack','iceShatter','orbTick']);
+  const authoredContacts=new Set(['sniperFourthHit','holyHit','cutHit2','mageCrack','iceCrack','iceShatter','orbTick','cometHitA','cometHitB']);
   let contactContext=null,contactVoices=[];const contactLast=Object.create(null);
   function contactGain(name){
     if(contactContext!==ac){contactContext=ac;contactVoices=[];for(const k of Object.keys(contactLast))delete contactLast[k];}
@@ -8074,7 +8087,7 @@ let G = null;
 function newGame() {
   G = {
     t: 0, wave: 0, waveT: 0, tileT: 0, gold: CFG.START_GOLD, stones: CFG.START_STONES, pStones: 0,
-    mobs: [], towers: [], projs: [], fx: [], nums: [], zones: [], toasts: [],
+    mobs: [], towers: [], storage: [], partnerStorage: [], storageOpen: false, projs: [], fx: [], nums: [], zones: [], toasts: [],
     grid: { me: Array.from({ length: ROWS }, () => Array(COLS).fill(null)), partner: Array.from({ length: ROWS }, () => Array(COLS).fill(null)) },
     tiles: [], sel: [], dealFails: 0, wipeT: 0, rerollN: 0, spawnQ: [], partnerQ: [], over: null, speed: window.WD_VIP ? (SET.speed || 1) : 1, settingsOpen: false, merge: null, rowA: 0, kills: 0, nextId: 1,
     upg: GROUPS.map(() => 0), mk: ELEMS.map(() => 0), goldFrac: 0, upgOpen: false,
@@ -8134,7 +8147,7 @@ function cardCapacity(wave = G.wave) { return Math.max(2, CFG.TILE_COUNT - [41,5
 function dealTiles(n) {
   if (!G.wb) n = Math.min(n, cardCapacity());
   clearAllCards();
-  const chars = genChars(n), off = !G.wb && cardCapacity() < CFG.TILE_COUNT ? 0 : Math.floor((CFG.TILE_COUNT - n) / 2);
+  const chars = genChars(n), off = !G.wb && cardCapacity() < CFG.TILE_COUNT ? 1 : Math.floor((CFG.TILE_COUNT - n) / 2);
   chars.forEach((ch, k) => { const wd = rand() < CFG.WILD_CHANCE; if (wd) ch = WILD;
     const h = homeRect(off + k);
     G.tiles.push(mkCard(ch, h.x + h.w / 2 + 120, h.y + h.h / 2 - 46, h.w * 0.6, h.h * 0.6, { i: off + k, wild: wd, state: 'deal', delay: 0.1 + k * CFG.DEAL_GAP, flip: 0, rot: -0.6 }));
@@ -8435,8 +8448,8 @@ function startWave(n) {
   G.objectiveSeen=0;G.wave = n; G.waveT = isTimedWave(n) ? CFG.BOSS_TIME : CFG.WAVE_TIME;
   const capacity=cardCapacity();
   if(capacity<oldCapacity){
-    G.cardLockAt=G.t;G.cardLockIndex=capacity;
-    for(const t of G.tiles){if(t.i>=capacity&&['hand','deal','row'].includes(t.state)){t.state='fade';t.t=0;G.sel=G.sel.filter(id=>id!==t.id);}else if(t.state==='row'){t.state='hand';G.sel=G.sel.filter(id=>id!==t.id);}}
+    G.cardLockAt=G.t;G.cardLockIndex=oldCapacity===CFG.TILE_COUNT?0:capacity+1;
+    for(const t of G.tiles){if((t.i<1||t.i>=capacity+1)&&['hand','deal','row'].includes(t.state)){t.state='fade';t.t=0;G.sel=G.sel.filter(id=>id!==t.id);}else if(t.state==='row'){t.state='hand';G.sel=G.sel.filter(id=>id!==t.id);}}
     G.evalT=0;G.lockT=0;
   }
   const deal = (n - 1) % CFG.DEAL_EVERY === 0;
@@ -8492,10 +8505,10 @@ function mInt16(M) { if (M.intMod == null) M.intMod = Math.round((rand() * 0.2 -
 function payInterest() {
   const base = G.gold;
   let bestM = null, bestG = 0; // v9: no stacking - only MY single highest-tier merchant pays (partner merchants never pay me)
-  for (const M of G.towers) { if (ROLES[M.role].type !== 'gold' || M.side !== 'me') continue;
+  for (const M of G.towers.concat(G.storage || [])) { if (ROLES[M.role].type !== 'gold' || M.side !== 'me') continue;
     const g = base * (SUP.M_RATE[M.len] || 0) * grK(M) * mInt16(M); if (g < 0.01) continue;
     if (!bestM || M.len > bestM.len || (M.len === bestM.len && g > bestG)) { bestM = M; bestG = g; } }
-  if (bestM) { const pay = bestG * (1 + RLG('merchGold')); addGold(pay, bestM.x, bestM.y - 40, bestM.side === 'me' ? 24 : 20); supMotion(bestM); if (pay >= 0.5) { MPOP10.push({ M: bestM, g: pay, t0: nowMs() }); SFX.play('coinJ'); } }   /* 내 상인 이자: 머리 위 '+N' + 짤랑 (1회) */
+  if (bestM) { const pay = bestG * (1 + RLG('merchGold')); addGold(pay, bestM.stored?undefined:bestM.x, bestM.y - 40, bestM.side === 'me' ? 24 : 20); supMotion(bestM); if (pay >= 0.5) { MPOP10.push({ M: bestM, g: pay, t0: nowMs() }); SFX.play('coinJ'); } }   /* 내 상인 이자: 머리 위 '+N' + 짤랑 (1회) */
 }
 function sellValue(T) { return Math.round(CFG.SELL_REFUND[T.len] * (1 + RLG('sellGold'))); }
 function sellTower(T) {
@@ -8757,7 +8770,7 @@ function hit(T, m, base) {
   if (m.dead) return;
   const R = ROLES[T.role], el = T.el, lv = T.elLv | 0, unit = R.dmg * TIER_MULT[T.len], atk = unit * T.dmgMult; // atk = 이 유닛의 공격력 (독/화상 폭발/빙결 피해 기준)
   const skillEl = !!window.WDSkillElements?.eligible(T), hpBefore = m.hp;
-  if (T._sk && R.key === 'archer') SFX.approved('holyHit',.65);
+  if (R.key === 'archer' && (T._sk || T._rhythmShot)) { if(window.WDShootingStar)WDShootingStar.contact(T,m);else if(T._sk)SFX.approved('holyHit',.65); }
   if (skillEl && el === 8) { const event = T._skillEvent || window.WDSkillElements?.context || T; if (!event.lightSound) { event.lightSound = true; SFX.skillShot('shine'); } }
   let d = base * T.dmgMult * (el === 0 ? EL.PHYS_DMG : 1);
   if (skillEl && el === 2 && T.wBoost) d *= ELV.waterX[lv];
@@ -8912,19 +8925,20 @@ function faceTarget(T, dt) {
   else { T.tgt = null; T.lostT = (T.lostT || 0) + dt; if (T.lostT >= CFG.FACE_GRACE) T.face = -1; }
 }
 function updateSupport(dt) {
+  const supportTowers = G.towers.concat(G.storage || [], G.partnerStorage || []);
   // merchants: same-element attack bonus (whole map, per player; several merchants of one element do not stack -> highest only)
   calcElLv10(); { const _me = mainElement(); G.mainLv = _me > 0 ? G.elLv.me[_me] : 0; } // 주속성 level multiplier (final x on the main element's own on-hit effect)
   G.mAtk = { me: ELEMS.map(() => 0), partner: ELEMS.map(() => 0) };
   /* 11/17 상인 같은 속성 공격 보너스 제거: G.mAtk 는 언제나 0 */
   // upgrades + base crit, then buffer auras (allies on the buffer's own plot)
-  for (const T of G.towers) {
+  for (const T of supportTowers) {
     const u = T.side === 'me' && isAttacker(T.role) ? upgLv(T.role) : 0;
     T.dmgMult = (1 + CFG.UPG_ATK * u + (T.side === 'me' ? (G.gold / 10000) * RLG('goldAtk') : (G.om && G.omAI && window.WD_PARTNER_RL && window.WD_PARTNER_RL.om ? (Math.max(0, G.omAI.gold || 0) / 10000) * (+window.WD_PARTNER_RL.goldAtk || 0) : 0))) * grK(T); T.aspd = (1 + CFG.UPG_ASPD * u + (T.side === 'me' ? (ROLES[T.role].type === 'debuff' ? CFG.UPG_GHOST_ASPD : ROLES[T.role].type === 'buff' ? CFG.UPG_BUFF_ASPD : 0) * upgLv(T.role) : 0)) * grK(T); T.critC = CFG.CRIT_BASE + CFG.UPG_CRIT * u; T.critD = CFG.CRIT_DMG;
     if(ROLES[T.role].type==='debuff')T.aspd*=1+((T.side==='me'?window.WDHero?.bonus('debuffer'):window.WDPartnerAI?.bonus(T))?.aspd||0); // Apply before native pulse timers are set.
     T._windBuffRange = 0; T.chainN = 0; T.elLv = G.elLv[T.side === 'me' ? 'me' : 'partner'][T.el] | 0; T.rangeMult = T.el === 5 && ROLES[T.role].dmg ? 1 + windRange(T) : 1; T.ccMult = 1; T.dotMult = 1; T.areaMult = 1; T.bossMult = 1; T.buffed = 0; T._buffAtkFactor=1;T._buffAspdFactor=1;T._hasteFactor=1;T._buffCritChance=0;
     // Wind ghosts use the same base radius as the other ghost attributes. // 번개 debuffer: 2-cell radius
   }
-  const buffers = G.towers.filter(T => ROLES[T.role].type === 'buff' && !T.walk);
+  const buffers = supportTowers.filter(T => ROLES[T.role].type === 'buff' && !T.walk);
   const debuffers = G.towers.filter(T => ROLES[T.role].type === 'debuff' && (T.el===3&&T.walk?ghostAuraAtRoad(T):ghostAtRoad(T)));
   // buffers CAST: every SUP.PERIOD s (first cast shortly after placement) they give their buff to the allies standing in the 8 adjacent cells;
   // each buffed ally keeps it for SUP.DUR s (even if it moves away), then it expires until the next cast.
@@ -8933,7 +8947,7 @@ function updateSupport(dt) {
     B.motCd = (B.motCd || 0) - dt; B.castT = (B.castT ?? SUP.FIRST) - dt; if (B.el === 8) B.castT = 0; /* 빛: 항상 적용 */
     if (B.castT > 0) continue;
     B.castT += SUP.PERIOD / (dbSpd(B) * (1 + (window.WDHero?.bonus('buffer')?.aspd || 0))); const k = supEffK(B), adj = [];
-    for (const T of G.towers) {
+    for (const T of supportTowers) {
       if (T === B || T.side !== B.side) continue;
       const cell = cellAt(T.side, T.x, T.y) || { r: T.r, c: T.c }; // walking units count by where they stand now
       if (Math.abs(cell.r - B.r) > 1 || Math.abs(cell.c - B.c) > 1) continue; if (B.el === 8 && !(cell.r === B.r && cell.c === B.c - 1)) continue; adj.push(T); // 빛 buffer: only the unit directly to the left
@@ -8942,10 +8956,10 @@ function updateSupport(dt) {
       (T.bufs=T.bufs||{})[B.id]={el:B.el,k,t:duration,duration,g:G.t,br:B.r,bc:B.c};   /* v10f: 시전 당시 버퍼 칸 (옮기면 남은 버프 즉시 제거) */
     }
     if (B.el === 8) B.lightAdj = adj;
-    if (adj.length) { B.bset = null; B.motCd = 0; supBuffFx(B, adj); }
+    if (adj.length) { B.bset = null; B.motCd = 0; if(!B.stored)supBuffFx(B, adj); }
   }
-  const buffSources=new Map(G.towers.filter(B=>ROLES[B.role].type==='buff').map(B=>[B.id,B]));
-  for (const T of G.towers) { if (!T.bufs) continue; for (const id in T.bufs) { const e=T.bufs[id],source=buffSources.get(+id);
+  const buffSources=new Map(supportTowers.filter(B=>ROLES[B.role].type==='buff').map(B=>[B.id,B]));
+  for (const T of supportTowers) { if (!T.bufs) continue; for (const id in T.bufs) { const e=T.bufs[id],source=buffSources.get(+id);
       if(source){e.k=supEffK(source);const duration=SUP.DUR*(1+heroBuffDuration(source));if(e.duration!=null)e.t+=duration-e.duration;e.duration=duration;}
       e.t -= dt; if (e.t <= 0) { delete T.bufs[id]; continue; }
       let o = BB.get(T); if (!o) { o = { atk: 0, atkL: 0, fire: 0, stun: 0, crit: 0, critD: 0, aspd: 0, range: 0, area: 0, stack: 0, boss: 0, dark: 0, last: null }; BB.set(T, o); }
@@ -8962,7 +8976,7 @@ function updateSupport(dt) {
         case 8: o.atkL = Math.max(o.atkL, SUP.B_LIGHT_LEFT * k); break;
         case 9: o.dark = Math.max(o.dark, SUP.B_DARK_EXEC * k); break; // execute threshold, only while the buff lasts
       } } }
-  for (const T of G.towers) {
+  for (const T of supportTowers) {
     const o = BB.get(T);
     T.stackPct = o ? o.stack : 0; if (!T.stackPct) T.stacks = 0;
     T.darkExec = o ? o.dark : 0; T.bFireK = o ? o.fire : 0; T.bStunK = o ? o.stun : 0;
@@ -8976,10 +8990,10 @@ function updateSupport(dt) {
     T.areaMult = 1 + o.area; T.bossMult = 1 + o.boss;
   }
   // 속성검 강화 보너스: 그 속성 유닛(내 쪽) 최종 공격력 ×1.1^레벨. 다른 보너스 다 곱한 뒤 별도 곱 · 장착과 무관 · 물리는 해당 없음
-  for (const T of G.towers) { T.swordMul = 1; if (T.side === 'me' && T.el > 0 && window.WDSword) { try { T.swordMul = window.WDSword.mult(T.el) || 1; } catch (e) {} T.dmgMult *= T.swordMul; } else if (T.side === 'partner' && G.om && T.el > 0 && window.WDSword && window.WDSword.maxMult) { try { T.swordMul = window.WDSword.maxMult() || 1; } catch (e) {} T.dmgMult *= T.swordMul; } }
+  for (const T of supportTowers) { T.swordMul = 1; if (T.side === 'me' && T.el > 0 && window.WDSword) { try { T.swordMul = window.WDSword.mult(T.el) || 1; } catch (e) {} T.dmgMult *= T.swordMul; } else if (T.side === 'partner' && G.om && T.el > 0 && window.WDSword && window.WDSword.maxMult) { try { T.swordMul = window.WDSword.maxMult() || 1; } catch (e) {} T.dmgMult *= T.swordMul; } }
   try { if (window.WDRelic) {
     const rb = RLG('boss'), rc = RLG('critD'), rcc = RLG('critC'), re = RLG('elite'), mg = RLG('magicDmg'), ph = RLG('physDmg'), rx = RLG('rangeX');
-    for (const T of G.towers) {
+    for (const T of supportTowers) {
       if (T.side !== 'me') continue;
       if (rb) T.bossMult *= 1 + rb; if (rc) T.critD += rc; if (rcc) T.critC += rcc; if (re) T.eliteMult = 1 + re;
       const role = T.role | 0;
@@ -8988,7 +9002,7 @@ function updateSupport(dt) {
       if (rx && ROLES[role] && ROLES[role].dmg) T.rangeMult *= 1 + rx;
     }
   } } catch (e) {}
-  for (const T of G.towers) if (T._windBuffRange) T.rangeMult += T._windBuffRange;
+  for (const T of supportTowers) if (T._windBuffRange) T.rangeMult += T._windBuffRange;
   // debuffers CAST: every SUP.PERIOD s they hit every enemy in range once; the debuff lasts SUP.DUR s on each enemy (all elements incl. 독/어둠).
   // Instant CC (번개 stun, 바람 knockback, 땅 root) fires once per cast. Nothing is applied between casts. If no enemy is in range the cast waits until one enters.
   for (const m of G.mobs) { m.auraSlow = 0; m.vuln = 0; m.physVuln = 0; m.auraBurn = 0; m.lightSpread = 0; m.darkExec = 0; m.fireExp = 0; m.takePhys = 0; m.takeMag = 0; m.stoneUp = 0; m.darkMult = 1;
@@ -9752,7 +9766,7 @@ const ELV = {   // 인덱스 = 레벨(0~4). 숫자는 전부 여기서 조정
 };
 const JOB_NM10 = ['사수', '연사', '저격', '포병', '전사', '마이', '장판', '마법', '버퍼', '디버', '상인'], JOB_COL10 = ['#d9822b', '#c9a43a', '#4f86c6', '#8a5e32', '#b0463c', '#6f7a86', '#7a48a0', '#5a4ac0', '#3f9a6a', '#a0568a', '#bf8f10'];
 function elLevelOf(n) { let lv = 0; for (let i = 0; i < EL_LEVEL.thresholds.length; i++) if (n >= EL_LEVEL.thresholds[i]) lv = i + 1; return lv; }
-function elJobSets(side) { const S = []; for (let e = 0; e < 10; e++) S.push(new Set()); if (G && G.towers) for (const T of G.towers) if (T.side === side && T.el > 0) S[T.el].add(T.role); return S; }   // 물리(0)는 주속성이 아님: 레벨 계산에서 제외
+function elJobSets(side) { const S = []; for (let e = 0; e < 10; e++) S.push(new Set()); if (G && G.towers) for (const T of G.towers.concat(G.storage || [], G.partnerStorage || [])) if (T.side === side && T.el > 0) S[T.el].add(T.role); return S; }   // 물리(0)는 주속성이 아님: 레벨 계산에서 제외
 function elCounts(side) { return elJobSets(side || 'me').map(s => s.size); }   // 속성별 '서로 다른 직업 수'
 function calcElLv10() { G.elLv = { me: elCounts('me').map(elLevelOf), partner: elCounts('partner').map(elLevelOf) }; if (G.skillSandbox && G.qaElementMax) { G.elLv.me.fill(3); G.elLv.partner.fill(3); } G.earth4 = G.elLv.me[6] >= 3 || G.elLv.partner[6] >= 3; }
 function mainInfo(sel) { const me = sel != null && sel >= 0 ? sel : mainElement(), c = elCounts(), n = me >= 0 ? c[me] : 0, lv = me >= 0 ? elLevelOf(n) : 0; return { me, n, lv, next: lv < EL_LEVEL.thresholds.length ? EL_LEVEL.thresholds[lv] : 0 }; }
@@ -9942,7 +9956,7 @@ function drawBondHud(x, y, size) {
   ctx.drawImage(bondHudArt, x - w / 2, y - h / 2, w, h);
 }
 function slowPercent() { return Number(((G.slowAll || 0) * 100).toFixed(1)); }
-function merchantList() { return G && G.towers ? G.towers.filter(M => ROLES[M.role].type === 'gold' && M.side === 'me') : []; }
+function merchantList() { return G && G.towers ? G.towers.concat(G.storage || []).filter(M => ROLES[M.role].type === 'gold' && M.side === 'me') : []; }
 function drawMainEmblem() { const me = window.WDSword?.battleElement() || 0; if (me < 0) return; let it = null; try { it = chipLayoutV19().find(c => c.kind === 'el'); } catch (e) {} emblem(me, W / 2, HUD.frame.y + 3, 36); } // drawn on top of the card tray (gap above the cards is ~9px, emblem bottom stays above them)
 const _drawHud5 = drawHud; drawHud = function () { _drawHud5(); drawMainEmblem(); };
 let LONGI_IM = null;
@@ -13268,7 +13282,7 @@ function chipLayoutV19() {
     if (cur.length) rows.push(cur);
     if (rows.length <= 2) break;
   }
-  const sv = (VIEW && VIEW.s) || 0.5, q = v => Math.round(v * sv) / sv, bottom = CHIP_Y + 36 - 24;   /* 11/16e: 갈색 줄 위로 확실히 띄움 */
+  const sv = (VIEW && VIEW.s) || 0.5, q = v => Math.round(v * sv) / sv, bottom = Math.min(CHIP_Y + 36 - 24, window.WDWoodHUD?.chipBottomLimit ?? Infinity);   /* 11/16e: 갈색 줄 위로 확실히 띄움 */
   rows.forEach((r, ri) => { const tw = r.reduce((s, it, n) => s + it.w + (n ? C.gap : 0), 0); let x = W / 2 - tw / 2; const y = bottom - C.h - ri * (C.h + C.gap);
     r.forEach(it => { it.x = q(x); it.y = q(y); it.h = C.h; x += it.w + C.gap; }); });
   return items;
@@ -26289,7 +26303,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   function front(T, r) { const m=T._skillCommit?.anchor;return m&&!m.dead?m:findTarget(T,r); }
   /* ---- 액티브 ---- */
   function castVisualFx(f) { if (!window.WDSkillVFX?.ready) addFx(f); }
-  const blessTargets = T => G.towers.filter(U => U.side === T.side && !U.walk && Number.isInteger(U.r) && Number.isInteger(U.c) && Math.abs(U.r-T.r)<=1 && Math.abs(U.c-T.c)<=1);
+  const blessTargets = T => G.towers.concat(G.storage||[],G.partnerStorage||[]).filter(U => U.side === T.side && !U.walk && Number.isInteger(U.r) && Number.isInteger(U.c) && Math.abs(U.r-T.r)<=1 && Math.abs(U.c-T.c)<=1);
   const CAST = {
     rapid(T, L) {   /* 쇼타임: 내 주변 R156 (기존 R120 +30%) 원 안 모든 적, n발 */
       const v = V.rapid, locked=T._skillCommit?.anchor; if (!locked&&!mobsIn(T.x, T.y, v.R).length) return false;
@@ -26302,7 +26316,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       const v = V.archer, top = () => { let b = null; for (const m of mobsIn(T.x, T.y, trange(T))) if (!b || m.hp > b.hp) b = m; return b; }; let tg = T._skillCommit?.anchor||top(); if (!tg) return false;   /* 체력이 가장 높은 적 */
       const n = v.n(L), per = v.total(L) / n; T.skPause = n * v.gap;
       for (let i = 0; i < n; i++) Q(i * v.gap, () => { if (!alive(T)) return; if (!tg || tg.dead) tg = top(); if (!tg) return;
-        const wb = skWaterBoost(T, tg, i); const P = prox(T, per, 1); if (wb) P.wBoost = 1;
+        const wb = skWaterBoost(T, tg, i); const P = prox(T, per, 1); P._cometLast=i===n-1; if (wb) P.wBoost = 1;
         G.projs.push({ k: 'arrow', x: T.x + (T.face || 1) * 20, y: T.y - 16, tgt: tg, tx: tg.x, ty: tg.y, sp: 1300, T: P, dmg: unitDmg(T), col: ecol(T) }); try { /* Impact sound is played on the skill hit. */ void 0; } catch (e) {} });
       return true;
     },
@@ -26619,15 +26633,15 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       for (const [m, s] of best) m.auraSlow = 1 - (1 - (m.auraSlow || 0)) * (1 - s); }
     // 응원: buff recipients gain the strongest source's active-skill attack bonus.
     // Hero basic attribute-buff growth is applied separately in supEffK.
-    const byId=new Map(G.towers.filter(B=>B.len>=4&&ROLES[B.role]?.type==='buff').map(B=>[B.id,B]));
-    for(const T of G.towers){let amp=0;for(const [id,e] of Object.entries(T.bufs||{})){const B=byId.get(+id);if(B&&e.t>0)amp=Math.max(amp,V.buffer.skAmp(psLv(B)));}T.skAmp=amp;}
+    const supportUnits=G.towers.concat(G.storage||[],G.partnerStorage||[]);const byId=new Map(supportUnits.filter(B=>B.len>=4&&ROLES[B.role]?.type==='buff').map(B=>[B.id,B]));
+    for(const T of supportUnits){let amp=0;for(const [id,e] of Object.entries(T.bufs||{})){const B=byId.get(+id);if(B&&e.t>0)amp=Math.max(amp,V.buffer.skAmp(psLv(B)));}T.skAmp=amp;}
   };
   /* ---- 상인 복리 ---- */
   const _piSK = payInterest;
   payInterest = function () {
     const g0 = G.gold; _piSK(); const got = G.gold - g0; if (!(got > 0)) return;
-    let M = null; for (const T of G.towers) if (T.side === 'me' && ROLES[T.role].type === 'gold' && T.len >= 4 && (!M || T.len > M.len)) M = T;
-    if (M && passiveRoll(M,V.merchant.dbl(psLv(M)))) { addGold(got, M.x, M.y - 70, 24);  M.dblN = (M.dblN | 0) + 1; }
+    let M = null; for (const T of G.towers.concat(G.storage || [])) if (T.side === 'me' && ROLES[T.role].type === 'gold' && T.len >= 4 && (!M || T.len > M.len)) M = T;
+    if (M && passiveRoll(M,V.merchant.dbl(psLv(M)))) { addGold(got, M.stored?undefined:M.x, M.y - 70, 24);  M.dblN = (M.dblN | 0) + 1; }
   };
   /* ---- 시간 진행: 예약 동작, 에너지 구, 공포 시간 ---- */
   const _upSK = update;
@@ -26810,7 +26824,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   const DB = (window.WD_RTDB || 'https://word-defense-adbf8-default-rtdb.firebaseio.com').replace(/\/$/, '');
   /* 단어 = 사전 번호로 보냄 (짧게). 같은 사전끼리만 매칭되도록 버전에 사전 지문 포함 */
   const WL = (() => { try { return Object.keys(DICT).sort(); } catch (e) { return []; } })(), WI = new Map(WL.map((w, i) => [w, i]));
-  const PV = 'c2w75' + (() => { let h = 7; for (const w of WL) for (let i = 0; i < w.length; i++) h = (h * 31 + w.charCodeAt(i)) | 0; return (h >>> 0).toString(36); })(), SV = { '.sv': 'timestamp' };
+  const PV = 'c3store75' + (() => { let h = 7; for (const w of WL) for (let i = 0; i < w.length; i++) h = (h * 31 + w.charCodeAt(i)) | 0; return (h >>> 0).toString(36); })(), SV = { '.sv': 'timestamp' };
   const now = () => Date.now();
   const LOG = window.__wdCoopLog = [];
   const log = (...a) => { try { LOG.push(Math.round(performance.now()) + ' ' + a.join(' ')); if (LOG.length > 200) LOG.shift(); } catch (e) {} };
@@ -27082,32 +27096,33 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   }
   /* --- 유닛: 변경분만 --- */
   const q10 = v => Math.round((v || 1) * 10);
-  function towerRow(T) { return { w: T.word, r: T.r, c: T.c, el: T.el | 0, dm: q10(T.dmgMult), as: q10(T.aspd) }; }
+  function towerRow(T) { return { w: T.word, r: T.r, c: T.c, el: T.el | 0, dm: q10(T.dmgMult), as: q10(T.aspd), st: T.stored ? 1 : 0 }; }
   function diffTowers() {
-    const cur = new Map(); for (const T of G.towers) if (T.side === 'me') cur.set(T.id, towerRow(T));
+    const cur = new Map(); for (const T of G.towers.concat(G.storage || [])) if (T.side === 'me') cur.set(T.id, towerRow(T));
     const ops = [];
     for (const [id] of NET.tw) if (!cur.has(id)) ops.push(['-', b36(id)]);
     for (const [id, n] of cur) { const o = NET.tw.get(id);
-      if (!o || o.w !== n.w) ops.push(['+', b36(id), wEnc(n.w), n.r, n.c, n.el, n.dm, n.as]);
+      if (!o || o.w !== n.w || o.st !== n.st) ops.push(['+', b36(id), wEnc(n.w), n.r, n.c, n.el, n.dm, n.as, n.st]);
       else { if (o.r !== n.r || o.c !== n.c) ops.push(['m', b36(id), n.r, n.c]); if (o.el !== n.el || o.dm !== n.dm || o.as !== n.as) ops.push(['s', b36(id), n.el, n.dm, n.as]); } }
     NET.tw = cur; return ops;
   }
-  function fullOps() { const o = []; for (const [id, n] of NET.tw) o.push(['+', b36(id), wEnc(n.w), n.r, n.c, n.el, n.dm, n.as]); return o; }
+  function fullOps() { const o = []; for (const [id, n] of NET.tw) o.push(['+', b36(id), wEnc(n.w), n.r, n.c, n.el, n.dm, n.as, n.st]); return o; }
   const wEnc = w => WI.has(w) ? b36(WI.get(w)) : '~' + w, wDec = x => typeof x !== 'string' ? null : x[0] === '~' ? x.slice(1) : WL[u36(x)];   /* 사전 번호 (없으면 글자 그대로) */
   function applyOps(ops, full) {
     if (!G || G.over || G.wb) return; const g = G.grid.partner;
-    const byId = new Map(); for (const T of G.towers) if (T.side === 'partner' && T.nid != null) byId.set(T.nid, T);
+    const byId = new Map(); for (const T of G.towers.concat(G.partnerStorage || [])) if (T.side === 'partner' && T.nid != null) byId.set(T.nid, T);
     for (const T of G.towers.slice()) if (T.side === 'partner' && T.nid == null) removeTower(T);   /* 끊긴 동안 AI 가 놓은 것 정리 */
-    if (full) { const keep = new Set(ops.filter(o => o[0] === '+').map(o => u36(o[1]))); for (const [id, T] of byId) if (!keep.has(id)) { removeTower(T); byId.delete(id); } }
+    if (full) { const keep = new Set(ops.filter(o => o[0] === '+').map(o => u36(o[1]))); for (const [id, T] of byId) if (!keep.has(id)) { if(T.stored)G.partnerStorage=(G.partnerStorage||[]).filter(x=>x!==T);else removeTower(T); byId.delete(id); } }
     const mv = (T, r, c) => { if (!(r >= 0 && r < ROWS && c >= 0 && c < COLS)) return; const fr = T.r, fc = T.c, own = g[fr] && g[fr][fc] === T; if (own) g[fr][fc] = null; const x = g[r][c]; if (x && x !== T) { if (own) { g[fr][fc] = x; walkTo(x, fr, fc); } else removeTower(x); } g[r][c] = T; walkTo(T, r, c); };   /* b146a: 자리 바꾸기 = 맞바꿈 (예전엔 비켜야 할 유닛을 지워서 바꾼 유닛이 사라짐) */
     const flip = r => (typeof r === 'number' ? ROWS - 1 - r : r);   /* b146a: 짝 판은 위아래 뒤집어 보임 (서로 자기 쪽에서 봄): 짝이 자기 화면에서 위로 옮기면 내 화면에선 아래로. 보내는 값은 그대로, 받을 때만 뒤집음 */
     for (const o0 of ops) {
       const o = o0.slice(); if (o[0] === '+') o[3] = flip(o[3]); else if (o[0] === 'm') o[2] = flip(o[2]);
       const id = u36(o[1]); let T = byId.get(id);
-      if (o[0] === '-') { if (T) { removeTower(T); byId.delete(id); } continue; }
+      if (o[0] === '-') { if (T) { if(T.stored) G.partnerStorage=(G.partnerStorage||[]).filter(x=>x!==T); else removeTower(T); byId.delete(id); } continue; }
       if (o[0] === '+') {
         o[2] = wDec(o[2]);
         if (!DICT[o[2]] || !(o[3] >= 0 && o[3] < ROWS && o[4] >= 0 && o[4] < COLS)) continue;   /* 방장 검사: 사전에 있는 단어 + 칸 범위 */
+        if ((o[8] || T?.stored) && window.WDStorage) { T=WDStorage.syncPartner(T,{id,word:o[2],r:o[3],c:o[4],el:o[5],dm:o[6],as:o[7],stored:!!o[8]},!full); if(T){byId.set(id,T);pSpec(T);} continue; }
         if (T && T.word === o[2]) { if (T.r !== o[3] || T.c !== o[4]) mv(T, o[3], o[4]); }
         else { if (T) { removeTower(T); byId.delete(id); } const x = g[o[3]][o[4]]; if (x) removeTower(x); G.noFan11 = 1; try { T = placeTower('partner', o[2], { r: o[3], c: o[4] }); } finally { G.noFan11 = 0; } if (!T) continue; T.nid = id; byId.set(id, T); window.__wdSumT = performance.now(); }
         T.el = Math.max(0, Math.min(9, o[5] | 0)); T.nk = [Math.min(o[6] / 10, 60), Math.min(o[7] / 10, 10)]; pSpec(T); continue;
@@ -27256,6 +27271,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 
   window.WDCoop = {
     search, cancel, friendHost, friendJoin, friendCode, channel, runEnd, claim, pump,
+    storageQA: window.__wdQA ? {diffTowers,fullOps,applyOps} : undefined,
     busy: () => M.st === 'hand' && !M.ready,
     go: () => M.st === 'hand' && M.ready,
     cool: () => Q.cool || 0,
@@ -27273,13 +27289,13 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 })();
 
 </script>
-<script src="skill-vfx-v4/sound-bank.js"></script>
+<script src="skill-vfx-v4/sound-bank.js?v=20261202-comet2"></script>
 <script src="skill-vfx-v4/approved.js"></script>
 <script src="skill-vfx-v4/slamvfx.js"></script>
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261202-miner-echo2"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261202-comet-runtime1"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
 <script src="skill-vfx-v4/passive-runtime.js?v=20261202-rhythm2"></script>
@@ -27289,14 +27305,17 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <link rel="stylesheet" href="bounty/bounty.css?v=20261129r70">
 <script src="bounty/dialogues.ko.js?v=20261130-r2"></script>
 <script src="bounty/bounty.js?v=20261130-account-r3"></script>
-<script src="skill-vfx-v4/card-locks.js"></script>
+<script src="skill-vfx-v4/card-locks.js?v=20261202-pocket1"></script>
 <script src="skill-vfx-v4/headshot-reference.js?v=20261130-shared-shot-r57"></script>
 <script src="skill-vfx-v4/blessing-user-source.js?v=20261129b"></script>
 <script src="skill-vfx-v4/basic-blessing-41.js?v=20261130-moving-r24"></script>
 <script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>
 <script src="skill-vfx-v4/ghost-mark-user.js?v=20261202-mark2"></script>
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
-<script src="combat-hud/tiles.js?v=20261202-bottom-fit2"></script>
+<script src="skill-vfx-v4/archer-comet-art.js?v=20261202-original1"></script>
+<script src="skill-vfx-v4/archer-comet-reference.js?v=20261202-comet2"></script>
+<script src="combat/unit-storage.js?v=20261202-storage3"></script>
+<script src="combat-hud/tiles.js?v=20261202-bottom-fit3"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
 <script id="t73-perf">

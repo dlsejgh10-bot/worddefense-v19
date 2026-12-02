@@ -97,25 +97,43 @@
 /* Slightly enlarge and lower the complete bottom panel without scaling the map. */
 (() => {
   let surface,g,layout,active=false;
+  const questY=IQ_QB.y;
   const hud=drawHud,rawDraw=CanvasRenderingContext2D.prototype.drawImage;
   function blocked(){return !G||(WDLobby.open&&!G.skillSandbox)||G.merge||G.boxOpen||G.upgOpen||G.elOpen||G.bPop||G.choice||G.settingsOpen||G.over||G.summonOpen||G.swordConvertOpen;}
   drawHud=function(){
-    const result=hud.apply(this,arguments);
-    if(!G||(WDLobby.open&&!G.skillSandbox)){active=false;if(surface)surface.hidden=true;return result;}
+    if(!G||(WDLobby.open&&!G.skillSandbox)){active=false;if(surface)surface.hidden=true;return hud.apply(this,arguments);}
     const key=[innerWidth,innerHeight,cv.width,cv.height,cv.style.left,cv.style.top,cv.style.width,cv.style.height,HUD.frame.y].join('|');
     if(!layout||layout.key!==key){
       const r=cv.getBoundingClientRect(),k=cv.width/W,sy=Math.max(0,Math.floor((HUD.frame.y-18)*k));
-      const scale=Math.min(1.08,innerWidth/(r.width*(W-4)/W)),width=r.width*scale,height=(cv.height-sy)/k*VIEW.s*scale;
+      const fit=innerWidth/(r.width*(W-4)/W),scale=innerWidth/innerHeight<=.75?fit:Math.min(1.08,fit),width=r.width*scale,height=(cv.height-sy)/cv.width*width;
       const left=(innerWidth-width)/2,top=Math.min(innerHeight,r.bottom+4)-height;
-      layout={key,left,top,width,height,sy,k,scale};WDWoodHUD.viewportLayout={...layout,bottom:top+height};
+      const frameTop=top+(HUD.frame.y-sy/k)*width/W,emblemY=top+(HUD.frame.y+3-sy/k)*width/W;
+      layout={key,left,top,width,height,sy,k,scale,frameTop,emblemY,canvasTop:r.top,canvasLeft:r.left,canvasWidth:r.width};WDWoodHUD.viewportLayout={...layout,bottom:top+height};
+      // The emblem moves with the enlarged panel; effect chips stay in map space.
+      // Leave eight screen pixels between the chips and the emblem's upper edge.
+      WDWoodHUD.chipBottomLimit=(top+(HUD.frame.y-15-sy/k)*width/W-8-r.top)/(r.width/W);
+      const shift=Math.max(0,questY+IQ_QB.h-(frameTop-6-r.top)/(r.width/W));
+      IQ_QB.y=questY-shift;
+      if(window.WDCornerButtons){Object.assign(SPD_BTN,WDCornerButtons.speedRect());Object.assign(EMO_BTN,WDCornerButtons.emoteRect());}
+      if(window.__wdWBP?.btn)Object.assign(window.__wdWBP.btn,{...WDCornerButtons.speedRect(),x:14});
     }
     const {left,top,width,height,sy}=layout;
+    const frameY=Math.ceil(HUD.frame.y*layout.k),stripHeight=Math.max(0,frameY-sy);
+    const result=hud.apply(this,arguments);
     if(!surface){surface=document.createElement('canvas');surface.id='wd-bottom-panel';surface.setAttribute('aria-hidden','true');surface.style.cssText='position:fixed;pointer-events:none;z-index:1';cv.style.zIndex='2';cv.parentNode.insertBefore(surface,cv);g=surface.getContext('2d');}
     if(surface.width!==cv.width||surface.height!==cv.height-sy){surface.width=cv.width;surface.height=cv.height-sy;}
     const style=surface.style;
     for(const [key,value]of Object.entries({left:left+'px',top:top+'px',width:width+'px',height:height+'px'}))if(style[key]!==value)style[key]=value;
     surface.hidden=false;g.clearRect(0,0,surface.width,surface.height);rawDraw.call(g,cv,0,sy,cv.width,cv.height-sy,0,0,surface.width,surface.height);
-    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,sy,cv.width,cv.height-sy);ctx.restore();active=true;
+    // Copy only the emblem above the frame, not fragments of map/quest art at its sides.
+    g.clearRect(0,0,surface.width,stripHeight);
+    g.save();g.beginPath();g.arc(W/2*layout.k,(HUD.frame.y+3)*layout.k-sy,20*layout.k,0,Math.PI*2);g.clip();
+    if(stripHeight)rawDraw.call(g,cv,0,sy,cv.width,stripHeight,0,0,cv.width,stripHeight);g.restore();
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);
+    const clearY=Math.min(frameY,Math.floor((layout.frameTop-layout.canvasTop)/layout.canvasWidth*cv.width));
+    ctx.clearRect(0,clearY,cv.width,cv.height-clearY);
+    ctx.beginPath();ctx.arc((innerWidth/2-layout.canvasLeft)/layout.canvasWidth*cv.width,(layout.emblemY-layout.canvasTop)/layout.canvasWidth*cv.width,20*layout.scale*layout.k,0,Math.PI*2);ctx.clip();ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.restore();active=true;
     return result;
   };
   const input=toLocal;

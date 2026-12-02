@@ -415,7 +415,7 @@
     if(s.key==='debuffer'&&!s.shadow){if(!window.WDTempGhostMark)cue(s,'wave',0,'ghostCrow',.64);return;}if(s.key==='buffer'){cue(s,'shield',s.tb,'bufferShield',.65);return;}
     if(s.shadow){
       if(s.key==='rapid'){const fired=s.soundFired||(s.soundFired=new Set());for(let i=0;i<s.shots.length;i++)if(t>=s.shots[i]&&!fired.has('gun'+i)){fired.add('gun'+i);SFX.skillShot('gunR');}}
-      if(s.key==='archer')for(let i=0;i<s.ts.length;i++)cue(s,'hit'+i,s.ts[i],'holyHit',.65);
+      if(s.key==='archer'&&!window.WDShootingStar)for(let i=0;i<s.ts.length;i++)cue(s,'hit'+i,s.ts[i],'holyHit',.65);
       if(s.key==='sniper')cue(s,'beam',s.tf,'rail',1,s.source.el);
       if(s.key==='warrior'){cue(s,'slash',s.ts,'shaang');for(let i=0;i<s.th.length;i++)cue(s,'cut'+i,s.th[i],'cutHit2',.7);}
       if(s.key==='miner')cue(s,'slam',s.ti,'eboom');
