@@ -60,10 +60,16 @@
     el.dispatchEvent(new PointerEvent('pointerdown', o)); try { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t] })); } catch (e) {}
     el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new MouseEvent('click', o)); };
   try { WDLobby.go('hero'); await sl(800);const S=WDLobby.state;S.heroLv||={};for(const card of document.querySelectorAll('.hr-card'))S.heroLv[card.dataset.k]={lv:20,s:10};S.swords[1]={lv:10};S.equip=1;WDLobby.go('hero',{force:true,noanim:true});await sl(1200); await shot('herotop'); const grid=document.querySelector('.hr-grid'); if(grid){grid.scrollTop=grid.scrollHeight;await sl(600);await shot('heroend');log({heroCards:document.querySelectorAll('.hr-card').length,heroScroll:grid.scrollTop,heroTestButtons:document.querySelectorAll('.hr-qa-combat').length});} WDLobby.go('home');await sl(500); } catch(e){log('hero error '+e);}
+  // Timers can resume before the next paint after an expensive tab switch.
+  // Await that paint too, preserving its entire stall in the frame samples.
+  const nextVisibleFrame = () => new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(Error('No visible animation frame for 30 seconds')),30000);
+    requestAnimationFrame(()=>{clearTimeout(timeout);resolve();});
+  });
   const seq = ['상점', '유물', '속성검', '영웅', '전투', '유물', '영웅', '속성검', '상점', '전투'];
   const res = [];
   for (let round = 0; round < 2; round++) for (const n of seq) {
-    const t0 = performance.now(); tap(tabEl(n)); await sl(1700);
+    const t0 = performance.now(); tap(tabEl(n)); await sl(1700); await nextVisibleFrame();
     const fr = window.__fd.filter(a => a[0] > t0).map(a => a[1]);
     if(!fr.length)throw Error('No visible animation frames after '+n);
     res.push({ n, round, max: Math.round(Math.max(...fr)), j33: fr.filter(d => d > 34).length, j50: fr.filter(d => d > 50).length, sum: fr.reduce((a, b) => a + b, 0), cnt: fr.length });
@@ -92,7 +98,7 @@
   for (const [vn, css, jsf] of VAR) {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); const undo = jsf ? jsf() : null; await sl(300);
     const rr = [];
-    for (const n of seq) { const t0 = performance.now(); tap(tabEl(n)); await sl(1700); const fr = window.__fd.filter(a => a[0] > t0).map(a => a[1]); if(!fr.length)throw Error('No visible variant frames after '+n);rr.push({ n, round: 0, max: Math.round(Math.max(...fr)), j33: fr.filter(d => d > 34).length, j50: fr.filter(d => d > 50).length, sum: fr.reduce((a, b) => a + b, 0), cnt: fr.length }); }
+    for (const n of seq) { const t0 = performance.now(); tap(tabEl(n)); await sl(1700); await nextVisibleFrame(); const fr = window.__fd.filter(a => a[0] > t0).map(a => a[1]); if(!fr.length)throw Error('No visible variant frames after '+n);rr.push({ n, round: 0, max: Math.round(Math.max(...fr)), j33: fr.filter(d => d > 34).length, j50: fr.filter(d => d > 50).length, sum: fr.reduce((a, b) => a + b, 0), cnt: fr.length }); }
     log({ variant: vn, r: agg(rr) }); st.remove(); if (undo) undo(); await sl(300);
   }
   tap(tabEl('상점')); await sl(1500);
