@@ -327,14 +327,14 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:400}
 .rv{position:fixed;inset:0;z-index:9700;pointer-events:auto;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(58,30,20,.96),rgba(14,8,5,.985));animation:fade-in .3s both;touch-action:manipulation}
 .rv.out{animation:fade-out .25s both}
 .rv .flash{position:absolute;inset:0;background:var(--fc,#fff);opacity:0;pointer-events:none}
-.rv .rays{position:absolute;left:50%;top:44%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,var(--rc,#fff) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);opacity:0;pointer-events:none;animation:spin 14s linear infinite}
+.rv .rays{position:absolute;left:50%;top:44%;width:90vmax;height:90vmax;margin:-45vmax 0 0 -45vmax;background:repeating-conic-gradient(from 0deg,var(--rc,#fff) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 70%);mask:radial-gradient(circle,#000 0,transparent 70%);opacity:0;pointer-events:none;animation:spin 14s linear infinite;will-change:transform}
 .rv .rays.on{opacity:.34;transition:opacity .5s}
 .rv .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rv .core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + calc(16*var(--u))) calc(10*var(--u)) calc(env(safe-area-inset-bottom,0px) + calc(16*var(--u)))}
 .rv .stg{position:relative;width:calc(390*var(--u));max-width:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.rv .chestw{position:relative;width:calc(220*var(--u));height:calc(190*var(--u));display:grid;place-items:center;transform-origin:50% 90%}
+.rv .chestw{position:relative;width:calc(220*var(--u));height:calc(190*var(--u));display:grid;place-items:center;transform-origin:50% 90%;will-change:transform}
 .rv .chestw img{position:relative;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 calc(10*var(--u)) 0 rgba(0,0,0,.4))}
-.rv .chestw::before{content:"";position:absolute;left:50%;top:50%;width:calc(300*var(--u));height:calc(300*var(--u));margin:calc(-150*var(--u)) 0 0 calc(-150*var(--u));border-radius:50%;background:radial-gradient(circle,var(--gcol,#fff) 0,transparent 66%);opacity:var(--glow,0);transition:opacity .2s}
+.rv .chestw::before{content:"";position:absolute;left:50%;top:50%;width:calc(300*var(--u));height:calc(300*var(--u));margin:calc(-150*var(--u)) 0 0 calc(-150*var(--u));border-radius:50%;background:radial-gradient(circle,var(--gcol,#fff) 0,transparent 66%);opacity:var(--glow,0);transition:opacity .2s;will-change:opacity}
 .rv .hint{margin-top:calc(18*var(--u));color:var(--cream);font-size:calc(18*var(--u));opacity:.85;animation:blink 1.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 .rv .cards{position:relative;display:grid;gap:calc(7*var(--u));width:100%;perspective:900px;justify-content:center}
@@ -4703,7 +4703,8 @@ async function reveal(kind, res) {
   rv.addEventListener('pointerdown', sk);
   const w = async ms => { await hold(); const t0 = performance.now(); while (!skip && performance.now() - t0 < ms) { if (tb()) await hold(); await wait(30); } };
   const tapOpen = () => new Promise(res => { const h = document.createElement('div'); h.className = 'hint rv-tap'; h.textContent = '탭해서 열기'; stg.appendChild(h); const f = e => { if (tb() || performance.now() < tapGate) return; e.stopPropagation(); rv.removeEventListener('pointerdown', f, true); h.remove(); skip = false; res(); }; rv.addEventListener('pointerdown', f, true); });
-  const shake = (a, d) => { stg.style.setProperty('--sa', K(a)); stg.style.setProperty('--sk', d + 's'); rv.classList.remove('shake'); rv.offsetWidth; rv.classList.add('shake'); };
+  let shakeAnimation;
+  const shake = (a, d) => { shakeAnimation?.cancel(); shakeAnimation=stg.animate([[0,0,0],[.15,-1,.6],[.3,1,-.8],[.45,-.8,.4],[.6,.6,-.4],[.8,-.3,0],[1,0,0]].map(([offset,x,y])=>({offset,transform:'translate('+K(a*x)+','+K(a*y)+')'})),{duration:d*1000,easing:'linear'}); };
   // 1) chest: grows glow in the best grade's color, shakes harder
   chestw.animate([{ transform: 'scale(.2) translateY(60px)', opacity: 0 }, { transform: 'scale(1.12,.88)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 560, easing: 'cubic-bezier(.3,1.6,.5,1)' });
   await w(600); chestw.classList.add('shk'); sfx('rattleC'); vib(18);
@@ -4712,7 +4713,7 @@ async function reveal(kind, res) {
   skip = false; phase = 'burst';
   // 2) burst
   hint.remove(); chestw.classList.remove('shk'); chestw.classList.add('pop'); sfx('boxpopC'); if (best >= 3) setTimeout(() => sfx('boomC'), 60);
-  const [cx, cy] = center(chestw); rays.classList.add('on');
+  rays.classList.add('on');
   flash.animate([{ opacity: 0 }, { opacity: [0.35, 0.35, 0.35, 0.55, 0.85, 1][best] * (best >= 4 ? 1 : 0.8), offset: 0.15 }, { opacity: 0 }], { duration: 520 + best * 90, easing: 'ease-out' });
   /* b149 (사용자): 유물 뽑기 폭죽 입자 없음 */
   shake([3, 4, 6, 9, 13, 18][best], 0.45); vib(VIBG[best]);
@@ -6316,7 +6317,7 @@ const heroBuffAtLevel=(curve,lv)=>{
 };
 const heroStat = (lv, k) => { const aspd = HERO_ASPD * HERO_BRK.filter(x => lv >= x).length;   // 직업별: 유령 = 디버프 범위 Lv30 +50%·공속 Lv30 +30% (직선) / 버퍼 = 공속 + 버프 효과 증가 / 상인 = 복리(패시브)만 / 나머지 = 공격력·치명타 피해 + 공속(돌파)
   if (k === 'debuffer') return { rad: HERO_DB_RAD * (lv - 1) / (HERO_MAX - 1), aspd: HERO_DB_ASPD * (lv - 1) / (HERO_MAX - 1) };
-  if (k === 'buffer') return { buff: heroBuffAtLevel(heroBuffGrowthAmp,lv)/3, buffDur: heroBuffAtLevel(heroBuffDur,lv) };
+  if (k === 'buffer') return { buff: heroBuffAtLevel(heroBuffGrowthAmp,lv)/3, elementDamage: Math.max(1,Math.min(HERO_MAX,lv))*.01 };
   if (k === 'merchant') return {};
   return { atk: HERO_ATK * (lv - 1), critD: HERO_CRITD * (lv - 1), aspd }; };
 const heroCost = lv => lv >= HERO_MAX ? 0 : HERO_GOLD[lv - 1];
@@ -6374,10 +6375,11 @@ function heroGrid() {
   }).join('');
   return `<div class="hr-page">${heroHead()}<div class="hr-grid">${cards}</div></div>`;
 }
+function heroElementStrengthLabel() { return EL[Math.max(0,heroSwordEl())]+'속성 강화'; }
 function heroStatIco(name) {   // 공속=나는 검, 버프형=초록 화살, 디버프형=보라 화살. 공격력·치명타는 기존 아이콘. '디버프'를 '버프'보다 먼저 본다.
   if (name === '공속') return HERO_ART.icAspd || HERO_ART.icAtk;
   if (name && name.indexOf('디버프') >= 0) return HERO_ART.icDebuff || HERO_ART.icAtk;
-  if (name === '스킬 공격력' || (name && name.indexOf('버프') >= 0)) return HERO_ART.icBuff || HERO_ART.icAtk;
+  if (name === '스킬 공격력' || (name && (name.indexOf('버프') >= 0 || name.indexOf('속성 강화') >= 0))) return HERO_ART.icBuff || HERO_ART.icAtk;
   if (name && name.indexOf('치명타') >= 0) return HERO_ART.icCrit;
   return HERO_ART.icAtk;
 }
@@ -6390,7 +6392,7 @@ function heroStatRows(k, lv, max, pn) {
   const pasTxt = (psLv) => 'Lv.' + psLv;
   let cand;
   if (k === 'debuffer') cand = [['디버프 범위', cu.rad, nx.rad, 1, 0], ['공속', cu.aspd, nx.aspd, 1, 0]];
-  else if (k === 'buffer') cand = [['버프 효과', cu.buff || 0, nx.buff || 0, 1, 0], ['버프 지속시간', cu.buffDur || 0, nx.buffDur || 0, 1, 0]];
+  else if (k === 'buffer') cand = [['버프 효과', cu.buff || 0, nx.buff || 0, 1, 0], [heroElementStrengthLabel(), cu.elementDamage || 0, nx.elementDamage || 0, 1, 0]];
   else if (k === 'merchant') cand = [];
   else cand = [['공격력', cu.atk, nx.atk, 1, 0], ['치명타 피해', cu.critD, nx.critD, 1, 0]];
   if (k === 'buffer') cand.push([pn, pasTxt(P), pasTxt(P2), 0, 1]);
@@ -6685,7 +6687,7 @@ ACT.heroUp = t => {
   if (nx.rad > cu.rad) lines.push('디버프 범위 +' + pct0(cu.rad) + ' → +' + pct0(nx.rad));
   if (nx.aspd > cu.aspd) lines.push('공속 +' + pct0(cu.aspd) + ' → +' + pct0(nx.aspd));
   if (k === 'buffer' && nx.buff > cu.buff) lines.push('버프 효과 +' + pct0(cu.buff) + ' → +' + pct0(nx.buff));
-  if (k === 'buffer' && nx.buffDur > cu.buffDur) lines.push('버프 지속시간 +' + pct0(cu.buffDur) + ' → +' + pct0(nx.buffDur));
+  if (k === 'buffer' && nx.elementDamage > cu.elementDamage) lines.push(heroElementStrengthLabel()+' +' + pct0(cu.elementDamage) + ' → +' + pct0(nx.elementDamage));
   if (heroPsOf(lv + 1) > p0) { const pn1 = ((heroDesc(k, 1, Math.max(1, heroPsOf(lv + 1))) || {}).pn || '패시브'); lines.push(p0 <= 0 ? pn1 + ' 해금' : pn1 + ' Lv.' + p0 + ' → Lv.' + heroPsOf(lv + 1)); }
   heroAcqShow({ kind: 'lv', title: '레벨업!', img: heroPort(k), name: heroName(k), sub: 'Lv.' + lv + ' → Lv.' + (lv + 1), lines });
   heroRe();
@@ -6718,7 +6720,7 @@ ACT.heroPs = t => {
 };
 window.WDHero = {   // 전투(wd-hero-skill-js) · 테스트가 읽는 값
   rec: k => ({ s: heroSkOf(k), p: heroPsOf(heroLvOf(k)), lv: heroLvOf(k) }),
-  bonus: k => { const lv = (typeof G !== 'undefined' && G?.skillSandbox && G.qaHeroMax) ? HERO_MAX : heroLvOf(k); return lv > 1 ? heroStat(lv, k) : null; },
+  bonus: k => { const lv = (typeof G !== 'undefined' && G?.skillSandbox && G.qaHeroMax) ? HERO_MAX : heroLvOf(k); return lv > 1 || k === 'buffer' ? heroStat(lv, k) : null; },
   actOn: () => heroActOpen(), open: () => heroOpen(),
   lv: heroLvOf, sk: heroSkOf, ps: k => heroPsOf(heroLvOf(k)), stat: heroStat, cost: heroCost,
   GOLD: HERO_GOLD, MAX: HERO_MAX, SK_MAX: HERO_SK_MAX, SK_COST: heroSkCost, skCost: heroSkCost, NAME: SKST_NAME, ART: HERO_ART,
@@ -8388,7 +8390,9 @@ function ghostAuraAtRoad(T){return !!T&&!T.stored&&!T.fuse;}
 function ghostOwnStunBonus(T) { return T.el===4 ? (SUPPORT_MULT[Math.min(6,T.len)]||0)/SUPPORT_MULT[6] : 0; }
 function supBaseEffK(T) { return supK(T)*grK(T); }
 function heroBuffEffect(T) { return T?.side==='me'&&ROLES[T.role]?.type==='buff'?(window.WDHero?.bonus('buffer')?.buff||0):0; }
-function heroBuffDuration(T) { return T?.side==='me'&&ROLES[T.role]?.type==='buff'?(window.WDHero?.bonus('buffer')?.buffDur||0):0; }
+function heroBuffDuration() { return 0; } // Hero duration growth was replaced by same-element damage. Active Blessing keeps its own duration.
+function heroBufferElementDamage(T) { return T?.side==='me'&&ROLES[T.role]?.type==='buff' ? (window.WDHero?.bonus('buffer')?.elementDamage||0) : 0; }
+function bufferElementDamageMult(T,kind) { return kind==='physical'||kind==='magic' ? 1+(T?._buffElementDamage||0) : 1; }
 function supEffK(T) { return supBaseEffK(T)*(1+heroBuffEffect(T)); }   /* v19 11/13: 버퍼/디버퍼/상인 효과 크기에 센 1.1 / 존나센 1.2 */
 function trange(T) { return (ROLES[T.role].type==='debuff'?ROLES[4].range:ROLES[T.role].range) * (T.rangeMult || 1); }
 function ghostAuraRange(T){return ROLES[T.role].range*(T.rangeMult||1)*(1+(T.hrRad||0));}
@@ -8848,6 +8852,7 @@ function recordMarkDamage(m,amount,kind){
 }
 function damage(m, amt, col, show, crit, src, isolationRaw = amt, kind = isMagJob(src)?'magic':'physical') {
   if (m.dead || (m.wbBoss&&kind==='percent')) return;
+  amt *= bufferElementDamageMult(src,kind); // Separate final multiplier; fixed/percent paths and their base amounts are untouched.
   amt *= window.WDBossTraits?.multiplier(m,src)||1;
   amt *= dmgTaken10(m);
   amt = window.WDMaryongBreak?.damage(m,src,amt,kind) ?? amt;
@@ -8874,7 +8879,7 @@ function isMagJob(roleOrT) {
 function armorForJob(m, roleOrT) { return isMagJob(roleOrT) ? 1 : armorMult(m); }
 function damageFixed(m, amt, col, show, crit, src, kind = 'fixed') {
   if (m.dead || !(amt > 0) || (m.wbBoss&&kind==='percent')) return;
-  const fixedRaw=amt;amt*=window.WDBossTraits?.multiplier(m,src)||1;
+  const fixedRaw=amt;amt*=bufferElementDamageMult(src,kind);amt*=window.WDBossTraits?.multiplier(m,src)||1;
   amt = window.WDMaryongBreak?.damage(m,src,amt,kind) ?? amt;
   recordMarkDamage(m,amt,kind);
   combatContact(m,src,amt);
@@ -8895,7 +8900,7 @@ function iceFreezeDmg(m) {
     const atk = src[id] && typeof src[id] === 'object' ? src[id].atk : R.dmg * TIER_MULT[T.len] * (T.dmgMult || 1);
     if (!(atk > 0)) continue;
     const isoSource=window.WDSniperIsolation?.snapshot(T);if(isoSource)m._freezeIsolationParts.push({source:isoSource,raw:atk*ELV.ICE_FREEZE_DMG});
-    total += atk * ELV.ICE_FREEZE_DMG * armorForJob(m, T); if (T.side === 'me') m._frzMe = true;
+    total += atk * ELV.ICE_FREEZE_DMG * armorForJob(m, T) * bufferElementDamageMult(T,isMagJob(T)?'magic':'physical'); if (T.side === 'me') m._frzMe = true;
   }
   return total;
 }
@@ -8972,7 +8977,7 @@ function hit(T, m, base) {
   if (m.dead) { if (el === 4) chain(T, m, d, elementHit); return; } /* v10: 한 방에 죽어도 연쇄 */
   if (T.bStunK > 0 && rand() < SUP.B_EARTH_STUN * T.bStunK) {m.stunT = Math.max(m.stunT, SUP.B_EARTH_STUN_DUR);ccJolt(m);} // 땅 buffer: on-hit stun chance
   switch (el) {
-    case 1: { const was = m.burnT > 0, dps = (skillEl ? dotElementHit : base * T.dmgMult) * EL.BURN_RATIO * (T.dotMult || 1) * ELV.burnX[lv]; { const B = m.burns || (m.burns = Object.create(null)); B[T.id] = { iso:window.WDSniperIsolation?.snapshot(T), dps, t: EL.BURN_DUR, critC: T.critC || 0, critD: T.critD || CFG.CRIT_DMG, mag: isMagJob(T) ? 1 : 0, me: T.side === 'me' || skillEl ? 1 : 0 }; } m.burnT = Math.max(m.burnT, EL.BURN_DUR); if (m.efxCd <= 0) { m.efxCd = 0.25; addFx({ k: 'ember', x: m.x, y: m.y - 14, life: 0.4, seed: rand() * 6 }); /* shared contact audio */ }
+    case 1: { const was = m.burnT > 0, dps = (skillEl ? dotElementHit : base * T.dmgMult) * EL.BURN_RATIO * (T.dotMult || 1) * ELV.burnX[lv]; { const B = m.burns || (m.burns = Object.create(null)); B[T.id] = { iso:window.WDSniperIsolation?.snapshot(T), elementDamage:T._buffElementDamage||0, dps, t: EL.BURN_DUR, critC: T.critC || 0, critD: T.critD || CFG.CRIT_DMG, mag: isMagJob(T) ? 1 : 0, me: T.side === 'me' || skillEl ? 1 : 0 }; } m.burnT = Math.max(m.burnT, EL.BURN_DUR); if (m.efxCd <= 0) { m.efxCd = 0.25; addFx({ k: 'ember', x: m.x, y: m.y - 14, life: 0.4, seed: rand() * 6 }); /* shared contact audio */ }
       if (lv >= 3 && was) { // 불 Lv4: 이미 불타는 적을 때릴 때마다 폭발 (공격력 50%, 그 적 + 70px 안 모든 적, 쿨타임 없음)
         for (const o of mobsIn(m.x, m.y, ELV.R70)) damage(o, ELV.FIRE_EXP4 * (skillEl ? elementHit : atk) * armorForJob(o, T), DMG_COL[1], true, false, T, ELV.FIRE_EXP4 * (skillEl ? elementHit : atk));
         if (!(G.t - (m.fbT || -9) < 0.12)) { m.fbT = G.t; if(window.WDElementFX)WDElementFX.fireBurst(m);else addFx({ k: 'fburst', x: m.x, y: m.y - 8, r: ELV.R70, life: 0.32, seed: rand() * 6 }); } }
@@ -8982,7 +8987,7 @@ function hit(T, m, base) {
     case 4: chain(T, m, d, elementHit); break; // every hit chains (no cooldown)
     case 5: break; // 바람: no knockback (range +30% in updateSupport)
     case 6: if ((STUN_ROLL !== null ? STUN_ROLL : rand()) < ELV.stunP[lv]) { m.stunT = Math.max(m.stunT, (lv >= 3 ? ELV.STUN_DUR4 : EL.STUN_DUR) * (T.ccMult || 1) * (T.side === 'me' ? 1 + RLG('stunDur') : 1));ccJolt(m); } break;
-    case 7: { const dps = EL.POISON_ATK * (skillEl ? dotElementHit : atk) * (T.dotMult || 1) * (1 + ELV.poisonB[lv]) * (T.side === 'me' ? 1 + RLG('poisonDmg') : 1); const a = m.pois || (m.pois = []); { let c = 0, old = null; for (const e of a) if (e.src === T.id) { c++; if (!old || e.t < old.t) old = e; } if (c >= 10 && old) a.splice(a.indexOf(old), 1); } a.push({ iso:window.WDSniperIsolation?.snapshot(T), dps, t: EL.POISON_DUR, critC: T.critC || 0, critD: T.critD || CFG.CRIT_DMG, sp: lv >= 3 ? 1 : 0, mag: isMagJob(T) ? 1 : 0, me: T.side === 'me' || skillEl ? 1 : 0, src: T.id }); /* shared contact audio */ break; } // 독: 타격마다 독립 인스턴스 (합산, 상한 없음)
+    case 7: { const dps = EL.POISON_ATK * (skillEl ? dotElementHit : atk) * (T.dotMult || 1) * (1 + ELV.poisonB[lv]) * (T.side === 'me' ? 1 + RLG('poisonDmg') : 1); const a = m.pois || (m.pois = []); { let c = 0, old = null; for (const e of a) if (e.src === T.id) { c++; if (!old || e.t < old.t) old = e; } if (c >= 10 && old) a.splice(a.indexOf(old), 1); } a.push({ iso:window.WDSniperIsolation?.snapshot(T), elementDamage:T._buffElementDamage||0, dps, t: EL.POISON_DUR, critC: T.critC || 0, critD: T.critD || CFG.CRIT_DMG, sp: lv >= 3 ? 1 : 0, mag: isMagJob(T) ? 1 : 0, me: T.side === 'me' || skillEl ? 1 : 0, src: T.id }); /* shared contact audio */ break; } // 독: 타격마다 독립 인스턴스 (합산, 상한 없음)
     case 9: break;
   }
 }
@@ -9101,7 +9106,7 @@ function updateSupport(dt) {
     const u = T.side === 'me' && isAttacker(T.role) ? upgLv(T.role) : 0;
     T.dmgMult = (1 + CFG.UPG_ATK * u + (T.side === 'me' ? (G.gold / 10000) * RLG('goldAtk') : (G.om && G.omAI && window.WD_PARTNER_RL && window.WD_PARTNER_RL.om ? (Math.max(0, G.omAI.gold || 0) / 10000) * (+window.WD_PARTNER_RL.goldAtk || 0) : 0))) * grK(T); T.aspd = (1 + CFG.UPG_ASPD * u + (T.side === 'me' ? (ROLES[T.role].type === 'debuff' ? CFG.UPG_GHOST_ASPD : ROLES[T.role].type === 'buff' ? CFG.UPG_BUFF_ASPD : 0) * upgLv(T.role) : 0)) * grK(T); T.critC = CFG.CRIT_BASE + CFG.UPG_CRIT * u; T.critD = CFG.CRIT_DMG;
     if(ROLES[T.role].type==='debuff')T.aspd*=1+((T.side==='me'?window.WDHero?.bonus('debuffer'):window.WDPartnerAI?.bonus(T))?.aspd||0); // Apply before native pulse timers are set.
-    T.windBuffCDR = 0; T.chainN = 0; T.elLv = G.elLv[T.side === 'me' ? 'me' : 'partner'][T.el] | 0; T.rangeMult = T.el === 5 && ROLES[T.role].dmg ? 1 + windRange(T) : 1; T.ccMult = 1; T.dotMult = 1; T.areaMult = 1; T.bossMult = 1; T.bossDamageBuff = 0; T.buffed = 0; T._buffAtkFactor=1;T._buffAspdFactor=1;T._hasteFactor=1;T._buffCritChance=0;
+    T.windBuffCDR = 0; T.chainN = 0; T.elLv = G.elLv[T.side === 'me' ? 'me' : 'partner'][T.el] | 0; T.rangeMult = T.el === 5 && ROLES[T.role].dmg ? 1 + windRange(T) : 1; T.ccMult = 1; T.dotMult = 1; T.areaMult = 1; T.bossMult = 1; T.bossDamageBuff = 0; T.buffed = 0; T._buffAtkFactor=1;T._buffAspdFactor=1;T._hasteFactor=1;T._buffCritChance=0;T._buffElementDamage=0;
     // Wind ghosts use the same base radius as the other ghost attributes. // 번개 debuffer: 2-cell radius
   }
   const buffers = supportTowers.filter(T => ROLES[T.role].type === 'buff' && !T.walk);
@@ -9119,16 +9124,17 @@ function updateSupport(dt) {
       if (Math.abs(cell.r - B.r) > 1 || Math.abs(cell.c - B.c) > 1) continue; if (B.el === 8 && !(cell.r === B.r && cell.c === B.c - 1)) continue; adj.push(T); // 빛 buffer: only the unit directly to the left
       // only the 8 adjacent cells
       const duration=SUP.DUR*(1+heroBuffDuration(B));
-      (T.bufs=T.bufs||{})[B.id]={el:B.el,k,t:duration,duration,g:G.t,br:B.r,bc:B.c};   /* v10f: 시전 당시 버퍼 칸 (옮기면 남은 버프 즉시 제거) */
+      (T.bufs=T.bufs||{})[B.id]={el:B.el,k,elementDamage:heroBufferElementDamage(B),t:duration,duration,g:G.t,br:B.r,bc:B.c};   /* v10f: 시전 당시 버퍼 칸 (옮기면 남은 버프 즉시 제거) */
     }
     if (B.el === 8) B.lightAdj = adj;
     if (adj.length) { B.bset = null; B.motCd = 0; if(!B.stored)supBuffFx(B, adj); }
   }
   const buffSources=new Map(supportTowers.filter(B=>ROLES[B.role].type==='buff').map(B=>[B.id,B]));
   for (const T of supportTowers) { if (!T.bufs) continue; for (const id in T.bufs) { const e=T.bufs[id],source=buffSources.get(+id);
-      if(source){e.k=supEffK(source);const duration=SUP.DUR*(1+heroBuffDuration(source));if(e.duration!=null)e.t+=duration-e.duration;e.duration=duration;}
+      if(source){e.k=supEffK(source);e.elementDamage=heroBufferElementDamage(source);const duration=SUP.DUR*(1+heroBuffDuration(source));if(e.duration!=null)e.t+=duration-e.duration;e.duration=duration;}
       e.t -= dt; if (e.t <= 0) { delete T.bufs[id]; continue; }
       let o = BB.get(T); if (!o) { o = { atk: 0, atkL: 0, fire: 0, stun: 0, crit: 0, critD: 0, aspd: 0, range: 0, area: 0, stack: 0, boss: 0, dark: 0, last: null }; BB.set(T, o); }
+      if(e.el===T.el) T._buffElementDamage=Math.max(T._buffElementDamage,e.elementDamage||0); // Same element, strongest active source only.
       const k = e.k; if (!o.last || e.g > o.last.g) o.last = e;
       switch (e.el) {
         case 0: o.atk = Math.max(o.atk, SUP.B_PHYS_ATK * k); break;
@@ -9265,7 +9271,7 @@ function update(dt) {
           if (e.me) m.isoDotMe = (m.isoDotMe || 0) + isolation;
           else m.isoDotPartner = (m.isoDotPartner || 0) + isolation;
         }
-        const damage = raw * (e.mag ? 1 : armorMult(m)) * ghost * taken * (window.WDMaryongBreak?.multiplier(m)||1);
+        const damage = raw * (1+(e.elementDamage||0)) * (e.mag ? 1 : armorMult(m)) * ghost * taken * (window.WDMaryongBreak?.multiplier(m)||1);
         if (e.mag) magicDamage += damage;
         else physicalDamage += damage;
         e.t -= dt;
@@ -9570,11 +9576,12 @@ function drawTag(T, x, y) {
 function supDesc(T) {
   const R = ROLES[T.role], k = supEffK(T), pc = v => Math.round(v * k * 100) + '%', pc1 = v => (+(v * k * 100).toFixed(1)) + '%';
   if(R.type==='buff'){
-    if(T.el===5)return '액티브 스킬 재사용시간 −'+(+(SUP.B_WIND_CDR*k*100).toFixed(2))+'% (버프 유지 중)';
+    if(T.el===5)return '액티브 스킬 재사용시간 −'+(+(SUP.B_WIND_CDR*k*100).toFixed(2))+'% (버프 유지 중)'+(heroBufferElementDamage(T)>0?'\n바람속성 강화 +'+(+(heroBufferElementDamage(T)*100).toFixed(1))+'%':'');
     const base=SUPPORT_MULT[T.len]*grK(T)*(1+heroBuffEffect(T)),fmt=n=>String(+n.toFixed(1)),game=T.side==='me'?CFG.UPG_SUPPORT*upgLv(T.role):0,upgrade=game>0?' × (+'+fmt(game*100)+'%)':'',final='';
     const pc=v=>fmt(v*base*100)+'%',v=[SUP.B_PHYS_ATK,SUP.B_FIRE_MULT,SUP.B_WATER_CRIT,SUP.B_ICE_CRITDMG,SUP.B_BOLT_ASPD,SUP.B_WIND_CDR,SUP.B_EARTH_STUN,SUP.B_POISON_BOSS,SUP.B_LIGHT_LEFT,SUP.B_DARK_EXEC][T.el];
     const body=['아군이 가하는 피해 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'가하는 피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+pc(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 가하는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛이 가하는 피해 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
-    return body+upgrade;
+    const strengthen=heroBufferElementDamage(T);
+    return body+upgrade+(strengthen>0?'\n'+ELEMS[T.el].name+'속성 강화 +'+fmt(strengthen*100)+'%':'');
   }
   if (R.type === 'debuff') return ['방어력 -' + pc(SUP.D_PHYS_SHRED), '죽을 때 폭발: 주변 적 최대체력 ' + pc1(SUP.D_FIRE_EXPLODE), '받는 피해 +' + pc(SUP.D_WATER_VULN), '둔화 ' + pc1(SUP.D_ICE_SLOW), '자신의 공포 지속시간 +' + (Math.round(ghostOwnStunBonus(T)*1000)/10) + '%', '넉백 ' + Math.round(SUP.D_WIND_KNOCK * k) + 'px (' + +(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1) + '초마다)', '물리 공격으로 받는 피해 +' + pc(SUP.D_EARTH_VULN), '마법 공격으로 받는 피해 +' + pc(SUP.D_POISON_VULN), '클로버 확률 +' + pc1(SUP.D_LIGHT_STONE) + 'p', '체력 ' + Math.round(SUP.D_DARK_HP * 100) + '% 이하 적이 받는 피해 +' + pc(SUP.D_DARK_MULT_PER_K)][T.el];
   return '';   /* 11/17 상인 같은 속성 공격 보너스 제거 */
