@@ -7708,7 +7708,18 @@ const SFX = (() => {
     if (window.__sfxlog) window.__sfxlog('skill:'+name,1);
     return true;
   }
-  return { warmCombat, combatCache, combatBuffers, unlock, play, playScaled:(name,level)=>play(name,level), approved, skillShot, sample, preloadSample, applyVol, hold: holdAudio, release: releaseAudio, get held() { return !!held; }, setBoss(b) { Music.boss = !!b; MusicB.boss = !!b; }, get ready() { return !!ac; }, get music() { return !!Music.timer; } };
+  // Original user-supplied coin demo voices, routed through the existing game mixer.
+  function royalCoin(kind,n=0) {
+    if(!ac||!sfxBus||held||!SET.sfxOn||document.hidden)return false;
+    const beep=(f,d,type='triangle',v=.08,delay=0)=>{const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(sfxBus);o.onended=()=>{o.disconnect();g.disconnect();};o.start(t);o.stop(t+d);};
+    if(kind==='toss'){const m=n?Math.pow(1.09,n):1;beep(1500*m,.35,'sine',.12);beep(2250*m,.25,'sine',.07,.01);beep(3400*m,.12,'triangle',.04);}
+    else if(kind==='burst'){const base=420*Math.pow(1.12,Math.min(n,7));[1,1.25,1.5,2].forEach((m,i)=>beep(base*m,.25,'triangle',.05,i*.055));beep(90,.3,'sine',.2);}
+    else if(kind==='down')beep(700,.08,'sine',.04);
+    else if(kind==='impact'){beep(180+n*90,.07,'square',.08-n*.012);beep(1300+n*260,.05,'triangle',.05);}
+    else if(kind==='fail'){beep(150,.35,'sawtooth',.07);beep(120,.18,'triangle',.07,.1);beep(80,.3,'triangle',.06,.24);}
+    if(window.__sfxlog)window.__sfxlog('royal:'+kind,1);return true;
+  }
+  return { royalCoin, warmCombat, combatCache, combatBuffers, unlock, play, playScaled:(name,level)=>play(name,level), approved, skillShot, sample, preloadSample, applyVol, hold: holdAudio, release: releaseAudio, get held() { return !!held; }, setBoss(b) { Music.boss = !!b; MusicB.boss = !!b; }, get ready() { return !!ac; }, get music() { return !!Music.timer; } };
 })();
 /* v19: start BGM right at launch (the Android app allows media without a gesture); browsers stay suspended until the first touch (existing unlock listeners) */
 try { SFX.unlock(); SFX.warmCombat(); } catch (e) {}
