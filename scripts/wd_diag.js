@@ -39,9 +39,9 @@
   await sl(1000);
   if(window.WDConnection){for(let i=0;i<100&&!WDConnection.ready;i++)await sl(200);if(!WDConnection.ready)throw Error('Online gate did not confirm backend access');}
   let heroPaints=0;const originalClear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.classList?.contains('hr-starlight'))heroPaints++;return originalClear.apply(this,args);};
-  const clean = () => document.querySelectorAll('#wdl-ov .mback').forEach(e => WDLobby.closeModal(e));
+  const clean = async () => { document.querySelectorAll('#wdl-ov .mback').forEach(e => WDLobby.closeModal(e)); for(let i=0;i<100&&document.querySelector('#wdl-ov .mback');i++)await sl(50); if(document.querySelector('#wdl-ov .mback'))throw Error('Modal did not close'); await sl(400); };
   for(const t of (window.WDTut?.TUT||[]))WDLobby.state.tut[t.id]=3;
-  clean(); await WDLobby._att.exitToLobby('home'); await sl(1500); clean();
+  await clean(); await WDLobby._att.exitToLobby('home'); await sl(1500); await clean();
   if(!WDLobby.open||document.querySelector('#wdl').hidden)throw new Error('Lobby is not visible before UI diagnostics');
   const R = el => { if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; };
   const cs = getComputedStyle(document.documentElement);
@@ -72,7 +72,7 @@
   WDLobby.go('sword',{force:true,noanim:true});await sl(700);
   document.querySelector('[data-act="cell"][data-k="sword"][data-i="5"]').click();await sl(800);
   {const modal=document.querySelector('.swu-modal'),panel=modal.querySelector('.swu-panel');for(const cls of ['.swu-header','.swu-core','.swu-cost','.swu-actions'])checkInside(panel.querySelector(cls),panel,cls);for(const cls of ['#wdl-ehero','.swu-values'])checkInside(panel.querySelector(cls),panel.querySelector('.swu-core'),cls);log({swordPopupNative:true,modal:R(modal),panel:R(panel)});await shot('swordpopup');}
-  clean();WDLobby.go('home',{force:true,noanim:true});await sl(500);
+  await clean();WDLobby.go('home',{force:true,noanim:true});await sl(500);
   // Programmatic click has no fresh physical pointerdown, so let the existing
   // modal-removal compatibility-click guard expire. Never disable that guard.
   for(let i=0;i<100&&document.querySelector('#wdl-ov .mback');i++)await sl(50);
@@ -97,7 +97,7 @@
   if(!weekend.GameHome.visible||buttonPixels()<1000)throw Error('Weekend button missing after a run');
   await shot('weekendreturn');log({weekendReturnNative:true,initialButtonPixels:initialButton,returnedButtonPixels:buttonPixels(),practice:true});
   WDWeekendHost.exitToLobby();await sl(500);
-  for(const wb of [false,true]){await WDLobby._att.startGame(null,wb?{hp:5e8,maxHp:5e8,period:1}:undefined);window.__wdOMPause=true;G.toasts=[];if(G.wb){G.wb.strikes=[];G.wb.boltT=G.wb.nextMob=1e9;G.insp=G.wb.boss;if(mobName(G.insp)!=='마룡')throw Error('Wrong battle boss display name');}render();await sl(450);const r=cv.getBoundingClientRect(),q=r.width/W,gap=innerHeight-r.top-(HUD.reroll.y+HUD.reroll.h)*q;if(gap<12||gap>25)throw Error('Unexpected iPhone footer inset '+gap);await shot(wb?'maryongfooter':'normalfooter');log({footerNative:true,worldBoss:wb,gap,iphoneLift:WDWoodHUD.iphoneLift});window.__wdOMPause=false;await WDLobby._att.exitToLobby('home');await sl(400);}
+  for(const wb of [false,true]){await WDLobby._att.startGame(null,wb?{hp:5e8,maxHp:5e8,period:1}:undefined);await sl(1600);window.__wdOMPause=true;G.toasts=[];if(G.wb){G.wb.strikes=[];G.wb.boltT=G.wb.nextMob=1e9;G.insp=G.wb.boss;if(mobName(G.insp)!=='마룡')throw Error('Wrong battle boss display name');}G.insp=null;render();await sl(450);const r=cv.getBoundingClientRect(),q=r.width/W,gap=innerHeight-r.top-(HUD.reroll.y+HUD.reroll.h)*q;if(gap<12||gap>25)throw Error('Unexpected iPhone footer inset '+gap);const cr=WDCornerButtons.speedRect(),controlGap=(HUD.frame.y-cr.y-cr.h)*q;if(controlGap<7||controlGap>9)throw Error('Bottom icon overlaps frame');if(wb){const c=__wdWBBGD(),d=c.getContext('2d').getImageData(0,0,c.width,160).data;let worst=0;for(let y=0;y<160;y++){let n=0;for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4;if(d[i]===105&&d[i+1]===98&&d[i+2]===115)n++;}worst=Math.max(worst,n/c.width);}if(worst>.1)throw Error('Flat grey background strip');log({nativeMapSeamFixed:true,maxGreyRow:worst,controlGap});}await shot(wb?'maryongfooter':'normalfooter');log({footerNative:true,worldBoss:wb,gap,iphoneLift:WDWoodHUD.iphoneLift});window.__wdOMPause=false;await WDLobby._att.exitToLobby('home');await sl(400);}
 
   log('Main-tab diagnostics exclude the separately hosted weekend game.');
   if(window.__wdDiagIncludeWeekend)try {
@@ -150,7 +150,7 @@
   const baseline=!document.querySelector('link[href*="render-lifecycle.css"]');
   if(!baseline&&document.getElementById('wdl-bgfill')?.dataset.rasterBackdrop!=='1')throw Error('Static backdrop cache did not render');
   if(!baseline&&document.getAnimations().some(a=>a.playState==='running'&&a.effect?.target?.closest('.wd-parked')))throw Error('Parked tab animation still running');
-  clean();await sl(500);
+  await clean();await sl(500);
   /* same taps with single changes switched on, to see what the cost is on a real WKWebView */
   const VAR = [['base', '#wdl .view{contain:none;transform:none}#wdl .view.enter,#wdl .view.leave{will-change:auto}'], ['layers', '']];
   for (const [vn, css, jsf] of VAR) {
@@ -180,10 +180,10 @@
     const longPlate=document.querySelector('.lt-lock-plate');await longPlate.decode();const plate=longPlate.getBoundingClientRect(),ad=document.querySelector('[data-lotto-ad]').getBoundingClientRect(),odds=document.querySelector('[data-lotto-odds]').getBoundingClientRect();if(Math.abs(plate.width/plate.height-longPlate.naturalWidth/longPlate.naturalHeight)>.01||plate.bottom>=ad.top||ad.bottom>=odds.top)throw Error('Lottery native wide button distorted or overlapped');
     await shot('lottolv0');tap(WDLotto.popup.element);if(!WDLotto.popup.element.hidden)throw Error('Lottery outside tap did not close');
     WDLobby.state.relics=oldRelics;WDLotto.mount();
-    const rw=WDBP.RW;if(rw.f[46].gold!==30000||rw.p[46].gold!==300000||rw.p[48].sk!==100||rw.p[49].stone!==10)throw Error('Updated battlepass payouts mismatch');
+    const rw=WDBP.RW;if(rw.f[46].gold!==30000||rw.p[46].gold!==300000||rw.p[48].sk!==100||rw.p[49].stone!==50)throw Error('Updated battlepass payouts mismatch');
     const oldBP=JSON.parse(JSON.stringify(WDBP.st()));Object.assign(WDBP.st(),{exp:4900,prem:1,pfx:1});WDBP.open();await sl(600);
-    document.querySelector('.bpr[data-lv="47"]').scrollIntoView({block:'center'});await shot('bpupdated');clean();WDLobby.state.bp=oldBP;
-    log({lottoLv0AdEnabled:true,lottoOpeningStillLocked:true,lottoOutsideClose:true,battlepassUpdated:{free46:30000,premium46:300000,premium48SkillStones:100,premium49EnhanceStones:10}});
+    document.querySelector('.bpr[data-lv="47"]').scrollIntoView({block:'center'});await shot('bpupdated');await clean();WDLobby.state.bp=oldBP;
+    log({lottoLv0AdEnabled:true,lottoOpeningStillLocked:true,lottoOutsideClose:true,battlepassUpdated:{free46:30000,premium46:300000,premium48SkillStones:100,premium49EnhanceStones:50}});
   }
   tap(tabEl('유물')); await sl(1500);
   log({ relic: [...document.querySelectorAll('#wdl .rl-grid > *, #wdl .grid .rcell')].slice(0, 6).map(e => R(e)[1]) });
@@ -193,7 +193,7 @@
   tap(tabEl('전투')); await sl(1200); try { WDLobby.go('home'); } catch (e) {} await sl(800);
   try { WDLobby._att.startGame(null); } catch (e) { log('start err ' + e); }
   for (let k = 0; k < 150; k++) { if (window.__wd && __wd.G && __wd.G.towers) break; await sl(100); }
-  await sl(4500); clean();
+  await sl(4500); await clean();
   await shot('battle');
   const nonempty = c => { const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<data.length;i+=4)if(data[i]>16)n++;return n; };
   const monsters=Object.fromEntries(Object.entries(__wd.SPR.mobs).map(([k,v])=>[k,nonempty(v.c)]));

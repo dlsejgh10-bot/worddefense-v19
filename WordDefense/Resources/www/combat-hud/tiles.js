@@ -22,6 +22,12 @@
   HUD.tray.y-=extra;HUD.tray.h+=extra;HUD.frame.y-=extra;HUD.frame.h+=extra;
   TILE.homeY=HUD.tray.y+4;
   api.cardAspect=256/259;api.trayGrowth=extra;
+  // Anchor the entire icon row above the finished frame, including hit areas.
+  // The iPhone-only frame lift must not leave its old flag/speed anchors behind.
+  const rowShift=Math.min(0,HUD.frame.y-8/VIEW.s-(IQ_QB.y+IQ_QB.h));
+  IQ_QB.y+=rowShift;SPD_BTN.y+=rowShift;EMO_BTN.y+=rowShift;
+  if(window.__wdWBP?.btn)window.__wdWBP.btn.y+=rowShift;
+  api.cornerShift=rowShift;api.chipBottomLimit=CHIP_Y+12+rowShift;
   // Keep the approved original plate's four corners inside the canvas.
   const frame=new Image();frame.src=new URL('frame-original.webp',root).href;
   let frameCache=null,frameKey='';
