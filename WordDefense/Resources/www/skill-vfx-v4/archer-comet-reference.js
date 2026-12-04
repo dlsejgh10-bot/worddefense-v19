@@ -27,10 +27,14 @@
   };
   const oldDraw=drawProj6;drawProj6=function(p){
     if(p.k==='arrow'&&p.T?._sk&&ROLES[p.T.role]?.key==='archer'){createA(p);return;}
-    return oldDraw.apply(this,arguments); // Ordinary shots use the original arrow renderer.
+    if(p.T&&!p.T._sk&&!p.T._rhythmShot){
+      const angle=p.ang??Math.atan2(p.ty-p.y,p.tx-p.x);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.scale(1.1,.9);ctx.rotate(-angle);ctx.translate(-p.x,-p.y);
+      try{return oldDraw.apply(this,arguments);}finally{ctx.restore();}
+    }
+    return oldDraw.apply(this,arguments);
   };
   const fx=drawFx;drawFx=function(ui){const r=fx.apply(this,arguments);if(!ui){for(const s of scenes())Ref.draw(s);}return r;};
   const tick=update;update=function(dt){const r=tick.apply(this,arguments);if(G){for(const s of scenes())Ref.step(s,dt);G.originalCometScenes=scenes().filter(s=>!s.bound?.cancelled&&G.towers.includes(s.source)&&s.age<2.5&&(s.q.length||s.fx.length||s.ps.length));}return r;};
-  window.WDShootingStar={contact,stats,reference:'Original HTML Judgment A / Rhythm B',rhythmSpeed:1.2,rhythmImpactRing:false,basicRestored:true,basicOriginalDelegate:true,basicSoundUnchanged:true,basicCombatSpeedUnchanged:true,judgmentSound:1.15,judgmentMuzzle:archerMuzzle,wingsRestored:true,judgmentSparkScale:.8};
+  window.WDShootingStar={contact,stats,reference:'Original HTML Judgment A / Rhythm B',rhythmSpeed:1.2,rhythmProjectileSpeed:1.44,rhythmProjectileSpeedMultiplier:1.2,rhythmProjectileThin:.9,basicLength:1.1,basicThickness:.9,rhythmImpactRing:false,basicRestored:true,basicOriginalDelegate:true,basicSoundUnchanged:true,basicCombatSpeedUnchanged:true,judgmentSound:1.15,judgmentMuzzle:archerMuzzle,wingsRestored:true,judgmentSparkScale:.8};
   Object.assign(window.__wd,{fireAttack,drawFx,update});
 })();

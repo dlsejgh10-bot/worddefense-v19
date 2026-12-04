@@ -1,4 +1,9 @@
 (()=>{'use strict';
+// Embedded WKWebView frames do not inherit the host's safe-area env values.
+// Forwarded insets reserve the same space for drawing and pointer mapping.
+const safeParams=new URLSearchParams(location.search),safeTop=Math.max(0,Number(safeParams.get('sat'))||0),safeBottom=Math.max(0,Number(safeParams.get('sab'))||0);
+if(safeTop)document.body.style.paddingTop='max(env(safe-area-inset-top,0px),'+safeTop+'px)';
+if(safeBottom)document.body.style.paddingBottom='max(env(safe-area-inset-bottom,0px),'+safeBottom+'px)';
 function fit(){const L=window.GameLayout;if(!L)return;const body=getComputedStyle(document.body),vv=window.visualViewport,w=Math.max(1,Math.min(document.documentElement.clientWidth,vv?.width||innerWidth)-(parseFloat(body.paddingLeft)||0)-(parseFloat(body.paddingRight)||0)),h=Math.max(1,(vv?.height||innerHeight)-(parseFloat(body.paddingTop)||0)-(parseFloat(body.paddingBottom)||0)),timeline=document.querySelector('#timeline'),extra=timeline&&!timeline.hidden?44:0,available=h-extra;
  const height=Math.max(1600,Math.min(2200,Math.round(available/w*L.W))),width=Math.min(w,available*L.W/height),canvas=document.querySelector('#screen');
  Object.assign(L,{H:height,hitY:height-278,keyY:height-181,touchTop:height-338,touchBottom:height-31});

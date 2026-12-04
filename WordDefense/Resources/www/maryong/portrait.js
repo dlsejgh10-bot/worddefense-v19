@@ -1,0 +1,6 @@
+(()=>{'use strict';const im=new Image();im.src='maryong/assets/profile-head-v2.png';
+function badge(x,y,k){if(!im.complete||!im.naturalWidth)return;const cx=x+149*k,cy=y+151*k,r=75*k;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#242236';ctx.fill();ctx.clip();const size=155*k;ctx.drawImage(im,cx-size/2,cy-size/2,size,size);ctx.restore();}
+const style=document.createElement('style');style.textContent=`#wdl .wbx-hpf .maryong-hp-head{position:absolute;left:4.85%;top:0;margin-top:5%;width:14.75%;aspect-ratio:1;border-radius:50%;overflow:hidden;clip-path:circle(50%);background:#242236;z-index:4;pointer-events:none;display:grid;place-items:center}#wdl .wbx-hpf .maryong-hp-head>img{width:100%;height:100%;object-fit:contain;display:block}`;document.head.appendChild(style);
+const observer=new MutationObserver(()=>sync());function sync(){for(const frame of document.querySelectorAll('#wdl .wbx-hpf')){if(frame.querySelector('.maryong-hp-head'))continue;const span=document.createElement('span');span.className='maryong-hp-head';const img=document.createElement('img');img.src=im.src;img.alt='마룡';span.appendChild(img);frame.appendChild(span);}}
+observer.observe(document.querySelector('#wdl')||document.body,{childList:true,subtree:true});sync();window.WDMaryongPortrait={image:im,badge};
+})();

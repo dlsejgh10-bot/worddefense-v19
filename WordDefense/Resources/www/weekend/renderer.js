@@ -81,7 +81,35 @@ function holdFinishFX(g,s){for(const h of s.holdBursts??[]){const a=h.age,p=clam
 
  g.globalAlpha=1-p;g.lineWidth=2.5;for(let k=0;k<7;k++){const angle=Math.PI*(1.08+k*.14),r=30+p*180;g.beginPath();g.moveTo(x+Math.cos(angle)*r,L.hitY+Math.sin(angle)*r);g.lineTo(x+Math.cos(angle)*(r+32),L.hitY+Math.sin(angle)*(r+32));g.stroke()}g.restore();}}
 
-let stagePattern;const noteLayer=document.createElement('canvas');noteLayer.width=852;noteLayer.height=1846;const ng=noteLayer.getContext('2d');
+let stagePattern,spawnMask,spawnMaskScale,spawnMaskY;
+const noteLayer=document.createElement('canvas'),ng=noteLayer.getContext('2d');
+
+function clearNoteTrack(scale){
+ const fadeFrom=L.spawnY-50;
+ // Pixels above the fade and below the visible track never reach the cabinet.
+ const top=Math.floor(fadeFrom*scale),bottom=Math.ceil(Math.min(L.H,L.hitY+15)*scale);
+ const width=Math.round(L.W*scale),height=bottom-top;
+ if(noteLayer.width!==width)noteLayer.width=width;
+ if(noteLayer.height!==height)noteLayer.height=height;
+ ng.setTransform(scale,0,0,scale,0,-top);
+ const area={top:top/scale,height:height/scale,topPixels:top};
+ ng.clearRect(0,area.top,L.W,area.height);
+ if(spawnMaskScale!==scale||spawnMaskY!==L.spawnY){
+  spawnMask=ng.createLinearGradient(0,fadeFrom,0,L.spawnY+90);
+  spawnMask.addColorStop(0,'#ffffff00');spawnMask.addColorStop(.2,'#ffffff00');spawnMask.addColorStop(1,'#ffffffff');
+  spawnMaskScale=scale;spawnMaskY=L.spawnY;
+ }
+ return area;
+}
+
+function drawNoteTrack(g,area){
+ ng.save();ng.beginPath();ng.rect(0,area.top,L.W,L.spawnY+90-area.top);ng.clip();
+ ng.globalCompositeOperation='destination-in';ng.fillStyle=spawnMask;
+ ng.fillRect(0,area.top,L.W,area.height);ng.restore();
+ // Match the full canvas's original rounding when resampling on a wide viewport.
+ const yPerPixel=L.H/Math.round(L.H*(L.renderScale||1));
+ g.drawImage(noteLayer,0,area.topPixels*yPerPixel,L.W,noteLayer.height*yPerPixel);
+}
 
 function stageLight(g,t,fever){const beatPulse=Math.exp(-beatPhase(t)*6),rotation=Math.sin(t*.55)*.16;g.save();g.beginPath();[[269,170],[586,170],[780,196],[783,339],[731,427],[122,427],[70,339],[75,196]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();
 
@@ -201,9 +229,7 @@ function draw(g,im,poses,s,pads,clock){const t=s.mode==='ready'?clock*.7:s.time,
 
  for(let i=1;i<4;i++){g.strokeStyle='#080e1d';g.lineWidth=6;g.beginPath();g.moveTo(36+i*195,L.laneTop);g.lineTo(36+i*195,L.hitY);g.stroke();g.strokeStyle='#58678345';g.lineWidth=1;g.stroke()}
 
- const renderScale=L.renderScale||1,noteWidth=Math.round(L.W*renderScale),noteHeight=Math.round(L.H*renderScale);
- if(noteLayer.width!==noteWidth)noteLayer.width=noteWidth;if(noteLayer.height!==noteHeight)noteLayer.height=noteHeight;
- ng.setTransform(renderScale,0,0,renderScale,0,0);ng.clearRect(0,0,L.W,L.H);ng.save();
+ const noteArea=clearNoteTrack(L.renderScale||1);ng.save();
 
  const speed=(L.hitY-L.spawnY)/L.approach;
 
@@ -222,7 +248,7 @@ function draw(g,im,poses,s,pads,clock){const t=s.mode==='ready'?clock*.7:s.time,
 
  }
 
- ng.restore();ng.save();ng.globalCompositeOperation='destination-in';const spawnMask=ng.createLinearGradient(0,L.spawnY-50,0,L.spawnY+90);spawnMask.addColorStop(0,'#ffffff00');spawnMask.addColorStop(.2,'#ffffff00');spawnMask.addColorStop(1,'#ffffffff');ng.fillStyle=spawnMask;ng.fillRect(0,0,L.W,L.H);ng.restore();g.drawImage(noteLayer,0,0,L.W,L.H);drawMissFragments(g,im,s);combo(g,s,t);
+ ng.restore();drawNoteTrack(g,noteArea);drawMissFragments(g,im,s);combo(g,s,t);
 
  g.restore();
 

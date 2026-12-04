@@ -8,6 +8,7 @@
   let root, panel, model=null, timer=0;
   const native=k=>(window.__V19A||{})[k]||'';
   const label=el=>ELEMS[el]?.name||WDSword.label(el);
+  const conversionCost=()=>Math.min(5,Math.max(0,G?.swordConvertCount|0)+1);
   function build() {
     if(root)return;
     root=document.createElement('div');root.id='wd-sword-conversion';root.hidden=true;
@@ -29,9 +30,9 @@
     // Dismiss only when a new gesture actually began on that dim, with no delay.
     root.querySelector('.sc-dim').onclick=e=>{if(!model||model.dismissPointer==null)return;if(e.pointerId>0&&e.pointerId!==model.dismissPointer)return;cancel();};
     const confirm=root.querySelector('.sc-confirm');confirm.replaceChildren(document.createTextNode('변환 '));
-    const clover=new Image();clover.src=window.__WD_CLOVER||(typeof IMG!=='undefined'?(typeof IMG.clover==='string'?IMG.clover:IMG.clover?.src):'')||'';clover.alt='클로버';confirm.append(clover,document.createTextNode('1'));
-    confirm.onclick=()=>{if(!model||model.busy||G!==model.game||G.over)return;const el=model.selected;if(!el||el===WDSword.battleElement()||(G.stones|0)<1)return;model.busy=true;
-      if(WDSword.convertBattle(el)){G.stones-=1;sync();SFX.play('success');root.classList.add('sc-success');
+    const clover=new Image();clover.src=window.__WD_CLOVER||(typeof IMG!=='undefined'?(typeof IMG.clover==='string'?IMG.clover:IMG.clover?.src):'')||'';clover.alt='클로버';const cost=document.createElement('span');cost.className='sc-cost';confirm.append(clover,cost);
+    confirm.onclick=()=>{if(!model||model.busy||G!==model.game||G.over)return;const el=model.selected,cost=conversionCost();if(!el||el===WDSword.battleElement()||(G.stones|0)<cost)return;model.busy=true;
+      if(WDSword.convertBattle(el)){G.stones-=cost;G.swordConvertCount=(G.swordConvertCount|0)+1;sync();SFX.play('success');root.classList.add('sc-success');
         const current=model;setTimeout(()=>{if(model===current)close();},650);
       }else model.busy=false;};
     root.addEventListener('pointerdown',e=>{if(model)model.dismissPointer=e.target.classList.contains('sc-dim')?e.pointerId:null;e.stopPropagation();});root.addEventListener('pointercancel',()=>{if(model)model.dismissPointer=null;});root.addEventListener('click',e=>e.stopPropagation());
@@ -54,7 +55,8 @@
     const probability=root.querySelector('.sc-probability');probability.replaceChildren();
     if(selected){const pct=+(WDSword.chanceFor(selected)*100).toFixed(1),line=document.createElement('span');line.append(pct+'% 확률로 ');const name=document.createElement('b');name.textContent=label(selected)+' 속성';name.style.color=['','#bd4116','#087cad','#27638a','#966000','#14765b','#7a542f','#527615','#966000','#58407b'][selected];line.append(name,'으로 변환');probability.append(line);}
     else probability.textContent='변환할 속성을 선택하세요';
-    root.querySelector('.sc-confirm').disabled=!selected||selected===equipped||(G.stones|0)<1;
+    const cost=conversionCost();root.querySelector('.sc-cost').textContent=String(cost);
+    root.querySelector('.sc-confirm').disabled=!selected||selected===equipped||(G.stones|0)<cost;
   }
   function paint(){
     if(!model||root.hidden)return;const c=root.querySelector('canvas'),w=panel.clientWidth,h=panel.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
@@ -78,5 +80,5 @@
   function close(){if(!model)return;const old=model;model=null;clearTimeout(timer);old.game.swordConvertOpen=false;root.hidden=true;root.classList.remove('sc-success');try{old.focus?.focus({preventScroll:true});}catch{}}
   function cancel(){if(model){SFX.play('back');close();}}
   const back=window.WDLobby?.back;if(back)WDLobby.back=function(){if(model){cancel();return true;}return back.apply(this,arguments);};
-  window.WDSwordConvert={open,close,get opened(){return!!model;},debug:()=>model?{equipped:WDSword.battleElement(),selected:model.selected,chance:model.selected?WDSword.chanceFor(model.selected):null}:null};
+  window.WDSwordConvert={open,close,get opened(){return!!model;},get cost(){return conversionCost();},debug:()=>model?{equipped:WDSword.battleElement(),selected:model.selected,cost:conversionCost(),chance:model.selected?WDSword.chanceFor(model.selected):null}:null};
 })();

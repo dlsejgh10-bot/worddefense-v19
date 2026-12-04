@@ -1,0 +1,13 @@
+/* Page base colors use the original theme. Only image mist layers are added. */
+#wdl .wbx .wbx-mist{position:absolute;pointer-events:none;z-index:1;left:-12%;width:124%;height:30%;top:48%;background:url("assets/worldboss-mist-v1.png") center/100% 100% no-repeat;opacity:.12;animation:wbMistDrift 34s ease-in-out infinite alternate}
+#wdl .wbx .wbx-mist.mist-b{left:-8%;top:65%;width:116%;height:24%;opacity:.085;animation:wbMistDrift 47s ease-in-out -18s infinite alternate-reverse}
+@keyframes wbMistDrift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+#wdl .wdl-app:not([data-route="worldBoss"]) .wbx-mist{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#wdl .wbx .wbx-mist{animation:none!important}}
+
+/* Chosen header concept 3: image background only; original title/back geometry. */
+#wdl .wdl-app[data-route="worldBoss"] .wbx .wb-page-nav{
+background:linear-gradient(90deg,rgba(14,18,24,.22),transparent 58%),url("assets/worldboss-header-expedition-v2.png") center/cover no-repeat,#303740!important;
+}
+/* Center the live World Boss title independently from the existing back button. */
+#wdl .wdl-app[data-route="worldBoss"] .wbx .wb-page-nav h2{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);white-space:nowrap;-webkit-text-stroke:calc(3*var(--u)) #080808;paint-order:stroke fill;text-shadow:none!important;pointer-events:none}

@@ -1,0 +1,10 @@
+/* Approved battle illustration: startup and game entry only. */
+#wdl-wipe.game-entry:not(#_w){background:linear-gradient(#319cf8 25%,#71b740 70%,#5f942d)!important;isolation:isolate}
+#wdl-wipe.game-entry::before{content:"";position:absolute;inset:0;margin:auto;width:min(100%,75vh);height:100%;background:url("battle-loading-v1.png") center/cover no-repeat;z-index:-1}
+#wdl-wipe.game-entry #wdl-wipe-img{display:none}
+#wdl-wipe.game-entry p{bottom:11.5%;color:#fff;paint-order:stroke fill;-webkit-text-stroke:4px #271308;text-shadow:0 3px #271308}
+
+#wdl-wipe.game-entry.worldboss-entry:not(#_w){background:linear-gradient(#343eae 20%,#7353ac 65%,#b48387)!important}
+#wdl-wipe.game-entry.worldboss-entry::before{background-image:url("worldboss-loading-v1.png")}
+
+@media(orientation:portrait){#wdl-wipe.game-entry.worldboss-entry::before{background-image:url("worldboss-loading-portrait-v1.png")}}

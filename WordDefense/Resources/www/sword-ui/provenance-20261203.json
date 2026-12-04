@@ -1,0 +1,214 @@
+{
+  "tool": "built-in image_gen",
+  "earth": {
+    "prompt": "Use case: precise-object-edit. Input image is the exact edit target. The user says this earth sword is too fat. Preserve total HEIGHT and blade LENGTH exactly, but REDRAW the blade and crossguard approximately 20% NARROWER, with a slender, agile sword silhouette. Keep the short grip, faceted orange sandstone, distinctive irregular jagged edges, glowing amber fissures, dark outline and existing illustration style. Handle and pommel can narrow slightly to suit. Do not elongate, do not shorten, do not turn into a rectangular standard sword, do not add any new ornaments or effects. This is a moderate width correction, no whole-image squashing. Upright centered complete isolated game asset on genuinely transparent background. No text.",
+    "source": "generated/earth-v6-source.png",
+    "output": "sword-ui/assets/earth-v6.webp",
+    "rejectedVersions": [
+      {
+        "version": 2,
+        "reason": "너무 길고 일반 검 모양",
+        "doNotUse": true
+      },
+      {
+        "version": 3,
+        "reason": "너무 짧음",
+        "doNotUse": true
+      },
+      {
+        "version": 4,
+        "reason": "길이 조정 과도",
+        "doNotUse": true
+      },
+      {
+        "version": 5,
+        "reason": "너무 뚱뚱함",
+        "doNotUse": true
+      }
+    ]
+  },
+  "wind": {
+    "source": "generated/wind-v2-source.png",
+    "output": "sword-ui/assets/wind-v2.webp",
+    "prompt": "Redraw wind elemental sword as a distinct mint-green magical sword with flowing wind-shaped blade, airflow cutouts and leaf pommel, matching existing elemental game art; transparent background.",
+    "promptRecord": "Reconstructed description; exact earlier prompt was not retained in the compacted log.",
+    "replacedBy": "windV3",
+    "doNotUse": true
+  },
+  "compiled": {
+    "earth-v6.webp": {
+      "source": [
+        1048,
+        1501
+      ],
+      "bounds": [
+        217,
+        41,
+        820,
+        1462
+      ],
+      "size": [
+        255,
+        600
+      ],
+      "sha256": "948a6538756162f460b857d760a41f2a6cd12e77469f39a2d4d24aa1f640c33b",
+      "bytes": 37634
+    },
+    "wind-v2.webp": {
+      "source": [
+        809,
+        1942
+      ],
+      "bounds": [
+        12,
+        14,
+        797,
+        1859
+      ],
+      "size": [
+        255,
+        600
+      ],
+      "sha256": "3f7ce121dadd8029b088dc315dad581766798d120bf16509b6bf38f330761cae",
+      "bytes": 39830
+    }
+  },
+  "resultAssets": {
+    "success-frame-v1.webp": {
+      "source": [
+        1218,
+        1291
+      ],
+      "bounds": [
+        21,
+        16,
+        1196,
+        1275
+      ],
+      "size": [
+        900,
+        964
+      ],
+      "sha256": "c7ec3af5451b16a0c429cb7b9d1b443e32f351a61e459b855387fb7d9a14c61b",
+      "bytes": 88054
+    },
+    "orange-button-v1.webp": {
+      "source": [
+        2172,
+        724
+      ],
+      "bounds": [
+        56,
+        146,
+        2115,
+        575
+      ],
+      "size": [
+        900,
+        188
+      ],
+      "sha256": "40156f91ba534dcfd3b43decaf4ede5316444ae2dcd63943ec7cfdb10801f08e",
+      "bytes": 35144
+    }
+  },
+  "resultReference": "codex-clipboard-1943208a-4ae2-4165-8fd2-a7cf3e6a93d0.png",
+  "resultPromptTemplate": "Extract the original empty gold/purple success panel and original orange button. Remove all content, weapons, labels, text and baked effects; preserve natural proportions and transparency. All content and effects rendered in code.",
+  "resultPromptRecord": "Template reconstructed from preceding generation work; exact earlier prompts were not retained in compacted history.",
+  "hammer": {
+    "mode": "Original user asset copied unchanged; CSS selects middle hammer, no redraw",
+    "source": "codex-clipboard-9481a25b-a2fd-4afe-831f-abd34bedcc5c.png",
+    "sha256": "034dcd324be596ac37e11d11d3877128223d4e1015e8623d5a405ebde0d247b0"
+  },
+  "textureExport": "Alpha-bound trim + uniform resampling; no nonuniform stretching. New swords limited to 600px, frame/button to 900px. WebP .96.",
+  "finalGenerationPrompts": {
+    "forgeBackgroundV5": "Create a new BACKGROUND ONLY for the same cartoon forge, but with the camera pulled back to show a visibly WIDER ROOM (about30 percent wider field of view than the input). Exact 3:4 portrait canvas, highest available native detail. Preserve blue-purple castle brick style, furnace on left, lantern on right, gray anvil on stump slightly LEFT of center, tongs left of stump and barrel with small hammer right. Keep all props fully visible. Make them about25 percent smaller within the canvas than the input, with substantial extra wall at both sides and uninterrupted stone floor continuing to the bottom edge. Anvil working face at x38% y44% of the canvas, stump bottom at y56%, barrel bottom no lower than57%; clear upper-right wall for runtime weapon labels. This needs a real wider framing, not the same tight picture or a texture variation. Floor is the entire bottom43% with no props so tablet and phone UI may overlay it. No UI, no title board, no cards, no sword, no floating hammer, no effects, no spark, no text. Full illustration to all edges, absolutely no flat-color lower half. Native3:4 painting, do not stretch it.",
+    "upgradeFrameExtraction": "BACKGROUND EXTRACTION, exact preservation. Edit target is ONLY the weapon upgrade dialog at the lower RIGHT of the reference image (rough source box x638..1246, y607..1064). Extract that dialog as ONE isolated reusable empty UI frame on genuine transparency. Preserve original proportions (about608x457), exact dark slate-purple textured colors, gold chamfered top rail and rivets, beveled purple outer bottom frame, and EXACT interior layout: blank header band; left weapon-picture well; larger right values well; the single cost row with its two vertical dividers; blank warning area; LARGE orange button at lower left and SMALLER muted-purple button lower right. KEEP the blank orange and purple button surfaces and the empty inner well outlines as part of the art. REMOVE all icons, sword, element symbols, grade/mainweapon pills, titles, text, numerals, percentages, cost icons and labels, warning and button lettering. Remove all surrounding game screen, background, HUD and other panels. No glow, no effects, no new decorations, no X. Do not redesign or simplify, do not brighten or recolor it, do not stretch. Preserve every original border and button silhouette at the original relative locations. Output only that one empty frame, upright front view, tightly framed with small transparent margin.",
+    "separateFrameAndButtons": [
+      [
+        "upgradeV3",
+        "Precise object edit: remove ONLY the two bottom button surfaces (the long orange button and short purple button) and their outlines/shadows. Reconstruct the uninterrupted matching slate-purple frame texture beneath them. Preserve ALL other pixels, geometry, proportions, gold rail, corner rivets, left picture well, right values well and cost-row dividers. The frame must remain the same size and outer silhouette, tightly framed with transparent outside. No buttons, no text, no new decorations."
+      ],
+      [
+        "orangeV2",
+        "Background extraction: extract ONLY the large orange button at the lower left of this image. Keep its EXACT wide shape, natural aspect, dark outline, golden-orange bevel, highlights and orange stone texture, no changes or redesign. Remove all frame and all surrounding objects, genuine transparent background. Blank button only, no text. Tight crop with small safety padding."
+      ],
+      [
+        "purpleV2",
+        "Background extraction: extract ONLY the smaller purple button at lower right of this image. Keep its EXACT shape, natural aspect, dark outline, purple bevel, highlights and stone texture, no changes or redesign. Remove all frame and all surrounding objects, genuine transparent background. Blank button only, no text. Tight crop with small safety padding."
+      ]
+    ]
+  },
+  "finalCompiledAssets": {
+    "earth-v6.webp": {
+      "bytes": 37634,
+      "sha256": "948a6538756162f460b857d760a41f2a6cd12e77469f39a2d4d24aa1f640c33b"
+    },
+    "wind-v2.webp": {
+      "bytes": 39830,
+      "sha256": "3f7ce121dadd8029b088dc315dad581766798d120bf16509b6bf38f330761cae"
+    },
+    "forge-background-v5.webp": {
+      "bytes": 313152,
+      "sha256": "53f9f2487e2369ac986cda700453f9a2c9455ef12dd5084c2d3c01f9139c56a0"
+    },
+    "forge-hammer-sheet-v1.png": {
+      "bytes": 833577,
+      "sha256": "034dcd324be596ac37e11d11d3877128223d4e1015e8623d5a405ebde0d247b0"
+    },
+    "orange-button-v1.webp": {
+      "bytes": 35144,
+      "sha256": "40156f91ba534dcfd3b43decaf4ede5316444ae2dcd63943ec7cfdb10801f08e"
+    },
+    "orange-button-v2.webp": {
+      "bytes": 30850,
+      "sha256": "79a9e1f73ce796b41098a4cfb1ac0f4d0971d26b10b25fcc1d726b64f0714cc6"
+    },
+    "purple-button-v2.webp": {
+      "bytes": 54400,
+      "sha256": "779581836f2dfbc1a14e3b8c9eb75686abb18872b8e17905f38264efe247d0e4"
+    },
+    "success-frame-v1.webp": {
+      "bytes": 88054,
+      "sha256": "c7ec3af5451b16a0c429cb7b9d1b443e32f351a61e459b855387fb7d9a14c61b"
+    },
+    "upgrade-frame-v3.webp": {
+      "bytes": 77582,
+      "sha256": "7d4469ffe6070004ddf9405aa79ba761692f382168b78cab7198de0912753a7a"
+    },
+    "wind-v3.webp": {
+      "source": [
+        817,
+        1923
+      ],
+      "bounds": [
+        98,
+        10,
+        714,
+        1866
+      ],
+      "size": [
+        199,
+        600
+      ],
+      "sha256": "47f85d5e6a01ea548f4886e4142e107a89c90139b7d030a95f0d5b85b5ac1c45",
+      "bytes": 35032
+    }
+  },
+  "runtimeChanges": [
+    "Centered enhancement camera; native aspect preserved; smaller hammer with center spin and handle-end strike pivot.",
+    "All four impact sounds and canvas sparks use the same animation timeline.",
+    "Native grade/main-weapon badges, current-level title, unboxed larger success rate.",
+    "Enhancement confirm returns to the same selected sword detail; failure has no success rays or glitter.",
+    "Gaulbi survives a killing basic hit; 12% chance and current-HP/world-boss rules unchanged."
+  ],
+  "windV3": {
+    "prompt": "Precise object edit. The supplied image is the exact WIND SWORD edit target. User says it is too fat. Redraw this same mint-green wind sword about 22 percent narrower across its broad blade and sweeping crossguard while keeping the TOTAL HEIGHT, blade length and short grip length unchanged. Keep the existing distinctive airflow cutouts, spiral wind guard, leaf pommel, luminous mint/emerald facets, ivory highlights, thick dark outline, clean hand-painted cartoon mobile-game style. Make it sleek and agile, not a chunky leaf or dagger. This is a moderate width correction only: do not make it longer, do not shorten it, do not turn it into a plain sword, do not add ornaments, text or particles. Upright full sword centered, complete silhouette with small margin, genuine transparent background. Preserve alpha. Redraw narrower geometry naturally; no whole-image horizontal squashing.",
+    "source": "generated/wind-v3-source.png",
+    "compiled": {
+      "path": "sword-ui/assets/wind-v3.webp",
+      "width": 199,
+      "height": 600,
+      "sha256": "47f85d5e6a01ea548f4886e4142e107a89c90139b7d030a95f0d5b85b5ac1c45"
+    }
+  }
+}

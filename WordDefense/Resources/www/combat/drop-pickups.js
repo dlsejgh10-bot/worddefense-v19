@@ -1,5 +1,5 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WDDropPickups=api;})(typeof window==='object'?window:globalThis,function(){'use strict';
- const AUTO_MS=20000,KEYS=['gold','gem','stone','key','sk','lotto','relic'];
+ const AUTO_MS=10000,KEYS=['gold','gem','stone','key','sk','lotto','relic'];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const reflect=(v,a,b)=>{const w=b-a;if(!(w>0))return a;const t=((v-a)%(2*w)+2*w)%(2*w);return a+(t>w?2*w-t:t);};
  function pose(f,now){

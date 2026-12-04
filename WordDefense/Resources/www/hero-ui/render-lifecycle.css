@@ -7,10 +7,10 @@ html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked *::after {
 }
 
 /* A modal's blurred backdrop must not redraw the animated lobby every frame. */
-html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov),
-html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov) *,
-html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov) *::before,
-html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov) *::after {
+html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov):not(.swu-forge-stage),
+html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov):not(.swu-forge-stage) *,
+html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov):not(.swu-forge-stage) *::before,
+html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-ov):not(.swu-forge-stage) *::after {
   animation-play-state: paused !important;
 }
 

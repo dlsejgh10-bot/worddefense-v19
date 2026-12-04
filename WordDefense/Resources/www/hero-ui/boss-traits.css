@@ -1,0 +1,22 @@
+#wdl .wbx-hin > .wbx-traits{position:absolute;top:calc(12*var(--u));left:calc(12*var(--u));z-index:6;display:flex;gap:calc(7*var(--u));align-items:center}
+#wdl .wbx-traits button{display:grid;place-items:center;width:calc(46*var(--u));height:calc(46*var(--u));min-width:32px;min-height:32px;padding:0;background:rgba(15,15,24,.36);border:calc(1.5*var(--u)) solid rgba(237,224,255,.35);border-radius:calc(10*var(--u));box-shadow:0 calc(2*var(--u)) 0 #10101c80;cursor:pointer}
+#wdl .wbx-traits svg{width:88%;height:88%;overflow:visible;pointer-events:none}
+#wdl .wbx-traits button:active{transform:translateY(calc(1*var(--u)))}
+
+/* Exact existing navy popup and parchment bitmap assets, with their native 9-slice borders. */
+#wdl-ov .modal.wbt-trait-pop{width:min(calc(350*var(--u)),94vw)!important;background:none!important;border:calc(14*var(--u)) solid transparent!important;border-image:url("../runtime-images/9dab7150cf705353b1d80a1c.webp") 24 fill / calc(14*var(--u)) stretch!important;border-radius:0!important;padding:calc(5*var(--u))!important;box-shadow:none!important;overflow:visible!important}
+#wdl-ov .modal.wbt-trait-pop::before,#wdl-ov .modal.wbt-trait-pop::after{display:none!important}
+#wdl-ov .modal.wbt-trait-pop .mbody{margin:0!important;padding:0!important;overflow:visible!important;max-height:none!important}
+#wdl-ov .wbt-detail{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+#wdl-ov .wbt-head{display:flex;align-items:center;justify-content:center;gap:calc(8*var(--u));min-height:calc(38*var(--u));padding:0 calc(22*var(--u)) 0 0;margin:calc(2*var(--u)) 0 calc(9*var(--u));white-space:nowrap}
+#wdl-ov .wbt-detail h3{color:#fff8ed!important;font-family:var(--fd);font-size:calc(23*var(--u))!important;line-height:1.2;text-align:center;margin:0!important;-webkit-text-stroke:calc(3*var(--u)) #10182a;paint-order:stroke fill;text-shadow:none!important}
+#wdl-ov .wbt-paper{box-sizing:border-box;border:calc(10*var(--u)) solid transparent;border-image:url("../runtime-images/75a3d455aed96bf6d68c2eb5.webp") 50 fill / calc(10*var(--u)) stretch!important;background:none!important;padding:calc(8*var(--u)) calc(7*var(--u)) calc(9*var(--u));color:#36251b}
+
+#wdl-ov .wbt-badge-row{display:flex;justify-content:center;margin:calc(1*var(--u)) 0 calc(13*var(--u))}
+/* Same rp-tag shape, font, border and padding as the relic's 일반 badge. */
+#wdl-ov .wbt-element-badge{display:inline-block;position:relative;font-family:var(--fd);font-size:calc(15*var(--u));line-height:1;color:#fff;background:var(--gcol,#b6bcc4);border:calc(1.8*var(--u)) solid #15110d;border-radius:calc(5*var(--u));padding:calc(5*var(--u)) calc(9*var(--u)) calc(3*var(--u));-webkit-text-stroke:calc(2.6*var(--u)) #15110d;paint-order:stroke fill;white-space:nowrap}
+#wdl-ov .wbt-lines{list-style:none;padding:0;margin:0;font-family:var(--fd);font-size:calc(18*var(--u));line-height:1.5;text-align:left;word-break:keep-all}
+#wdl-ov .wbt-lines li{margin:0;padding:calc(7*var(--u)) 0}
+
+html body #wdl-ov .modal.wbt-trait-pop:not(#_wbt):not(#_wbt2) > .mbody{padding:0!important;margin:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
+#wdl-ov .modal.wbt-trait-pop .mbody::before,#wdl-ov .modal.wbt-trait-pop .mbody::after{content:none!important;display:none!important}

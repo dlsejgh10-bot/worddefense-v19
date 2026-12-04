@@ -29,14 +29,37 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  container.append(root);
  const $=s=>root.querySelector(s),dialog=$('.lt-dialog'),ticket=$('.lt-ticket'),label=$('.lt-label'),status=$('.lt-status'),odds=$('.lt-odds-back');
  let phase='closed',tickets=0,receipt=null,openRequest=null,visible=false,generation=0,adBusy=false,adAvailable=true,claimBusy=false,lastFocus=null,destroyed=false;
+ let nextAdAt,adDayTimer,adDayRead;
  const animations=new Set(),presented=new Set(),events=[];
  const adText=()=>adAvailable?'광고보상 오늘 0/1':'광고보상 오늘 1/1';
+ function syncAdButton(){ $('[data-lotto-ad]').disabled=!visible||adBusy||!adAvailable||['loading','opening','claiming','requesting'].includes(phase); }
+ function setAdDay(next){
+  clearTimeout(adDayTimer);
+  nextAdAt=Number.isFinite(next)?next:undefined;
+  const delay=nextAdAt-Date.now();
+  if(visible&&delay>0)adDayTimer=setTimeout(refreshAdDay,delay+20);
+ }
+ async function refreshAdDay(){
+  if(!visible||document.hidden||adBusy||adDayRead||!Number.isFinite(nextAdAt))return;
+  if(nextAdAt>Date.now()){setAdDay(nextAdAt);return;}
+  const read=Promise.resolve().then(()=>service.state()),epoch=generation;
+  adDayRead=read;
+  try{
+   const current=await read;
+   if(adDayRead!==read||epoch!==generation||!visible)return;
+   const previous=adText();
+   adAvailable=current.adAvailable!==false;
+   if(status.textContent===previous)status.textContent=adText();
+   syncAdButton();setAdDay(current.nextAdAt);
+  }catch(e){/* A later foreground or connection event can retry the read. */}
+  finally{if(adDayRead===read)adDayRead=null;}
+ }
  const emit=(type,detail={})=>{events.push({type,at:performance.now(),...detail});if(events.length>80)events.shift();root.dispatchEvent(new CustomEvent('lotto:'+type,{detail}));};
  function setPhase(next){phase=next;root.dataset.phase=next;dialog.classList.toggle('lt-opening',next==='opening');dialog.classList.toggle('lt-ready',next==='revealed');dialog.classList.toggle('lt-claiming',next==='claiming');dialog.classList.toggle('lt-locked',next==='locked');
   const locked=!canOpen(),openButton=$('[data-lotto-open]');openButton.classList.toggle('lt-condition',locked);dialog.classList.toggle('lt-relic-locked',locked);openButton.setAttribute('aria-label',locked?'해금 조건: 모든 유물 Lv.1 이상':'로또 1개 열기');
   if(visible&&!['closed','loading','error'].includes(next)&&!status.textContent)status.textContent=adText();
   $('[data-lotto-open]').disabled=!visible||adBusy||!canOpen()||!['idle','empty'].includes(next)||tickets<1;
-  $('[data-lotto-ad]').disabled=!visible||adBusy||!adAvailable||['loading','opening','claiming','requesting'].includes(next);
+  syncAdButton();
   ticket.disabled=!visible||adBusy||(!canOpen()&&next!=='revealed')||!['idle','revealed'].includes(next);$('[data-lotto-claim]').disabled=adBusy||next!=='revealed';ticket.setAttribute('aria-label',next==='revealed'?`${receipt.rank}등, 탭하여 수령`:'로또 열기');emit('phase',{phase:next});
  }
  function updateCount(n){if(!Number.isInteger(n)||n<0)throw Error('보유 수량을 확인하지 못했어요.');tickets=n;$('[data-count]').textContent=n;}
@@ -77,12 +100,12 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  async function show(){
   if(destroyed)throw Error('Destroyed popup');if(visible)return;
   visible=true;document.documentElement.classList.add('wd-lotto-visible');const epoch=++generation;lastFocus=document.activeElement;root.hidden=false;status.textContent='';dialog.focus();setPhase('loading');
-  try{const s=await service.state();if(epoch!==generation||!visible)return;updateCount(s.tickets);openRequest=null;adAvailable=s.adAvailable!==false;status.textContent=adAvailable?'광고보상 오늘 0/1':'광고보상 오늘 1/1';receipt=s.pending?validateReceipt(s.pending):null;
+  try{const s=await service.state();if(epoch!==generation||!visible)return;updateCount(s.tickets);openRequest=null;adAvailable=s.adAvailable!==false;status.textContent=adText();setAdDay(s.nextAdAt);receipt=s.pending?validateReceipt(s.pending):null;
    if(receipt){label.textContent=receipt.rank+'등';dialog.classList.add('lt-rank');setPhase('revealed');emit('restored',{receiptId:receipt.id});}
    else{label.textContent='로또';dialog.classList.remove('lt-rank');setPhase(!canOpen()?'locked':tickets?'idle':'empty');}
   }catch(e){if(epoch===generation){fail(e);setPhase('error');}}
  }
- function hide(){if(!visible)return;visible=false;document.documentElement.classList.remove('wd-lotto-visible');dialog.classList.remove('lt-odds-open');generation++;cancelEffects();odds.hidden=true;ticket.inert=false;root.hidden=true;setPhase('closed');lastFocus?.focus?.();onClose();}
+ function hide(){if(!visible)return;visible=false;adDayRead=null;setAdDay();document.documentElement.classList.remove('wd-lotto-visible');dialog.classList.remove('lt-odds-open');generation++;cancelEffects();odds.hidden=true;ticket.inert=false;root.hidden=true;setPhase('closed');lastFocus?.focus?.();onClose();}
  async function openTicket(){
   if(!visible||adBusy||!canOpen()||!['idle','empty'].includes(phase)||tickets<1)return;
   sound.unlock?.();status.textContent='';const epoch=generation;setPhase('requesting');openRequest ||= requestId();
@@ -103,18 +126,19 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  }
  async function watchAd(){
   if(!visible||adBusy||!adAvailable||['loading','opening','claiming','requesting'].includes(phase))return;
-  adBusy=true;setPhase(phase);status.textContent='';const epoch=generation;
-  try{const s=await service.watchAd({requestId:requestId()});if(s.rewarded!==true)throw Error(s.message||'광고 시청이 완료되지 않았어요.');if(epoch===generation&&visible){updateCount(s.tickets);adAvailable=s.adAvailable!==false;status.textContent='광고보상 오늘 1/1';if(phase==='empty')phase='idle';}}
+  adDayRead=null;adBusy=true;setPhase(phase);status.textContent='';const epoch=generation;
+  try{const s=await service.watchAd({requestId:requestId()});if(s.rewarded!==true)throw Error(s.message||'광고 시청이 완료되지 않았어요.');if(epoch===generation&&visible){updateCount(s.tickets);adAvailable=s.adAvailable!==false;status.textContent='광고보상 오늘 1/1';setAdDay(s.nextAdAt);if(phase==='empty')phase='idle';}}
   catch(e){if(e.code==='daily-limit')adAvailable=false;if(epoch===generation&&visible)fail(e);}
-  finally{adBusy=false;if(visible)setPhase(phase);}
+  finally{adBusy=false;if(visible){setPhase(phase);refreshAdDay();}}
  }
  function openOdds(){dialog.classList.add('lt-odds-open');odds.hidden=false;ticket.inert=true;$('[data-odds-close]').focus();}
  function closeOdds(){dialog.classList.remove('lt-odds-open');odds.hidden=true;ticket.inert=false;$('[data-lotto-odds]').focus();}
  $('[data-lotto-claim]').onclick=receive;$('[data-lotto-close]').onclick=hide;$('[data-lotto-open]').onclick=openTicket;$('[data-lotto-ad]').onclick=watchAd;$('[data-lotto-ticket]').onclick=()=>phase==='revealed'?receive():openTicket();$('[data-lotto-odds]').onclick=openOdds;$('[data-odds-close]').onclick=closeOdds;
  const keydown=e=>{if(!visible)return;if(e.key==='Escape'){e.preventDefault();odds.hidden?hide():closeOdds();}if(e.key==='Tab'){const scope=odds.hidden?dialog:odds;const nodes=[...scope.querySelectorAll('button:not(:disabled)')].filter(n=>n.getClientRects().length&&!n.closest('[hidden]'));if(!nodes.length)return;const i=nodes.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();nodes.at(-1).focus();}else if(!e.shiftKey&&i===nodes.length-1){e.preventDefault();nodes[0].focus();}}};
  root.addEventListener('click',e=>{if(e.target===root){e.preventDefault();e.stopPropagation();hide();}else if(e.target===odds){e.preventDefault();e.stopPropagation();closeOdds();}});
- root.addEventListener('keydown',keydown);const visibility=()=>root.classList.toggle('lt-hidden',document.hidden);document.addEventListener('visibilitychange',visibility);
- return {show,hide,open:openTicket,receive,watchAd,openOdds,closeOdds,element:root,snapshot:()=>({phase,tickets,adAvailable,receipt:receipt?{...receipt}:null,events:[...events]}),destroy(){hide();destroyed=true;document.removeEventListener('visibilitychange',visibility);root.remove();}};
+ root.addEventListener('keydown',keydown);const visibility=()=>{root.classList.toggle('lt-hidden',document.hidden);if(!document.hidden)refreshAdDay();};document.addEventListener('visibilitychange',visibility);
+ window.addEventListener('pageshow',refreshAdDay);window.addEventListener('online',refreshAdDay);
+ return {show,hide,open:openTicket,receive,watchAd,openOdds,closeOdds,element:root,snapshot:()=>({phase,tickets,adAvailable,receipt:receipt?{...receipt}:null,events:[...events]}),destroy(){hide();destroyed=true;document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',refreshAdDay);window.removeEventListener('online',refreshAdDay);root.remove();}};
 }
 
 function createPreviewSound(){

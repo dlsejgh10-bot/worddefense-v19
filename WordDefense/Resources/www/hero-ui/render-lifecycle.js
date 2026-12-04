@@ -60,7 +60,7 @@
       if (!target?.isConnected || state === 'idle') { suspended.delete(animation); continue; }
       if (!target?.closest) continue;
       const inactive = target.closest('.wd-parked') ||
-        (covered && target.closest('#wdl-app') && !target.closest('.hr-ov'));
+        (covered && target.closest('#wdl-app') && !target.closest('.hr-ov, .swu-forge-stage:not(.finished)'));
       if (inactive) {
         if (state === 'running') toPause.push(animation);
       } else if (suspended.has(animation)) toPlay.push(animation);

@@ -1,0 +1,33 @@
+Word Defense 1.0.38 (84) — Maryong TestFlight candidate, 2026-12-04 KST
+
+Requested scope: current approved local game changes, TestFlight first.
+
+Maryong: selected dark dragon, map, fixed boss position, 5x5 square placement,
+maximum 15 field units, selected weak and large roar artwork and quiet recordings.
+Three weak casts then large X pattern; first large attack after 8 seconds.
+Each lightning impact shakes the complete game canvas without a screen flash.
+Targeted lightning uses one bolt and its original delayed explosion; large area warning.
+Stun 5 seconds and blindness 10 seconds; misses show MISS in the native number layer.
+Maryong stamina break: 100/200/400 contacts, 10-second break and double damage,
+then 30-second recovery. MISS does not reduce stamina.
+Lobby dragon enlarged 30%; selected intro story and portrait; navigation starts at top.
+Selected loading illustration used for both battle entry and return to lobby.
+Castle base health 50 plus relic bonuses; boss base armor 200.
+Worldboss adds move at half their previous base speed.
+One starter cannon in each bottom corner per worldboss run, no duplicate spawn.
+Starter cannon starts at 500 damage, +200 per level, capped at level 10 / 2500.
+Ghost attack range equals warrior range, roadside restriction removed; aura independent.
+Offensive skills require an enemy within attack range.
+Preserves current common routing, UI, skill and asset updates from the local game source.
+
+Validated: exact bundled web files with no asset fallback server; Chromium 412x915
+and 1100x900; entry and return transitions, actual sprites, cannon upgrades and costs,
+ghost physical/water/earth/poison/dark debuffs, independent ice aura, boss body distance,
+inside/outside skill gating, HP outlines, story, MISS renderer, and normal mode regression.
+Local authentication/tutorial fixtures were used. No physical iOS or Android claim.
+Bundle manifest verifies every bundled file and all nine rhythm source audio hashes.
+The local pattern control page and local authentication client are not included.
+
+Not included: requested worldboss elite lottery 10% server receipt integration.
+Those authenticated reward receipts are still pending; no local-wallet shortcut enabled.
+No new App Store review submission is requested by this TestFlight upload.

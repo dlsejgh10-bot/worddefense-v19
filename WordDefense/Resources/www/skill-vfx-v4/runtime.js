@@ -51,11 +51,11 @@
     const s=Object.assign(Object.create(model),{key,source:T,T:copy(T),start,L,anchor:tg,copies:new Map()});
     const cp=m=>{if(!s.copies.has(m))s.copies.set(m,copy(m));return s.copies.get(m);};
     const CT=s.T,vs=G.mobs.filter(m=>!m.dead);s.dur=model.dur;
-    if(key==='rapid')Object.assign(s,{R:V.rapid.R,ms:nearby(T.x,T.y,V.rapid.R).map(cp),f0:T.face||1,t0:.2,gap:V.rapid.gap,H:422,face:[],pose:[],shots:[]});
+    if(key==='rapid')Object.assign(s,{R:SK.rapidRadius(T),ms:SK.rapidTargets(T).map(cp),f0:T.face||1,t0:.2,gap:V.rapid.gap,H:422,face:[],pose:[],shots:[]});
     if(key==='rapid'){for(let i=0;i<V.rapid.n(L);i++){s.face.push([1,-1,-1,1,-1][i%5]);s.pose.push(['bar6','bar2','bar5','bar4','bar6'][i%5]);s.shots.push(s.t0+i*s.gap);}s.dur=s.shots.at(-1)+.8;
       // bar1 is the user's dedicated crossed-pistol preparation, for the whole 0.2s.
       s.cur=function(t){let k=-1;this.shots.forEach((at,i)=>{if(t>=at)k=i;});return k;};
-      s.update=function(t){model.update.call(this,t);if(t<this.t0){this.T.__spr={nm:'bar1',flip:false,H:this.H};this.T.face=1;}};
+      s.update=function(t){this.R=SK.rapidRadius(this.source);this.ms=SK.rapidTargets(this.source).map(cp);model.update.call(this,t);if(t<this.t0){this.T.__spr={nm:'bar1',flip:false,H:this.H};this.T.face=1;}};
       s.top=function(t){model.top.call(this,t<this.t0?this.t0-.3+t*.3/this.t0:t);};
     }
     if(key==='archer')Object.assign(s,{B:{x:T.x-22,y:T.y-10},tgs:[cp(tg)],ts:Array.from({length:V.archer.n(L)},(_,i)=>i*V.archer.gap),tw:0,fl:tg.x<T.x});
@@ -89,7 +89,7 @@
     return s;
   }
   function prepare(T,L){
-    if(!api.ready||!G||T._dk2)return;const key=ROLES[T.role].key,pre=lead[key];if(!(pre>0)||T.skCd<=0||T.skCd>pre)return;
+    if(!api.ready||!G||T._dk2)return;const key=ROLES[T.role].key,pre=lead[key];if(key==='buffer'&&!SK.skCanCast(T,L)){G.skillVfxV4=list().filter(s=>!(s.prepared&&s.source===T));T._skillCommit=null;T._skillCharging=false;return;}if(!(pre>0)||T.skCd<=0||T.skCd>pre)return;
     if(list().some(s=>s.prepared&&s.source===T))return;
     if(!SK.skCanCast(T,L))return;const s=create(key,T,L,G.t-(pre-T.skCd));if(s){s.prepared=true;T._skillCommit={anchor:s.anchor};T._skillCharging=true;T.pend=null;list().push(s);}
   }

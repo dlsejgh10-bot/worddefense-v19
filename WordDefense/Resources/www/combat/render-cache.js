@@ -50,7 +50,7 @@ drawDamageNumbers=function(){
   const m=ctx.getTransform();if(!api.enabled||m.b||m.c||m.a<=0||m.d<=0)return originalDamage();
   ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';
   for(const n of damageNumberLayers()){
-    const fs=damageFontSize(n.crit,n.skill,n.w3),str=fmt(n.v)+(n.crit===true?'!':''),lw=Math.max(4,Math.round(fs*.24));
+    const fs=damageFontSize(n.crit,n.skill,n.w3),str=n.label||(fmt(n.v)+(n.crit===true?'!':'')),lw=Math.max(4,Math.round(fs*.24));
     const key=[str,fs,n.col,!!n.skill,m.a,m.d,document.fonts.status].join('|');let e=damage.get(key);
     if(!e){
       const fill=document.createElement('canvas'),g=fill.getContext('2d');g.font=canvasFont(fs);g.textAlign='center';g.textBaseline='middle';const t=g.measureText(str),pad=lw/2+2;

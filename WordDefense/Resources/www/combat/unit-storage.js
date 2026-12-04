@@ -15,7 +15,7 @@
   const enabled=()=>!!G&&!G.wb&&cardCapacity()<CFG.TILE_COUNT;
   const usable=()=>enabled()&&!G.over&&!G.merge&&!G.boxOpen&&!G.upgOpen&&!G.elOpen&&!G.bPop&&!G.choice&&!G.settingsOpen&&!G.summonOpen&&!G.swordConvertOpen;
   const bagRect=()=>homeRect(0);
-  function roomRect(){const w=Math.min(540,PLOTS.me.w+36),h=w*(art.room?.h||1033)/(art.room?.w||1150);return{x:(W-w)/2,y:HUD.frame.y-100-h,w,h};}
+  function roomRect(){const w=Math.min(540,PLOTS.me.w+36)*.85,h=w*(art.room?.h||1033)/(art.room?.w||1150);return{x:(W-w)/2,y:HUD.frame.y-100-h,w,h};}
   function slot(i){const r=roomRect();const uv=[[.70,.41],[.38,.72],[.78,.77]][i];return{x:r.x+r.w*uv[0],y:r.y+r.h*uv[1],w:r.w*.21,h:r.h*.26};}
   function fit(key,r,alpha=1){const a=art[key];if(!a)return;const k=Math.min(r.w/a.w,r.h/a.h),w=a.w*k,h=a.h*k;ctx.save();ctx.globalAlpha*=alpha;ctx.drawImage(a.im,a.x,a.y,a.w,a.h,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h);ctx.restore();}
   function unit(T,x,y,scale=1,alpha=1){const q=Object.assign(Object.create(T),{walk:null,animT:-1,born:0,squash:0,hideUntil:0});ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);const breath=Math.sin(clock()*3+T.phase)*.022;ctx.scale(1-breath*.5,1+breath);drawTower(q,0,0,scale,false,true);ctx.restore();}
@@ -32,7 +32,7 @@
     G.zones=G.zones.filter(z=>(z.T?._skillOwner||z.T?._skillOwnerT||z.T)!==T);
     G.projs=G.projs.filter(p=>(p.T?._skillOwner||p.T?._skillOwnerT||p.T)!==T);
     G.dk2=(G.dk2||[]).filter(q=>q.T!==T);
-    G.storageOpen=true;bagAt=clock();animations.push({T,kind:'in',at:clock(),from:old,to:{x:b.x+b.w/2,y:b.y+b.h/2}});SFX.play('place');return true;
+    G.storageOpen=false;bagAt=clock();animations.push({T,kind:'in',at:clock(),from:old,to:{x:b.x+b.w/2,y:b.y+b.h/2}});SFX.play('place');return true;
   }
   function take(T,cell){
     const list=state(),i=list.indexOf(T);if(i<0||!usable())return false;
@@ -40,7 +40,7 @@
     if(!cell||!Number.isInteger(cell.r)||!Number.isInteger(cell.c)||cell.r<0||cell.r>=ROWS||cell.c<0||cell.c>=COLS||G.grid.me[cell.r]?.[cell.c]){fail('필드가 가득 찼어요');return false;}
     const from=panelPoint(T),r=cellRect('me',cell.r,cell.c);
     list.splice(i,1);T.stored=false;T.r=cell.r;T.c=cell.c;T.x=r.cx;T.y=r.cy;T.tgt=null;T.walk=null;T.animT=-1;T.squash=.7;T.hideUntil=performance.now()+290;
-    G.grid.me[cell.r][cell.c]=T;G.towers.push(T);animations.push({T,kind:'out',at:clock(),from,to:{x:fzX(T.x),y:fzY(T.y)}});bagAt=clock();SFX.play('place');return true;
+    G.grid.me[cell.r][cell.c]=T;G.towers.push(T);animations.push({T,kind:'out',at:clock(),from,to:{x:fzX(T.x),y:fzY(T.y)}});G.storageOpen=false;bagAt=clock();SFX.play('place');return true;
   }
   function bag(){if(!enabled())return;const r=bagRect(),t=clock()-bagAt,k=t<.32?1-.13*Math.sin(t/.32*Math.PI)*Math.exp(-t*3):1;ctx.save();ctx.translate(r.x+r.w/2,r.y+r.h/2);ctx.scale(k,2-k);fit('bag',{x:-r.w*.43,y:-r.h*.46,w:r.w*.86,h:r.h*.92});ctx.restore();}
   const oldHud=drawHud;drawHud=function(){const r=oldHud.apply(this,arguments);state();bag();return r;};
@@ -48,9 +48,9 @@
     ctx.save();const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);
     if(G.storageOpen&&usable()){
       const p=roomRect(),j=clock()-shakeAt;ctx.save();if(j<.3)ctx.translate(Math.sin(j*70)*5*(1-j/.3),0);
-      fit('room',p);text('유닛 보관함',p.x+p.w*.065,p.y+p.h*.075,20,'#fff4dc',{align:'left',stroke:'#2b1b14',lw:4});text(state().length+' / 3',p.x+p.w*.93,p.y+p.h*.075,23,'#fff4dc',{align:'right',stroke:'#2b1b14',lw:5});
-      if(!state().length)fit('hint',{x:p.x+p.w*.09,y:p.y+p.h*.48,w:p.w*.82,h:p.h*.13},.5+.5*(.5+.5*Math.sin(clock()*3)));
-      state().forEach((T,i)=>{if(animations.some(a=>a.T===T&&a.kind==='in'&&clock()-a.at<.28))return;const s=slot(i);unit(T,s.x,s.y,2.1);drawTag(T,s.x,s.y+9);});ctx.restore();
+      fit('room',p);text('유닛 보관함',p.x+p.w*.065,p.y+p.h*.075,27,'#fff4dc',{align:'left',stroke:'#2b1b14',lw:4});text(state().length+' / 3',p.x+p.w*.93,p.y+p.h*.075,29,'#fff4dc',{align:'right',stroke:'#2b1b14',lw:5});
+      if(!state().length){text('드래그로 유닛 보관',p.x+p.w/2,p.y+p.h*.52,29,'#fff4dc',{stroke:'#2b1b14',lw:5});text('효과 유지',p.x+p.w/2,p.y+p.h*.61,24,'#fff4dc',{stroke:'#2b1b14',lw:4});}
+      state().forEach((T,i)=>{if(animations.some(a=>a.T===T&&a.kind==='in'&&clock()-a.at<.28))return;const s=slot(i);unit(T,s.x,s.y,1.9);ctx.save();ctx.translate(s.x,s.y+9);ctx.scale(1.16,1.16);drawTag(T,0,0);ctx.restore();});ctx.restore();
     }
     for(let i=animations.length-1;i>=0;i--){const a=animations[i],remote=a.kind.startsWith('remote'),q=(clock()-a.at)/(remote?.48:.29);if(q>=1){animations.splice(i,1);continue;}const e=1-Math.pow(1-q,3),x=lerp(a.from.x,a.to.x,e),y=lerp(a.from.y,a.to.y,e)-Math.sin(q*Math.PI)*24,sc=a.kind.endsWith('in')?1-.9*e:.38+.62*e+.14*Math.sin(q*Math.PI*2)*Math.exp(-q*2);if(remote)fit('bag',{x:a.to.x-42,y:a.to.y-52,w:84,h:84},Math.min(1,q*8)*(1-Math.max(0,(q-.7)/.3)));unit(a.T,x,y,sc,1-q*.12);}
     ctx.restore();return r;
@@ -59,8 +59,8 @@
   function outsideUi(){return WDLobby.open||document.querySelector('.wd-summon-overlay,.wd-contract-overlay,.wd-convert-overlay');}
   cv.addEventListener('pointerdown',e=>{if(!usable()||outsideUi())return;const p=toLocal(e),b=bagRect();
     if(inR(p,b)){stop(e);G.storageOpen=!G.storageOpen;G.selTower=null;bagAt=clock();SFX.play('click');return;}
-    if(!G.storageOpen)return;const r=roomRect();if(!inR(p,r))return;
-    stop(e);try{cv.setPointerCapture?.(e.pointerId);}catch(_){}const T=state().find((T,i)=>{const s=slot(i);return Math.abs(p.x-s.x)<s.w*.65&&p.y>s.y-s.h*.8&&p.y<s.y+s.h*.45;});held={T,x:p.x,y:p.y,moved:false};
+    if(!G.storageOpen)return;const r=roomRect();if(!inR(p,r)){G.storageOpen=false;G.drag=null;held=null;stop(e);return;}
+    stop(e);G.drag=null;try{cv.setPointerCapture?.(e.pointerId);}catch(_){}const T=state().find((T,i)=>{const s=slot(i);return Math.abs(p.x-s.x)<s.w*.65&&p.y>s.y-s.h*.8&&p.y<s.y+s.h*.45;});held={T,x:p.x,y:p.y,moved:false};
   },{capture:true,passive:false});
   cv.addEventListener('pointermove',e=>{if(held){const p=toLocal(e);held.moved ||= Math.hypot(p.x-held.x,p.y-held.y)>10;stop(e);}},{capture:true,passive:false});
   cv.addEventListener('pointerup',e=>{

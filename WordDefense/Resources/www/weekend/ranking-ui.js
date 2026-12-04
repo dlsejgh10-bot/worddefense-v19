@@ -5,7 +5,15 @@ const shownUsers=new Set();
 function profile(el,p){
  el.replaceChildren();el.classList.remove('profile-unavailable','has-profile');
  const host=window.WeekendClient?.host;
- if(host?.avatarHTML&&Number.isInteger(p?.avatar)){el.innerHTML=host.avatarHTML(p.avatar,p.frame||0);el.classList.add('has-profile');}
+ if(host?.avatarHTML&&Number.isInteger(p?.avatar)){
+  const avatar=document.createElement('template');avatar.innerHTML=host.avatarHTML(p.avatar,p.frame||0);
+  // The host supplies some portrait paths relative to its own game document.
+  for(const image of avatar.content.querySelectorAll('img[src]')){
+   const src=image.getAttribute('src');
+   if(!/^[a-z][\w+.-]*:/i.test(src))image.src=new URL(src,parent.document.baseURI).href;
+  }
+  el.append(avatar.content);el.classList.add('has-profile');
+ }
  else{el.textContent='?';el.classList.add('profile-unavailable');}
 }
 function rate(stats){const value=stats?.attempts>0?stats.clears/stats.attempts*100:null;$('#clear-success-value').textContent=value===null?'—':value.toFixed(1)+'%';$('#clear-success-fill').style.width=(value||0)+'%';}
