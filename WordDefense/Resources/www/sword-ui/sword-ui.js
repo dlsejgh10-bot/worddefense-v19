@@ -73,7 +73,16 @@
     if(!grid.isConnected)return;const ab=app.getBoundingClientRect(),vr=view.getBoundingClientRect(),ped=view.querySelector('.sw2-ped'),u=ab.width/390,scroll=view.scrollTop,bgWidth=ab.width*1.15,bgLeft=ab.width*.387-bgWidth*.387,baseAnvilY=716/1086*bgWidth,anvilX=.387*ab.width;
     room.style.cssText=`left:${bgLeft}px;top:${-scroll}px;width:${bgWidth}px;mask-image:none`;floor.style.cssText=`left:${bgLeft}px;right:auto;width:${bgWidth}px;top:${bgWidth*4/3-scroll}px`;for(const tile of floor.children){tile.style.height=bgWidth*.22+'px';tile.style.backgroundSize=bgWidth+'px auto';}
     app.style.setProperty('--forge-bg-y',-scroll+'px');app.style.setProperty('--forge-anvil-x',anvilX+'px');app.style.setProperty('--forge-anvil-y',(baseAnvilY-scroll)+'px');
-    if(ped){const sword=ped.querySelector('.sw2-sw');if(sword){const pb=ped.getBoundingClientRect();sword.style.setProperty('left',(anvilX-(pb.left-ab.left))+'px','important');sword.style.setProperty('top',(baseAnvilY-scroll-(pb.top-ab.top)-132*u)+'px','important');sword.style.setProperty('bottom','auto','important');sword.style.setProperty('height',120*u+'px','important');}}
+    if(ped){const sword=ped.querySelector('.sw2-sw');if(sword){
+     // Layout offsets exclude the view's enter/leave transform; the anvil and
+     // weapon scroll together, so scrollTop must not be applied a second time.
+     const origin=el=>{let x=0,y=0;for(let n=el;n&&n!==app;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop;}return{x,y};};
+     const p=origin(ped),head=view.querySelector('.shead'),headBottom=head?origin(head).y+head.offsetHeight:0;
+     const height=Math.min(120*u,Math.max(72*u,(baseAnvilY-headBottom-10*u)/1.06));
+     sword.style.setProperty('left',(anvilX-p.x)+'px','important');sword.style.setProperty('top',(baseAnvilY-p.y-height-4*u)+'px','important');
+     sword.style.setProperty('bottom','auto','important');sword.style.setProperty('height',height+'px','important');
+     sword.style.setProperty('transform','translateX(calc(-1*var(--tx,50%))) rotate(-9deg)','important');sword.style.setProperty('transform-origin','var(--tx,50%) 100%','important');
+    }}
     const hero=view.querySelector('.sw2h');if(hero){const old=hero._swuExtra||0,baseMargin=hero._swuBaseMargin??(hero._swuBaseMargin=parseFloat(getComputedStyle(hero).marginBottom)||0),baseTop=grid.getBoundingClientRect().top-ab.top+scroll-old,sceneBottom=860/1086*bgWidth,extra=Math.max(0,sceneBottom+14*u-baseTop);if(Math.abs(extra-old)>.5){hero._swuExtra=extra;hero.style.setProperty('margin-bottom',(baseMargin+extra)+'px','important');}}
     const g=grid.getBoundingClientRect(),rackTop=g.top-ab.top-10*u;rack.style.cssText=`left:0;top:${rackTop}px;width:100%;height:${Math.max(g.height+20*u,ab.height-rackTop+12*u)}px`;
    };

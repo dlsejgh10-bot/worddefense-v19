@@ -5250,7 +5250,7 @@ Object.assign(ACT, {
   },
   dsref: () => {
     if(dailyShopClaiming)return;dailyShopClaiming=true;
-    try{if(dsRefresh()){sfx('reroll');refresh();}else if(!dsState().r)toast('바꿀 수 있는 상품이 없거나 저장하지 못했어요');}
+    try{if(dsRefresh()){sfx('click');refresh();}else if(!dsState().r)toast('바꿀 수 있는 상품이 없거나 저장하지 못했어요');}
     finally{dailyShopClaiming=false;}
   },
   sbuy: t => {
@@ -27791,7 +27791,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 #wdl-ov .modal.qm.ivq .iv-native-title>img{width:calc(42*var(--u));height:calc(42*var(--u));object-fit:contain}
 #wdl-ov .modal.qm.ivq .iv-native-title>h3{margin:0;font:400 calc(24*var(--u))/1.15 var(--fd);color:#fff8df;-webkit-text-stroke:calc(4.5*var(--u)) #362215;paint-order:stroke fill}
 </style>
-<link rel="stylesheet" href="sword-ui/sword-ui.css?v=20261203-r13"><script src="sword-ui/sword-ui.js?v=20261203-r13"></script>
+<link rel="stylesheet" href="sword-ui/sword-ui.css?v=20261203-r13"><script src="sword-ui/sword-ui.js?v=20261205-anchor1"></script>
 
 <script src="skill-vfx-v4/adios.js?v=20261203-selected-a-r1"></script>
 
