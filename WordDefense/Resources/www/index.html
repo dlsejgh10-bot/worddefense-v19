@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="network/online-gate.css?v=20261202-online1">
 <script src="hero-ui/mail-senders.js?v=b186-mail1"></script>
 <script src="hero-ui/sword-reset-v1.js?v=20261204-light-only2"></script>
-<script src="hero-ui/sword-drawer.js?v=20261205"></script>
+<script src="hero-ui/sword-drawer.js?v=20261205-fixed-slide2"></script>
 <script src="worldboss/identity.js?v=2"></script>
 <script src="hero-ui/boss-traits.js?v=20261204-identity-next4"></script>
 <link rel="stylesheet" href="hero-ui/boss-traits.css?v=20261204-traits3-assets">
@@ -6092,7 +6092,7 @@ const HERO_ATK = 0.05, HERO_CRITD = 0.03, HERO_ASPD = 0.05, HERO_BRK = [10, 20, 
 /* 영웅 레벨업 골드: [i] = Lv(i+1) → Lv(i+2). 총 1,995,000골드. 기존 구간별 비용을 약 2/3로 낮추고 5,000골드 단위로 반올림. */
 const HERO_GOLD = [5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 80000, 85000, 90000, 95000, 100000, 105000, 110000, 115000, 120000, 120000, 125000, 130000];
 const HERO_LOCK_TXT = '모든 유물 1레벨 달성 시 해금', HERO_ACT_LOCK_TXT = '모든 유물 3레벨 달성 시 해금';
-const HERO_ART = {"frameGray":"runtime-images/a9a6a310aae9d07bdb34be41.png","frameGold":"runtime-images/3ef6edc9682ea447203a7c4a.png","btnLv":"runtime-images/2d131eb1b1edde674276f68a.webp","btnSk":"runtime-images/d1ff0912241f4a51f9a4650e.webp","plBlue":"runtime-images/d62716a2da173b655f9cac8a.webp","plGreen":"runtime-images/43bc84c9b97cdedc6451aedf.webp","plSteel":"runtime-images/eb9bde637d99fd73ab350d38.webp","plGray":"runtime-images/872e6a1d33ce7df97cd80d62.webp","btnDetail":"runtime-images/c57698dcfaae633ae16fdbaa.webp","cloudW":"runtime-images/f9010404561cee2a6747c087.webp","cloudS":"runtime-images/646344f7f8cb5e2dcfcf29be.webp","skst":"runtime-images/e34e15c879b7c4e23a7b8a4c.png","bgCastle":"runtime-images/d10a893abe57caf9d300a6cf.png","bgRange":"runtime-images/eb383d61a59d6bcf3a53932a.webp","icArrow":"runtime-images/72d7e51db13769abe5fb3ad5.webp","icAtk":"runtime-images/927c28a904adf8e533aa76f4.webp","icCrit":"runtime-images/b25edbfa5583a34f3a37d4f6.webp","statPanel":"runtime-images/35287f83d43b8d9c1059bdd6.png","sk_rapid_a":"hero-ui/assets/skill-active-rapid-showtime-v1.png","sk_archer_a":"runtime-images/af0f041d8e656f3bcf2d57ba.png","sk_sniper_a":"runtime-images/12efd82b01c0aaeb244411c8.png","sk_artillery_a":"hero-ui/assets/skill-active-artillery-ballistic-v1.png","sk_warrior_a":"runtime-images/ea19ec331cba8d95739a6207.png","sk_miner_a":"runtime-images/ff6447653bf82948de232c34.png","sk_zone_a":"runtime-images/1dc8d270bed72a903cd74ab5.png","sk_mage_a":"runtime-images/336aacf46d2cf32faea57553.png","sk_debuffer_a":"runtime-images/b7d60aab5f49d38ad7e9d260.png","sk_rapid_p":"runtime-images/06b804eb60a086145d019d4a.png","sk_merchant_p":"hero-ui/assets/skill-passive-merchant-royal-potential-v1.png","sk_archer_p":"hero-ui/assets/skill-passive-archer-rhythm-v1.png","sk_sniper_p":"hero-ui/assets/skill-passive-sniper-isolation-5.png","sk_warrior_p":"hero-ui/assets/skill-passive-warrior-autumn-rain-v1.png","sk_miner_p":"hero-ui/assets/skill-passive-miner-selected-3-cutout.png","sk_zone_p":"runtime-images/419bb85227976cdd3c79b068.png","sk_mage_p":"runtime-images/05f188523b104f7c35a06a3b.png","sk_debuffer_p":"runtime-images/e5a9fb1cf70fba1ed2ba23df.png","statRow":"runtime-images/5396bf0c30e0ac9da2a9187b.webp","btn2":"runtime-images/114708f2aa5ef3925c5683e9.webp","nmBadge":"runtime-images/b5516b8fd5bc73cb0ea4df52.webp","btnSkBlue":"runtime-images/02f6d75f6f13980e0fb7bdb0.png","banner":"runtime-images/4d73bbc4361ab1214daf6b48.png","btnBevel":"runtime-images/4d2024b615296c871720e6cc.png","bgFloor":"runtime-images/94e927adb6a3c4b16e17df1a.png","job_archer":"runtime-images/e5c78625d0abf773bebbfca7.webp","job_rapid":"runtime-images/2ab94a5de5e8ebf931675098.webp","job_sniper":"runtime-images/a48df70d7e9ac8dcb1551603.webp","job_artillery":"runtime-images/f4b8efad15a2eadfedf6532a.webp","job_warrior":"runtime-images/5060534bdc4e3edb936f3db2.webp","job_miner":"runtime-images/3aeb15d27fd32b28e8d21d46.webp","job_zone":"runtime-images/f3377adb9862a8e8b2d50a40.webp","job_mage":"runtime-images/50062a6b4539b38403eb75d8.webp","job_debuffer":"runtime-images/bc120c25a966b7ff04cd252a.webp","job_buffer":"runtime-images/0f7af4e0a4ab01d900831c56.webp","job_merchant":"runtime-images/dca8e5966e575cf9bdefcad0.webp","btnBevelRed":"runtime-images/d498b57240d6e4d7fc2bdf9d.png","sk_buffer_a":"hero-ui/assets/skill-active-buffer.png","icAspd":"runtime-images/aea17623fe66bfcd316448d5.png","icBuff":"runtime-images/461041d3b33af5f54357788a.png","icDebuff":"runtime-images/bca0e7feae0b4fb3fad1bf1c.png","sk_merchant_relic":"runtime-images/8eafbf97d53e589749516765.png","sk_buffer_p":"runtime-images/120b40d82eb29b51458f336d.png","sk_artillery_p":"runtime-images/7836975a742ec7a67eac8f5f.png","sk_merchant_a":"hero-ui/assets/skill-active-merchant-adios-v1.png"};
+const HERO_ART = {"frameGray":"runtime-images/a9a6a310aae9d07bdb34be41.png","frameGold":"runtime-images/3ef6edc9682ea447203a7c4a.png","btnLv":"runtime-images/2d131eb1b1edde674276f68a.webp","btnSk":"runtime-images/d1ff0912241f4a51f9a4650e.webp","plBlue":"runtime-images/d62716a2da173b655f9cac8a.webp","plGreen":"runtime-images/43bc84c9b97cdedc6451aedf.webp","plSteel":"runtime-images/eb9bde637d99fd73ab350d38.webp","plGray":"runtime-images/872e6a1d33ce7df97cd80d62.webp","btnDetail":"runtime-images/c57698dcfaae633ae16fdbaa.webp","cloudW":"runtime-images/f9010404561cee2a6747c087.webp","cloudS":"runtime-images/646344f7f8cb5e2dcfcf29be.webp","skst":"runtime-images/e34e15c879b7c4e23a7b8a4c.png","bgCastle":"runtime-images/d10a893abe57caf9d300a6cf.png","bgRange":"runtime-images/eb383d61a59d6bcf3a53932a.webp","icArrow":"runtime-images/72d7e51db13769abe5fb3ad5.webp","icAtk":"runtime-images/927c28a904adf8e533aa76f4.webp","icCrit":"runtime-images/b25edbfa5583a34f3a37d4f6.webp","statPanel":"runtime-images/35287f83d43b8d9c1059bdd6.png","sk_rapid_a":"hero-ui/assets/skill-active-rapid-showtime-v1.png","sk_archer_a":"runtime-images/af0f041d8e656f3bcf2d57ba.png","sk_sniper_a":"runtime-images/12efd82b01c0aaeb244411c8.png","sk_artillery_a":"hero-ui/assets/skill-active-artillery-ballistic-v1.png","sk_warrior_a":"runtime-images/ea19ec331cba8d95739a6207.png","sk_miner_a":"runtime-images/ff6447653bf82948de232c34.png","sk_zone_a":"runtime-images/1dc8d270bed72a903cd74ab5.png","sk_mage_a":"runtime-images/336aacf46d2cf32faea57553.png","sk_debuffer_a":"runtime-images/b7d60aab5f49d38ad7e9d260.png","sk_rapid_p":"runtime-images/06b804eb60a086145d019d4a.png","sk_merchant_p":"hero-ui/assets/skill-passive-merchant-royal-potential-v2.png","sk_archer_p":"hero-ui/assets/skill-passive-archer-rhythm-v1.png","sk_sniper_p":"hero-ui/assets/skill-passive-sniper-isolation-5.png","sk_warrior_p":"hero-ui/assets/skill-passive-warrior-autumn-rain-v1.png","sk_miner_p":"hero-ui/assets/skill-passive-miner-selected-3-cutout.png","sk_zone_p":"runtime-images/419bb85227976cdd3c79b068.png","sk_mage_p":"runtime-images/05f188523b104f7c35a06a3b.png","sk_debuffer_p":"runtime-images/e5a9fb1cf70fba1ed2ba23df.png","statRow":"runtime-images/5396bf0c30e0ac9da2a9187b.webp","btn2":"runtime-images/114708f2aa5ef3925c5683e9.webp","nmBadge":"runtime-images/b5516b8fd5bc73cb0ea4df52.webp","btnSkBlue":"runtime-images/02f6d75f6f13980e0fb7bdb0.png","banner":"runtime-images/4d73bbc4361ab1214daf6b48.png","btnBevel":"runtime-images/4d2024b615296c871720e6cc.png","bgFloor":"runtime-images/94e927adb6a3c4b16e17df1a.png","job_archer":"runtime-images/e5c78625d0abf773bebbfca7.webp","job_rapid":"runtime-images/2ab94a5de5e8ebf931675098.webp","job_sniper":"runtime-images/a48df70d7e9ac8dcb1551603.webp","job_artillery":"runtime-images/f4b8efad15a2eadfedf6532a.webp","job_warrior":"runtime-images/5060534bdc4e3edb936f3db2.webp","job_miner":"runtime-images/3aeb15d27fd32b28e8d21d46.webp","job_zone":"runtime-images/f3377adb9862a8e8b2d50a40.webp","job_mage":"runtime-images/50062a6b4539b38403eb75d8.webp","job_debuffer":"runtime-images/bc120c25a966b7ff04cd252a.webp","job_buffer":"runtime-images/0f7af4e0a4ab01d900831c56.webp","job_merchant":"runtime-images/dca8e5966e575cf9bdefcad0.webp","btnBevelRed":"runtime-images/d498b57240d6e4d7fc2bdf9d.png","sk_buffer_a":"hero-ui/assets/skill-active-buffer.png","icAspd":"runtime-images/aea17623fe66bfcd316448d5.png","icBuff":"runtime-images/461041d3b33af5f54357788a.png","icDebuff":"runtime-images/bca0e7feae0b4fb3fad1bf1c.png","sk_merchant_relic":"runtime-images/8eafbf97d53e589749516765.png","sk_buffer_p":"runtime-images/120b40d82eb29b51458f336d.png","sk_artillery_p":"runtime-images/7836975a742ec7a67eac8f5f.png","sk_merchant_a":"hero-ui/assets/skill-active-merchant-adios-v1.png"};
 window.WDSummonJobIcons = Object.fromEntries(Object.entries(HERO_ART).filter(([k]) => k.startsWith('job_')).map(([k, v]) => [k.slice(4), v]));
 const HERO_SK_ICON = (() => { const o = {}; for (const k of Object.keys(HERO_ART)) if (k.indexOf('sk_') === 0 && k.length > 3) o[k.slice(3)] = HERO_ART[k]; return o; })();
 try { if (typeof IMG !== 'undefined') IMG.skst = HERO_ART.skst; } catch (e) {}
@@ -8440,6 +8440,7 @@ function startMerge(A, B) {
   if(A.sleeping){toast('잠든 마이너는 먼저 깨워야 해요');return;}
   if (A.len >= CFG.MAX_LEN) { toast(`${CFG.MAX_LEN}글자는 더 합성할 수 없어요`); return; }
   const src = shuffle([...A.word].map(ch => ({ ch, U: A })).concat([...B.word].map(ch => ({ ch, U: B }))));
+  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return;
   // + my live, unused hand cards (blue); used ones are consumed only on success
   const hand = G.wipeT > 0 ? [] : G.tiles.filter(t => t.state === 'hand').sort((a, b) => a.i - b.i);
   const n = A.len;
@@ -8501,6 +8502,7 @@ function doMerge(side, A, B, w) {
   const cell = { r: B.r, c: B.c };
   for (const U of [A, B]) { addFx({ k: 'ring', x: U.x, y: U.y, r0: 50, r1: 6, col: '#c49ae8', life: 0.35, w: 6 }); addFx({ k: 'puff', x: U.x, y: U.y + 10, life: 0.4, s: 1.2 }); removeTower(U); }
   const T = placeTower(side, w, cell);
+  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   addFx({ k: 'ring', x: T.x, y: T.y, r0: 10, r1: 90, col: '#f3c04f', life: 0.6, w: 8 });
   T.born = 0.45;
   return T;
@@ -8667,11 +8669,13 @@ function walkTo(T, r, c) {
   T.r = r; T.c = c; const rc = cellRect(T.side, r, c);
   T.walk = { x: rc.cx, y: rc.cy }; if (Math.abs(rc.cx - T.x) > 1) T.face = rc.cx < T.x ? -1 : 1;
 }
+  if(window.WDRoyalPotential?.locked(T))return false;
 function moveTower(T, r, c) {
 
   const g = G.grid[T.side]; const other = g[r][c];
   const fr = T.r, fc = T.c;
   g[fr][fc] = other; g[r][c] = T;
+  if(window.WDRoyalPotential?.locked(T)||window.WDRoyalPotential?.locked(G.grid[T.side]?.[r]?.[c]))return false;
   walkTo(T, r, c);
   if (other) walkTo(other, fr, fc);
 }
@@ -9720,8 +9724,7 @@ function drawTowerInfo(T) {
     const WP16 = window.__wdWP16 || (window.__wdWP16 = {}), wpl = (c, b, fb) => { const k = 'btn_w_' + c + '.webp'; let im = WP16[k]; if (!im && window.__V19A && __V19A[k]) { im = WP16[k] = new Image(); im.src = __V19A[k]; } if (!(im && im.complete && im.naturalWidth)) { fb(); return b; } const pw = Math.min(b.w, b.h * im.naturalWidth / im.naturalHeight), px = b.x + (b.w - pw) / 2; ctx.drawImage(im, px, b.y, pw, b.h); return { x: px, y: b.y, w: pw, h: b.h }; };
     const BT16 = { stroke: '#30251c', lw: Math.max(3, Math.round(F.btn * 0.24)) }, fit16 = (s, maxW, fs) => { ctx.font = canvasFont(fs); while (fs > 9 && ctx.measureText(s).width > maxW) { fs -= 0.5; ctx.font = canvasFont(fs); } return fs; };
     const coinLine16 = (b, y, label, num, big) => { /* 11/16k: 동전 아이콘 없음 · 금액 = 'NNNG' 골드색 · 외곽선 굵기 = 모든 버튼 같은 BT16 · 판매는 조금 크게 (판 높이 42%까지) */ let fs = big ? Math.min(F.btn * 1.2, b.h * 0.42) : F.btn; const g = num + 'G', gap = label ? Math.round(ifs(8)) : 0; const meas = () => { ctx.font = canvasFont(fs); return [label ? ctx.measureText(label).width + gap : 0, ctx.measureText(g).width]; }; let [lw, nw] = meas(); while (fs > 9 && lw + nw > b.w - cp * 2) { fs -= 0.5; [lw, nw] = meas(); } let x0 = b.x + (b.w - lw - nw) / 2; if (label) { text(label, x0, y, fs, '#fff8ec', Object.assign({ align: 'left' }, BT16)); x0 += lw; } text(g, x0, y, fs, '#ffd23f', Object.assign({ align: 'left' }, BT16)); };
-    if (lock && window.WDRoyalPotential?.drawButton(T,upg)) {}
-    else if (lock) { const b = wpl('gray', upg, () => panel(upg.x, upg.y, upg.w, upg.h, { r: 10, lw: 2, fill: '#e8e1d5', stroke: '#c5b9a4' })); text('상인은 강화 불가', b.x + b.w / 2, my, fit16('상인은 강화 불가', b.w - cp * 2, F.btn), '#fff8ec', BT16); }
+    if (lock) { const b = wpl('gray', upg, () => panel(upg.x, upg.y, upg.w, upg.h, { r: 10, lw: 2, fill: '#e8e1d5', stroke: '#c5b9a4' })); text('상인은 강화 불가', b.x + b.w / 2, my, fit16('상인은 강화 불가', b.w - cp * 2, F.btn), '#fff8ec', BT16); }
     else {
     const b = wpl(enabled ? 'green' : 'gray', upg, () => panel(upg.x, upg.y, upg.w, upg.h, { r: 10, lw: 2, fill: enabled ? '#dceccd' : '#e8e1d5', stroke: enabled ? '#65804c' : '#c5b9a4' }));
     const t1 = GROUPS[group].name + ' 강화 ' + (max ? 'MAX' : 'Lv' + (lv + 1));
@@ -10751,13 +10754,13 @@ function onDown(e) {
   const q = fzS(p);   /* v21: field hit tests in world coordinates */
   for (const side of ['me', 'partner']) {
     const cell = cellAt(side, q.x, q.y);
-    if (cell) { const T = G.grid[side][cell.r][cell.c]; if (T) { if (side === 'me') { if(T.sleeping){G.selTower=G.selTower===T?null:T;return;} if (T.wbStun > 0) { G.selTower = G.selTower === T ? null : T; floatText(T.x, T.y - 70, '기절 중', '#e7c8ff', 18, 0.7); } else if (!T.walk) G.drag = { T, sx: q.x, sy: q.y, x: q.x, y: q.y, active: false }; } else G.selTower = G.selTower === T ? null : T; return; } }
+    if (cell) { const T = G.grid[side][cell.r][cell.c]; if (T) { if (side === 'me') { if(window.WDRoyalPotential?.locked(T)){G.selTower=G.selTower===T?null:T;return;} if(T.sleeping){G.selTower=G.selTower===T?null:T;return;} if (T.wbStun > 0) { G.selTower = G.selTower === T ? null : T; floatText(T.x, T.y - 70, '기절 중', '#e7c8ff', 18, 0.7); } else if (!T.walk) G.drag = { T, sx: q.x, sy: q.y, x: q.x, y: q.y, active: false }; } else G.selTower = G.selTower === T ? null : T; return; } }
   }
   G.selTower = null;
   { const mb = mobAt(q); if (mb) G.insp = mb; }   /* 11/11: 적 누르면 작은 정보 창 (멈춤 없음) */
 }
 // unit under a drag point that the dragged unit could merge with
-function mergeTarget(d) { const cell = cellAt('me', d.x, d.y); if (!cell) return null; const o = G.grid.me[cell.r][cell.c]; return o && o !== d.T && !d.T.sleeping && !o.walk && !o.fuse && !d.T.fuse && o.len === d.T.len && o.len < CFG.MAX_LEN ? o : null; }
+function mergeTarget(d) { const cell = cellAt('me', d.x, d.y); if (!cell) return null; const o = G.grid.me[cell.r][cell.c]; return o && o !== d.T && !window.WDRoyalPotential?.locked(d.T) && !window.WDRoyalPotential?.locked(o) && !d.T.sleeping && !o.walk && !o.fuse && !d.T.fuse && o.len === d.T.len && o.len < CFG.MAX_LEN ? o : null; }
 function onMove(e) {
   if (!G.drag) return; e.preventDefault();
   const p = fzS(toLocal(e)); G.drag.x = p.x; G.drag.y = p.y;
@@ -10897,6 +10900,7 @@ function startFuse(side, A, B, force) {
   if (!G.fuses) G.fuses = [];
   if (A.fuse || B.fuse || A === B || A.len !== B.len || A.len >= CFG.MAX_LEN) return null;
   const F = { side, A, B, t: 0, x0: A.x, y0: A.y, ...fuseDecide(A, B, force) };
+  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   A.fuse = B.fuse = F; A.cd = B.cd = 99; G.fuses.push(F); SFX.play('click'); return F;
 }
 function fuseAbort(F) { for (const U of [F.A, F.B]) { U.fuse = null; U.glowW = 0; U.cd = 0.3; } const rc = cellRect(F.A.side, F.A.r, F.A.c); F.A.x = rc.cx; F.A.y = rc.cy; }
@@ -11287,6 +11291,7 @@ function doMerge(side, A, B, w) {
   const ghosts = [A, B].map(U => ({ S: unitSrc(U), x: U.x, y: U.y + FOOT_DY }));
   for (const U of [A, B]) removeTower(U);
   const n0 = G.fx.length; const T = placeTower(side, w, cell); G.fx.length = n0;
+  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   T.hideUntil = nowMs() + 520; T.born = 0;
   const parts = []; for (let i = 0; i < 18; i++) parts.push({ a: rand() * 6.283, v: rnd(70, 170), r: rnd(1.6, 3), w: rand() < 0.35 });
   fx5({ k: 'msuck', real: 1, ghosts, x: rc.cx, y: rc.cy + FOOT_DY, len: w.length, T, parts, life: 1.1 }); SFX.play('suck');
@@ -11310,7 +11315,7 @@ function drawMsuck(f, t) {
 function drawScat(f, t, p) { const x = f.x + f.vx * t, y = f.y + f.vy * t + 1400 * t * t, w = 56, h = 50; ctx.save(); ctx.globalAlpha = p < 0.55 ? 1 : 1 - (p - 0.55) / 0.45; ctx.translate(x, y); ctx.rotate(f.vr * t); ctx.scale(1 - 0.3 * p, 1 - 0.3 * p);
   rr(-w / 2, -h / 2, w, h, 10); ctx.fillStyle = '#ffd9cf'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = COL.ink; ctx.stroke(); text(f.ch, 0, 2, 32, COL.ink); ctx.restore(); }
 const M_FUSE = M_OK; // the old 확인 slot now holds 융합 [x%]
-function mFuseOk(M) { return M && M.A.len === M.B.len && M.A.len < CFG.MAX_LEN && !M.A.fuse && !M.B.fuse && G.towers.includes(M.A) && G.towers.includes(M.B); }
+function mFuseOk(M) { return M && !window.WDRoyalPotential?.locked(M.A) && !window.WDRoyalPotential?.locked(M.B) && M.A.len === M.B.len && M.A.len < CFG.MAX_LEN && !M.A.fuse && !M.B.fuse && G.towers.includes(M.A) && G.towers.includes(M.B); }
 function mergeTap(p) {
   const M = G.merge; if (!M || M.closeT > 0) return;
   for (const c of M.cards) if (c.state === 'row' && inR(p, rowRect(M.sel.indexOf(c.id), M.n + 1))) { M.sel.splice(M.sel.indexOf(c.id), 1); c.state = 'hand'; c.vq = -6; M.autoAt = 0; SFX.play('back'); return; }
@@ -27151,7 +27156,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/miner-dream-level3.js?v=20261129-r1"></script>
 <script src="skill-vfx-v4/miner-sleep.js?v=20261130-counter-r25"></script>
 <script src="skill-vfx-v4/mage-meteor-upgrade.js?v=20261204-meteor2"></script>
-<script src="combat/royal-potential.js?v=20261205-royal1"></script>
+<script src="combat/royal-potential.js?v=20261205-field-button2"></script>
 <script id="wd-coop-net">
 /* 11/18 같이하기 인터넷 매칭 + 협동 동기화 (Firebase Realtime Database REST/스트리밍, 별도 서버 없음)
    매칭: mq/{uid} 대기열 (작은 uid 쪽이 큰 uid 를 잡음, 잡기는 규칙상 1번만) · 친구 = codes/{4자리} → rooms/{rid}
@@ -27661,7 +27666,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/archer-comet-art.js?v=20261203-proportion1"></script>
 <script src="skill-vfx-v4/archer-comet-reference.js?v=20261203-proportion1"></script>
 <script src="combat/unit-storage.js?v=20261202-storage3"></script>
-<script src="combat-hud/tiles.js?v=20261204-deviceglyph1"></script>
+<script src="combat-hud/tiles.js?v=20261205-merge-cache2"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
 <script id="t73-perf">
@@ -27802,7 +27807,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 </style>
 <link rel="stylesheet" href="sword-ui/sword-ui.css?v=20261203-r13"><script src="sword-ui/sword-ui.js?v=20261205-anchor1"></script>
 
-<script src="skill-vfx-v4/adios.js?v=20261203-selected-a-r1"></script>
+<script src="skill-vfx-v4/adios.js?v=20261205-royal-lock2"></script>
 
 <script src="combat/level-up-v1.js?v=20261204-level4-elastic"></script>
 <script src="combat/starter-cannon.js?v=20261204-windcdr-next3"></script><script src="combat/unused-letter-gold.js?v=20261205-pop-min1"></script>

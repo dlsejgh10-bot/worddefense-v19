@@ -103,13 +103,21 @@
     const art={c,w,h,left:m.left+pad,top:m.ascent+pad};
     if(glyphArt.size>=512)glyphArt.delete(glyphArt.keys().next().value);glyphArt.set(key,art);return art;
   }
-  function drawGlyphAtDevicePixels(art,x,y){
+  const mergeRasters=new Map(),mergeArtIds=new WeakMap();let mergeArtId=0,mergePixels=0;
+  const mergeStats=api.mergeGlyphStats={sourceMisses:0,rasterMisses:0,rasterHits:0,rasterPixels:0,rasterEntries:0};
+  function mergeRaster(art,w,h){
+    if(!mergeArtIds.has(art))mergeArtIds.set(art,++mergeArtId);const key=mergeArtIds.get(art)+':'+w+':'+h;let raster=mergeRasters.get(key);
+    if(raster){mergeStats.rasterHits++;mergeRasters.delete(key);mergeRasters.set(key,raster);return raster;}
+    const area=w*h;while(mergeRasters.size&&(mergeRasters.size>=128||mergePixels+area>1024*1024)){const key=mergeRasters.keys().next().value,c=mergeRasters.get(key);mergePixels-=c.width*c.height;mergeRasters.delete(key);}
+    raster=document.createElement('canvas');raster.width=w;raster.height=h;const g=raster.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(art.c,0,0,w,h);mergeRasters.set(key,raster);mergePixels+=area;mergeStats.rasterMisses++;mergeStats.rasterPixels=mergePixels;mergeStats.rasterEntries=mergeRasters.size;return raster;
+  }
+  function drawGlyphAtDevicePixels(art,x,y,mergeCard=false){
     const m=ctx.getTransform();
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     if(Math.abs(m.b)>.00001||Math.abs(m.c)>.00001||m.a<=0||m.d<=0){ctx.drawImage(art.c,x-art.left,y-art.top,art.w,art.h);return;}
     const w=Math.max(1,Math.round(art.w*m.a)),h=Math.max(1,Math.round(art.h*m.d));
-    let raster=art.deviceRaster;
-    if(!raster||raster.width!==w||raster.height!==h){
+    let raster=mergeCard?mergeRaster(art,w,h):art.deviceRaster;
+    if(!mergeCard&&(!raster||raster.width!==w||raster.height!==h)){
       raster=document.createElement('canvas');raster.width=w;raster.height=h;
       const g=raster.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(art.c,0,0,w,h);art.deviceRaster=raster;
     }
@@ -128,18 +136,22 @@
     if(t.state==='fail')ox=Math.sin(t.t*75)*7*Math.max(0,1-t.t/CFG.FAIL_SHOW);
     if(t.state==='pop')k=1+t.t*1.4;
     if(t.state==='vanish'||t.state==='fade')k=1-t.t*.8;
+    const mergeCard=!!G.merge&&G.merge.cards[t.k]===t,parentMatrix=mergeCard?ctx.getTransform():null;
     ctx.save();ctx.globalAlpha=clamp(t.a,0,1);ctx.translate(t.x+ox,t.y);ctx.rotate(t.rot);ctx.scale(sx*fx*k,sy*k);
     const dx=-t.w/2,dy=-t.h/2,dw=t.w,dh=t.h,wild=t.ch===WILD;
     face(t.red>0?'red':t.fromHand?(wild?'wild-merge':'tile-merge'):wild?'wild':'tile',{x:dx,y:dy,w:dw,h:dh});
     const matrix=ctx.getTransform(),requested=Math.round(Math.min(t.h,t.w*1.05)*.73*.9);
-    const size=!matrix.b&&!matrix.c&&matrix.a>0?Math.max(1,Math.round(requested*matrix.a))/matrix.a:requested;
+    // Quantize against the stable game scale, not the card's changing flip/spring
+    // scale. Otherwise every animation frame creates a different font/cache key.
+    const sizeMatrix=mergeCard?parentMatrix:matrix;
+    const size=!matrix.b&&!matrix.c&&sizeMatrix.a>0?Math.max(1,Math.round(requested*sizeMatrix.a))/sizeMatrix.a:requested;
     const font=canvasFont(size),key=t.ch+'|'+font+'|'+document.fonts.status;
     ctx.font=font;ctx.textAlign='left';ctx.textBaseline='alphabetic';
     let metrics=glyphs.get(key);
     if(!metrics){const m=ctx.measureText(t.ch);metrics={left:m.actualBoundingBoxLeft||0,right:m.actualBoundingBoxRight||m.width,ascent:m.actualBoundingBoxAscent||size*.8,descent:m.actualBoundingBoxDescent||0};if(glyphs.size>=512)glyphs.delete(glyphs.keys().next().value);glyphs.set(key,metrics);}
     const cx=dx+dw/2,cy=dy+dh/2;
     ctx.fillStyle=t.red>0?'#5a1408':wild?'#7a3fc0':COL.ink;
-    if(!wild){const art=slimGlyph(t.ch,font,size,ctx.fillStyle,metrics),x=cx-(metrics.right-metrics.left)/2,y=cy+(metrics.ascent-metrics.descent)/2;drawGlyphAtDevicePixels(art,x,y);}
+    if(!wild){const before=glyphArt.size,art=slimGlyph(t.ch,font,size,ctx.fillStyle,metrics),x=cx-(metrics.right-metrics.left)/2,y=cy+(metrics.ascent-metrics.descent)/2;if(mergeCard&&glyphArt.size>before)mergeStats.sourceMisses++;drawGlyphAtDevicePixels(art,x,y,mergeCard);}
     ctx.restore();
   };
 })();

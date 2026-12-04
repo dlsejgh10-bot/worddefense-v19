@@ -17,13 +17,14 @@ if(typeof window==='object')(()=>{
  const stakeFor=T=>G&&unlocked(T)?Math.max(1,Math.floor(Math.max(0,G.gold)*model.rate(level(T)))):0;
  const busy=()=>!!G?.royalPotential&&!G.royalPotential.settled;
  const wagers=()=>G?.royalWagers||0;
+ const locked=T=>!!T&&!!G?.royalPotential&&G.royalPotential.T===T&&!G.royalPotential.settled;
  function settle(g,s,quiet=false){
   if(!g||!s||s.settled)return false;s.settled=true;s.finishedAt=nowMs();
   if(s.award>0){if(g===G){addGold(s.award);if(!quiet){SFX.play('coinJ',.75);if(typeof COIN9!=='undefined'){GPEND9+=s.award;s.flight=Array.from({length:8},(_,i)=>({g:i===7?s.award-7*Math.floor(s.award/8):Math.floor(s.award/8),at:nowMs()+i*45}));}}}else{g.goldFrac=(g.goldFrac||0)+s.award;const n=Math.floor(g.goldFrac);g.gold+=n;g.goldFrac-=n;}}
   return true;
  }
  function start(T){
-  if(!G||G.over||!unlocked(T)||!G.towers.includes(T)||T.walk||T.wbStun>0||busy())return false;
+  if(!G||G.over||!unlocked(T)||!G.towers.includes(T)||T.stored||T.walk||T.fuse||T._adios||T._skillCharging||G.merge||G.choice||T.wbStun>0||busy())return false;
   if(wagers()>=model.maxWagers){toast('이번 판 배팅 3회를 모두 사용했어요','#b5432f');return false;}
   const stake=stakeFor(T);if(G.stones<model.clovers){toast('클로버가 부족해요','#b5432f');SFX.play('fail');return false;}
   if(G.gold<stake){toast('골드가 부족해요','#b5432f');SFX.play('fail');return false;}
@@ -31,7 +32,7 @@ if(typeof window==='object')(()=>{
   // Numeric overflow is an invalid transaction, never an artificial jackpot cap.
   if(!Number.isFinite(award)){api.errors.push('non-finite coin award');return false;}
   if(G.royalPotential?.flight?.length)launchFlight(G,G.royalPotential,true);
-  const t=nowMs();G.stones-=model.clovers;G.gold-=stake;G.royalWagers=wagers()+1;
+  const t=nowMs();G.stones-=model.clovers;G.gold-=stake;G.royalWagers=wagers()+1;G.drag=null;
   const h=T.royalHead||{x:T.x,y:T.y+(typeof FOOT_DY==='number'?FOOT_DY:26)-(typeof UNIT_H==='number'?UNIT_H:68)};
   G.royalPotential={T,stake,rate:model.rate(level(T)),successes:outcome.successes,multiplier:outcome.multiplier,award,stage:0,last:0,cycle:0,phase:'up',nextAt:t+1250,phaseAt:t,stageAt:t,settled:false,x:T.x,y:T.y,headDx:h.x-T.x,headDy:h.y-T.y,particles:[],rings:[],flashAt:-1e9};
   G.royalPotential.spentAt=t;G.selTower=null;sound('toss');return true;
@@ -116,18 +117,16 @@ if(typeof window==='object')(()=>{
   if(s.failedAt!=null&&now-s.failedAt<800)text('실패!',labelPoint.x,labelPoint.y-35,25,'#ff5544',style);
   ctx.restore();
  }
- function drawButton(T,b){
-  if(!unlocked(T))return false;const stake=stakeFor(T),ok=wagers()<model.maxWagers&&!busy()&&G.stones>=model.clovers&&G.gold>=stake;
-  panel(b.x,b.y,b.w,b.h,{r:10,lw:2,fill:ok?'#d9aa43':'#b1a78e',stroke:'#694b26'});
-  const fs=ifs(14),style={stroke:'#30251c',lw:Math.max(2,fs*.17)};
-  text(wagers()>=model.maxWagers?'배팅 3/3 · 사용 완료':busy()?'동전 던지는 중':'왕의 자질',b.x+b.w/2,b.y+b.h*.33,fs,'#fff8ec',style);
-  text('1클 · '+fmt(stake)+'G',b.x+b.w/2,b.y+b.h*.72,ifs(13),'#fff2b5',style);return true;
+ function buttonRect(T,x=T.x,y=T.y){const w=Math.min(128,Math.max(92,PLOTS[T.side].w/COLS-6));return{x:x-w/2,y:y+FOOT_DY+36,w,h:30};}
+ function drawButton(T,b=buttonRect(T)){
+  if(!unlocked(T)||T.stored||T._adios)return false;const stake=stakeFor(T),ok=wagers()<model.maxWagers&&!busy()&&!T.walk&&!T.fuse&&!(T.wbStun>0)&&G.stones>=model.clovers&&G.gold>=stake;
+  if(!window.__wdDrawBtnC?.(ctx,ok?'gold':'gray',b.x,b.y,b.w,b.h))panel(b.x,b.y,b.w,b.h,{r:7,lw:2,fill:ok?'#d9aa43':'#9b9079',stroke:'#694b26'});
+  const fs=13,style={stroke:'#30251c',lw:2.5},label='배팅 '+wagers()+'/3';ctx.save();ctx.font=canvasFont(fs);const tw=ctx.measureText(label).width,total=tw+28,left=b.x+(b.w-total)/2,yy=b.y+b.h/2;
+  text(label,left,yy,fs,'#fff8ec',Object.assign({align:'left'},style));stoneIcon(left+tw+12,yy,5);text('1',left+total,yy,fs,'#fff8ec',Object.assign({align:'right'},style));ctx.restore();return true;
  }
- function tap(p){const T=G?.selTower;if(!unlocked(T)||!inR(p,infoUpgBtn(T)))return false;start(T);return true;}
- Object.assign(api,{level,unlocked,stakeFor,busy,wagers,start,settle,advance,draw,drawButton,tap,pose,anchor,labelAnchor,clearFlight,sparkPoint,front,back,multiplierColor:model.multiplierColor});
- const oldTag=drawTag;drawTag=function(T,x,y){const r=oldTag.apply(this,arguments);if(!unlocked(T)||T.stored||(T.hideUntil&&nowMs()<T.hideUntil))return r;
-  const label='배팅 '+wagers()+'/3',fs=13;ctx.save();ctx.font=canvasFont(fs);const tw=ctx.measureText(label).width,total=tw+29,left=x-total/2,yy=y+FOOT_DY+44,col=wagers()<model.maxWagers?'#fff2c4':'#bdb6a5';
-  text(label,left,yy,fs,col,{align:'left',stroke:'#30251c',lw:3});stoneIcon(left+tw+12,yy,5);text('1',left+total,yy,fs,col,{align:'right',stroke:'#30251c',lw:3});ctx.restore();return r;
+ function tap(p){if(!G||G.over||G.storageOpen||G.settingsOpen)return false;if(G.selTower&&inR(p,infoRect(G.selTower)))return false;const q=fzS(p),T=G.towers.find(T=>unlocked(T)&&!T.stored&&!T._adios&&inR(q,buttonRect(T)));if(!T)return false;start(T);return true;}
+ Object.assign(api,{level,unlocked,stakeFor,busy,wagers,locked,start,settle,advance,draw,buttonRect,drawButton,tap,pose,anchor,labelAnchor,clearFlight,sparkPoint,front,back,multiplierColor:model.multiplierColor});
+ const oldTag=drawTag;drawTag=function(T,x,y){const r=oldTag.apply(this,arguments);if(!unlocked(T)||T.stored||(T.hideUntil&&nowMs()<T.hideUntil))return r;drawButton(T,buttonRect(T,x,y));return r;
  };
  const oldUnitFx=drawUnitFx;drawUnitFx=function(T,S,x,y,sx,sy,ghost){
   if(!ghost&&ROLES[T.role]?.key==='merchant'){

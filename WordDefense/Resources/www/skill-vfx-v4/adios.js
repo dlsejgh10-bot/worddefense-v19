@@ -24,7 +24,7 @@
   const unlocked=T=>merchant(T)&&T.side==='me'&&T.len>=5&&SK.skLv(T)>0&&(G?.skillSandbox||window.WDHero?.actOn());
   const cooldown=()=>0;
   const busy=T=>!!T?._adios;
-  function canCast(T){return !!G&&!G.over&&api.ready&&unlocked(T)&&G.towers.includes(T)&&!T.stored&&!T.walk&&!T.fuse&&!(T.wbStun>0)&&!T._skillCharging&&!busy(T)&&Number.isFinite(G.gold)&&G.gold>0;}
+  function canCast(T){return !!G&&!G.over&&api.ready&&unlocked(T)&&!window.WDRoyalPotential?.locked(T)&&G.towers.includes(T)&&!T.stored&&!T.walk&&!T.fuse&&!(T.wbStun>0)&&!T._skillCharging&&!busy(T)&&Number.isFinite(G.gold)&&G.gold>0;}
   function captureIdle(T){
     const c=document.createElement('canvas');c.width=c.height=256;
     const g=c.getContext('2d'),copy=Object.assign(Object.create(T),{face:1,animT:-1,walk:null,born:0}),S=unitSrc(copy);
