@@ -2712,7 +2712,7 @@ const KIND = { sword: { list: SWORDS, key: 'swords', label: '속성검', chest: 
 const PORT = [null, null, null, null, { n: '기사', bg: '#15110d', s: 1, y: '0%' }, null, null, null, { n: '종 소녀', bg: '#15110d', s: 1, y: '0%' }, { n: '유령', bg: '#15110d', s: 1, y: '0%' }, null, { n: '흑금 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '슬라임', bg: '#15110d', s: 1, y: '0%' }, null, null, null, null, null, { n: '그림자', bg: '#15110d', s: 1, y: '0%' }, null, null, { n: '해골 왕', bg: '#15110d', s: 1, y: '0%' }, null, null, { n: '공허의 군주', bg: '#15110d', s: 1, y: '0%' }, { n: '황금 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '황금 골렘', bg: '#15110d', s: 1, y: '0%' }, { n: '성주', bg: '#15110d', s: 1, y: '0%' }, { n: '깃발 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '두 동료', bg: '#15110d', s: 1, y: '0%' }, { n: '윙크 슬라임', bg: '#15110d', s: 1, y: '0%' }, { n: '와인 할아버지', bg: '#15110d', s: 1, y: '0%' }, { n: '댄스 스타', bg: 'transparent', s: 1, y: '0%' }];
 PORT[33]={n:'현상금사냥꾼',bg:'#fff1d2',s:1,y:'0%'};
 PORT[34]={n:'대장장이',bg:'#56352b',s:1,y:'0%'};
-PORT[35]={n:'마룡',bg:'#242236',s:1,y:'0%'};
+PORT[35]={n:'마룡',bg:'#d8cee8',s:1,y:'0%'};
 const FRM = [{ n: '나무 테두리' }, null, { n: '황금 왕관 테두리' }, null, null, { n: '보라 악마 테두리' }];
 const cnt = o => Object.keys(o).length;
 const anyG = (o, g) => Object.values(o).some(x => x.g >= g);
@@ -14020,7 +14020,7 @@ coinIcon = function (x, y, r) { if (_coinImg4.complete && _coinImg4.naturalWidth
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(true); });
 })();
 </script>
-<script src="weekend/weekend-rules.js?v=74"></script><script src="weekend/weekend-rewards.js?v=44"></script><script src="weekend/rank-rewards.js?v=20261129r85"></script><script src="weekend/audio-levels-v48.js?v=53"></script><script src="weekend/audio-mix.js?v=57"></script><script src="weekend-host.js?v=20261129r88"></script><script src="hero-ui/acquisition-layout.js?v=20261128a"></script>
+<script src="weekend/weekend-rules.js?v=74"></script><script src="weekend/weekend-rewards.js?v=44"></script><script src="weekend/rank-rewards.js?v=20261204-gem-half-next"></script><script src="weekend/audio-levels-v48.js?v=53"></script><script src="weekend/audio-mix.js?v=57"></script><script src="weekend-host.js?v=20261129r88"></script><script src="hero-ui/acquisition-layout.js?v=20261128a"></script>
 <script src="knight-oath/oath.js?v=20261129-cohort-r8"></script><script>
 if(window.__wdQA&&/^instructor[123]$/.test(new URLSearchParams(location.search).get('npcPreview')||'')){
  const n=+(new URLSearchParams(location.search).get('npcPreview').slice(-1));
@@ -23909,7 +23909,7 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     const ph = PH[pi] == null ? (PH[pi] = Math.random() * 2.8) : PH[pi], br = 1 + 0.03 * (0.5 - 0.5 * Math.cos((performance.now() / 1000 + ph) * 6.2832 / 2.8));   /* 11/16c 숨쉬기: 아래 가운데 기준 세로 1→1.03, 2.8초 */
     ctx.save(); ctx.beginPath(); ctx.rect(x + o, y + o, q, q); ctx.clip();
-    if(pi===35){ctx.fillStyle='#242236';ctx.fillRect(x+o,y+o,q,q);}
+    if(pi===35){ctx.fillStyle='#d8cee8';ctx.fillRect(x+o,y+o,q,q);}
     if(pi===32||pi===33){
       const colors=pi===33?['#725166','#382d43']:['#5a719c','#343d70'];
       const bg=ctx.createLinearGradient(x+o,y+o,x+o+q,y+o+q);bg.addColorStop(0,colors[0]);bg.addColorStop(1,colors[1]);ctx.fillStyle=bg;ctx.fillRect(x+o,y+o,q,q);
@@ -27773,6 +27773,6 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 
 <script src="maryong/break.js?v=2"></script><script src="maryong/lobby.js?v=2"></script>
 
-<style>.pfav-maryong .pfav-window{background:#242236}</style>
+<style>html body .pfav.pfav-maryong>.pfav-window{background:#d8cee8!important}</style>
 <script src="maryong/portrait.js?v=1"></script>
 <script src="maryong/home-skin.js?v=1"></script>
