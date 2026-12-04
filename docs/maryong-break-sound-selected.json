@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-04",
+  "option": 3,
+  "name": "묵직한 브레이크",
+  "source": "outputs/maryong-break-sounds-next-20261204/03-weighted-break.wav",
+  "asset": "maryong/assets/stun-impact-03.wav",
+  "sha256": "7f848d264fd0425cd79dddb31c40526117f9eb94e79955ce0cf493234e277263",
+  "gain": 0.5,
+  "originalWeakRoarPreserved": true,
+  "sourceNormalizedOnImport": false,
+  "holdMs": 60,
+  "recoilMs": 180,
+  "screenShakeMs": 120,
+  "screenShakeAmplitude": 10,
+  "simulationPaused": false,
+  "sourcePeakDbFS": -13.431890246731138,
+  "sourceRms100DbFS": -24.004436751177884,
+  "liveDeviceMixAuditioned": false
+}
