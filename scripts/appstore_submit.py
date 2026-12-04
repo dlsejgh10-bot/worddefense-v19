@@ -12,6 +12,7 @@ import urllib.request
 import urllib.error
 import urllib.parse
 import testflight_status as asc
+from appstore_screenshots import update_ko_screenshots
 
 VERSION = re.search(r'MARKETING_VERSION:\s*"([^"]+)"', Path('project.yml').read_text()).group(1)
 APP = asc.app
@@ -86,6 +87,7 @@ try:
             verified=api('GET',f'appStoreVersionLocalizations/{loc["id"]}')['data']['attributes']
             assert all(verified.get(key)==value for key,value in attributes.items()), 'Store text read-back mismatch'
             status.setdefault('metadataVerified',[]).append(locale)
+            if locale.startswith('ko'):update_ko_screenshots(api,APP,vid,loc['id'],status)
         subs=api('GET',f'apps/{APP}/reviewSubmissions?limit=50')['data']
         # Only reuse a draft already containing this exact version. Never submit unrelated items.
         submission=None

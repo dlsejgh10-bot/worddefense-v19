@@ -1,0 +1,47 @@
+{
+  "screenshotDisplayType": "APP_IPHONE_67",
+  "order": [
+    {
+      "file": "01.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "6f1881b15a07ac748c928f7e33ee9d52affe51d1f75d876fdb1ccf6a462aa9e1",
+      "method": "Uniform fit with blurred padding; no artwork or text changed"
+    },
+    {
+      "file": "02.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "69b54f9933f2b22b9734831a0d37b8b81a65f64cf6047e9c448888f5f3758627",
+      "method": "Uniform fit with blurred padding; no artwork or text changed"
+    },
+    {
+      "file": "03.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "c12b8676bcbcbdbb0fe6b45a47c649b4ed8e50ef4731dfcde2224fa4e3f8b218",
+      "method": "Uniform fit with blurred padding; no artwork or text changed"
+    },
+    {
+      "file": "04.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "5a365f7ca4c60e2d35de9bf63676c72ad24ceef718e141b846ddef13d188cb57",
+      "method": "Uniform fit with blurred padding; no artwork or text changed"
+    },
+    {
+      "file": "05.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "93430bbd5a28947370f096f8de9fa1d4d70aa55baa61c9cc0a60abac04d219dc",
+      "method": "Uniform fit with blurred padding; no artwork or text changed"
+    },
+    {
+      "file": "06.png",
+      "width": 1320,
+      "height": 2868,
+      "sha256": "16b0dab60a5fd26adc564eb4e7173031fe4df8d6309f6271a50cde6437d97ba6",
+      "method": "Uniform fit with blurred padding; no artwork or text changed"
+    }
+  ]
+}
