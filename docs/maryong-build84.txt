@@ -1,4 +1,4 @@
-Word Defense 1.0.38 (84) — Maryong TestFlight candidate, 2026-12-04 KST
+Word Defense 1.0.39 (84) — Maryong TestFlight candidate, 2026-12-04 KST
 
 Requested scope: current approved local game changes, TestFlight first.
 
