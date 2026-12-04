@@ -73,6 +73,11 @@
   document.querySelector('[data-act="cell"][data-k="sword"][data-i="5"]').click();await sl(800);
   {const modal=document.querySelector('.swu-modal'),panel=modal.querySelector('.swu-panel');for(const cls of ['.swu-header','.swu-core','.swu-cost','.swu-actions'])checkInside(panel.querySelector(cls),panel,cls);for(const cls of ['#wdl-ehero','.swu-values'])checkInside(panel.querySelector(cls),panel.querySelector('.swu-core'),cls);log({swordPopupNative:true,modal:R(modal),panel:R(panel)});await shot('swordpopup');}
   clean();WDLobby.go('home',{force:true,noanim:true});await sl(500);
+  // Programmatic click has no fresh physical pointerdown, so let the existing
+  // modal-removal compatibility-click guard expire. Never disable that guard.
+  for(let i=0;i<100&&document.querySelector('#wdl-ov .mback');i++)await sl(50);
+  if(document.querySelector('#wdl-ov .mback'))throw Error('Sword popup did not finish closing');
+  await sl(400);
   const weekendErrors85=[];const weekendError85=e=>weekendErrors85.push(String(e.message||e.reason||e));addEventListener('error',weekendError85);addEventListener('unhandledrejection',weekendError85);
   const trigger85=document.querySelector('.wd-weekend-trigger');log({weekendBeforeClick:{handler:typeof trigger85?.onclick,calendar:WeekendRules.calendar(WDWeekendHost.now()),date:new Date().toISOString()}});
   trigger85.click();log({weekendAfterClick:{host:!!document.querySelector('#wd-weekend-view'),errors:weekendErrors85}});let weekend,home85;
