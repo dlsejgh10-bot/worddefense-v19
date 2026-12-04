@@ -75,7 +75,11 @@
   clean();WDLobby.go('home',{force:true,noanim:true});await sl(500);
   document.querySelector('.wd-weekend-trigger').click();let weekend,home85;
   for(let i=0;i<200&&!home85;i++){await sl(150);weekend=document.querySelector('#wd-weekend-view iframe')?.contentWindow;const h=weekend?.document.querySelector('#home-frame')?.contentWindow;if(h?.compositionReady&&h.weekendUiReady)home85=h;}
-  if(!home85)throw Error('Weekend home did not finish loading');
+  if(!home85){
+    const w=document.querySelector('#wd-weekend-view iframe')?.contentWindow,h=w?.document.querySelector('#home-frame')?.contentWindow;
+    log({weekendLoadFailure:{hostPresent:!!document.querySelector('#wd-weekend-view'),frameUrl:w?.location.href,homeUrl:h?.location.href,compositionReady:h?.compositionReady,uiReady:h?.weekendUiReady,compositionError:h?.compositionError,gameError:w?.gameError,loading:h?.document.getElementById('loading')?.textContent,failedImages:h?[...h.document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src')):[],resources:h?.performance.getEntriesByType('resource').map(r=>({name:r.name.split('/').slice(-2).join('/'),duration:Math.round(r.duration)}))}});
+    await shot('weekendloadfailure');throw Error('Weekend home did not finish loading');
+  }
   const buttonPixels=()=>{const b=home85.layerLayout.button,c=home85.document.getElementById('home-sharp-ui'),d=c.getContext('2d').getImageData(b.x|0,b.y|0,b.w|0,b.h|0).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>16)n++;return n;};
   const initialButton=buttonPixels();if(initialButton<1000)throw Error('Initial weekend button missing');
   home85.setHomeRenderHeight(home85.homeRenderInfo.logical[1]);await sl(150);if(buttonPixels()<1000)throw Error('Weekend button lost on unchanged resize');
