@@ -86,7 +86,7 @@
   if(!weekend.GameHome.visible||buttonPixels()<1000)throw Error('Weekend button missing after a run');
   await shot('weekendreturn');log({weekendReturnNative:true,initialButtonPixels:initialButton,returnedButtonPixels:buttonPixels(),practice:true});
   WDWeekendHost.exitToLobby();await sl(500);
-  for(const wb of [false,true]){await WDLobby._att.startGame(null,wb?{hp:5e8,maxHp:5e8,period:1}:undefined);window.__wdOMPause=true;G.toasts=[];if(G.wb){G.wb.strikes=[];G.wb.boltT=G.wb.nextMob=1e9;}render();await sl(450);const r=cv.getBoundingClientRect(),q=r.width/W,gap=innerHeight-r.top-(HUD.reroll.y+HUD.reroll.h)*q;if(gap<12||gap>25)throw Error('Unexpected iPhone footer inset '+gap);await shot(wb?'maryongfooter':'normalfooter');log({footerNative:true,worldBoss:wb,gap,iphoneLift:WDWoodHUD.iphoneLift});window.__wdOMPause=false;await WDLobby._att.exitToLobby('home');await sl(400);}
+  for(const wb of [false,true]){await WDLobby._att.startGame(null,wb?{hp:5e8,maxHp:5e8,period:1}:undefined);window.__wdOMPause=true;G.toasts=[];if(G.wb){G.wb.strikes=[];G.wb.boltT=G.wb.nextMob=1e9;G.insp=G.wb.boss;if(mobName(G.insp)!=='마룡')throw Error('Wrong battle boss display name');}render();await sl(450);const r=cv.getBoundingClientRect(),q=r.width/W,gap=innerHeight-r.top-(HUD.reroll.y+HUD.reroll.h)*q;if(gap<12||gap>25)throw Error('Unexpected iPhone footer inset '+gap);await shot(wb?'maryongfooter':'normalfooter');log({footerNative:true,worldBoss:wb,gap,iphoneLift:WDWoodHUD.iphoneLift});window.__wdOMPause=false;await WDLobby._att.exitToLobby('home');await sl(400);}
 
   log('Main-tab diagnostics exclude the separately hosted weekend game.');
   if(window.__wdDiagIncludeWeekend)try {

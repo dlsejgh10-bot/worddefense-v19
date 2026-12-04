@@ -10691,7 +10691,7 @@ const MOB_KO = { slime: '슬라임', bat: '박쥐', goblin: '고블린', mushroo
 function mobDim(m) { const sp = SPR.mobs && SPR.mobs[m.vis || m.type], sz = (MOBS[m.type] || {}).size || 46; return sp ? { w: sp.w, h: sp.h } : { w: sz, h: sz }; }
 function mobAt(q) { let best = null, bd = 1e9; for (const m of G.mobs) { if (m.dead || m.hp <= 0) continue; const d0 = mobDim(m), cy = m.y + 6 - d0.h * 0.5, rx = Math.max(34, d0.w * 0.5), ry = Math.max(34, d0.h * 0.5), dx = (q.x - m.x) / rx, dy = (q.y - cy) / ry, d = dx * dx + dy * dy; if (d <= 1 && d < bd) { bd = d; best = m; } } return best; }
 function mobName(m) {   /* 11/11: 이름 = 실제로 그려지는 그림(m.vis) 기준. 일반: v_슬라임/고블린/골렘/해골, _e = 정예, _b = 왕관 보스 */
-  if (m.wbBoss) return WBC_NAME();
+  if (m.wbBoss) return '마룡'; // 전투는 로비 클로저의 WBC_NAME을 참조하지 않음.
   if (m.wbMob) return m.wbElite ? '정예 공허 망령' : '공허 망령';
   const VK = { slime: '슬라임', goblin: '고블린', golem: '골렘', skeleton: '해골' }, mm = /^v_([a-z]+?)(_e|_b)?$/.exec(m.vis || '');
   if (mm && VK[mm[1]]) return mm[2] === '_b' ? '킹' + VK[mm[1]] : (mm[2] === '_e' || m.elite ? '정예 ' : '') + VK[mm[1]];
