@@ -73,7 +73,9 @@
   document.querySelector('[data-act="cell"][data-k="sword"][data-i="5"]').click();await sl(800);
   {const modal=document.querySelector('.swu-modal'),panel=modal.querySelector('.swu-panel');for(const cls of ['.swu-header','.swu-core','.swu-cost','.swu-actions'])checkInside(panel.querySelector(cls),panel,cls);for(const cls of ['#wdl-ehero','.swu-values'])checkInside(panel.querySelector(cls),panel.querySelector('.swu-core'),cls);log({swordPopupNative:true,modal:R(modal),panel:R(panel)});await shot('swordpopup');}
   clean();WDLobby.go('home',{force:true,noanim:true});await sl(500);
-  document.querySelector('.wd-weekend-trigger').click();let weekend,home85;
+  const weekendErrors85=[];const weekendError85=e=>weekendErrors85.push(String(e.message||e.reason||e));addEventListener('error',weekendError85);addEventListener('unhandledrejection',weekendError85);
+  const trigger85=document.querySelector('.wd-weekend-trigger');log({weekendBeforeClick:{handler:typeof trigger85?.onclick,calendar:WeekendRules.calendar(WDWeekendHost.now()),date:new Date().toISOString()}});
+  trigger85.click();log({weekendAfterClick:{host:!!document.querySelector('#wd-weekend-view'),errors:weekendErrors85}});let weekend,home85;
   for(let i=0;i<200&&!home85;i++){await sl(150);weekend=document.querySelector('#wd-weekend-view iframe')?.contentWindow;const h=weekend?.document.querySelector('#home-frame')?.contentWindow;if(h?.compositionReady&&h.weekendUiReady)home85=h;}
   if(!home85){
     const w=document.querySelector('#wd-weekend-view iframe')?.contentWindow,h=w?.document.querySelector('#home-frame')?.contentWindow;
