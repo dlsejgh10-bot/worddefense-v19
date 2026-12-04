@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="network/online-gate.css?v=20261202-online1">
 <script src="hero-ui/mail-senders.js?v=b186-mail1"></script>
 <script src="hero-ui/sword-reset-v1.js?v=20261204-light-only2"></script>
+<script src="hero-ui/sword-drawer.js?v=20261205"></script>
 <script src="worldboss/identity.js?v=2"></script>
 <script src="hero-ui/boss-traits.js?v=20261204-identity-next4"></script>
 <link rel="stylesheet" href="hero-ui/boss-traits.css?v=20261204-traits3-assets">
@@ -4867,6 +4868,7 @@ const QDEF = {
     { id: 'wave', t: '웨이브 50 클리어', k: 'wave', max: 50, mx: 1, rw: { gem: 150, lotto: 1 } },
     { id: 'kill', t: '몬스터 처치', k: 'kills', max: 2000, rw: { gold: 5000, lotto: 1 } },
     { id: 'draw', t: '유물 뽑기 5회 하기', k: 'draw', max: 5, rw: { key: 1, lotto: 1 } },
+    { id: 'wb', t: '월드보스 5회 참여', k: 'wb', max: 5, rw: { lotto: 5 } },
   ],
 };
 const QALL = { d: { lotto: 1 }, w: { stone: 3, lotto: 1 } };
@@ -4945,7 +4947,7 @@ function qHTML() {
   const s = qTab, list = QDEF[s];
   const row = q => {
     const p = qProg(s, q), done = qDone(s, q), cl = qClaimed(s, q.id), st = cl ? 'done' : done ? 'ready' : 'prog', ico = Object.keys(q.rw)[0];
-    return `<div class="qr ${st}"><div class="qri"><img src="${IMG[rwIcons[ico]]}" alt=""></div><div class="qrt"><b>${q.t}</b><div class="qpb" style="--p:${p / q.max * 100}%"><i></i><span>${num(p)} / ${num(q.max)}</span></div><div class="qrw">보상 ${rwHTML(q.rw)}</div></div><button class="qb ${st}" data-act="qclaim" data-s="${s}" data-id="${q.id}" ${st === 'ready' ? '' : 'disabled'}>${cl ? '수령 완료' : done ? '받기' : '진행 중'}</button></div>`;
+    return `<div class="qr ${st}"><div class="qri"><img src="${ico === 'lotto' ? 'lotto-ui/assets/lotto-icon.webp' : IMG[rwIcons[ico]]}" alt=""></div><div class="qrt"><b>${q.t}</b><div class="qpb" style="--p:${p / q.max * 100}%"><i></i><span>${num(p)} / ${num(q.max)}</span></div><div class="qrw">보상 ${rwHTML(q.rw)}</div></div><button class="qb ${st}" data-act="qclaim" data-s="${s}" data-id="${q.id}" ${st === 'ready' ? '' : 'disabled'}>${cl ? '수령 완료' : done ? '받기' : '진행 중'}</button></div>`;
   };
   const all = qAllDone(s), acl = qClaimed(s, '*'), ast = acl ? 'done' : all ? 'ready' : 'prog', nd = list.filter(q => qDone(s, q)).length;
   const bonus = `<div class="qr bonus ${ast}"><div class="qri"><img src="${IMG.r_chest1}" alt=""></div><div class="qrt"><b>${s === 'd' ? '일일' : '주간'} 퀘스트 모두 완료</b><div class="qpb" style="--p:${nd / list.length * 100}%"><i></i><span>${nd} / ${list.length}</span></div><div class="qrw">보상 ${rwHTML(QALL[s])}</div></div><button class="qb ${ast}" data-act="qclaim" data-s="${s}" data-id="*" ${ast === 'ready' ? '' : 'disabled'}>${acl ? '수령 완료' : all ? '받기' : '진행 중'}</button></div>`;

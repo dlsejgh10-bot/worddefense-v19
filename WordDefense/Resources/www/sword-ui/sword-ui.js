@@ -83,10 +83,10 @@
      sword.style.setProperty('bottom','auto','important');sword.style.setProperty('height',height+'px','important');
      sword.style.setProperty('transform','translateX(calc(-1*var(--tx,50%))) rotate(-9deg)','important');sword.style.setProperty('transform-origin','var(--tx,50%) 100%','important');
     }}
-    const hero=view.querySelector('.sw2h');if(hero){const old=hero._swuExtra||0,baseMargin=hero._swuBaseMargin??(hero._swuBaseMargin=parseFloat(getComputedStyle(hero).marginBottom)||0),baseTop=grid.getBoundingClientRect().top-ab.top+scroll-old,sceneBottom=860/1086*bgWidth,extra=Math.max(0,sceneBottom+14*u-baseTop);if(Math.abs(extra-old)>.5){hero._swuExtra=extra;hero.style.setProperty('margin-bottom',(baseMargin+extra)+'px','important');}}
+    const hero=view.querySelector('.sw2h');if(hero&&!view.classList.contains('wd-sword-drawer')){const old=hero._swuExtra||0,baseMargin=hero._swuBaseMargin??(hero._swuBaseMargin=parseFloat(getComputedStyle(hero).marginBottom)||0),baseTop=grid.getBoundingClientRect().top-ab.top+scroll-old,sceneBottom=860/1086*bgWidth,extra=Math.max(0,sceneBottom+14*u-baseTop);if(Math.abs(extra-old)>.5){hero._swuExtra=extra;hero.style.setProperty('margin-bottom',(baseMargin+extra)+'px','important');}}
     const g=grid.getBoundingClientRect(),rackTop=g.top-ab.top-10*u;rack.style.cssText=`left:0;top:${rackTop}px;width:100%;height:${Math.max(g.height+20*u,ab.height-rackTop+12*u)}px`;
    };
-   view.addEventListener('scroll',update,{passive:true});const resize=new ResizeObserver(update);resize.observe(view);resize.observe(grid);tracks.add({grid,view,resize,rack});update();
+   view.addEventListener('scroll',update,{passive:true});const resize=new ResizeObserver(update);resize.observe(view);resize.observe(grid);tracks.add({grid,view,resize,rack});update();window.WDSwordDrawer?.refresh(view);
   });
  }
  const queue=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(mount);}};
