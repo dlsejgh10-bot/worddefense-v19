@@ -9556,10 +9556,10 @@ function supDesc(T) {
     if(T.el===5)return '액티브 스킬 재사용시간 −'+(+(SUP.B_WIND_CDR*k*100).toFixed(2))+'% (버프 유지 중)';
     const base=SUPPORT_MULT[T.len]*grK(T)*(1+heroBuffEffect(T)),fmt=n=>String(+n.toFixed(1)),game=T.side==='me'?CFG.UPG_SUPPORT*upgLv(T.role):0,upgrade=game>0?' × (+'+fmt(game*100)+'%)':'',final='';
     const pc=v=>fmt(v*base*100)+'%',v=[SUP.B_PHYS_ATK,SUP.B_FIRE_MULT,SUP.B_WATER_CRIT,SUP.B_ICE_CRITDMG,SUP.B_BOLT_ASPD,SUP.B_WIND_CDR,SUP.B_EARTH_STUN,SUP.B_POISON_BOSS,SUP.B_LIGHT_LEFT,SUP.B_DARK_EXEC][T.el];
-    const body=['아군 공격 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+pc(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 주는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛 공격 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
+    const body=['아군이 가하는 피해 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'가하는 피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+pc(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 가하는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛이 가하는 피해 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
     return body+upgrade;
   }
-  if (R.type === 'debuff') return ['방어력 -' + pc(SUP.D_PHYS_SHRED), '죽을 때 폭발: 주변 적 최대체력 ' + pc1(SUP.D_FIRE_EXPLODE), '받는 피해 +' + pc(SUP.D_WATER_VULN), '둔화 ' + pc1(SUP.D_ICE_SLOW), '자신의 공포 지속시간 +' + (Math.round(ghostOwnStunBonus(T)*1000)/10) + '%', '넉백 ' + Math.round(SUP.D_WIND_KNOCK * k) + 'px (' + +(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1) + '초마다)', '받는 물리 피해 +' + pc(SUP.D_EARTH_VULN), '받는 마법 피해 +' + pc(SUP.D_POISON_VULN), '클로버 확률 +' + pc1(SUP.D_LIGHT_STONE) + 'p', '체력 ' + Math.round(SUP.D_DARK_HP * 100) + '% 이하 적이 받는 피해 +' + pc(SUP.D_DARK_MULT_PER_K)][T.el];
+  if (R.type === 'debuff') return ['방어력 -' + pc(SUP.D_PHYS_SHRED), '죽을 때 폭발: 주변 적 최대체력 ' + pc1(SUP.D_FIRE_EXPLODE), '받는 피해 +' + pc(SUP.D_WATER_VULN), '둔화 ' + pc1(SUP.D_ICE_SLOW), '자신의 공포 지속시간 +' + (Math.round(ghostOwnStunBonus(T)*1000)/10) + '%', '넉백 ' + Math.round(SUP.D_WIND_KNOCK * k) + 'px (' + +(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1) + '초마다)', '물리 공격으로 받는 피해 +' + pc(SUP.D_EARTH_VULN), '마법 공격으로 받는 피해 +' + pc(SUP.D_POISON_VULN), '클로버 확률 +' + pc1(SUP.D_LIGHT_STONE) + 'p', '체력 ' + Math.round(SUP.D_DARK_HP * 100) + '% 이하 적이 받는 피해 +' + pc(SUP.D_DARK_MULT_PER_K)][T.el];
   return '';   /* 11/17 상인 같은 속성 공격 보너스 제거 */
 }
 /* ---------- unit details ---------- */
@@ -9592,7 +9592,7 @@ function infoUpgBtn(T, r = infoRect(T)) {
   return { x: r.x + L.pad, y: r.y + r.h - L.pad - L.btnH, w: r.w - L.pad * 2 - (T.walk ? 0 : sw + L.gap), h: L.btnH };
 }
 /* v17b: key numbers / effect words highlighted in unit descriptions */
-const HL_KEYS = ['받는 물리 피해', '받는 마법 피해', '받는 피해', '즉시 처치', '치명확률', '치명피해', '클로버 확률', '이동속도', '공격력', '사거리', '방어력', '공격', '공속', '기절', '넉백', '둔화', '빙결', '폭발', '화상', '연쇄', '이자', '피해', '독'];
+const HL_KEYS = ['가하는[ \u00A0]피해', '받는[ \u00A0]피해', '받는 물리 피해', '받는 마법 피해', '받는 피해', '즉시 처치', '치명확률', '치명피해', '클로버 확률', '이동속도', '공격력', '사거리', '방어력', '공격', '공속', '기절', '넉백', '둔화', '빙결', '폭발', '화상', '연쇄', '이자', '피해', '독'];
 const HL_RE = new RegExp('([x×+\\-]?\\d+(?:\\.\\d+)?(?:%p|%|칸|초|px|마리|중첩)?(?:[ \u00A0](?:이하|이상))?)|(' + HL_KEYS.join('|') + ')', 'g');
 /* v17c: ONE accent per unit = its element colour, re-lit in HSL until it reads strongly on the cream popup (contrast >= 4.8) */
 const _ACC = {};
@@ -9655,7 +9655,7 @@ function infoText(T) {
   /* v17b: buffer/debuffer show only the effect line (interval / range / duration lines removed from the text only) */
   const description = R.dmg ? attackEffect : (R.type === 'buff' || R.type === 'debuff') ? String(supDesc(T)).replace(/\s*\([\d.]+초마다\)/g, '') : areaText(T);
   const L0 = ifs(17), pad = Math.round(ifs(11));
-  return { lines: infoWrapN(description, L0, infoW() - pad * 2 - 4) };
+  return { lines: infoWrapN(description.replace(/(가하는|받는) 피해/g, '$1\u00A0피해'), L0, infoW() - pad * 2 - 4) };
 }
 function drawTowerInfo(T) {
   const R = ROLES[T.role], detail = infoText(T), r = infoRect(T, detail), L = infoLayout(T, detail), F = L.F;
@@ -27796,7 +27796,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/adios.js?v=20261203-selected-a-r1"></script>
 
 <script src="combat/level-up-v1.js?v=20261204-level4-elastic"></script>
-<script src="combat/starter-cannon.js?v=20261204-windcdr-next3"></script><script src="combat/unused-letter-gold.js?v=20261204-percent2"></script>
+<script src="combat/starter-cannon.js?v=20261204-windcdr-next3"></script><script src="combat/unused-letter-gold.js?v=20261205-pop-min1"></script>
 
 <script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261204-identity3"></script><script src="maryong/runtime.js?v=20261204-stun-feedback4"></script>
 
