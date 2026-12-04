@@ -1,9 +1,9 @@
 /* Automatic next-hand reclaim. Manual rerolls never call collect(). */
 (() => {
   'use strict';
-  const RATE=.001,GAP=120,FLIGHT=460;
-  const valueFor=game=>Number.isFinite(game?.gold)?Math.max(0,game.gold)*RATE:0;
-  const api=window.WDUnusedLetters={rate:RATE,get value(){return valueFor(G);},valueFor,revision:'unused-letters-percent-v2',collect,draw};
+  const RATE=.001,MIN=1,GAP=45,POP=300,LABEL=540;
+  const valueFor=game=>Number.isFinite(game?.gold)?Math.max(MIN,game.gold*RATE):0;
+  const api=window.WDUnusedLetters={rate:RATE,minimum:MIN,get value(){return valueFor(G);},valueFor,revision:'unused-letters-pop-min1-v3',collect,draw};
   function collect(game){
     if(!game||game!==G||game.over)return 0;
     const left=game.tiles.filter(t=>['hand','row','fail'].includes(t.state)&&!t.summonClaimed&&!t.unusedGoldClaimed).sort((a,b)=>a.i-b.i);
@@ -24,26 +24,27 @@
   }
   function draw(){
     if(!G?.unusedCardRefund)return;
-    const e=G.unusedCardRefund,now=nowMs(),b=HUD.gold,target={x:b.x+24,y:b.y+b.h/2};
+    const e=G.unusedCardRefund,now=nowMs();
     for(const f of e.items){
-      const t=(now-f.at)/FLIGHT;
-      if(t>=1){
+      const elapsed=now-f.at;
+      if(elapsed<0)continue;
+      const p=Math.min(1,elapsed/POP);
+      if(p>=1){
         if(!f.landed){f.landed=true;e.pending=Math.max(0,e.pending-f.credited);e.popAt=now;e.popValue=f.value;e.landings.push({at:now,value:f.value,credited:f.credited});GBNC9=now;if(f.value>0)SFX.play('coin',.55);}
-        continue;
+      }else{
+        // A brief compression, then a fast upward pop; each slot starts left to right.
+        const prep=Math.min(1,p/.14),rise=Math.max(0,(p-.14)/.86),ease=1-(1-rise)**3;
+        const sx=1+.07*Math.sin(prep*Math.PI),sy=1-.12*Math.sin(prep*Math.PI);
+        const fade=1-Math.max(0,(p-.38)/.62),scale=1-.22*ease;
+        drawTile({...f.card,x:f.x,y:f.y+5*Math.sin(prep*Math.PI)-58*ease,w:f.card.w*scale*sx,h:f.card.h*scale*sy,rot:f.card.rot,a:fade});
       }
-      const p=Math.max(0,t),ease=p*p*p,mx=(f.x+target.x)/2+30,my=Math.min(f.y,target.y)-60;
-      const x=(1-ease)**2*f.x+2*(1-ease)*ease*mx+ease*ease*target.x;
-      const y=(1-ease)**2*f.y+2*(1-ease)*ease*my+ease*ease*target.y;
-      const scale=1+.07*Math.sin(p*Math.PI)-.85*ease;
-      drawTile({...f.card,x,y,w:f.card.w*scale,h:f.card.h*scale,rot:f.card.rot*(1-p)-.18*p,a:1-.3*ease});
+      if(elapsed>=65&&elapsed<LABEL){
+        const q=(elapsed-65)/(LABEL-65),scale=1+.17*Math.sin(Math.min(1,q/.22)*Math.PI);
+        ctx.save();ctx.globalAlpha=q<.62?1:Math.max(0,(1-q)/.38);
+        text('+'+Number(f.value).toLocaleString('ko-KR',{maximumFractionDigits:3})+'G',f.x,f.y-10-18*(1-(1-q)**3),Math.round(24*scale),'#ffe58a',{stroke:'#2a1d16',lw:4});ctx.restore();
+      }
     }
-    e.items=e.items.filter(f=>!f.landed);
-    const pop=(now-e.popAt)/1000;
-    if(pop>=0&&pop<.55){
-      const scale=1+.16*Math.sin(Math.min(1,pop/.14)*Math.PI);
-      ctx.save();ctx.globalAlpha=pop<.35?1:Math.max(0,(.55-pop)/.2);
-      text('+'+Number(e.popValue||0).toLocaleString('ko-KR',{maximumFractionDigits:3})+' 골드',b.x+b.w/2,b.y-10-pop*12,Math.round(20*scale),'#ffe58a',{stroke:'#2a1d16',lw:4});ctx.restore();
-    }
+    e.items=e.items.filter(f=>now-f.at<LABEL);
   }
   const previous=drawHud;
   drawHud=function(){const result=previous.apply(this,arguments);draw();return result;};
