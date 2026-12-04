@@ -8437,10 +8437,10 @@ function poolRect(k) {
 }
 const M_OK = { x: 366, y: 934 + EXT, w: 270, h: 66 }, M_CANCEL = { x: 84, y: 934 + EXT, w: 270, h: 66 };
 function startMerge(A, B) {
+  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return;
   if(A.sleeping){toast('잠든 마이너는 먼저 깨워야 해요');return;}
   if (A.len >= CFG.MAX_LEN) { toast(`${CFG.MAX_LEN}글자는 더 합성할 수 없어요`); return; }
   const src = shuffle([...A.word].map(ch => ({ ch, U: A })).concat([...B.word].map(ch => ({ ch, U: B }))));
-  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return;
   // + my live, unused hand cards (blue); used ones are consumed only on success
   const hand = G.wipeT > 0 ? [] : G.tiles.filter(t => t.state === 'hand').sort((a, b) => a.i - b.i);
   const n = A.len;
@@ -8499,10 +8499,10 @@ function confirmMerge() {
 }
 // both sources vanish, new unit appears in B's cell
 function doMerge(side, A, B, w) {
+  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   const cell = { r: B.r, c: B.c };
   for (const U of [A, B]) { addFx({ k: 'ring', x: U.x, y: U.y, r0: 50, r1: 6, col: '#c49ae8', life: 0.35, w: 6 }); addFx({ k: 'puff', x: U.x, y: U.y + 10, life: 0.4, s: 1.2 }); removeTower(U); }
   const T = placeTower(side, w, cell);
-  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   addFx({ k: 'ring', x: T.x, y: T.y, r0: 10, r1: 90, col: '#f3c04f', life: 0.6, w: 8 });
   T.born = 0.45;
   return T;
@@ -8665,17 +8665,17 @@ function sellBtn(T, r = infoRect(T)) {
 function removeTower(T) { G.grid[T.side][T.r][T.c] = null; G.towers.splice(G.towers.indexOf(T), 1); if (G.selTower === T) G.selTower = null; }
 // grid cells are reserved immediately; the units then walk there (T.walk set, x/y animate)
 function walkTo(T, r, c) {
+  if(window.WDRoyalPotential?.locked(T))return false;
   T.pend = null; T.animT = -1;
   T.r = r; T.c = c; const rc = cellRect(T.side, r, c);
   T.walk = { x: rc.cx, y: rc.cy }; if (Math.abs(rc.cx - T.x) > 1) T.face = rc.cx < T.x ? -1 : 1;
 }
-  if(window.WDRoyalPotential?.locked(T))return false;
 function moveTower(T, r, c) {
+  if(window.WDRoyalPotential?.locked(T)||window.WDRoyalPotential?.locked(G.grid[T.side]?.[r]?.[c]))return false;
 
   const g = G.grid[T.side]; const other = g[r][c];
   const fr = T.r, fc = T.c;
   g[fr][fc] = other; g[r][c] = T;
-  if(window.WDRoyalPotential?.locked(T)||window.WDRoyalPotential?.locked(G.grid[T.side]?.[r]?.[c]))return false;
   walkTo(T, r, c);
   if (other) walkTo(other, fr, fc);
 }
@@ -10896,11 +10896,11 @@ function fuseDecide(A, B, force) {
 }
 const FUSE_FLY = 0.28, FUSE_TIME = 0.7, FAIL_TIME = 0.3;
 function startFuse(side, A, B, force) {
+  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   if(A.sleeping){toast('잠든 마이너는 먼저 깨워야 해요');return null;}
   if (!G.fuses) G.fuses = [];
   if (A.fuse || B.fuse || A === B || A.len !== B.len || A.len >= CFG.MAX_LEN) return null;
   const F = { side, A, B, t: 0, x0: A.x, y0: A.y, ...fuseDecide(A, B, force) };
-  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   A.fuse = B.fuse = F; A.cd = B.cd = 99; G.fuses.push(F); SFX.play('click'); return F;
 }
 function fuseAbort(F) { for (const U of [F.A, F.B]) { U.fuse = null; U.glowW = 0; U.cd = 0.3; } const rc = cellRect(F.A.side, F.A.r, F.A.c); F.A.x = rc.cx; F.A.y = rc.cy; }
@@ -11287,11 +11287,11 @@ function drawBfly(f, p) {
 
 /* ---- merge: both units are pulled into light, a grade-coloured light bursts and the new unit pops out; a failed merge scatters the letters ---- */
 function doMerge(side, A, B, w) {
+  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   const cell = { r: B.r, c: B.c }, rc = cellRect(side, cell.r, cell.c);
   const ghosts = [A, B].map(U => ({ S: unitSrc(U), x: U.x, y: U.y + FOOT_DY }));
   for (const U of [A, B]) removeTower(U);
   const n0 = G.fx.length; const T = placeTower(side, w, cell); G.fx.length = n0;
-  if(window.WDRoyalPotential?.locked(A)||window.WDRoyalPotential?.locked(B))return null;
   T.hideUntil = nowMs() + 520; T.born = 0;
   const parts = []; for (let i = 0; i < 18; i++) parts.push({ a: rand() * 6.283, v: rnd(70, 170), r: rnd(1.6, 3), w: rand() < 0.35 });
   fx5({ k: 'msuck', real: 1, ghosts, x: rc.cx, y: rc.cy + FOOT_DY, len: w.length, T, parts, life: 1.1 }); SFX.play('suck');
