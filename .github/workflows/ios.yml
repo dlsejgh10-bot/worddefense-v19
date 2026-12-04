@@ -49,6 +49,10 @@ on:
         description: "Submit the verified uploaded version for App Store review and release after approval"
         type: boolean
         default: false
+      prepare_store:
+        description: "Save requested description and screenshots on the editable version without submitting review"
+        type: boolean
+        default: false
       build_number:
         description: "New iOS build number, greater than the last uploaded build"
         type: string
@@ -449,17 +453,21 @@ jobs:
           if-no-files-found: error
 
       - name: Submit requested App Store update
-        if: ${{ inputs.submit_review }}
+        if: ${{ inputs.submit_review || inputs.prepare_store }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           WD_BUILD_NUMBER: ${{ inputs.build_number || '58' }}
+          WD_STORE_PREPARE_ONLY: ${{ inputs.prepare_store && !inputs.submit_review }}
         run: python3 scripts/appstore_submit.py
 
       - name: Save App Store submission status
-        if: ${{ always() && inputs.submit_review }}
+        if: ${{ always() && (inputs.submit_review || inputs.prepare_store) }}
         uses: actions/upload-artifact@v4
         with:
           name: worddefense-appstore-submission
-          path: dist/appstore-submission.json
+          path: |
+            dist/appstore-submission.json
+            dist/store-screenshots-before.json
+            dist/store-screenshots-after.json
           if-no-files-found: warn

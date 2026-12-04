@@ -88,6 +88,12 @@ try:
             assert all(verified.get(key)==value for key,value in attributes.items()), 'Store text read-back mismatch'
             status.setdefault('metadataVerified',[]).append(locale)
             if locale.startswith('ko'):update_ko_screenshots(api,APP,vid,loc['id'],status)
+        if os.environ.get('WD_STORE_PREPARE_ONLY') == 'true':
+            status['preparedOnly']=True
+            status['state']=api('GET',f'appStoreVersions/{vid}')['data']['attributes'].get('appStoreState')
+            out.write_text(json.dumps(status,indent=2))
+            print(json.dumps(status),flush=True)
+            raise SystemExit(0)
         subs=api('GET',f'apps/{APP}/reviewSubmissions?limit=50')['data']
         # Only reuse a draft already containing this exact version. Never submit unrelated items.
         submission=None
