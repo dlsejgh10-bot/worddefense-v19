@@ -1,11 +1,12 @@
 /* Maryong's own break mechanic is independent of ordinary CC immunity. */
 (()=>{'use strict';
- function state(){const B=G?.wb;if(!B)return null;return B.maryongBreak||(B.maryongBreak={required:100,hits:0,stunUntil:0,readyAt:0,round:0,bannerAt:-999});}
+ const current=()=>window.WDWorldBoss.isMaryong(G?.wb)?G.wb:null;
+ function state(){const B=current();if(!B)return null;return B.maryongBreak||(B.maryongBreak={required:100,hits:0,stunUntil:0,readyAt:0,round:0,bannerAt:-999});}
  function stunned(){const s=state();return !!(s&&G.wb.t<s.stunUntil);}
  function tick(){const s=state();if(!s)return;if(s.stunUntil&&G.wb.t>=s.stunUntil){s.stunUntil=0;s.hits=0;} }
- function multiplier(m){return m?.wbBoss&&G?.wb&&m===G.wb.boss&&stunned()?2:1;}
+ function multiplier(m){return m?.wbBoss&&current()&&m===G.wb.boss&&stunned()?2:1;}
  function damage(m,src,amount,kind){
-  if(!G?.wb||!m?.wbBoss||m!==G.wb.boss||!(amount>0)||m.dead||G.over)return amount;
+  if(!current()||!m?.wbBoss||m!==G.wb.boss||!(amount>0)||m.dead||G.over)return amount;
   const s=state(),now=G.wb.t,boost=now<s.stunUntil;
   // Count successful attack contacts, including skills, never secondary DoT/percent/echo bookkeeping.
   if(!boost&&now>=s.readyAt&&src&&src.side==='me'&&!src._isolationHit&&!src._dot&&kind!=='percent'){
@@ -14,7 +15,7 @@
   }
   return amount*(boost?2:1);
  }
- function draw(){const s=state(),B=G?.wb,m=B?.boss;if(!s||!m||m.dead||G.over)return;const t=B.t;
+ function draw(){const s=state(),B=current(),m=B?.boss;if(!s||!m||m.dead||G.over)return;const t=B.t;
   if(t<s.stunUntil){
    // Same three orbiting stars used for the native unit stun effect.
    const sp=SPR.mobs.wb_boss,top=m.y-(sp?.h||220)-7;
@@ -26,10 +27,10 @@
   }
  }
  // Native acquisition-style centre band, with a fast elastic title entrance.
- function banner(){const s=state();if(!s||!G?.wb||G.over)return;const age=G.wb.t-s.bannerAt;if(age<0||age>1.65)return;const open=Math.min(1,age/.24),fade=Math.min(1,(1.65-age)/.25),y=H*.43;
+ function banner(){const s=state();if(!s||!current()||G.over)return;const age=G.wb.t-s.bannerAt;if(age<0||age>1.65)return;const open=Math.min(1,age/.24),fade=Math.min(1,(1.65-age)/.25),y=H*.43;
   ctx.save();ctx.globalAlpha=Math.max(0,fade);const half=47*(1-Math.pow(1-open,3));ctx.fillStyle='rgba(25,35,44,.36)';ctx.fillRect(0,y-half,W,half*2);ctx.strokeStyle='#e2dfc9';ctx.lineWidth=2;for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(0,y+q*half);ctx.lineTo(W,y+q*half);ctx.stroke();}
   const q=Math.min(1,Math.max(0,(age-.08)/.3)),scale=.68+.32*(1+2.70158*Math.pow(q-1,3)+1.70158*Math.pow(q-1,2));ctx.translate(W/2,y);ctx.scale(scale,scale);text('딜량 2배 찬스!',0,0,45,'#ffe15b',{stroke:'#24180f',lw:7});ctx.restore();
  }
- const oldTop=drawTop;drawTop=function(){const r=oldTop.apply(this,arguments);if(G?.wb)banner();return r;};
+ const oldTop=drawTop;drawTop=function(){const r=oldTop.apply(this,arguments);if(current())banner();return r;};
  window.WDMaryongBreak={state,stunned,tick,damage,draw,banner,multiplier};
 })();

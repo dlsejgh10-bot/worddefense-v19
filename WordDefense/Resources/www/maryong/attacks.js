@@ -1,10 +1,11 @@
 /* A warning and its collision always share the same frozen circle. */
 window.MaryongAttackModel=(()=>{'use strict';
+ const current=()=>window.WDWorldBoss.isMaryong(G?.wb)?G.wb:null;
  const circle=(r,c,radius=43)=>{const q=cellRect('me',r,c);return {x:q.cx,y:q.cy,radius};};
  function position(T){if(G.drag?.active&&G.drag.T===T)return{x:G.drag.x,y:G.drag.y-4};return{x:T.x,y:T.y};}
  function contains(s,T){const p=position(T),q=s.circle;return (p.x-q.x)**2+(p.y-q.y)**2<=q.radius*q.radius;}
- function enqueue(r,c,delay=0,options={}){const B=G.wb,q=cellRect('me',r,c),shape=circle(r,c,options.radius||43),s={r,c,x:q.cx,y:q.cy,cell:{...q},circle:shape,t:-delay,fill:options.fill||1,hit:false,hits:[],seed:Math.floor(Math.random()*1e6),...options};B.strikes.push(s);return s;}
- function cast(mode){const B=G?.wb;if(!B||window.WDMaryongBreak?.stunned())return false;B.maryongCycle??={first:false,weak:0,variant:0};const cycle=B.maryongCycle;
+ function enqueue(r,c,delay=0,options={}){const B=current();if(!B)return null;const q=cellRect('me',r,c),shape=circle(r,c,options.radius||43),s={r,c,x:q.cx,y:q.cy,cell:{...q},circle:shape,t:-delay,fill:options.fill||1,hit:false,hits:[],seed:Math.floor(Math.random()*1e6),...options};B.strikes.push(s);return s;}
+ function cast(mode){const B=current();if(!B||window.WDMaryongBreak?.stunned())return false;B.maryongCycle??={first:false,weak:0,variant:0};const cycle=B.maryongCycle;
   mode??=!cycle.first||cycle.weak>=3?'x':cycle.variant++%2?'burst':'scatter';
   if(mode==='double')mode='burst';B.maryongMode=mode;window.WDMaryong?.roar(mode);B.castT=B.t;B.castFill=mode==='x'?1.6:1.5;
   if(mode==='x'){for(let r=0;r<5;r++)for(const c of new Set([r,4-r]))enqueue(r,c,r*.1,{mode});cycle.first=true;cycle.weak=0;B.maryongWarpAt=B.t+.7;}
@@ -12,8 +13,8 @@ window.MaryongAttackModel=(()=>{'use strict';
   else if(mode==='burst'){const live=G.towers.filter(T=>T.side==='me'&&!T.stored&&!T.fuse);if(!live.length)return false;const T=live[Math.floor(rand()*live.length)],p=position(T),q=cellAt('me',p.x,p.y)||{r:T.r,c:T.c};enqueue(q.r,q.c,0,{mode,targetId:T.id,fill:1.5});cycle.weak++;}
   B.lastBoltN=B.strikes.filter(s=>!s.hit).length;(B.maryongCastLog??=[]).push({t:B.t,mode,weak:cycle.weak});return true;
  }
- function schedule(dt){const B=G.wb;if(window.WDMaryongBreak?.stunned())return;const C=B.maryongCycle??={first:false,weak:0,variant:0};if(!C.first){if(B.radio?.k==='start'||B.radioQ?.some(q=>q.k==='start'))return;if(C.introDoneAt==null)C.introDoneAt=B.t;if(B.t>=8){if(cast('x'))B.boltT=rnd(20/3,40/3);}return;}B.boltT-=dt;if(B.boltT<=0)B.boltT=cast()?rnd(20/3,40/3):1;}
- function strike(s){if(s.hit)return;s.hit=true;s.ht=s.t;const B=G.wb;const hits=G.towers.filter(T=>T.side==='me'&&!T.stored&&contains(s,T));s.hits=hits;
+ function schedule(dt){const B=current();if(!B)return;if(window.WDMaryongBreak?.stunned())return;const C=B.maryongCycle??={first:false,weak:0,variant:0};if(!C.first){if(B.radio?.k==='start'||B.radioQ?.some(q=>q.k==='start'))return;if(C.introDoneAt==null)C.introDoneAt=B.t;if(B.t>=8){if(cast('x'))B.boltT=rnd(20/3,40/3);}return;}B.boltT-=dt;if(B.boltT<=0)B.boltT=cast()?rnd(20/3,40/3):1;}
+ function strike(s){if(!current()||s.hit)return;s.hit=true;s.ht=s.t;const B=G.wb;const hits=G.towers.filter(T=>T.side==='me'&&!T.stored&&contains(s,T));s.hits=hits;
   for(const T of hits){T.wbStun=Math.max(T.wbStun||0,5);T.wbStunUntil=B.t+5;T.wbBlindUntil=B.t+10;T.tgt=null;T.pend=null;T.squash=1;window.WDMaryong?.kick(T,s.burstOnly?1.5:1);if(G.drag?.T===T)G.drag=null;}
   if(s.mode==='burst'&&!s.burstOnly){enqueue(s.r,s.c,0,{mode:'burst',burstOnly:true,radius:146,fill:.65});}
   window.WDMaryong?.screenShake(s.burstOnly?14:s.mode==='x'?11:9);B.flash=0;if(!s.burstOnly)window.WDMaryong?.impact(s);else window.WDMaryong?.sound();B.punchT=B.t;

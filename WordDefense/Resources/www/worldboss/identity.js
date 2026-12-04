@@ -1,0 +1,65 @@
+/* Boss identity is independent of the current season and the player's portrait. */
+(()=>{'use strict';
+ const ACTIVE='maryong', COMPAT_SEASON=1;
+ const traits={element:9,ccImmune:true,percentImmune:true,resistElement:9,resistMultiplier:.5,weakElement:8,weakMultiplier:2};
+ const rewards=Object.freeze([['1등',10000,12],['2등',7500,10],['3등',6000,8],['4–10등',4000,6],['11–100등',2500,4],['상위 10%',1600,3],['상위 20%',1200,2],['상위 30%',900,2],['상위 50%',600,1],['상위 100%',300,1]].map(Object.freeze));
+ const balance={maxHp:500000000,armor:200,rewards};
+ const catalog=Object.freeze({
+  'void-gaze':Object.freeze({...balance,armor:50,id:'void-gaze',name:'공허의 시선',retired:true,traits:Object.freeze({...traits,id:'void-gaze',name:'공허의 시선'})}),
+  'legacy-worldboss':Object.freeze({...balance,id:'legacy-worldboss',name:'월드 보스',retired:true}),
+  maryong:Object.freeze({...balance,id:'maryong',name:'마룡',retired:false,traits:Object.freeze({...traits,id:'maryong',name:'마룡'})})
+ });
+ const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ function get(id=ACTIVE){const c=catalog[id];if(!c)throw Error('Unknown world boss: '+id);return c;}
+ function migrate(S){
+  const pf=(S.stats??={}).pf??={};
+  if(!S.worldBossVersion){
+   // Snapshot only pre-migration eligibility. QA unlockAll is never a grant.
+   const best=pf.wbBest|0,oldRanks={...(object(pf.wbRankP)?pf.wbRankP:{})};
+   const add=(p,r)=>{if(p>=0&&r>0)oldRanks[p]=oldRanks[p]>0?Math.min(oldRanks[p],r):r;};
+   const fr=S.wb?.fr;if(fr)add(fr.p,fr.rank);
+   for(const m of S.mails||[]){
+    if(m?.bossId||m?.from!=='월드보스'||!['월드 보스 격파 보상','월드 보스 토벌 보상'].includes(m.title))continue;
+    const match=/^(?:wb|wbf)(\d+)$/.exec(m.id||'');
+    const rank=/([0-9]+)위/.exec(((m.lines||[]).join(' ')+' '+(m.body||'')).replace(/,/g,''));
+    if(match&&rank)add(+match[1],+rank[1]);
+   }
+   const earned=!S.unlockAll&&((best>0&&best<=10)||Object.values(oldRanks).some(r=>r>0&&r<=10)||S.avatar===24);
+   pf.legacyPortraits={...(object(pf.legacyPortraits)?pf.legacyPortraits:{}),...(earned?{p24:true}:{})};
+   pf.wbRankByBoss={...(object(pf.wbRankByBoss)?pf.wbRankByBoss:{}),legacy:{...oldRanks}};pf.wbRankV=2;
+   S.worldBosses=object(S.worldBosses)?S.worldBosses:{};
+   if(!object(S.worldBosses[ACTIVE]))S.worldBosses[ACTIVE]=object(S.wb)?S.wb:{};
+   if(!object(S.wbDaily))S.wbDaily={ed:S.wb?.ed,eu:S.wb?.eu||0};
+   // Old queues retain their old server receipt keys; no second payout on upgrade.
+   for(const it of S.wbPend||[])if(!it.bossId){it.bossId='legacy-worldboss';it.legacyReceipt=true;}
+   S.worldBossVersion=1;
+  }
+  S.worldBosses=object(S.worldBosses)?S.worldBosses:{};
+  S.wb=S.worldBosses[ACTIVE]??={};S.wb.bossId=ACTIVE;
+  return S;
+ }
+ function state(S,id=ACTIVE,period){get(id);migrate(S);const w=S.worldBosses[id]??={};w.bossId=id;
+  if(period!=null&&w.p==null)w.p=period;
+  if(period!=null&&w.p!=null&&w.p!==period){const seasons=w.seasons??={};return seasons[period]??={bossId:id,p:period,dmg:0,best:0,runs:0};}
+  return w;
+ }
+ function archive(w){if(w.p==null)return;const {seasons,...record}=w;(w.seasons??={})[w.p]={...record};}
+ function ownsLegacyPortrait(S){migrate(S);return S.stats.pf.legacyPortraits?.p24===true;}
+ function recount(pf){
+  const maps=pf.wbRankByBoss||{legacy:pf.wbRankP||{}},all={};let best=0,top=0;
+  for(const [id,ranks]of Object.entries(maps))for(const [p,r]of Object.entries(ranks||{})){
+   if(!(r>0))continue;const key=id==='legacy'?'s'+p:catalog[id]?serverSeason(p,id):id+':'+p;all[key]=all[key]>0?Math.min(all[key],r):r;
+  }
+  for(const r of Object.values(all)){if(r<=100)top++;if(!best||r<best)best=r;}
+  pf.wbBest=best;pf.wbTop100=top;pf.wbTop100P=Object.keys(all).filter(k=>all[k]<=100);return pf;
+ }
+ function applyRank(S,p,rank,id=ACTIVE){get(id);migrate(S);if(!(rank>0))return;const pf=S.stats.pf,maps=pf.wbRankByBoss??={},ranks=maps[id]??={};const old=ranks[p];ranks[p]=old>0?Math.min(old,rank):rank;recount(pf);}
+ // Season 1 is already live in build 86. Finish it on the original receipt/score
+ // path so mixed app versions cannot split HP, ranks or issue a second reward.
+ // All subsequent Maryong seasons and every new boss use a distinct namespace.
+ function serverSeason(p,id=ACTIVE){get(id);p=Math.max(0,p|0);return id==='void-gaze'||id==='legacy-worldboss'||id===ACTIVE&&p<=COMPAT_SEASON?'s'+p:id+'_s'+p;}
+ function mailId(p,id=ACTIVE,failed=false){return(failed?'wbf_':'wb_')+serverSeason(p,id);}
+ function isMaryong(B){return !!B&&B.bossId===ACTIVE;}
+ function prepareRun(run){if(!run)return null;const bossId=run.bossId||ACTIVE,c=get(bossId);if(c.retired||bossId!==ACTIVE)throw Error('World boss is unavailable: '+bossId);return{...run,bossId};}
+ window.WDWorldBoss=Object.freeze({activeId:ACTIVE,catalog,get,migrate,state,archive,ownsLegacyPortrait,recount,applyRank,serverSeason,mailId,isMaryong,prepareRun});
+})();
