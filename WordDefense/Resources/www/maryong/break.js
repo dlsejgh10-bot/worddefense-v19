@@ -11,7 +11,7 @@
   // Count successful attack contacts, including skills, never secondary DoT/percent/echo bookkeeping.
   if(!boost&&now>=s.readyAt&&src&&src.side==='me'&&!src._isolationHit&&!src._dot&&kind!=='percent'){
    s.hits++;
-   if(s.hits>=s.required){s.round++;s.required*=2;s.hits=0;s.stunUntil=now+10;s.readyAt=s.stunUntil+30;s.bannerAt=now;SFX.sample('maryongRoarWeak',.5);G.wb.strikes=[];G.wb.castT=-999;G.wb.punchT=-999;G.shake7={t0:nowMs(),a:3};G.wb.flash=.15;}
+   if(s.hits>=s.required){s.round++;s.required+=100;s.hits=0;s.stunUntil=now+10;s.readyAt=s.stunUntil+30;s.bannerAt=now;SFX.sample('maryongRoarWeak',.5);G.wb.strikes=[];G.wb.castT=-999;G.wb.punchT=-999;G.shake7={t0:nowMs(),a:3};G.wb.flash=.15;}
   }
   return amount*(boost?2:1);
  }
