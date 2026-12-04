@@ -45,6 +45,8 @@
  }
  function archive(w){if(w.p==null)return;const {seasons,...record}=w;(w.seasons??={})[w.p]={...record};}
  function ownsLegacyPortrait(S){migrate(S);return S.stats.pf.legacyPortraits?.p24===true;}
+ function bestRank(S,id=ACTIVE){get(id);migrate(S);let best=0;for(const rank of Object.values(S.stats.pf.wbRankByBoss?.[id]||{}))if(rank>0&&(!best||rank<best))best=rank;return best;}
+ function ownsMaryongPortrait(S){const rank=bestRank(S,'maryong');return rank>0&&rank<=10;}
  function recount(pf){
   const maps=pf.wbRankByBoss||{legacy:pf.wbRankP||{}},all={};let best=0,top=0;
   for(const [id,ranks]of Object.entries(maps))for(const [p,r]of Object.entries(ranks||{})){
@@ -61,5 +63,5 @@
  function mailId(p,id=ACTIVE,failed=false){return(failed?'wbf_':'wb_')+serverSeason(p,id);}
  function isMaryong(B){return !!B&&B.bossId===ACTIVE;}
  function prepareRun(run){if(!run)return null;const bossId=run.bossId||ACTIVE,c=get(bossId);if(c.retired||bossId!==ACTIVE)throw Error('World boss is unavailable: '+bossId);return{...run,bossId};}
- window.WDWorldBoss=Object.freeze({activeId:ACTIVE,catalog,get,migrate,state,archive,ownsLegacyPortrait,recount,applyRank,serverSeason,mailId,isMaryong,prepareRun});
+ window.WDWorldBoss=Object.freeze({activeId:ACTIVE,catalog,get,migrate,state,archive,ownsLegacyPortrait,bestRank,ownsMaryongPortrait,recount,applyRank,serverSeason,mailId,isMaryong,prepareRun});
 })();

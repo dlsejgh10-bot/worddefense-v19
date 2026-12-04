@@ -9,6 +9,15 @@ test('regression: Maryong top 10 formerly unlocked Void Gaze; now it never does'
  assert.equal(oldPredicate,true);assert.equal(api.ownsLegacyPortrait(S),false);
  api.applyRank(S,3,1,'maryong');assert.equal(api.ownsLegacyPortrait(clone(S)),false);
 });
+test('Maryong portrait unlocks only from Maryong settled top 10, persists, and leaves Void Gaze untouched',()=>{
+ const {api}=setup(),S={stats:{pf:{wbBest:1,wbRankP:{0:1}}}};api.migrate(S);
+ assert.equal(api.ownsLegacyPortrait(S),true);assert.equal(api.ownsMaryongPortrait(S),false);
+ api.applyRank(S,2,1,'void-gaze');assert.equal(api.ownsMaryongPortrait(S),false);
+ api.applyRank(S,2,11,'maryong');assert.equal(api.ownsMaryongPortrait(S),false);
+ api.applyRank(S,3,10,'maryong');assert.equal(api.ownsMaryongPortrait(S),true);
+ assert.equal(api.bestRank(clone(S),'maryong'),10);assert.equal(api.ownsMaryongPortrait(clone(S)),true);assert.equal(api.ownsLegacyPortrait(S),true);
+ const fresh={};api.migrate(fresh);api.applyRank(fresh,2,1,'maryong');assert.equal(api.ownsMaryongPortrait(fresh),true);assert.equal(api.ownsLegacyPortrait(fresh),false);
+});
 test('existing earned/equipped Void Gaze portrait survives recalculation and reload',()=>{
  for(const previous of [{wbBest:10},{wbRankP:{0:4}}]){const {api}=setup(),S={avatar:24,stats:{pf:previous},wb:{p:1,dmg:345,best:200,paid:0}};
   api.migrate(S);api.applyRank(S,2,99);api.recount(S.stats.pf);const saved=clone(S);
