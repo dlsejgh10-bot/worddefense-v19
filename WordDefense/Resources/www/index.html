@@ -9736,7 +9736,7 @@ function drawMob(m) {
   const impactAge=G.t-(m.markImpactBorn??-1e9),impactActive=!m.wbBoss&&sp.h<90&&impactAge>=0&&impactAge<.18;
   const iq=impactAge/.18,markSquash=impactActive?(iq<.25?Math.sin(iq/.25*Math.PI/2)*.12:Math.cos((iq-.25)/.75*Math.PI*2)*.10*(1-(iq-.25)/.75)):0,bodyRecoil=impactActive?0:recoil;
   const sx = (1 + w * 0.05 + bodyRecoil*.10 - breath * .45 + markSquash) * appear, sy = (1 - w * 0.05 - bodyRecoil*.07 + breath - markSquash*.8) * appear;
-  ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, m.wbBoss?150:sp.w * 0.4, m.wbBoss?18:sp.w * 0.12, 0, 0, 6.283); ctx.fillStyle = '#00000030'; ctx.fill();
+  if(!(m.wbBoss&&window.WDMaryong?.drawGroundShadow?.(m))){ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, m.wbBoss?150:sp.w * 0.4, m.wbBoss?18:sp.w * 0.12, 0, 0, 6.283); ctx.fillStyle = '#00000030'; ctx.fill();}
   if (m.darkS >= EL.DARK_MAX / 2 && !m.focus) { const full = m.darkS >= EL.DARK_MAX, pu = full ? 0.5 + 0.5 * Math.sin(G.t * 3 + m.phase) : 0; ctx.save(); ctx.translate(m.x, m.y - def.size * 0.4 + bob); ctx.scale(1, 0.95); softDot(0, 0, def.size * (full ? 0.85 + 0.06 * pu : 0.72), full ? '#7a46d6' : '#8a5ad8', full ? 0.5 + 0.18 * pu : 0.3); if (full) softDot(0, 0, def.size * 0.45, '#c9a8ff', 0.16 + 0.1 * pu); ctx.restore(); } // 어둠 mob stacks: faint at 10, pulsing at 20
   const fearAge=G.t-Math.max(m.fearShakeAt??-99,m.ccShakeAt??-99),fearJolt=fearAge>=0&&fearAge<.16?Math.sin(fearAge*150)*2.2*(1-fearAge/.16):0;
   const flip = m.wbMob ? m.dx > 0 :   /* 11/10 월보 보라 유령(일반/정예)은 왼쪽을 봄 → 오른쪽으로 갈 때 뒤집어 이동 방향 보게 */ m.vis ? m.dx > 0 : m.dx < 0;   /* 11/10: 월보 잡몹 그림은 원래 오른쪽을 봄 → 실제 이동 방향으로 */   /* 11/4: 새 몬스터 스프라이트(일반/정예/보스)는 반전 방향을 뒤집음 - 오른쪽으로 갈 때 오른쪽을 보도록(유저 확인) */
@@ -27798,7 +27798,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/level-up-v1.js?v=20261204-level4-elastic"></script>
 <script src="combat/starter-cannon.js?v=20261204-windcdr-next3"></script><script src="combat/unused-letter-gold.js?v=20261205-pop-min1"></script>
 
-<script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261204-identity3"></script><script src="maryong/runtime.js?v=20261204-stun-feedback4"></script>
+<script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261204-identity3"></script><script src="maryong/runtime.js?v=20261205-shadow-ground1"></script>
 
 <script src="maryong/break-feedback.js?v=20261204-impact3"></script>
 <script src="maryong/break.js?v=20261204-feedback5"></script><script src="maryong/lobby.js?v=2"></script>
