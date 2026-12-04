@@ -276,3 +276,8 @@ html body #wdl-ov .swu-header .swu-native-tag{margin-left:auto!important;flex-sh
 @keyframes swu-smith-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.035)}}
 html body .pfav.pfav-smith .pfav-window{background:linear-gradient(135deg,#805c45,#352638);overflow:hidden}
 html body .pfav.pfav-smith .pfav-pt{position:absolute!important;left:-32.405%!important;top:-8.333%!important;width:162.025%!important;height:166.667%!important;max-width:none!important;max-height:none!important;object-fit:fill!important}
+/* Keep the weapon row definite in WKWebView: a 100% art height inside an
+   auto-height grid can resolve against the modal and force its rows apart. */
+html body #wdl-ov .swu-modal:not(.wdp-done) .swu-core{height:calc(82*var(--u))!important;min-height:calc(82*var(--u))!important;max-height:calc(82*var(--u))!important;align-items:stretch;flex:none;inset:auto}
+html body #wdl-ov .swu-modal:not(.wdp-done) .swu-core :is(.ehero.wdp-art#wdl-ehero,.swu-values){height:calc(82*var(--u))!important;min-height:0!important;max-height:calc(82*var(--u))!important;box-sizing:border-box;overflow:hidden}
+html body #wdl-ov .swu-modal:not(.wdp-done) .swu-panel>:is(.swu-header,.swu-cost,.swu-why,.swu-actions){flex-shrink:0;inset:auto}

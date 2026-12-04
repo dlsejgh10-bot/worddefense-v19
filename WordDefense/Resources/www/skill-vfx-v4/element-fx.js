@@ -3,7 +3,7 @@
   'use strict';
   const P=window.P3,fx=window.WDElementFX={},list=()=>G?(G.elementBursts||(G.elementBursts=[])):[];
   function push(k,x,y,R,dur){list().push({k,x,y,R,start:G.t,dur,seed:Math.random()*90});}
-  fx.waterHit=(T,m,strong)=>{if(!G||!m)return;push(strong?'water':'waterSoft',m.x,m.y-8,strong?58:15,strong?.52:.22);if(strong)SFX.approved('splash',.68);};
+  fx.waterHit=(T,m,strong)=>{if(!G||!m)return;push(strong?'water':'waterSoft',m.x,m.y-8,strong?58:15,strong?.52:.22);if(strong)SFX.approved('splash',.612);};
   fx.fireBurst=m=>{if(list().some(b=>b.k==='fire'&&G.t-b.start<.1&&Math.hypot(b.x-m.x,b.y-(m.y-8))<28))return;push('fire',m.x,m.y-8,70,.9);SFX.approved('fireboom',.55);};
   fx.freezeStart=m=>{m._iceVisualAt=G.t;SFX.approved('iceCrack',.8);};
   fx.freezeEnd=m=>{push('ice',m.x,m.y-12,46,.48);SFX.approved('iceShatter',1.17);};

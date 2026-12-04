@@ -78,7 +78,14 @@ try:
         for loc in locs:
             locale=loc['attributes']['locale']
             text=('화면 표시 및 게임 오류 수정, 성능 개선' if locale.startswith('ko') else 'Fixed display and gameplay issues and improved performance.')
-            api('PATCH',f'appStoreVersionLocalizations/{loc["id"]}',{'data':{'type':'appStoreVersionLocalizations','id':loc['id'],'attributes':{'whatsNew':text}}})
+            attributes={'whatsNew':text}
+            if locale.startswith('ko'):
+                metadata=json.loads(Path('docs/store-maryong-ko.json').read_text())
+                attributes={'whatsNew':metadata['whatsNew'],'description':metadata['description']}
+            api('PATCH',f'appStoreVersionLocalizations/{loc["id"]}',{'data':{'type':'appStoreVersionLocalizations','id':loc['id'],'attributes':attributes}})
+            verified=api('GET',f'appStoreVersionLocalizations/{loc["id"]}')['data']['attributes']
+            assert all(verified.get(key)==value for key,value in attributes.items()), 'Store text read-back mismatch'
+            status.setdefault('metadataVerified',[]).append(locale)
         subs=api('GET',f'apps/{APP}/reviewSubmissions?limit=50')['data']
         # Only reuse a draft already containing this exact version. Never submit unrelated items.
         submission=None

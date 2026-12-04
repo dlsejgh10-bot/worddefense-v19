@@ -8,6 +8,11 @@
   HUD.tray.x=9;HUD.tray.w=702;
   for(const key of ['tray','gold','stone','bar','reroll','upg','box'])HUD[key].y+=3;
   HUD.frame.y+=3;HUD.frame.h-=3;
+  // iPhone home indicator: lift controls together while the wooden plate still
+  // reaches the screen edge. Android keeps the newly aligned bottom anchors.
+  const iphoneLift=window.__wdIOS&&SAFE.b>0?14/VIEW.s:0;
+  if(iphoneLift){for(const key of ['tray','gold','stone','bar','reroll','upg','box'])HUD[key].y-=iphoneLift;HUD.frame.y-=iphoneLift;HUD.frame.h+=iphoneLift;}
+  api.iphoneLift=iphoneLift;
   TILE.homeW=(HUD.tray.w-8-(CFG.TILE_COUNT-1)*TILE.gap)/CFG.TILE_COUNT;
   // The 256×259 card was being flattened into a 107×100 box. Grow the tray
   // upward by the missing height; counters and action buttons keep their anchors.
@@ -22,7 +27,7 @@
   let frameCache=null,frameKey='';
   api.drawFrame=function(f){
     if(!frame.complete||!frame.naturalWidth)return false;
-    const rect=cv.getBoundingClientRect(),bottomExtra=G?.wb?0:Math.max(0,(innerHeight-rect.bottom)/(rect.width/W)),k=VIEW.s*VIEW.dpr,key=[W,H,f.y,k,bottomExtra].join('|'),x=0,y=f.y,w=W,h=H-y+bottomExtra;
+    const k=VIEW.s*VIEW.dpr,x=-3,y=f.y-1,w=W+6,h=H-y+3,key=[W,H,y,k,w,h].join('|');
     if(key!==frameKey){
       const c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);
       const g=c.getContext('2d');g.scale(k,k);g.imageSmoothingQuality='high';
@@ -35,7 +40,7 @@
   };
   api.drawBackdropFrame=function(g){
     if(!frameCache||G?.wb)return;const r=cv.getBoundingClientRect(),q=r.width/W;
-    g.drawImage(frameCache,r.left,r.top+HUD.frame.y*q,r.width,api.frameHeight*q);
+    g.drawImage(frameCache,r.left-3*q,r.top+(HUD.frame.y-1)*q,(W+6)*q,api.frameHeight*q);
   };
   if(typeof G!=='undefined'&&G?.tiles)for(const t of G.tiles){if(t.state!=='hand')continue;const r=homeRect(t.i);t.x=r.x+r.w/2;t.y=r.y+r.h/2;t.w=r.w;t.h=r.h;}
   const mergeBottom=Math.min(1014+EXT,HUD.tray.y-14),mergeShift=mergeBottom-(1014+EXT);

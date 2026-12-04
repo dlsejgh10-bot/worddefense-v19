@@ -70,7 +70,7 @@ function buildStaticWorld(){if(!assetsReady||!images['background-wall-only-s25']
  staticWorldOk=true;}
 window.setHomeRenderHeight=function(h){logicalH=h||logicalH;RS=computeHomeRS();const W=Math.round(1080*RS),Hs=Math.round(logicalH*RS);
  if(canvas.width!==W)canvas.width=W;if(canvas.height!==Hs)canvas.height=Hs;screenContext.setTransform(RS,0,0,RS,0,0);
- uiCanvas.width=1080;uiCanvas.height=logicalH;
+ if(uiCanvas.width!==1080)uiCanvas.width=1080;if(uiCanvas.height!==logicalH)uiCanvas.height=logicalH;
  const worldH=Math.min(2340,Math.max(1520,(layout.heading&&layout.heading.y||1410)+80,(layout.scene[0].y+layout.scene[0].h)+40));
  worldCanvas.width=W;worldCanvas.height=Math.round(worldH*RS);worldContext.setTransform(RS,0,0,RS,0,0);
  worldCanvas._logicalH=worldH;buildStaticWorld();

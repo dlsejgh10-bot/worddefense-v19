@@ -66,6 +66,28 @@
     await shot('lobbycold');log({nativeColdReloadVerified:true,retained:coldState(),monsterPixelsAfterColdReload:pixels,app:window.WD_APP,warm:window.__wdWarmStatus});log('DONE');return;
   }
   await shot('lobby');
+
+  // maryong85Regression: inspect the actual native WKWebView, never a hidden layer.
+  const checkInside=(child,parent,label)=>{const a=child.getBoundingClientRect(),b=parent.getBoundingClientRect();if(a.width<=0||a.height<=0||a.left<b.left-1||a.right>b.right+1||a.top<b.top-1||a.bottom>b.bottom+1)throw Error('Outside sword frame: '+label);};
+  WDLobby.go('sword',{force:true,noanim:true});await sl(700);
+  document.querySelector('[data-act="cell"][data-k="sword"][data-i="5"]').click();await sl(800);
+  {const modal=document.querySelector('.swu-modal'),panel=modal.querySelector('.swu-panel');for(const cls of ['.swu-header','.swu-core','.swu-cost','.swu-actions'])checkInside(panel.querySelector(cls),panel,cls);for(const cls of ['#wdl-ehero','.swu-values'])checkInside(panel.querySelector(cls),panel.querySelector('.swu-core'),cls);log({swordPopupNative:true,modal:R(modal),panel:R(panel)});await shot('swordpopup');}
+  clean();WDLobby.go('home',{force:true,noanim:true});await sl(500);
+  document.querySelector('.wd-weekend-trigger').click();let weekend,home85;
+  for(let i=0;i<200&&!home85;i++){await sl(150);weekend=document.querySelector('#wd-weekend-view iframe')?.contentWindow;const h=weekend?.document.querySelector('#home-frame')?.contentWindow;if(h?.compositionReady&&h.weekendUiReady)home85=h;}
+  if(!home85)throw Error('Weekend home did not finish loading');
+  const buttonPixels=()=>{const b=home85.layerLayout.button,c=home85.document.getElementById('home-sharp-ui'),d=c.getContext('2d').getImageData(b.x|0,b.y|0,b.w|0,b.h|0).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>16)n++;return n;};
+  const initialButton=buttonPixels();if(initialButton<1000)throw Error('Initial weekend button missing');
+  home85.setHomeRenderHeight(home85.homeRenderInfo.logical[1]);await sl(150);if(buttonPixels()<1000)throw Error('Weekend button lost on unchanged resize');
+  weekend.document.querySelector('#auto').checked=true;await weekend.GameHome.start();
+  for(let i=0;i<200&&weekend.rhythmGame?.state.mode!=='playing';i++)await sl(100);
+  if(weekend.rhythmGame?.state.mode!=='playing')throw Error('Weekend practice did not start');
+  weekend.rhythmGame.finish(false);weekend.document.querySelector('#return').click();await sl(700);
+  if(!weekend.GameHome.visible||buttonPixels()<1000)throw Error('Weekend button missing after a run');
+  await shot('weekendreturn');log({weekendReturnNative:true,initialButtonPixels:initialButton,returnedButtonPixels:buttonPixels(),practice:true});
+  WDWeekendHost.exitToLobby();await sl(500);
+  for(const wb of [false,true]){await WDLobby._att.startGame(null,wb?{hp:5e8,maxHp:5e8,period:1}:undefined);window.__wdOMPause=true;G.toasts=[];if(G.wb){G.wb.strikes=[];G.wb.boltT=G.wb.nextMob=1e9;}render();await sl(450);const r=cv.getBoundingClientRect(),q=r.width/W,gap=innerHeight-r.top-(HUD.reroll.y+HUD.reroll.h)*q;if(gap<12||gap>25)throw Error('Unexpected iPhone footer inset '+gap);await shot(wb?'maryongfooter':'normalfooter');log({footerNative:true,worldBoss:wb,gap,iphoneLift:WDWoodHUD.iphoneLift});window.__wdOMPause=false;await WDLobby._att.exitToLobby('home');await sl(400);}
+
   log('Main-tab diagnostics exclude the separately hosted weekend game.');
   if(window.__wdDiagIncludeWeekend)try {
     document.querySelector('.wd-weekend-trigger')?.click();
