@@ -3227,10 +3227,21 @@ function fitChipFonts() {
     }
   } catch (e) {}
 }
+// Key rewards can change while the relic/gacha view is parked in the cache.
+function syncRelicKeyCount() {
+  const host = root || document.getElementById('wdl');
+  if (!host) return;
+  const kn = num(S.keys | 0), digits = String(kn.length);
+  host.querySelectorAll('.kchip b, #wdl-keyn, #wdl-kbar > b').forEach(el => {
+    if (el.textContent !== kn) el.textContent = kn;
+    if (el.style.getPropertyValue('--key-digits') !== digits) el.style.setProperty('--key-digits', digits);
+  });
+}
 function renderTop() {
   try { pfMig(); } catch (e) {}
   try { heroTabSync(); const h = $('#wdl-hskn'); if (h) h.textContent = num(S.skStone | 0); } catch (e) {}
   hudSync();
+  syncRelicKeyCount();
   const chip = (k, img, v) => `<div class="t1c" data-cur="${k}" data-act="go" data-r="shop" data-press role="button" aria-label="${k === 'gold' ? '골드 충전' : '보석 충전'}"><img src="${IMG[img]}" alt="${k === 'gold' ? '골드' : '보석'}"><b>${numT(v)}</b></div>`;
   const en = () => { enTick(); const e = S.en; return `<div class="t1c en${e.v < EN_COST ? ' low' : ''}" data-cur="en" data-act="energy" data-press role="button" aria-label="에너지"><img src="${IMG.ebolt}" alt=""><b>${e.v}<s>/${EN_MAX}</s></b></div>`; };
   const old = { gold: lastTop.gold, gems: lastTop.gems };
@@ -3380,7 +3391,17 @@ const bestOf = d => { wkEnsure(); return (S.wk.best[d]) | 0; };   /* 웨이브 �
 const SIDE_L = [['mail', '우편', 'sd_mail'], ['att', '출석', 'sd_att'], ['qst', '퀘스트', 'sd_qst'], ['nue', '신규유저', 'sd_evt'], ['bp', '배틀패스', 'sd_qst'], ['inv', '초대', 'sd_qst']];
 const SIDE_DOT = { att: 1, evt: 1 };   /* 11/10g: 우편은 빨간 점 대신 안 읽은 수 배지 (mbCount) */
 const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const sideDot = k => k === 'bounty' ? !!(window.WDBounty?.state()?.done&&!window.WDBounty?.state()?.claimed) : k === 'inv' ? !!(window.WDInv && window.WDInv.ready() > 0) : k === 'bp' ? !!(window.WDBP && window.WDBP.readyCount() > 0) : k === 'nue' ? nueReady() > 0 : k === 'qst' ? qReady() > 0 : (SIDE_DOT[k] && S.seen[k] !== todayKey());
+// Attendance badges and the claim popup use the same KST reward state.
+function attendanceReady() {
+  const day = kstDay(), att = S.att, today = ((day + 3) % 7 + 7) % 7;
+  if (!att || att.wk !== String(Math.floor((day + 3) / 7)) || !att.days) return true;
+  for (let d = 0; d <= today; d++) {
+    const rec = att.days[d];
+    if (!rec?.claimed && (d === today || rec?.login)) return true;
+  }
+  return false;
+}
+const sideDot = k => k === 'att' ? attendanceReady() : k === 'bounty' ? !!(window.WDBounty?.state()?.done&&!window.WDBounty?.state()?.claimed) : k === 'inv' ? !!(window.WDInv && window.WDInv.ready() > 0) : k === 'bp' ? !!(window.WDBP && window.WDBP.readyCount() > 0) : k === 'nue' ? nueReady() > 0 : k === 'qst' ? qReady() > 0 : (SIDE_DOT[k] && S.seen[k] !== todayKey());
 IMG.bountyIcon='bounty/assets/bounty-icon.png';
 IMG.koOath='knight-oath/assets/oath-icon-01.png';
 IMG.lottoIcon='lotto-ui/assets/lotto-menu-icon.webp';
@@ -6785,7 +6806,7 @@ window.WDLobby = {
     if(!save(true)){S[field]=old;if(id)delete got[id];return false;}
     try{renderTop();}catch(e){}return true;
   } }; },
-  get _att() { return { startGame, exitToLobby, modal, save, giveRw, num, IMG: (typeof IMG !== 'undefined' ? IMG : null), ACT, renderTop, sfx, vib }; }, get _acq() { return { acqRw, acqKind, IMG, RELICS }; }, tutRelic(i) { const col = S.relics; i = Math.max(0, Math.min(RELICS.length - 1, i | 0)); const c0 = col[i]; if (!c0) col[i] = { lv: 1, n: 1, p: 0, isNew: true }; else if (c0.lv < RMAXLV) { c0.n++; c0.p = (c0.p | 0) + 1; } else { c0.n++; S.gems += RELIC_DUP_GEM; } try { rebuildRC(); } catch (e) {} save(true); try { renderTop(); } catch (e) {} acqKind('relic', i); return RELICS[i] && RELICS[i].key; },
+  get _att() { return { startGame, exitToLobby, modal, save, giveRw, attendanceReady, num, IMG: (typeof IMG !== 'undefined' ? IMG : null), ACT, renderTop, sfx, vib }; }, get _acq() { return { acqRw, acqKind, IMG, RELICS }; }, tutRelic(i) { const col = S.relics; i = Math.max(0, Math.min(RELICS.length - 1, i | 0)); const c0 = col[i]; if (!c0) col[i] = { lv: 1, n: 1, p: 0, isNew: true }; else if (c0.lv < RMAXLV) { c0.n++; c0.p = (c0.p | 0) + 1; } else { c0.n++; S.gems += RELIC_DUP_GEM; } try { rebuildRC(); } catch (e) {} save(true); try { renderTop(); } catch (e) {} acqKind('relic', i); return RELICS[i] && RELICS[i].key; },
   dbgResult(p) { pendingRun = Object.assign({ gold: 1240, stone: 3, gem: 20, win: true, wave: 30, rec: true }, p || {}); openResult({}); },   /* 11/10g 확인용: 결과 화면 */
   dbgGemWeek(v) { _gemWeek = (v == null || v === '') ? null : (v | 0); if (route === 'shop') refresh(); return gemWeekNow(); },
   gemDeal, gemOffOf, gemWeekNow,
@@ -23442,14 +23463,12 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
   function attDot() {
     try {
       attEnsure();
-      const t = todayIdx();
-      let on = false;
-      for (let d = 0; d <= t; d++) if (attState(d) === 'ready') { on = true; break; }
+      const on = API().attendanceReady();
       const b = document.querySelector('#wdl .home .fside .sb[data-k="att"] .sbi');
       if (!b) return;
-      const d = b.querySelector('.ndot, .rdotx');
-      if (on && !d) b.insertAdjacentHTML('beforeend', '<i class="ndot"></i>');
-      else if (!on && d) d.remove();
+      const dots = Array.from(b.querySelectorAll('.ndot, .rdotx'));
+      if (on && !dots.length) b.insertAdjacentHTML('beforeend', '<i class="ndot"></i>');
+      dots.forEach((dot, i) => { if (!on || i > 0) dot.remove(); });
     } catch (e) {}
   }
 
