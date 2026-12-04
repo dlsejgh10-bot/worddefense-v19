@@ -104,8 +104,7 @@
       if(T.side==='me'){T.dmgMult*=1+RLG('physDmg');T.rangeMult*=1+RLG('rangeX');}
       // '대포' also exists as a rare summon word. This starter has no word grade.
       const grade=grK(T);T.dmgMult/=grade;T.aspd/=grade;
-      let wind=0;for(const b of Object.values(T.bufs||{}))if(b.t>0&&b.el===5)wind=Math.max(wind,SUP.B_WIND_RANGE*b.k);
-      T.rangeMult+=wind;
+      // Wind buffer affects active cooldown only; no cannon range bonus.
     }return r;
   };
   const oldAct=towerAct;towerAct=function(T,dt){

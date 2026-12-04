@@ -4,8 +4,8 @@
 <link rel="stylesheet" href="network/online-gate.css?v=20261202-online1">
 <script src="hero-ui/mail-senders.js?v=b186-mail1"></script>
 <script src="hero-ui/sword-reset-v1.js?v=20261204-light-only2"></script>
-<script src="worldboss/identity.js?v=1"></script>
-<script src="hero-ui/boss-traits.js?v=20261204-traits3-assets"></script>
+<script src="worldboss/identity.js?v=2"></script>
+<script src="hero-ui/boss-traits.js?v=20261204-identity-next4"></script>
 <link rel="stylesheet" href="hero-ui/boss-traits.css?v=20261204-traits3-assets">
 <link rel="stylesheet" href="combat/drop-results.css?v=b186-drop-result1">
 <script src="combat/drop-pickups.js?v=20261204-auto10"></script><script src="combat/run-drops.js?v=20261202-relic1"></script>
@@ -3507,7 +3507,7 @@ function wbFailPop() {   /* 기간 종료 후 월보 탭 첫 입장 때 시즌�
 const WBC_NAME = (bossId = window.WDWorldBoss.activeId) => window.WDWorldBoss.get(bossId).name;
 function wbS() {
   wbTestExpire();
-  const w = window.WDWorldBoss.state(S);
+  let w = window.WDWorldBoss.state(S,window.WDWorldBoss.activeId,S.wb?.p ?? wbActiveIdx()); S.wb = w;
   if (w.p == null) { const idx = wbActiveIdx(); w.p = idx; w.ps = wbStart(idx); }   /* b180: 정산·휴식 중엔 지난 보스, 시작 시각도 달력 기수가 아니라 wbStart */
   else if (w.ps == null) w.ps = wbStart(w.p | 0);
   if (!S.wbTest) {   /* b174f: 옛 앱(b156 = 안드 1.0.35)은 실패 후 정산 10분 뒤 바로 다음 기수로 넘기고 불탄 성(도전 불가) 표시 → 순위·체력이 사라졌음.
@@ -3542,7 +3542,7 @@ function wbS() {
   if (due && w.p != null && !(S.wbTest && S.wbTest.mode === 'fail')) {
     const prevFail = !w.cleared, ns = w.cleared ? w.nextStart : (sc.next || wbNextMid(sc.settleEnd || (sc.end + WB_SETTLE)));
     if (ns && wbNow() >= ns) {
-      window.WDWorldBoss.archive(w); w.burned = false; w.p = (w.p | 0) + 1; w.ps = ns;   /* b174f: 실패해도 다음 보스는 정상 (예전 '불탄 성 = 다음 기수 도전 불가'는 휴식일로 바뀜. 남겨 두면 매 기수 계속 잠김) */
+      window.WDWorldBoss.archive(w); const nextPeriod=(w.p|0)+1,nextId=window.WDWorldBoss.recordBossId(nextPeriod); if(nextId!==w.bossId)w=window.WDWorldBoss.state(S,nextId,nextPeriod); w.burned=false; w.p=nextPeriod; w.ps=ns; S.wb=w;   /* b174f: 실패해도 다음 보스는 정상 (예전 '불탄 성 = 다음 기수 도전 불가'는 휴식일로 바뀜. 남겨 두면 매 기수 계속 잠김) */
       w.dmg = 0; w.ext = 0; w.best = 0; w.runs = 0; w.cleared = false; w.killAt = 0; w.nextStart = 0; save();
     }
   }
@@ -6003,7 +6003,7 @@ function openRoulette(mult, items, done) {
   ok.addEventListener('click', () => { if (!fin) return; sfx('click'); cancelAnimationFrame(raf); ov2.remove(); done(); });
 }
 function wbRecord(g) {
-  const bossId = g.wb?.bossId || window.WD_WB_RUN?.bossId; if (!bossId) throw Error('Missing world boss run identity');
+  const bossId = g.wb?.recordBossId || g.over?.recordBossId || window.WD_WB_RUN?.recordBossId || g.wb?.bossId || window.WD_WB_RUN?.bossId; if (!bossId) throw Error('Missing world boss run identity');
   const w = window.WDWorldBoss.state(S,bossId,g.wb?.period ?? window.WD_WB_RUN?.period), d = Math.min(WB_RUN_MAX, Math.max(0, (g.over && g.over.dmg) | 0));   /* 11/18 1판 최대 1억 */
   { const o=g.over||{},dr=o.drops||{},paid=o.dropPaid||{},rw={};
     for(const k of ['gem','stone','key','sk'])rw[k]=Math.max(0,(dr[k]||0)-(paid[k]||0));
@@ -6277,8 +6277,10 @@ const heroPsOf = lv => Math.min(HERO_PS_MAX, Math.floor(lv / 3));   // 패시브
 // 응원은 다른 패시브와 같은 Lv1~10 단계 곡선을 사용한다. 영웅 레벨을 직접 넣지 않는다.
 const heroBuffAmp = P => {
   const v = (window.WD_SKILL_V || {}).buffer;
-  return v ? v.skAmp(P) : (P <= 0 ? 0 : 0.15 + 1.35 / 11 * [0,1,2,3,5,6,7,8,9,11][Math.min(10,P)-1]);
+  return v ? v.skAmp(P) : (P <= 0 ? 0 : 0.15 + 0.35 / 11 * [0,1,2,3,5,6,7,8,9,11][Math.min(10,P)-1]);
 };
+// Hero buff-effect growth is independent of the Cheer skill-damage passive.
+const heroBuffGrowthAmp = P => P <= 0 ? 0 : 0.15 + 1.35 / 11 * [0,1,2,3,5,6,7,8,9,11][Math.min(10,P)-1];
 const heroBuffDur = P => {
   const v = (window.WD_SKILL_V || {}).buffer;
   return v ? v.psDur(P) : (P <= 0 ? 0 : 0.075 + 0.425 / 11 * [0,1,2,3,5,6,7,8,9,11][Math.min(10,P)-1]);
@@ -6291,7 +6293,7 @@ const heroBuffAtLevel=(curve,lv)=>{
 };
 const heroStat = (lv, k) => { const aspd = HERO_ASPD * HERO_BRK.filter(x => lv >= x).length;   // 직업별: 유령 = 디버프 범위 Lv30 +50%·공속 Lv30 +30% (직선) / 버퍼 = 공속 + 버프 효과 증가 / 상인 = 복리(패시브)만 / 나머지 = 공격력·치명타 피해 + 공속(돌파)
   if (k === 'debuffer') return { rad: HERO_DB_RAD * (lv - 1) / (HERO_MAX - 1), aspd: HERO_DB_ASPD * (lv - 1) / (HERO_MAX - 1) };
-  if (k === 'buffer') return { buff: heroBuffAtLevel(heroBuffAmp,lv), buffDur: heroBuffAtLevel(heroBuffDur,lv) };
+  if (k === 'buffer') return { buff: heroBuffAtLevel(heroBuffGrowthAmp,lv)/3, buffDur: heroBuffAtLevel(heroBuffDur,lv) };
   if (k === 'merchant') return {};
   return { atk: HERO_ATK * (lv - 1), critD: HERO_CRITD * (lv - 1), aspd }; };
 const heroCost = lv => lv >= HERO_MAX ? 0 : HERO_GOLD[lv - 1];
@@ -7019,13 +7021,13 @@ const SUP = {
   B_PHYS_ATK: 0.20,        // 물리: attack +20%
   B_FIRE_CHANCE: 0.20, B_FIRE_MULT: 1.0, // 불: 20% chance of a big hit, damage x(1 + 1.0 K) (only the multiplier scales)
   B_WATER_CRIT: 0.10,      // 물: crit chance +10%
-  B_ICE_CRITDMG: 0.30,     // 얼음: crit damage +30%; all support tiers/upgrades halved (2026-11-29)
+  B_ICE_CRITDMG: 0.21,     // 얼음: crit damage +30%; all support tiers/upgrades halved (2026-11-29)
   B_BOLT_ASPD: 0.14,       // 번개: attack speed +14% (30% nerf)
-  B_WIND_RANGE: 0.30,      // 바람: range +30% (support_balance.md)
+  B_WIND_CDR: 0.25 / 9.6, // 5 letters, hero Lv30, upgrade +20, normal grade: active cooldown -25%
   B_EARTH_STUN: 0.10, B_EARTH_STUN_DUR: 1.0, // 땅: 10% chance on hit to stun 1s
   B_POISON_BOSS: 0.1875,   // 독: boss damage bonus before unit and upgrade scaling
-  B_LIGHT_LEFT: 0.40,      // 빛: only the unit directly to the LEFT gets attack +40%
-  B_DARK_EXEC: 0.04, B_DARK_BOSS: true, // 어둠: execute line 4%*k of max HP; bosses half (2%*k)
+  B_LIGHT_LEFT: 2 / 9.6,   // 5 letters, hero Lv30 +50%, upgrade +20, normal grade: separate x3.
+  B_DARK_EXEC: 0.028, B_DARK_BOSS: true, // Dark buffer execute threshold -30%; ordinary bosses half; world boss excluded.
   // ---- DEBUFFER effects ----
   D_PHYS_SHRED: 0.10,      // 물리: armor -10%
   D_FIRE_EXPLODE: 0.05, D_FIRE_R: 105, /* 11/11: 폭발 범위 70 → 105 (1.5배) */ // 불: on death explode for 5% max HP to nearby enemies (bosses immune)
@@ -9061,7 +9063,7 @@ function updateSupport(dt) {
     const u = T.side === 'me' && isAttacker(T.role) ? upgLv(T.role) : 0;
     T.dmgMult = (1 + CFG.UPG_ATK * u + (T.side === 'me' ? (G.gold / 10000) * RLG('goldAtk') : (G.om && G.omAI && window.WD_PARTNER_RL && window.WD_PARTNER_RL.om ? (Math.max(0, G.omAI.gold || 0) / 10000) * (+window.WD_PARTNER_RL.goldAtk || 0) : 0))) * grK(T); T.aspd = (1 + CFG.UPG_ASPD * u + (T.side === 'me' ? (ROLES[T.role].type === 'debuff' ? CFG.UPG_GHOST_ASPD : ROLES[T.role].type === 'buff' ? CFG.UPG_BUFF_ASPD : 0) * upgLv(T.role) : 0)) * grK(T); T.critC = CFG.CRIT_BASE + CFG.UPG_CRIT * u; T.critD = CFG.CRIT_DMG;
     if(ROLES[T.role].type==='debuff')T.aspd*=1+((T.side==='me'?window.WDHero?.bonus('debuffer'):window.WDPartnerAI?.bonus(T))?.aspd||0); // Apply before native pulse timers are set.
-    T._windBuffRange = 0; T.chainN = 0; T.elLv = G.elLv[T.side === 'me' ? 'me' : 'partner'][T.el] | 0; T.rangeMult = T.el === 5 && ROLES[T.role].dmg ? 1 + windRange(T) : 1; T.ccMult = 1; T.dotMult = 1; T.areaMult = 1; T.bossMult = 1; T.bossDamageBuff = 0; T.buffed = 0; T._buffAtkFactor=1;T._buffAspdFactor=1;T._hasteFactor=1;T._buffCritChance=0;
+    T.windBuffCDR = 0; T.chainN = 0; T.elLv = G.elLv[T.side === 'me' ? 'me' : 'partner'][T.el] | 0; T.rangeMult = T.el === 5 && ROLES[T.role].dmg ? 1 + windRange(T) : 1; T.ccMult = 1; T.dotMult = 1; T.areaMult = 1; T.bossMult = 1; T.bossDamageBuff = 0; T.buffed = 0; T._buffAtkFactor=1;T._buffAspdFactor=1;T._hasteFactor=1;T._buffCritChance=0;
     // Wind ghosts use the same base radius as the other ghost attributes. // 번개 debuffer: 2-cell radius
   }
   const buffers = supportTowers.filter(T => ROLES[T.role].type === 'buff' && !T.walk);
@@ -9096,7 +9098,7 @@ function updateSupport(dt) {
         case 2: o.crit = Math.max(o.crit, SUP.B_WATER_CRIT * k); break;
         case 3: o.critD = Math.max(o.critD, SUP.B_ICE_CRITDMG * k); break;
         case 4: o.aspd = Math.max(o.aspd, SUP.B_BOLT_ASPD * k); break;
-        case 5: o.range = Math.max(o.range, SUP.B_WIND_RANGE * k); break;
+        case 5: o.cooldown = Math.max(o.cooldown || 0, SUP.B_WIND_CDR * k); break;
         case 6: o.stun = Math.max(o.stun, k); break;
         case 7: o.boss = Math.max(o.boss, SUP.B_POISON_BOSS * k); break;
         case 8: o.atkL = Math.max(o.atkL, SUP.B_LIGHT_LEFT * k); break;
@@ -9110,9 +9112,9 @@ function updateSupport(dt) {
     if (T.hasteT > 0) { T.hasteT -= dt; T._hasteFactor=1+T.hasteAmt;T.aspd *= T._hasteFactor; } else T.hasteAmt = 0;
     if (!o) continue;
     T.buffed = 1; T.buffEl = o.last.el; T.buffCol = AURA_COL[o.last.el] || '#ffffff'; T.buffG = G.t;
-    let atk = o.atk + o.atkL; // same-element buffers: highest only (Math.max per element key above); different elements add
+    const atk = (1+o.atk)*(1+o.atkL)-1; // Strongest source per element; light multiplies separately from physical attack buff.
     T._buffAtkFactor=1+atk;T._buffAspdFactor=1+o.aspd;T._buffCritChance=o.crit;T.dmgMult *= T._buffAtkFactor; T.critC += o.crit; T.critD += o.critD; T.aspd *= T._buffAspdFactor;
-    if (ROLES[T.role].dmg) T._windBuffRange = o.range; // Add this percentage of native base range after existing range bonuses.
+    T.windBuffCDR = o.cooldown || 0; // Active skills only; same-element sources use the strongest effect.
     T.areaMult = 1 + o.area; T.bossDamageBuff = o.boss;
   }
   // 속성검 강화 보너스: 그 속성 유닛(내 쪽) 최종 공격력 ×1.1^레벨. 다른 보너스 다 곱한 뒤 별도 곱 · 장착과 무관 · 물리는 해당 없음
@@ -9128,7 +9130,6 @@ function updateSupport(dt) {
       if (rx && ROLES[role] && ROLES[role].dmg) T.rangeMult *= 1 + rx;
     }
   } } catch (e) {}
-  for (const T of supportTowers) if (T._windBuffRange) T.rangeMult += T._windBuffRange;
   // debuffers CAST: every SUP.PERIOD s they hit every enemy in range once; the debuff lasts SUP.DUR s on each enemy (all elements incl. 독/어둠).
   // Instant CC (번개 stun, 바람 knockback, 땅 root) fires once per cast. Nothing is applied between casts. If no enemy is in range the cast waits until one enters.
   for (const m of G.mobs) { m.auraSlow = 0; m.vuln = 0; m.physVuln = 0; m.auraBurn = 0; m.lightSpread = 0; m.darkExec = 0; m.fireExp = 0; m.takePhys = 0; m.takeMag = 0; m.stoneUp = 0; m.darkMult = 1;
@@ -9531,9 +9532,10 @@ function drawTag(T, x, y) {
 function supDesc(T) {
   const R = ROLES[T.role], k = supEffK(T), pc = v => Math.round(v * k * 100) + '%', pc1 = v => (+(v * k * 100).toFixed(1)) + '%';
   if(R.type==='buff'){
+    if(T.el===5)return '액티브 스킬 재사용시간 −'+(+(SUP.B_WIND_CDR*k*100).toFixed(2))+'% (버프 유지 중)';
     const base=SUPPORT_MULT[T.len]*grK(T)*(1+heroBuffEffect(T)),fmt=n=>String(+n.toFixed(1)),game=T.side==='me'?CFG.UPG_SUPPORT*upgLv(T.role):0,upgrade=game>0?' × (+'+fmt(game*100)+'%)':'',final='';
-    const pc=v=>fmt(v*base*100)+'%',v=[SUP.B_PHYS_ATK,SUP.B_FIRE_MULT,SUP.B_WATER_CRIT,SUP.B_ICE_CRITDMG,SUP.B_BOLT_ASPD,SUP.B_WIND_RANGE,SUP.B_EARTH_STUN,SUP.B_POISON_BOSS,SUP.B_LIGHT_LEFT,SUP.B_DARK_EXEC][T.el];
-    const body=['아군 공격 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'사거리 '+final+'+'+pc(SUP.B_WIND_RANGE),'공격할 때 '+final+pc(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 주는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛 공격 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
+    const pc=v=>fmt(v*base*100)+'%',v=[SUP.B_PHYS_ATK,SUP.B_FIRE_MULT,SUP.B_WATER_CRIT,SUP.B_ICE_CRITDMG,SUP.B_BOLT_ASPD,SUP.B_WIND_CDR,SUP.B_EARTH_STUN,SUP.B_POISON_BOSS,SUP.B_LIGHT_LEFT,SUP.B_DARK_EXEC][T.el];
+    const body=['아군 공격 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+pc(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 주는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛 공격 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
     return body+upgrade;
   }
   if (R.type === 'debuff') return ['방어력 -' + pc(SUP.D_PHYS_SHRED), '죽을 때 폭발: 주변 적 최대체력 ' + pc1(SUP.D_FIRE_EXPLODE), '받는 피해 +' + pc(SUP.D_WATER_VULN), '둔화 ' + pc1(SUP.D_ICE_SLOW), '자신의 공포 지속시간 +' + (Math.round(ghostOwnStunBonus(T)*1000)/10) + '%', '넉백 ' + Math.round(SUP.D_WIND_KNOCK * k) + 'px (' + +(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1) + '초마다)', '받는 물리 피해 +' + pc(SUP.D_EARTH_VULN), '받는 마법 피해 +' + pc(SUP.D_POISON_VULN), '클로버 확률 +' + pc1(SUP.D_LIGHT_STONE) + 'p', '체력 ' + Math.round(SUP.D_DARK_HP * 100) + '% 이하 적이 받는 피해 +' + pc(SUP.D_DARK_MULT_PER_K)][T.el];
@@ -14942,7 +14944,7 @@ function wbSetup(run) {
   const bossHp = Math.max(1, Math.round(run.hp || 1e7)), maxHp = Math.max(bossHp, Math.round(run.maxHp || bossHp));
   /* 철벽 유물(r3, key 'gate'): 일반전 = 패배 몬스터 수 +N. 월보에는 '패배 몬스터 수'가 없으니 그 +N을 내 체력에 더함 (내 체력 기준) */
   const gateRelic = Math.max(0, RLG('gate') | 0), hpMax = WBC.HP + gateRelic;
-  G.wb = { bossId: run.bossId, period: run.period, t: 0, hp: hpMax, hpMax, gateRelic, gateHit: 0, nextMob: 0, nextInt: WBC.INTEREST_EVERY, nextClover: WBC.CLOVER_EVERY, nextSup: WBC.SUPPORT_EVERY, nextDeal: WBC.DEAL_EVERY,
+  G.wb = { bossId: run.bossId, recordBossId: run.recordBossId, period: run.period, t: 0, hp: hpMax, hpMax, gateRelic, gateHit: 0, nextMob: 0, nextInt: WBC.INTEREST_EVERY, nextClover: WBC.CLOVER_EVERY, nextSup: WBC.SUPPORT_EVERY, nextDeal: WBC.DEAL_EVERY,
     boltT: rnd(WBC.BOLT_MIN, WBC.BOLT_MAX), strikes: [], boss: null, bossHp, maxHp, dmg: 0, flash: 0, leakFx: [], radio: null, radioQ: [], said: {}, mobsSent: 0, leaks: 0, clovers: WBC.START_CLOVER };
   { const vip = !!window.WD_VIP; G.spd = { me: vip, pv: false, host: vip ? 'me' : null, wb: true }; }   /* 배속: 솔로 = 내가 방장 */
   wbSideBg(true);
@@ -15042,7 +15044,7 @@ function wbLiveTick() {
   if (!B.liveAt) { B.liveAt = n; try { B.ext0 = +((window.WDLobby.state.wb || {}).ext) || 0; } catch (e) { B.ext0 = 0; } return; }
   B.liveAt = n; let api = null; try { api = window.WDLobby.wbSrv(); } catch (e) {} if (!api || !api.live) return;
   B.liveBusy = 1; const g0 = G;
-  api.live(Math.round(B.dmg),B.bossId,B.period).then(r => { if (G !== g0 || !r) return; B.xDmg = Math.max(B.xDmg || 0, r.others - (B.ext0 || 0)); B.liveN = (B.liveN | 0) + 1; }).catch(() => {}).finally(() => { B.liveBusy = 0; });
+  api.live(Math.round(B.dmg),B.recordBossId,B.period).then(r => { if (G !== g0 || !r) return; B.xDmg = Math.max(B.xDmg || 0, r.others - (B.ext0 || 0)); B.liveN = (B.liveN | 0) + 1; }).catch(() => {}).finally(() => { B.liveBusy = 0; });
 }
 function wbNoCC(m) {   /* 보스 CC 면역: 기절·빙결·속박·둔화·넉백·얼음 스택 전부 즉시 해제 */
   m.stunT = 0; m.rootT = 0; m.freezeT = 0; m.iceT = 0; m.iceS = 0; m.auraSlow = 0; m.slowAcc = 0; m.iceSrc = null; m._frzMe = false; m.slowF = 1; m.kb = null; m.kb10 = null;
@@ -15052,7 +15054,7 @@ function wbEnd(win, why) {
   DROP_PICKUPS.flush(B);
   G.wbPause = false; wbHistDisarm();   /* 11/11: 일시정지 정리 */
   B.t = Math.min(B.t, WBC.TIME);
-  G.over = { win, wb: true, reason: win ? (why || 'time') : 'hp', dmg: Math.round(B.dmg), t: B.t, hp: B.hp, kills: G.kills | 0, seasonDead: !!B.seasonDead, drops: Object.assign({}, B.drops || {}), dropPaid: Object.assign({}, B.dropPaid || {}) };   /* 11/10: 정예 드랍은 어떻게 끝나든(시간/체력 0/격파) 그대로 지급 */
+  G.over = { win, wb: true, bossId:B.bossId, recordBossId:B.recordBossId, period:B.period, reason: win ? (why || 'time') : 'hp', dmg: Math.round(B.dmg), t: B.t, hp: B.hp, kills: G.kills | 0, seasonDead: !!B.seasonDead, drops: Object.assign({}, B.drops || {}), dropPaid: Object.assign({}, B.dropPaid || {}) };   /* 11/10: 정예 드랍은 어떻게 끝나든(시간/체력 0/격파) 그대로 지급 */
   const rk = why === 'kill' ? 'kill' : win ? 'win' : 'lose';
   radio(rk, true); G.over.radioWait = (B.radioQ || []).reduce((a, q) => a + q.life, 0);   /* 결과 창은 (무작위로 고른) 무전이 다 끝난 뒤 */
   SFX.play(win ? 'win' : 'lose'); G.boxOpen = false; G.drag = null; G.upgOpen = false; G.choice = null;
@@ -26483,11 +26485,13 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     artillery: { p: L => 3.45 * 1.2 * f3(L), fly: 0.6, R: 90, stun: L => lin(1,3,Math.max(1,Math.min(15,L))), delay: 1, dudP: 0.15, dudX: L => pv(1.3, 3.9, L) * (4/3) * 2, dudMinFuse: 1, dudMaxDelay: 10, dudR: 70, cd: 10 },
     mage:      { p: L => 6.325 * 1.3 * f3(L), R: 101, rangeMul: () => 1, fall: 0.5, stun: L => lin(1,2,Math.max(1,Math.min(15,L))), stP: L => pv(.10, .30, L), stDur: L => pv(1, 3, L), amp: L => pv(.10, 1.00, L), cd: 11 },
     zone:      { dur: L => lin(3, 5, L), n: L => Math.ceil(lin(3,5,L)/.25-1e-9), per: L => multiDamage(23.4*baseF3(1),23.4*baseF3(15),N=>Math.ceil(lin(3,5,N)/.25-1e-9),L) / Math.ceil(lin(3,5,L)/.25-1e-9), R: 65.1, tick: 0.25, ccBonus: L => lin(.10,.30,Math.max(1,Math.min(15,L))), slow: L => pv(0.18, 0.40, L), cd: 9 },
-    debuffer:  { kb: L => lin(40, 80, L), vuln: L => lin(0.20, 0.36, L), dur: L => lin(3, 5, L), markDur: L => 5, markPct: L => lin(0.40, 1.50, L), markStun: L => lin(0.5, 2, L), boltP: L => L <= 0 ? 0 : 1, boltS: L => L <= 0 ? 0 : pv(0.6, 4, L), cd: L => 20 },   /* 낙인 5초: Lv1 40% 유지, Lv15 150%. 공포는 공격마다 확정, 지속시간 0.6→4초. */
-    buffer:    { skAmp: L => L <= 0 ? 0 : pv(0.15, 1.50, L), psDur: L => L <= 0 ? 0 : pv(0.075, 0.50, L), cd: 20, blessDur: L => (L <= 0 ? 0 : lin(5, 10, L)), blessCut: L => (L <= 0 ? 0 : lin(0.35, 0.75, L)) },   /* 응원: 버프 받은 아군 스킬 공격력 +15%~+150% (psDur는 영웅 기본 지속시간 곡선에만 사용) · 축복: 지속 5→10초, CC 감소 35%→75% (스킬 레벨) */
+    debuffer:  { kb: L => lin(40, 80, L), vuln: L => lin(0.20, 0.36, L), dur: L => lin(3, 5, L), markDur: L => 5, markPct: L => lin(0.40, 1.00, L), markStun: L => lin(0.5, 2, L), boltP: L => L <= 0 ? 0 : 1, boltS: L => L <= 0 ? 0 : pv(0.6, 4, L), cd: L => 20 },   /* 낙인 5초: Lv1 40% 유지, Lv15 100%. 공포는 공격마다 확정, 지속시간 0.6→4초. */
+    buffer:    { skAmp: L => L <= 0 ? 0 : pv(0.15, 0.50, L), psDur: L => L <= 0 ? 0 : pv(0.075, 0.50, L), cd: 20, blessDur: L => (L <= 0 ? 0 : lin(5, 10, L)), blessCut: L => (L <= 0 ? 0 : lin(0.35, 0.75, L)) },   /* 응원: 버프 받은 아군 스킬 공격력 +15%~+50% (psDur는 영웅 기본 지속시간 곡선에만 사용) · 축복: 지속 5→10초, CC 감소 35%→75% (스킬 레벨) */
     merchant:  { dbl: L => pv(0.033, 0.10, L) },
   };
-  function skCD(T) { try { const v = V[ROLES[T.role].key]; return v ? (typeof v.cd === 'function' ? v.cd(skLv(T)) : v.cd) || 10 : 10; } catch (e) { return 10; } }
+  const activeCDR = T => Math.max(0,Math.min(.75,Number(T?.windBuffCDR)||0));
+  function skCD(T) { return skBaseCD(T)*(1-activeCDR(T)); }
+  function skBaseCD(T) { try { const v = V[ROLES[T.role].key]; return v ? (typeof v.cd === 'function' ? v.cd(skLv(T)) : v.cd) || 10 : 10; } catch (e) { return 10; } }
   const unitDmg = T => ROLES[T.role].dmg * TIER_MULT[T.len];
   function prox(T, mul, sk) { const P = Object.create(T); P._sk = 1; P._passiveHit = sk ? 0 : 1; P._skillOwner = T; P._skillEvent = window.WDSkillElements?.context; P.dmgMult=(T.dmgMult||1)*mul*(sk?1+(T.skAmp||0):1); return P; }
   function syncGhostMark(m) {
@@ -26706,11 +26710,17 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     const key = ROLES[T.role].key, fn = CAST[key]; if (!fn || key === 'merchant') return;
     if (skLv(T)<=0 || (T.side === 'me' && !actOn())) return;   /* 액티브: 유물 Lv3 게이트 + 스킬 Lv0(미습득)은 효과 없음 */
     if (T.skCd === undefined) T.skCd = FIRST;
+    // Keep elapsed cooldown progress when a buff arrives, expires or changes strength.
+    if ((T.skN|0)>0) {
+      const cdr=activeCDR(T), old=T._skCooldownReduction||0;
+      if(cdr!==old)T.skCd*= (1-cdr)/(1-old);
+      T._skCooldownReduction=cdr;
+    }
     T.skCd -= dt; if (window.WDSkillVFX?.ready) WDSkillVFX.prepare(T, skLv(T)); if (T.skCd > 0) return;
     const L = skLv(T);
     if (!skCanCast(T, L)) { T.skCd = 0; if(key==='rapid'){T._skillCommit=null;T._skillCharging=false;} return; }   /* 스킬만 유지, 평타 중단/스킬 일시정지 없음 */
     let ok = false; try { ok = fn(T, L); } catch (e) { ok = false; }
-    T.skCd = ok ? skCD(T) : 0; if (ok) T.skN = (T.skN | 0) + 1;
+    T.skCd = ok ? skCD(T) : 0; if (ok) { T._skCooldownReduction=activeCDR(T); T.skN = (T.skN | 0) + 1; }
   }
   // Confirmed 11/27: damage skills/passives share native EL/ELV. No support-class conversion.
   window.WDSkillElements = {
@@ -27767,11 +27777,11 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/adios.js?v=20261203-selected-a-r1"></script>
 
 <script src="combat/level-up-v1.js?v=20261204-level4-elastic"></script>
-<script src="combat/starter-cannon.js?v=20261204-totaldamage2"></script><script src="combat/unused-letter-gold.js?v=20261204-r1"></script>
+<script src="combat/starter-cannon.js?v=20261204-windcdr-next3"></script><script src="combat/unused-letter-gold.js?v=20261204-percent2"></script>
 
-<script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=2"></script><script src="maryong/runtime.js?v=1"></script>
+<script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261204-identity3"></script><script src="maryong/runtime.js?v=20261204-identity2"></script>
 
-<script src="maryong/break.js?v=2"></script><script src="maryong/lobby.js?v=2"></script>
+<script src="maryong/break.js?v=20261204-identity3"></script><script src="maryong/lobby.js?v=2"></script>
 
 <style>html body .pfav.pfav-maryong>.pfav-window{background:#d8cee8!important}</style>
 <script src="maryong/portrait.js?v=1"></script>

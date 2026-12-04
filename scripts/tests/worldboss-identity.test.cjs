@@ -32,7 +32,7 @@ test('QA unlockAll does not become a permanent portrait grant',()=>{
  const {api}=setup(),S={unlockAll:true,avatar:24,stats:{pf:{wbBest:1}}};api.migrate(S);S.unlockAll=false;assert.equal(api.ownsLegacyPortrait(S),false);
 });
 test('separate boss state never overwrites another boss and survives serialization',()=>{
- const {api}=setup(),S={wb:{p:1,dmg:777,ext:444,eu:2,ed:'today'}};api.migrate(S);
+ const {api}=setup(),S={wb:{p:2,dmg:777,ext:444,eu:2,ed:'today'}};api.migrate(S);
  const m=api.state(S),v=api.state(S,'void-gaze');v.dmg=123;v.p=2;
  assert.equal(m.dmg,777);assert.equal(m.ext,444);assert.equal(S.wbDaily.eu,2);
  const saved=clone(S);assert.equal(api.state(saved).dmg,777);assert.equal(api.state(saved,'void-gaze').dmg,123);
@@ -43,10 +43,28 @@ test('ranks are per boss and per season; shared achievements count receipts once
  assert.equal(S.stats.pf.wbRankByBoss.maryong[2],1);assert.equal(S.stats.pf.wbRankByBoss['void-gaze'][2],2);assert.equal(S.stats.pf.wbTop100,3);
 });
 test('a run ending after season rollover credits its captured season only',()=>{
- const {api}=setup(),S={wb:{p:1,dmg:700,best:600,runs:2}};const w=api.state(S);api.archive(w);w.p=2;w.dmg=0;w.runs=0;
- const old=api.state(S,'maryong',1);old.dmg+=100;old.runs++;
+ const {api}=setup(),S={wb:{p:2,dmg:700,best:600,runs:2}};const w=api.state(S);api.archive(w);w.p=3;w.dmg=0;w.runs=0;
+ const old=api.state(S,'maryong',2);old.dmg+=100;old.runs++;
  assert.equal(w.dmg,0);assert.equal(w.runs,0);assert.equal(old.dmg,800);assert.equal(old.runs,3);
- const saved=clone(S);assert.equal(api.state(saved,'maryong',1).dmg,800);assert.equal(api.state(saved).p,2);
+ const saved=clone(S);assert.equal(api.state(saved,'maryong',2).dmg,800);assert.equal(api.state(saved).p,3);
+});
+test('ongoing Void Gaze season stays Void Gaze despite its Maryong presentation',()=>{
+ const {api}=setup(),S={avatar:24,wb:{p:1,dmg:12345,best:10000,paid:0,eu:1,ed:'today'},stats:{pf:{wbBest:5,wbRankP:{0:5}}}};
+ api.migrate(S);assert.equal(api.state(S).bossId,'void-gaze');assert.equal(api.state(S).dmg,12345);assert.equal(api.state(S).paid,0);assert.equal(S.wbDaily.eu,1);
+ const run=api.prepareRun({period:1});assert.equal(run.bossId,'maryong');assert.equal(run.recordBossId,'void-gaze');
+ api.applyRank(S,1,1,'maryong');assert.equal(api.ownsMaryongPortrait(S),false);assert.equal(api.ownsLegacyPortrait(S),true);
+ const old=api.state(S,'maryong',1);api.archive(old);const next=api.state(S,'maryong',2);S.wb=next;
+ assert.equal(next.dmg,undefined);assert.equal(next.bossId,'maryong');old.dmg+=55;assert.equal(next.dmg,undefined);assert.equal(old.dmg,12400);
+ api.applyRank(S,2,10,'maryong');assert.equal(api.ownsMaryongPortrait(S),true);
+ assert.equal(api.serverSeason(1),'s1');assert.equal(api.serverSeason(2),'maryong_s2');
+});
+test('local v1 migration removes legacy-season rank attribution from Maryong',()=>{
+ const {api}=setup(),S={worldBossVersion:1,wb:{p:1,bossId:'maryong',dmg:77},worldBosses:{maryong:{p:1,bossId:'maryong',dmg:77}},stats:{pf:{legacyPortraits:{p24:true},wbRankByBoss:{maryong:{1:1,2:11}}}}};
+ api.migrate(S);assert.equal(S.worldBossVersion,2);assert.equal(api.state(S).bossId,'void-gaze');assert.equal(api.state(S).dmg,77);assert.equal(api.bestRank(S,'maryong'),11);assert.equal(api.ownsMaryongPortrait(S),false);
+ const saved=clone(S);api.migrate(saved);assert.equal(api.state(saved).dmg,77);assert.equal(api.ownsLegacyPortrait(saved),true);
+});
+test('v1 historical season archives survive migration before and after the first independent season',()=>{
+ for(const current of [1,2]){const {api}=setup(),m={p:current,dmg:88,seasons:{0:{p:0,dmg:555,bossId:'maryong'}}},S={worldBossVersion:1,wb:m,worldBosses:{maryong:m},stats:{pf:{}}};api.migrate(S);assert.equal(api.state(S,'maryong',0).dmg,555);assert.equal(api.state(S,'maryong',0).bossId,'void-gaze');assert.equal(api.state(S,'maryong',current).dmg,88);}
 });
 test('retired/unknown bosses cannot start; ordinary battle remains ordinary',()=>{
  const {api}=setup();assert.equal(api.prepareRun(null),null);assert.equal(api.prepareRun({hp:10}).bossId,'maryong');

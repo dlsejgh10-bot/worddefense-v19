@@ -11,6 +11,7 @@
  });
  const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
  function get(id=ACTIVE){const c=catalog[id];if(!c)throw Error('Unknown world boss: '+id);return c;}
+ function recordBossId(p,id=ACTIVE){get(id);return id===ACTIVE&&p!=null&&p<=COMPAT_SEASON?'void-gaze':id;}
  function migrate(S){
   const pf=(S.stats??={}).pf??={};
   if(!S.worldBossVersion){
@@ -35,17 +36,32 @@
    S.worldBossVersion=1;
   }
   S.worldBosses=object(S.worldBosses)?S.worldBosses:{};
-  S.wb=S.worldBosses[ACTIVE]??={};S.wb.bossId=ACTIVE;
+  if((S.worldBossVersion|0)<2){
+   const m=S.worldBosses[ACTIVE];
+   if(m?.p!=null&&m.p<=COMPAT_SEASON){
+    const v=S.worldBosses['void-gaze'];
+    if(!v)S.worldBosses['void-gaze']=m;
+    else if(v!==m){for(const k of ['dmg','best','runs','ext'])v[k]=Math.max(v[k]||0,m[k]||0);for(const k of ['p','ps','paid','ed','eu','sp','fr','fs','cleared','killAt','nextStart'])if(m[k]!=null&&v[k]==null)v[k]=m[k];}
+    delete S.worldBosses[ACTIVE];
+   }
+   if(m?.seasons)for(const [p,record]of Object.entries(m.seasons))if(+p<=COMPAT_SEASON){const v=S.worldBosses['void-gaze']??={bossId:'void-gaze'};if(v===m)record.bossId='void-gaze';else{(v.seasons??={})[p]={...record,bossId:'void-gaze'};delete m.seasons[p];}}
+   const maps=pf.wbRankByBoss??={},ranks=maps[ACTIVE]||{};
+   for(const [p,rank]of Object.entries(ranks))if(+p<=COMPAT_SEASON){const v=maps['void-gaze']??={};v[p]=v[p]>0?Math.min(v[p],rank):rank;delete ranks[p];}
+   for(const it of S.wbPend||[])if(it.bossId===ACTIVE)it.bossId=recordBossId(it.p,it.bossId);
+   S.worldBossVersion=2;
+  }
+  const id=recordBossId(S.wb?.p,S.wb?.bossId==='legacy-worldboss'?'legacy-worldboss':ACTIVE);
+  S.wb=S.worldBosses[id]??={};S.wb.bossId=id;
   return S;
  }
- function state(S,id=ACTIVE,period){get(id);migrate(S);const w=S.worldBosses[id]??={};w.bossId=id;
-  if(period!=null&&w.p==null)w.p=period;
+ function state(S,id=ACTIVE,period){get(id);migrate(S);id=recordBossId(period??(id===ACTIVE?S.wb?.p:null),id);const w=S.worldBosses[id]??={};w.bossId=id;
+  if(period!=null&&w.p==null){if(w.seasons?.[period])Object.assign(w,w.seasons[period]);w.p=period;}
   if(period!=null&&w.p!=null&&w.p!==period){const seasons=w.seasons??={};return seasons[period]??={bossId:id,p:period,dmg:0,best:0,runs:0};}
   return w;
  }
  function archive(w){if(w.p==null)return;const {seasons,...record}=w;(w.seasons??={})[w.p]={...record};}
  function ownsLegacyPortrait(S){migrate(S);return S.stats.pf.legacyPortraits?.p24===true;}
- function bestRank(S,id=ACTIVE){get(id);migrate(S);let best=0;for(const rank of Object.values(S.stats.pf.wbRankByBoss?.[id]||{}))if(rank>0&&(!best||rank<best))best=rank;return best;}
+ function bestRank(S,id=ACTIVE){get(id);migrate(S);let best=0;for(const [p,rank]of Object.entries(S.stats.pf.wbRankByBoss?.[id]||{}))if(recordBossId(+p,id)===id&&rank>0&&(!best||rank<best))best=rank;return best;}
  function ownsMaryongPortrait(S){const rank=bestRank(S,'maryong');return rank>0&&rank<=10;}
  function recount(pf){
   const maps=pf.wbRankByBoss||{legacy:pf.wbRankP||{}},all={};let best=0,top=0;
@@ -55,13 +71,13 @@
   for(const r of Object.values(all)){if(r<=100)top++;if(!best||r<best)best=r;}
   pf.wbBest=best;pf.wbTop100=top;pf.wbTop100P=Object.keys(all).filter(k=>all[k]<=100);return pf;
  }
- function applyRank(S,p,rank,id=ACTIVE){get(id);migrate(S);if(!(rank>0))return;const pf=S.stats.pf,maps=pf.wbRankByBoss??={},ranks=maps[id]??={};const old=ranks[p];ranks[p]=old>0?Math.min(old,rank):rank;recount(pf);}
+ function applyRank(S,p,rank,id=ACTIVE){get(id);migrate(S);id=recordBossId(p,id);if(!(rank>0))return;const pf=S.stats.pf,maps=pf.wbRankByBoss??={},ranks=maps[id]??={};const old=ranks[p];ranks[p]=old>0?Math.min(old,rank):rank;recount(pf);}
  // Season 1 is already live in build 86. Finish it on the original receipt/score
  // path so mixed app versions cannot split HP, ranks or issue a second reward.
  // All subsequent Maryong seasons and every new boss use a distinct namespace.
  function serverSeason(p,id=ACTIVE){get(id);p=Math.max(0,p|0);return id==='void-gaze'||id==='legacy-worldboss'||id===ACTIVE&&p<=COMPAT_SEASON?'s'+p:id+'_s'+p;}
  function mailId(p,id=ACTIVE,failed=false){return(failed?'wbf_':'wb_')+serverSeason(p,id);}
  function isMaryong(B){return !!B&&B.bossId===ACTIVE;}
- function prepareRun(run){if(!run)return null;const bossId=run.bossId||ACTIVE,c=get(bossId);if(c.retired||bossId!==ACTIVE)throw Error('World boss is unavailable: '+bossId);return{...run,bossId};}
- window.WDWorldBoss=Object.freeze({activeId:ACTIVE,catalog,get,migrate,state,archive,ownsLegacyPortrait,bestRank,ownsMaryongPortrait,recount,applyRank,serverSeason,mailId,isMaryong,prepareRun});
+ function prepareRun(run){if(!run)return null;const bossId=run.bossId||ACTIVE,c=get(bossId);if(c.retired||bossId!==ACTIVE)throw Error('World boss is unavailable: '+bossId);return{...run,bossId,recordBossId:recordBossId(run.period,bossId)};}
+ window.WDWorldBoss=Object.freeze({activeId:ACTIVE,catalog,get,migrate,state,archive,recordBossId,ownsLegacyPortrait,bestRank,ownsMaryongPortrait,recount,applyRank,serverSeason,mailId,isMaryong,prepareRun});
 })();
