@@ -67,7 +67,7 @@
   document.querySelectorAll('#wdl .wdl-app[data-route="sword"] .view:has(>.sw2h)>.grid').forEach(grid=>{
    if(grid._swuTrack)return;const view=grid.closest('.view'),app=view.closest('.wdl-app');view.classList.add('swu-native-scroll');view.style.setProperty('display','block','important');view.style.setProperty('overflow-y','auto','important');view.style.setProperty('overflow-x','hidden','important');view.style.setProperty('padding-bottom','calc(52*var(--u))','important');
    grid.style.setProperty('flex','none','important');grid.style.setProperty('height','auto','important');grid.style.setProperty('max-height','none','important');grid.style.setProperty('overflow','visible','important');grid.style.setProperty('padding-bottom','0','important');
-   const rack=document.createElement('div');rack.className='swu-rack-frame';rack.setAttribute('aria-hidden','true');app.append(rack);
+   const rack=document.createElement('div');rack.className='swu-rack-frame';rack.setAttribute('aria-hidden','true');app.append(rack);grid._swuRack=rack;
    let room=app.querySelector(':scope>.swu-forge-room');if(!room){room=document.createElement('div');room.className='swu-forge-room';room.setAttribute('aria-hidden','true');app.append(room);}let floor=app.querySelector(':scope>.swu-floor');if(!floor){floor=document.createElement('div');floor.className='swu-floor';floor.setAttribute('aria-hidden','true');for(let i=0;i<10;i++)floor.append(document.createElement('i'));app.append(floor);}grid._swuTrack=true;
    const update=()=>{
     if(!grid.isConnected)return;const ab=app.getBoundingClientRect(),vr=view.getBoundingClientRect(),ped=view.querySelector('.sw2-ped'),u=ab.width/390,scroll=view.scrollTop,bgWidth=ab.width*1.15,bgLeft=ab.width*.387-bgWidth*.387,baseAnvilY=716/1086*bgWidth,anvilX=.387*ab.width;
@@ -84,7 +84,7 @@
      sword.style.setProperty('transform','translateX(calc(-1*var(--tx,50%))) rotate(-9deg)','important');sword.style.setProperty('transform-origin','var(--tx,50%) 100%','important');
     }}
     const hero=view.querySelector('.sw2h');if(hero&&!view.classList.contains('wd-sword-drawer')){const old=hero._swuExtra||0,baseMargin=hero._swuBaseMargin??(hero._swuBaseMargin=parseFloat(getComputedStyle(hero).marginBottom)||0),baseTop=grid.getBoundingClientRect().top-ab.top+scroll-old,sceneBottom=860/1086*bgWidth,extra=Math.max(0,sceneBottom+14*u-baseTop);if(Math.abs(extra-old)>.5){hero._swuExtra=extra;hero.style.setProperty('margin-bottom',(baseMargin+extra)+'px','important');}}
-    const g=grid.getBoundingClientRect(),rackTop=g.top-ab.top-10*u;rack.style.cssText=`left:0;top:${rackTop}px;width:100%;height:${Math.max(g.height+20*u,ab.height-rackTop+12*u)}px`;
+    const g=grid.getBoundingClientRect(),drawer=view.classList.contains('wd-sword-drawer');let layoutY=0;for(let n=grid;n&&n!==app;n=n.offsetParent)layoutY+=n.offsetTop;const rackTop=(drawer?layoutY:g.top-ab.top)-10*u,span=drawer?(grid._wdSwordSpan||0):0;rack.style.cssText=`left:0;top:${rackTop}px;width:100%;height:${Math.max((drawer?grid.offsetHeight:g.height)+20*u,(drawer?app.clientHeight:ab.height)-rackTop+span+12*u)}px;transform:translate3d(0,${-(grid._wdSwordSlide||0)}px,0);will-change:transform;transition:transform 330ms cubic-bezier(.16,1,.3,1)`;
    };
    view.addEventListener('scroll',update,{passive:true});const resize=new ResizeObserver(update);resize.observe(view);resize.observe(grid);tracks.add({grid,view,resize,rack});update();window.WDSwordDrawer?.refresh(view);
   });

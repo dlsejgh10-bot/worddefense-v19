@@ -88,6 +88,15 @@ try:
             assert all(verified.get(key)==value for key,value in attributes.items()), 'Store text read-back mismatch'
             status.setdefault('metadataVerified',[]).append(locale)
             if locale.startswith('ko'):update_ko_screenshots(api,APP,vid,loc['id'],status)
+        if VERSION == '1.0.40' and os.environ['WD_BUILD_NUMBER'] == '91':
+            detail=api('GET',f'appStoreVersions/{vid}/appStoreReviewDetail').get('data')
+            assert detail, 'Existing review contact details are missing'
+            tag='[Startup connectivity fix - build 91]'
+            notes=detail.get('attributes',{}).get('notes') or ''
+            if tag not in notes:
+                notes += '\n\n'+tag+'\nCritical startup blocker: during a backend quota incident, the connectivity probe returned HTTP 429 RESOURCE_EXHAUSTED and the connection retry overlay prevented entering the game despite working internet. This was reproduced on TestFlight build 88. The failure is conditional and may not appear after the daily backend quota resets. Build 91 verifies connectivity using a separate static health endpoint without reading the game database and backs off retries. Reproduction of the previous failure: launch the app while its Firestore connectivity probe returns a quota error; the connection retry overlay remains visible. The fixed build starts normally with the static endpoint available. Please consider expedited review for this startup reliability fix.'
+                api('PATCH',f'appStoreReviewDetails/{detail["id"]}',{'data':{'type':'appStoreReviewDetails','id':detail['id'],'attributes':{'notes':notes}}})
+            status['criticalFixNotesSaved']=True
         if os.environ.get('WD_STORE_PREPARE_ONLY') == 'true':
             status['preparedOnly']=True
             status['state']=api('GET',f'appStoreVersions/{vid}')['data']['attributes'].get('appStoreState')

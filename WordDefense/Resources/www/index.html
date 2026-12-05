@@ -7430,7 +7430,7 @@ const SFX = (() => {
   };
   const SFXEX = new Set(['warp', 'wbthud', 'wburst', 'bolt4', 'bolt5', 'bolt6', 'pajikH', 'alarm', 'wave', 'win', 'lose', 'horn', 'bossdie', 'fan2', 'fan3', 'fan4', 'fan5', 'fan6', 'fanS', 'fanJ', 'success', 'merge', 'tap', 'back', 'click', 'deal', 'chime', 'chime4', 'coin', 'coinJ', 'shopPour', 'stone', 'place', 'boxland', 'boxpop', 'rattle', 'suck', 'scatter', 'fail', 'vanish']);
   const VL = {}, GL = [];
-  const SFXVOL = {'minerDreamLevel3': 0.9, 'fanJ': 0.33, 'boxpop6': 0.205, 'fanS': 0.52, 'fan6': 0.54, 'boxpop5': 0.295, 'boxpop4': 0.5, 'boxpop3': 0.5, 'boxpop2': 0.5, 'boxpop': 0.5, 'win': 0.66, 'merge': 0.68, 'coinJ': 0.4};
+  const SFXVOL = {'success': 0.5, 'fan5': 0.5, 'minerDreamLevel3': 0.6, 'fanJ': 0.33, 'boxpop6': 0.205, 'fanS': 0.52, 'fan6': 0.54, 'boxpop5': 0.295, 'boxpop4': 0.5, 'boxpop3': 0.5, 'boxpop2': 0.5, 'boxpop': 0.5, 'win': 0.66, 'merge': 0.68, 'coinJ': 0.4};
   /* b148: 게임 시작 누를 때 '띠리링'(chimeG)·클로버 획득(chimeC) = 같은 chime 소리를 절반 크기(-6dB)로. 다른 곳 chime 은 그대로 */
   N.chimeG = N.chime; N.chimeC = N.chime; SFXEX.add('chimeG'); SFXEX.add('chimeC'); SFXVOL.chimeG = 0.5; SFXVOL.chimeC = 0.5;
   /* b148: 상자 까기 소리 = 절반 (전투 상자: 떨어짐·흔들림·열림 / 로비 상자 열기: 덜컹·펑·쾅 별칭). 같은 소리를 쓰는 다른 곳(검 강화·획득 창 등)은 그대로 */
@@ -8503,6 +8503,7 @@ function trange(T) { return (ROLES[T.role].type==='debuff'?ROLES[4].range:ROLES[
 function ghostAuraRange(T){return ROLES[T.role].range*(T.rangeMult||1)*(1+(T.hrRad||0));}
 function attackTargets(T,r=trange(T)){return G.mobs.filter(m=>!m.dead&&m.spawnT>=.15&&mobRange2(T.x,T.y,m)<=r*r);}
 function ghostAuraTargets(T){return attackTargets(T,ghostAuraRange(T));}
+function ghostCanTrigger(T){const r=trange(T);return G.mobs.some(m=>!m.dead&&m.spawnT>=.15&&mobRange2(T.x,T.y,m)<=r*r);}
 /* 11/11: 바람 공격 유닛 사거리 = 지원 속성과 같은 글자 배율 K(supK: 2글자 1 / 4글자 2.2 / 4글자풀강 4.4 / 6글자풀강 9.2) 비례. 최고(6글자풀강 K=9.2) = +60% (EL.WIND_RANGE). 6.5 / 14.3 / 28.7 / 60% */
 function windRange(T) { return [0.30, 0.40, 0.50, 0.60][Math.max(0, Math.min(3, T.elLv | 0))]; }   /* 11/16h: 속성 레벨별 */   /* 11/16g: +30% ~ +60% */
 // all player gold income goes through here (독 merchant may double it)
@@ -9306,6 +9307,7 @@ function updateSupport(dt) {
   for (const m of G.mobs) { if(m.heroResistDown)m.heroResistDown.fill(0);else m.heroResistDown=Array(10).fill(0);m.auraSlow = 0; m.vuln = 0; m.physVuln = 0; m.auraBurn = 0; m.lightSpread = 0; m.darkExec = 0; m.fireExp = 0; m.takePhys = 0; m.takeMag = 0; m.stoneUp = 0; m.lightMult = 1; m.darkMult = 1;
     if (!m.dbT) { m.dbT = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; m.dbK = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; } for (let e = 0; e < 10; e++) if (m.dbT[e] > 0) { m.dbT[e] -= dt; if (m.dbT[e] <= 0) { m.dbT[e] = 0; m.dbK[e] = 0; } } }
   for (const D of debuffers) {
+    if(!ghostCanTrigger(D)){D.castT=Math.max(0,(D.castT??SUP.FIRST)-dt);D.motCd=(D.motCd||0)-dt;D.icePulse10=Math.min(D.icePulse10??0,0);continue;}
     const k = supEffK(D), el = D.el, resistance=heroGhostResistDown(D), heroTargets=resistance>0?ghostAuraTargets(D):null;
     if(heroTargets)for(const m of heroTargets)m.heroResistDown[el]=Math.max(m.heroResistDown[el],resistance); // Strongest source once, independent of the target's resistance/weakness.
     D.motCd = (D.motCd || 0) - dt;
@@ -26923,7 +26925,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (!v) return false;
     if (key === 'merchant') return !!window.WDAdios?.canCast(T);
     if (key === 'buffer') return blessNeedsCast(T);   /* 축복: 주변 9칸의 필드 아군에게 CC가 있을 때만 발동 */
-    if(key==='debuffer')return ghostAuraTargets(T).length>0;
+    if(key==='debuffer')return ghostCanTrigger(T);
     if(key==='rapid')return rapidTargets(T).length>0;
     if(!attackTargets(T).length)return false;
     if(T._skillCommit?.anchor&&!T._skillCommit.anchor.dead&&mobRange2(T.x,T.y,T._skillCommit.anchor)<=trange(T)**2)return true;
