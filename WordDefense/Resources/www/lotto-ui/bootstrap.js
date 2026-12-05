@@ -23,7 +23,7 @@
    if(!css){css=document.createElement('link');css.id='wd-lotto-css';css.rel='stylesheet';css.href='lotto-ui/lotto.css?v=20261205-sword-unlock';document.head.append(css);}
    if(!window.WDLottoRules)await script('lotto-ui/lotto-rules.js');
    if(!window.WDLottoUI)await script('lotto-ui/lotto-ui.js?v=20261205-sword-unlock');
-   if(!window.WDLottoService)await script('lotto-ui/game-service.js?v=20261205-sword-unlock');
+   if(!window.WDLottoService)await script('lotto-ui/game-service.js?v=20261205-wb-elite1');
   })().catch(e=>{loading=null;throw e;});
   await loading;
  }
@@ -85,6 +85,7 @@
   }
  }finally{pumping=false;}}
  window.WDLotto={enabled,unlocked,show,mount,refreshUnlock,
+  worldbossKill(f){if(!window.WDLottoService)throw Error('로또를 준비 중이에요.');return (battleService||=window.WDLottoService()).worldbossKill(f);},
   async battleStart(id,roomId){return (await service()).battleStart(id,roomId);},
   async residentChoice(id){return (await service()).residentChoice(id);},
   queueResident(id,uid){const S=window.WDLobby?.state;if(!S||!uid)return false;S.lottoDropPending||={};S.lottoDropPending['resident:'+id]={kind:'resident',dialogueId:id,uid};if(!window.WDLobby._att.save(true))return false;pumpDrops();return true;},

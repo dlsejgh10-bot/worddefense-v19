@@ -15163,7 +15163,7 @@ function wbSetup(run) {
   const bossHp = Math.max(1, Math.round(run.hp || 1e7)), maxHp = Math.max(bossHp, Math.round(run.maxHp || bossHp));
   /* 철벽 유물(r3, key 'gate'): 일반전 = 패배 몬스터 수 +N. 월보에는 '패배 몬스터 수'가 없으니 그 +N을 내 체력에 더함 (내 체력 기준) */
   const gateRelic = Math.max(0, RLG('gate') | 0), hpMax = WBC.HP + gateRelic;
-  G.wb = { bossId: run.bossId, recordBossId: run.recordBossId, period: run.period, t: 0, hp: hpMax, hpMax, gateRelic, gateHit: 0, nextMob: 0, nextInt: WBC.INTEREST_EVERY, nextClover: WBC.CLOVER_EVERY, nextSup: WBC.SUPPORT_EVERY, nextDeal: WBC.DEAL_EVERY,
+  G.wb = { lottoRunId: 'worldboss-'+crypto.randomUUID(), lottoRetry: {}, bossId: run.bossId, recordBossId: run.recordBossId, period: run.period, t: 0, hp: hpMax, hpMax, gateRelic, gateHit: 0, nextMob: 0, nextInt: WBC.INTEREST_EVERY, nextClover: WBC.CLOVER_EVERY, nextSup: WBC.SUPPORT_EVERY, nextDeal: WBC.DEAL_EVERY,
     boltT: rnd(WBC.BOLT_MIN, WBC.BOLT_MAX), strikes: [], boss: null, bossHp, maxHp, dmg: 0, flash: 0, leakFx: [], radio: null, radioQ: [], said: {}, mobsSent: 0, leaks: 0, clovers: WBC.START_CLOVER };
   { const vip = !!window.WD_VIP; G.spd = { me: vip, pv: false, host: vip ? 'me' : null, wb: true }; }   /* 배속: 솔로 = 내가 방장 */
   wbSideBg(true);
@@ -15181,7 +15181,7 @@ spawnMob = function (q) {
   const n0 = G.mobs.length; _spawnMob(q); if (G.mobs.length === n0) return;
   const m = G.mobs[G.mobs.length - 1];
   if (q.wbBoss) { m.wbBoss = true; m.wbBossId=G.wb.bossId; m.wbTraitId=G.wb.bossId; m.vis = SPR.mobs.wb_boss ? 'wb_boss' : 'boss'; m.hp = m.maxHp = G.wb.bossHp; m.speed = 0; m.ox = m.oy = 0; m.path=openPath({x:360,y:610},[{x:360,y:610},{x:360,y:611}]);m.d=0;pathPos(m.path,0,m);m.spawnT=1; G.wb.boss = m; }
-  else { m.wbMob = true; m.speed *= WBC.MOB_SPEED_X; G.wb.mobN = (G.wb.mobN | 0) + 1; const el = !!q.wbElite; m.wbElite = el; m.vis = el ? (SPR.mobs.wb_mob_e ? 'wb_mob_e' : 'wb_mob') : 'wb_mob';
+  else { m.wbMob = true; m.speed *= WBC.MOB_SPEED_X; G.wb.mobN = (G.wb.mobN | 0) + 1; const el = !!q.wbElite; m.wbElite = el; if(el)m.wbDropSlot=q.wbDropSlot; m.vis = el ? (SPR.mobs.wb_mob_e ? 'wb_mob_e' : 'wb_mob') : 'wb_mob';
     if (el) { m.hp = m.maxHp = m.maxHp * WBC.ELITE_HP_X; m.r *= 1.5; G.wb.elites = (G.wb.elites | 0) + 1; } }   /* 정예: 같은 웨이브 일반몹 체력 x5, 머리 위 체력바 항상 */
   m.armor = q.wbBoss ? window.WDWorldBoss.get(G.wb.bossId).armor : 50;   /* 월보 기본 방어력: 잡몹·정예 50, 마룡 200. 방어력 감소 효과는 별도 적용 */
 };
@@ -15209,7 +15209,7 @@ function wbTick(dt) {
   while (B.nextMob <= mobClock && B.nextMob < WBC.TIME) {
     const w = 10 * (Math.floor(B.nextMob / 60) + 1);
     const wi = Math.floor(B.nextMob / WBC.MOB_EVERY) + 1, el = wi % WBC.ELITE_EVERY === 0;   /* 몇 번째 소환인지 (1부터). 짝수 번째 = 정예 선두 */
-    for (let i = 0; i < WBC.MOB_COUNT; i++) G.spawnQ.push({ t: 0.2 + i * WBC.SPAWN_GAP + (el && i > 0 ? WBC.ELITE_LEAD : 0), portal: 'wb', type: 'slime', boss: false, wave: w, wbMob: true, wbElite: el && i === 0 });
+    for (let i = 0; i < WBC.MOB_COUNT; i++) G.spawnQ.push({ t: 0.2 + i * WBC.SPAWN_GAP + (el && i > 0 ? WBC.ELITE_LEAD : 0), portal: 'wb', type: 'slime', boss: false, wave: w, wbMob: true, wbElite: el && i === 0, wbDropSlot: el && i === 0 ? 'wb:'+(wi/2) : null });
     B.mobsSent += WBC.MOB_COUNT; B.nextMob += WBC.MOB_EVERY;
   }
   while (B.nextInt <= B.t && B.nextInt < WBC.TIME) { payInterest(); B.nextInt += WBC.INTEREST_EVERY; }
@@ -15508,11 +15508,21 @@ function drawGateHp() {   /* 내 체력 판: 성문 그림 바로 위 가운데 
 const DROP_IM = {}; const dropIm = (k,f) => {const relic=k==='relic'?window.WDLobby?._acq.RELICS[f?.ri]:null,src=relic?window.WDLobby._acq.IMG[relic.img]:k==='lotto'?'lotto-ui/assets/lotto-icon.webp':window.WD_RWIMG?.[k],key=relic?'relic:'+f.ri:k;if(!DROP_IM[key]&&src)DROP_IM[key]=Object.assign(new Image(),{src});return DROP_IM[key];};
 const dropVisibleBounds=()=>{const a=fzS({x:62,y:164}),b=fzS({x:W-62,y:HUD_Y-54});return{minX:a.x,maxX:b.x,minY:a.y,maxY:b.y};};
 const DROP_PICKUPS=window.WDDropPickups.create({now:nowMs,credit:(k,n,f)=>window.WDLobby?._drops.credit(k,n,f)??false,onDrop:f=>{SFX.play(f.special?'chime':'coin');},onCollect:f=>{SFX.play('coin');if(f.k==='relic')return;const labels={gold:'골드',gem:'보석',stone:'강화석',key:'열쇠',sk:'스킬석',lotto:'로또'};if(G){const p=fzS({x:clamp(fzX(f.x),100,W-100),y:fzY(f.y)-30});floatText(p.x,p.y,f.n.toLocaleString('ko-KR')+' '+labels[f.k]+' 획득',f.k==='gem'?'#8de8ff':'#ffe08a',22,.9);}try{navigator.vibrate?.(8);}catch(e){}}});
+function wbLottoRetry(g) {
+  const B=g?.wb;if(!B||!window.WDLotto?.worldbossKill)return;
+  for(const [slot,f] of Object.entries(B.lottoRetry||{})){
+    if(nowMs()<(f.retryAt||0))continue;
+    try{const receipt=window.WDLotto.worldbossKill(f);delete B.lottoRetry[slot];
+      if(receipt.won)DROP_PICKUPS.spawn(B,'lotto',1,f.x,f.y,{...dropVisibleBounds(),...receipt,special:true,offsetX:110});
+    }catch(e){f.retryAt=nowMs()+1000;if(!f.warned){f.warned=true;toast('보상 저장을 재시도하고 있어요. 저장 공간을 확인해주세요.','#ffe08a');}}
+  }
+}
 const _killMobD = killMob;
 killMob = function (m) {
   const live = m && !m.dead, r = _killMobD.apply(this, arguments);
   if (live && m.dead && G && G.wb && m.wbElite && !G.over) {
     const B = G.wb, rolled=[];
+    if(/^wb:[1-5]$/.test(m.wbDropSlot)){B.lottoRetry[m.wbDropSlot]||={battleId:B.lottoRunId,slot:m.wbDropSlot,bossId:B.bossId,period:B.period,roll:Math.random(),x:m.x,y:m.y};wbLottoRetry(G);}
     for (const k of ['gem', 'stone', 'key', 'sk']) { const D = WBC.ELITE_DROPS[k]; if (!D || !(Math.random() < D.p)) continue;
       const n = D.n || D.min + Math.floor(Math.random() * (D.max - D.min + 1));
       rolled.push({k,n});
@@ -15527,7 +15537,7 @@ window.__wd.dropPickup={pose:window.WDDropPickups.pose,tap:p=>G?DROP_PICKUPS.tap
 spawnRun:(g,e,m,meta)=>DROP_PICKUPS.spawn(g,e.k,e.n,m.x,m.y,{...dropVisibleBounds(),offsetX:0,...meta,...(e.k==='relic'?{ri:e.ri}:{})}),
 screenPosition:f=>{const p=window.WDDropPickups.pose(f,nowMs());return {x:fzX(p.x),y:fzY(p.y)};}};
 function drawDrops() {
-  if(!G)return;window.__wd.runDrops?.update(G);const B=G.wb||G;if(!B.dropItems?.length)return;
+  if(!G)return;wbLottoRetry(G);window.__wd.runDrops?.update(G);const B=G.wb||G;if(!B.dropItems?.length)return;
   DROP_PICKUPS.update(B);DROP_PICKUPS.draw(B,ctx,dropIm,canvasFont);
 }
 const _drawFieldHp = drawField;
@@ -27970,7 +27980,8 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <link rel="stylesheet" href="hero-ui/popup-illustrations.css?v=b186-popup4">
 <script src="hero-ui/popup-illustrations.js?v=20261205-wave-v5"></script>
 <script src="network/online-gate.js?v=20261204-resume"></script>
-<script src="lotto-ui/bootstrap.js?v=20261205-sword-unlock"></script>
+<script src="lotto-ui/game-service.js?v=20261205-wb-elite1"></script>
+<script src="lotto-ui/bootstrap.js?v=20261205-wb-elite1"></script>
 
 <style>
 /* Friend invite: native icon/title, without the unrelated quest illustration. */
