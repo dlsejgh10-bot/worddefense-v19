@@ -76,10 +76,11 @@
   if(open)badge?.remove();else if(!badge)icon.insertAdjacentHTML('beforeend','<i class="wd-lotto-lock" aria-hidden="true">'+window.WDLobby._pf.ic('lock')+'</i>');
  }
  function refreshUnlock(){if(enabled()&&unlocked()!==lastUnlocked)mount();}
- let battleService,pumping=false;
+ let battleService,pumping=false,wbRecoveryTimer;
+ function recoverWorldbossWhenReady(){clearTimeout(wbRecoveryTimer);if(!localStorage.getItem('wd_lotto_wb_journal_v1'))return;if(!window.__wdStartupClosed){wbRecoveryTimer=setTimeout(recoverWorldbossWhenReady,250);return;}try{(battleService||=window.WDLottoService()).recoverWorldboss();}catch(e){}}
  const service=async()=>{await load();return battleService||=window.WDLottoService();};
  async function pumpDrops(){if(pumping)return;pumping=true;try{
-  const S=window.WDLobby?.state;if(!S)return;
+  const S=window.WDLobby?.state;if(!S)return;recoverWorldbossWhenReady();
   for(const [id,f] of Object.entries(S.lottoDropPending||{})){
    try{const api=await service();if(f.kind==='resident')await api.residentCollect(f.dialogueId,f.uid);else await api.battleCollect(f.battleId,f.slot,f.uid);delete S.lottoDropPending[id];window.WDLobby._att.save(true);}catch(e){/* Durable receipt retries without minting another ticket. */}
   }
@@ -99,7 +100,7 @@
   if(target&&!target.disabled){e.preventDefault();e.stopImmediatePropagation();show();}
  },true);
  const boot=()=>{
-  if(window.WDLobby){window.WDLobby._att.ACT.lottoOpen=show;mount();if(localStorage.getItem('wd_lotto_wb_journal_v1'))try{battleService||=window.WDLottoService();}catch(e){}}
+  if(window.WDLobby){window.WDLobby._att.ACT.lottoOpen=show;mount();recoverWorldbossWhenReady();}
   const views=document.getElementById('wdl-views');
   if(views&&!menuObserver){menuObserver=new MutationObserver(records=>{if(records.some(r=>r.target===views||r.target.matches?.('.view[data-vr="home"]')))mount();});menuObserver.observe(views,{childList:true,subtree:true});}
  };
