@@ -11,7 +11,7 @@
   window.dispatchEvent(new CustomEvent('wd-connectivity-change',{detail:{connected:next==='connected',phase:next}}));
  }
  function probe(){return new Promise(resolve=>{let xhr;try{xhr=new XMLHttpRequest();xhr.open('GET',endpoint+'?t='+Date.now());xhr.responseType='json';xhr.timeout=6500;xhr.onload=()=>resolve(xhr.status===200&&xhr.response?.service==='word-defense-connectivity'&&xhr.response?.version===1);xhr.onerror=xhr.ontimeout=xhr.onabort=()=>resolve(false);xhr.send();}catch(e){resolve(false);}});}
- function schedule(){clearTimeout(timer);if(document.hidden)return;timer=setTimeout(check,blocked()?Math.min(60000,5000*Math.pow(2,Math.min(4,failures-1))):20000);}
+ function schedule(){clearTimeout(timer);if(document.hidden)return;timer=setTimeout(check,blocked()?Math.min(60000,5000*Math.pow(2,Math.min(4,Math.max(0,failures-1)))):20000);}
  function check(){if(pending)return pending;if(navigator.onLine===false){publish('offline');schedule();return Promise.resolve(false);}if(blocked())publish('checking');
   pending=probe().then(ok=>{ok=ok&&navigator.onLine!==false;if(ok){lastOK=Date.now();failures=0;}else failures++;publish(ok?'connected':'offline');return ok;}).finally(()=>{pending=null;schedule();});return pending;
  }
