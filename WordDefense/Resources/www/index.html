@@ -2713,7 +2713,7 @@ const KIND = { sword: { list: SWORDS, key: 'swords', label: '속성검', chest: 
 const PORT = [null, null, null, null, { n: '기사', bg: '#15110d', s: 1, y: '0%' }, null, null, null, { n: '종 소녀', bg: '#15110d', s: 1, y: '0%' }, { n: '유령', bg: '#15110d', s: 1, y: '0%' }, null, { n: '흑금 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '슬라임', bg: '#15110d', s: 1, y: '0%' }, null, null, null, null, null, { n: '그림자', bg: '#15110d', s: 1, y: '0%' }, null, null, { n: '해골 왕', bg: '#15110d', s: 1, y: '0%' }, null, null, { n: '공허의 군주', bg: '#15110d', s: 1, y: '0%' }, { n: '황금 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '황금 골렘', bg: '#15110d', s: 1, y: '0%' }, { n: '성주', bg: '#15110d', s: 1, y: '0%' }, { n: '깃발 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '두 동료', bg: '#15110d', s: 1, y: '0%' }, { n: '윙크 슬라임', bg: '#15110d', s: 1, y: '0%' }, { n: '와인 할아버지', bg: '#15110d', s: 1, y: '0%' }, { n: '댄스 스타', bg: 'transparent', s: 1, y: '0%' }];
 PORT[33]={n:'현상금사냥꾼',bg:'#fff1d2',s:1,y:'0%'};
 PORT[34]={n:'대장장이',bg:'#56352b',s:1,y:'0%'};
-PORT[35]={n:'마룡',bg:'transparent',s:1,y:'0%'};
+PORT[35]={n:'마룡',bg:'#242236',s:1,y:'0%'};
 const FRM = [{ n: '나무 테두리' }, null, { n: '황금 왕관 테두리' }, null, null, { n: '보라 악마 테두리' }];
 const cnt = o => Object.keys(o).length;
 const anyG = (o, g) => Object.values(o).some(x => x.g >= g);
@@ -6317,7 +6317,7 @@ const heroBuffAtLevel=(curve,lv)=>{
 };
 const heroStat = (lv, k) => { const aspd = HERO_ASPD * HERO_BRK.filter(x => lv >= x).length;   // 직업별: 유령 = 디버프 범위 Lv30 +50%·공속 Lv30 +30% (직선) / 버퍼 = 공속 + 버프 효과 증가 / 상인 = 복리(패시브)만 / 나머지 = 공격력·치명타 피해 + 공속(돌파)
   if (k === 'debuffer') return { rad: HERO_DB_RAD * (lv - 1) / (HERO_MAX - 1), resistDown: HERO_DB_RESIST * (lv - 1) / (HERO_MAX - 1) };
-  if (k === 'buffer') return { elementDamage: Math.max(1,Math.min(HERO_MAX,lv))*.02, buffDur: heroBuffAtLevel(heroBuffDur,lv) };
+  if (k === 'buffer') return { elementDamage: Math.max(1,Math.min(HERO_MAX,lv))/HERO_MAX, buffDur: heroBuffAtLevel(heroBuffDur,lv) };
   if (k === 'merchant') return {};
   return { atk: HERO_ATK * (lv - 1), critD: HERO_CRITD * (lv - 1), aspd }; };
 const heroCost = lv => lv >= HERO_MAX ? 0 : HERO_GOLD[lv - 1];
@@ -27841,6 +27841,6 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="maryong/break-feedback.js?v=20261204-impact3"></script>
 <script src="maryong/break.js?v=20261204-feedback5"></script><script src="maryong/lobby.js?v=2"></script>
 
-<style>html body .pfav.pfav-maryong>.pfav-window{background:transparent!important}</style>
+<style>html body .pfav.pfav-maryong>.pfav-window{background:#242236!important}</style>
 <script src="maryong/portrait.js?v=1"></script>
 <script src="maryong/home-skin.js?v=1"></script>
