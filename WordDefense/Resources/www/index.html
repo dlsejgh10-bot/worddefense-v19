@@ -2713,7 +2713,7 @@ const KIND = { sword: { list: SWORDS, key: 'swords', label: '속성검', chest: 
 const PORT = [null, null, null, null, { n: '기사', bg: '#15110d', s: 1, y: '0%' }, null, null, null, { n: '종 소녀', bg: '#15110d', s: 1, y: '0%' }, { n: '유령', bg: '#15110d', s: 1, y: '0%' }, null, { n: '흑금 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '슬라임', bg: '#15110d', s: 1, y: '0%' }, null, null, null, null, null, { n: '그림자', bg: '#15110d', s: 1, y: '0%' }, null, null, { n: '해골 왕', bg: '#15110d', s: 1, y: '0%' }, null, null, { n: '공허의 군주', bg: '#15110d', s: 1, y: '0%' }, { n: '황금 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '황금 골렘', bg: '#15110d', s: 1, y: '0%' }, { n: '성주', bg: '#15110d', s: 1, y: '0%' }, { n: '깃발 기사', bg: '#15110d', s: 1, y: '0%' }, { n: '두 동료', bg: '#15110d', s: 1, y: '0%' }, { n: '윙크 슬라임', bg: '#15110d', s: 1, y: '0%' }, { n: '와인 할아버지', bg: '#15110d', s: 1, y: '0%' }, { n: '댄스 스타', bg: 'transparent', s: 1, y: '0%' }];
 PORT[33]={n:'현상금사냥꾼',bg:'#fff1d2',s:1,y:'0%'};
 PORT[34]={n:'대장장이',bg:'#56352b',s:1,y:'0%'};
-PORT[35]={n:'마룡',bg:'#d8cee8',s:1,y:'0%'};
+PORT[35]={n:'마룡',bg:'transparent',s:1,y:'0%'};
 const FRM = [{ n: '나무 테두리' }, null, { n: '황금 왕관 테두리' }, null, null, { n: '보라 악마 테두리' }];
 const cnt = o => Object.keys(o).length;
 const anyG = (o, g) => Object.values(o).some(x => x.g >= g);
@@ -3987,7 +3987,7 @@ const packHTML = (p, id, i) => `<div ${stc('pack panel', i)}>${p.tg ? `<span cla
 /* v24: 일일 열쇠 = 1 / 10 / 50개, 각 묶음 하루 1회 구매 (KST 자정 초기화, 일일 강화석과 같은 기준). 50개만 낱개 합계에서 5% 할인 */
 const KEYPACKS = [{ n: 1, p: 300, off: 0 }, { n: 10, p: 3000, off: 0 }, { n: 50, p: Math.round(300 * 50 * 0.95), base: 300 * 50, off: 5 }];
 const keySold = () => shopStock('keyShop', kstDay());
-const STONE_PRICE = 1000;
+const STONE_PRICE = 500;
 const STONE_STOCK = 3;
 const STONE_PACKS = [{ n: 1, p: STONE_PRICE, off: 0 }, { n: 2, p: STONE_PRICE * 2, off: 0 }, { n: 3, p: Math.round(STONE_PRICE * 3 * 0.95), base: STONE_PRICE * 3, off: 5 }];   // 11/12: 1·2·3개 묶음, 3개 -5%
 function shopStock(key, period) {
@@ -24468,7 +24468,7 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
 <div class="pp-pvw"><div class="pp-pc"><span class="pp-pa">${av(S.avatar, S.frame | 0)}</span><small>현재</small></div><i class="pp-ar">▶</i><div class="pp-pc"><span class="pp-pa">${pv}</span><small>미리보기</small></div></div>
 <div class="pp-grid">${grid}</div>
 <div class="pp-dt"><div class="pp-dn">${esc(s.n)}</div><div class="pp-ct">${s.ul && !g.m ? '' : esc(g.t)}</div>
-${s.ul ? '' : `<div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i><b>${g.txt ? esc(g.txt) : (num(g.c) + ' / ' + num(g.m))}</b></div>`}
+${s.ul || (tab === 'p' && s.i === 35) ? '' : `<div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i><b>${g.txt ? esc(g.txt) : (num(g.c) + ' / ' + num(g.m))}</b></div>`}
 <button class="btn ${eq ? 'pp-off eqd' : s.ul ? 'green' : 'pp-off'} pp-eq" data-pp="eq" data-press type="button">${eq ? '장착 중' : s.ul ? '장착' : '잠김'}</button></div>`;
   }
   function open2() {
@@ -27841,6 +27841,6 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="maryong/break-feedback.js?v=20261204-impact3"></script>
 <script src="maryong/break.js?v=20261204-feedback5"></script><script src="maryong/lobby.js?v=2"></script>
 
-<style>html body .pfav.pfav-maryong>.pfav-window{background:#d8cee8!important}</style>
+<style>html body .pfav.pfav-maryong>.pfav-window{background:transparent!important}</style>
 <script src="maryong/portrait.js?v=1"></script>
 <script src="maryong/home-skin.js?v=1"></script>
