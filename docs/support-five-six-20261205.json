@@ -1,0 +1,78 @@
+{
+  "grade": "ordinary",
+  "combatUpgrade": 20,
+  "heroLevel": 30,
+  "passiveLevel": 10,
+  "rows": [
+    {
+      "length": 5,
+      "k": 6.4,
+      "buffer": {
+        "physical": 59.99999999999999,
+        "fireChance": 20,
+        "fireBonus": 640,
+        "waterCrit": 64,
+        "iceCritDamage": 134.4,
+        "boltSpeed": 89.60000000000002,
+        "windCDR": 20,
+        "earthStunChance": 64,
+        "poisonBoss": 150,
+        "lightLeftAttack": 200,
+        "darkExecute": 20,
+        "ordinaryBossExecute": 10
+      },
+      "ghost": {
+        "physicalArmor": 64,
+        "fireDeathHP": 32,
+        "waterTaken": 96,
+        "iceSlow": 44.80000000000001,
+        "boltOwnFearBonus": 69.56521739130436,
+        "boltOwnFearSeconds": 6.782608695652174,
+        "windKnockPixels": 160,
+        "earthPhysicalTaken": 192,
+        "poisonMagicTaken": 192,
+        "lightClover": 3.2,
+        "darkBelowHP": 30,
+        "darkTakenBonus": 320
+      },
+      "elementStrength": 100,
+      "ghostResistance": 50,
+      "cheer": 50
+    },
+    {
+      "length": 6,
+      "k": 9.2,
+      "buffer": {
+        "physical": 86.24999999999997,
+        "fireChance": 20,
+        "fireBonus": 919.9999999999999,
+        "waterCrit": 92,
+        "iceCritDamage": 193.2,
+        "boltSpeed": 128.8,
+        "windCDR": 28.749999999999996,
+        "earthStunChance": 92,
+        "poisonBoss": 215.62499999999997,
+        "lightLeftAttack": 287.5,
+        "darkExecute": 28.749999999999996,
+        "ordinaryBossExecute": 14.374999999999998
+      },
+      "ghost": {
+        "physicalArmor": 92,
+        "fireDeathHP": 46,
+        "waterTaken": 138,
+        "iceSlow": 64.4,
+        "boltOwnFearBonus": 100,
+        "boltOwnFearSeconds": 8,
+        "windKnockPixels": 229.99999999999997,
+        "earthPhysicalTaken": 276,
+        "poisonMagicTaken": 276,
+        "lightClover": 4.6,
+        "darkBelowHP": 30,
+        "darkTakenBonus": 459.99999999999994
+      },
+      "elementStrength": 100,
+      "ghostResistance": 50,
+      "cheer": 50
+    }
+  ]
+}
