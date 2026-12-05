@@ -9374,7 +9374,8 @@ function update(dt) {
     } else if (m.burnT > 0) m.burnT -= dt;
     // movement
     let sp = m.speed * (1 - Math.min(0.20, (G && G.slowAll) || RLG('slow') || 0));   /* 초강력 본드 + 팀 합산 최대 -20% */
-    const held = m.stunT > 0 || m.rootT > 0 || m.freezeT > 0; if (m.stunT > 0) m.stunT -= dt; if (m.rootT > 0) m.rootT -= dt; if (m.freezeT > 0) {
+    const motionDt = window.WDMaryongBreak?.motionDelta(m,dt) ?? dt, release = motionDt>0&&motionDt<dt ? dt-motionDt+1e-9 : 0;
+    const held = m.stunT > release || m.rootT > release || m.freezeT > release; if (m.stunT > 0) m.stunT -= dt; if (m.rootT > 0) m.rootT -= dt; if (m.freezeT > 0) {
       m.freezeT = Math.max(0,m.freezeT-dt);
       if(m.freezeT===0){const a=m._freezeDamage||0,me=m._freezeDamageMe;m._freezeDamage=0;m._freezeDamageMe=false;window.WDElementFX?.freezeEnd(m);if(a>0)damage(m,a,DMG_COL[3],me?'me':'partner','big',{side:me?'me':'partner',_sharedSkill:true});for(const part of m._freezeIsolationParts||[])isolationExtra(m,part.raw,part.source);m._freezeIsolationParts=null;if(m.dead)continue;}
     }
@@ -9385,7 +9386,7 @@ function update(dt) {
       if (sf < 1) { m.slowAcc = (m.slowAcc || 0) + dt;   /* 얼음 Lv4: 2초(v23) 연속 둔화 -> 빙결 1초 + 타격한 모든 얼음 Lv4 유닛 공격력 200% 합산(타워당 1회, 빙결시간은 다음 둔화 누적에 안 셈) */
         if (m.slowAcc >= ELV.ICE_FREEZE_T && m.iceSrc) { const a = iceFreezeDmg(m); m.slowAcc = 0; m.freezeT = ELV.ICE_FREEZE_DUR; ccJolt(m); m._freezeDamage = a; m._freezeDamageMe = !!m._frzMe; sp = 0; window.WDElementFX?.freezeStart(m); } }
       else { m.slowAcc = 0; m.iceSrc = null; } }
-    m.d = Math.max(0,m.d + sp * dt); m.phase += dt * (sp !== 0 && !(m.freezeT > 0) ? 9 * Math.abs(sp) / CFG.MOB_SPEED : 0);
+    m.d = Math.max(0,m.d + sp * motionDt); m.phase += motionDt * (sp !== 0 && !(m.freezeT > 0) ? 9 * Math.abs(sp) / CFG.MOB_SPEED : 0);
     pathPos(m.path, m.d, _p); m.x = _p.x + m.ox; m.y = _p.y + m.oy; if (_p.dx) m.dx = _p.dx * (m.fearT>0?-1:1);
     { const _nx = m.x; if (m._fx !== undefined && Math.abs(_nx - m._fx) > 0.0001) m.dx = _nx > m._fx ? 1 : -1; m._fx = _nx; }   /* 11/4: 보는 방향 = 매 프레임 실제 가로 이동 방향 (왼쪽으로 가면 왼쪽, 오른쪽이면 오른쪽, 세로 이동·정지는 마지막 방향 유지) */
   }
@@ -12908,7 +12909,8 @@ const KB10_DUR = 0.3;
 function kb10(m, dist) { if (!(dist > 0) || m.dead) return; (m.kb10 || (m.kb10 = [])).push({ dist, t: 0 }); }
 function kbStep10(dt) {
   for (const m of G.mobs) { const q = m.kb10; if (!q || !q.length || window.WDMaryongBreak?.held(m)) continue;
-    let dd = 0; for (const e of q) { const t0 = e.t; e.t = Math.min(KB10_DUR, e.t + dt); const f = u => 1 - Math.pow(1 - u / KB10_DUR, 3); dd += e.dist * (f(e.t) - f(t0)); }
+    const motionDt=window.WDMaryongBreak?.motionDelta(m,dt)??dt;
+    let dd = 0; for (const e of q) { const t0 = e.t; e.t = Math.min(KB10_DUR, e.t + motionDt); const f = u => 1 - Math.pow(1 - u / KB10_DUR, 3); dd += e.dist * (f(e.t) - f(t0)); }
     m.kb10 = q.filter(e => e.t < KB10_DUR); if (m.dead) { m.kb10 = null; continue; }
     m.d = Math.max(0, Math.min(m.d, (m.path && m.path.entryLen) || 0), m.d - dd); }   /* 11/27: 시작점(길 입구 entryLen / 아직 입구 구간이면 지금 자리, 최소 0) 뒤로는 절대 안 밀림. 입구 구간 적을 앞으로 당기지도 않음 */
 }

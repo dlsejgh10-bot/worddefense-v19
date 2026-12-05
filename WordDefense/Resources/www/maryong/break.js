@@ -18,6 +18,7 @@
   if(s.stunUntil&&B.t>=s.stunUntil){s.stunUntil=0;s.hits=0;}
   return B.maryongSpawnDt;
  }
+ function motionDelta(m,dt){return m?.wbMob&&current()?spawnDelta(dt):dt;}
  function spawnDelta(dt){return current()?Math.max(0,Math.min(dt,G.wb.maryongSpawnDt??dt)):dt;}
  function multiplier(m){return m?.wbBoss&&current()&&m===G.wb.boss&&stunned()?2:1;}
  function damage(m,src,amount,kind){
@@ -47,5 +48,5 @@
   const q=Math.min(1,Math.max(0,(age-.08)/.3)),scale=.68+.32*(1+2.70158*Math.pow(q-1,3)+1.70158*Math.pow(q-1,2));ctx.translate(W/2,y);ctx.scale(scale,scale);text('딜량 2배 찬스!',0,0,45,'#ffe15b',{stroke:'#24180f',lw:7});ctx.restore();
  }
  const oldTop=drawTop;drawTop=function(){const r=oldTop.apply(this,arguments);if(current())banner();return r;};
- window.WDMaryongBreak={state,stunned,held,target,tick,spawnDelta,damage,draw,banner,multiplier};
+ window.WDMaryongBreak={state,stunned,held,target,tick,spawnDelta,motionDelta,damage,draw,banner,multiplier};
 })();
