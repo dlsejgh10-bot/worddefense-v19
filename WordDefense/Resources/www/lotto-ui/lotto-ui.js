@@ -21,7 +21,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  <button class="lt-ticket" aria-label="로또 열기" data-lotto-ticket><div class="lt-float"><div class="lt-impact"><img src="${assetURL('ticket.webp')}" alt=""><span class="lt-label">로또</span><div class="lt-shine"><i></i></div><div class="lt-flash" aria-hidden="true"></div></div></div></button>
  <div class="lt-stars" aria-hidden="true">${[[16,30,4],[79,31,3],[21,49,3],[77,49,4],[48,24,2],...Array.from({length:18},(_,i)=>[18+(i*19)%64,29+(i*7)%24,1.2+(i%3)*.6])].map(([x,y,s])=>`<i class="lt-star" style="--x:${x}%;--y:${y}%;--s:${s}%"></i>`).join('')}</div>
  <button type="button" class="lt-hint" data-lotto-claim>탭하여 수령</button>
- <button class="lt-button lt-open" data-lotto-open aria-label="로또 1개 열기"><img src="${assetURL('open.webp')}" alt=""><img class="lt-lock-plate" src="${window.__V19A?.['btn_w_gray.webp']||new URL('runtime-images/1fc44428ea7d653251a3176b.webp',document.baseURI).href}" alt=""><span class="lt-lock-text"><b>모든 유물 Lv.1 이상</b></span></button>
+ <button class="lt-button lt-open" data-lotto-open aria-label="로또 1개 열기"><img src="${assetURL('open.webp')}" alt=""><img class="lt-lock-plate" src="${window.__V19A?.['btn_w_gray.webp']||new URL('runtime-images/1fc44428ea7d653251a3176b.webp',document.baseURI).href}" alt=""><span class="lt-lock-text"><b>모든 속성검 +1 이상</b></span></button>
  <button class="lt-button lt-ad" data-lotto-ad aria-label="광고보기, 로또 1개 얻기"><img src="${assetURL('ad.webp')}" alt=""></button>
  <button class="lt-button lt-odds-button" data-lotto-odds aria-label="확률보기"><img src="${assetURL('odds.webp')}" alt=""></button>
  <div class="lt-odds-back" hidden><section class="lt-odds-panel" role="dialog" aria-modal="true" aria-label="로또 당첨 확률"><h3>당첨 확률</h3><table><thead><tr><th>등수</th><th>확률</th></tr></thead><tbody>${LOTTO_RANKS.map(r=>`<tr><td>${r.rank}등</td><td>${(r.weight/LOTTO_TOTAL*100).toFixed(r.rank===1?9:6)}%</td></tr>`).join('')}</tbody></table><button data-odds-close>확인</button></section></div>
@@ -56,7 +56,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  }
  const emit=(type,detail={})=>{events.push({type,at:performance.now(),...detail});if(events.length>80)events.shift();root.dispatchEvent(new CustomEvent('lotto:'+type,{detail}));};
  function setPhase(next){phase=next;root.dataset.phase=next;dialog.classList.toggle('lt-opening',next==='opening');dialog.classList.toggle('lt-ready',next==='revealed');dialog.classList.toggle('lt-claiming',next==='claiming');dialog.classList.toggle('lt-locked',next==='locked');
-  const locked=!canOpen(),openButton=$('[data-lotto-open]');openButton.classList.toggle('lt-condition',locked);dialog.classList.toggle('lt-relic-locked',locked);openButton.setAttribute('aria-label',locked?'해금 조건: 모든 유물 Lv.1 이상':'로또 1개 열기');
+  const locked=!canOpen(),openButton=$('[data-lotto-open]');openButton.classList.toggle('lt-condition',locked);dialog.classList.toggle('lt-relic-locked',locked);openButton.setAttribute('aria-label',locked?'해금 조건: 모든 속성검 +1 이상':'로또 1개 열기');
   if(visible&&!['closed','loading','error'].includes(next)&&!status.textContent)status.textContent=adText();
   $('[data-lotto-open]').disabled=!visible||adBusy||!canOpen()||!['idle','empty'].includes(next)||tickets<1;
   syncAdButton();

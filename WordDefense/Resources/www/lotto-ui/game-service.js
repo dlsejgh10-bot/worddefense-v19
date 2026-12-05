@@ -6,7 +6,7 @@
  function commit(change){const l=owner(),before=wallet(),next=clone(before),result=change(next);l.state.lottoLocal=next;if(!l._att.save(true)){l.state.lottoLocal=before;throw fail('저장 공간을 확인해주세요. 보상 기록은 유지돼요.');}return result;}
  function state(){const a=wallet();return {tickets:a.tickets,pending:a.pending?clone(a.pending):null,goldTotal:a.goldTotal,adAvailable:a.lastAdDay!==day(),day:day(),nextAdAt:(day()+1)*86400000-32400000};}
  function ledger(){const a=wallet();owner()._lotto.applyTotal(a.walletId,a.goldTotal-(a.pending?.gold||0));}
- async function ready(unlock=false){if(!window.WDConnection||!await window.WDConnection.ensure())throw fail('인터넷 연결을 확인해주세요.','offline');if(unlock&&!window.WDLotto.unlocked())throw fail('모든 유물 Lv.1 이상이면 로또를 열 수 있어요.','locked');}
+ async function ready(unlock=false){if(!window.WDConnection||!await window.WDConnection.ensure())throw fail('인터넷 연결을 확인해주세요.','offline');if(unlock&&!window.WDLotto.unlocked())throw fail('모든 속성검 +1 이상이면 로또를 열 수 있어요.','locked');}
  function trim(map,limit,keep){const keys=Object.keys(map);for(const key of keys.slice(0,Math.max(0,keys.length-limit)))if(key!==keep)delete map[key];}
  window.WDLottoService=function(){let adBusy=false;return {
   async state(){await ready();ledger();return state();},

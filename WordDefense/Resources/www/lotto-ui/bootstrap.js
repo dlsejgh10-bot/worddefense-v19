@@ -2,8 +2,8 @@
  let loading,popup,sound,backHooked=false,lastUnlocked,menuObserver;
  const enabled=()=>true;
  const unlocked=()=>{
-  const l=window.WDLobby,items=l?.RELICS,owned=l?.state?.relics;
-  return !!(Array.isArray(items)&&items.length&&owned&&items.every((r,i)=>Number.isFinite(owned[i]?.lv)&&owned[i].lv>=1));
+  const sword=window.WDSword;
+  return !!sword&&Array.from({length:9},(_,i)=>sword.info(i+1)).every(it=>Number.isFinite(it?.level)&&it.level>=1);
  };
  const menuStyle=document.createElement('style');menuStyle.textContent='#wdl .sb.wd-lotto-locked .sbi>img{filter:grayscale(.75) brightness(.52)!important}#wdl .sb.wd-lotto-locked>b{opacity:.65}#wdl .sb.wd-lotto-locked .sbi{position:relative}#wdl .wd-lotto-lock{position:absolute;right:0;bottom:0;width:16px!important;height:16px!important;display:grid;place-items:center;border:2px solid #332317;border-radius:5px;background:#ffebbc;color:#332317;z-index:3;overflow:hidden}#wdl .wd-lotto-lock svg{position:static!important;width:10px!important;height:10px!important;max-width:100%;max-height:100%}';document.head.append(menuStyle);
  function placePopup(){
@@ -20,10 +20,10 @@
   if(window.WDLottoUI&&window.WDLottoService)return;
   loading ||= (async()=>{
    let css=document.getElementById('wd-lotto-css');
-   if(!css){css=document.createElement('link');css.id='wd-lotto-css';css.rel='stylesheet';css.href='lotto-ui/lotto.css?v=20261202-native-wide';document.head.append(css);}
+   if(!css){css=document.createElement('link');css.id='wd-lotto-css';css.rel='stylesheet';css.href='lotto-ui/lotto.css?v=20261205-sword-unlock';document.head.append(css);}
    if(!window.WDLottoRules)await script('lotto-ui/lotto-rules.js');
-   if(!window.WDLottoUI)await script('lotto-ui/lotto-ui.js?v=20261202-native-wide');
-   if(!window.WDLottoService)await script('lotto-ui/game-service.js?v=20261203-placeholder-ad');
+   if(!window.WDLottoUI)await script('lotto-ui/lotto-ui.js?v=20261205-sword-unlock');
+   if(!window.WDLottoService)await script('lotto-ui/game-service.js?v=20261205-sword-unlock');
   })().catch(e=>{loading=null;throw e;});
   await loading;
  }
@@ -71,7 +71,7 @@
   if(!menuImage.getAttribute('src')?.endsWith('lotto-menu-button-v2.webp'))menuImage.src='lotto-ui/assets/lotto-menu-button-v2.webp';
   // Keep the lottery in the native left stack, including cached home views.
   button.style.removeProperty('position');button.style.removeProperty('right');button.style.removeProperty('top');
-  const open=unlocked();lastUnlocked=open;button.classList.toggle('wd-lotto-locked',!open);button.setAttribute('aria-disabled','false');button.setAttribute('aria-label',open?'로또':'로또 미리보기, 해금 조건 모든 유물 Lv.1 이상');button.title=open?'':'로또 미리보기 · 해금 조건: 모든 유물 Lv.1 이상';
+  const open=unlocked();lastUnlocked=open;button.classList.toggle('wd-lotto-locked',!open);button.setAttribute('aria-disabled','false');button.setAttribute('aria-label',open?'로또':'로또 미리보기, 해금 조건 모든 속성검 +1 이상');button.title=open?'':'로또 미리보기 · 해금 조건: 모든 속성검 +1 이상';
   const icon=button.querySelector('.sbi'),badge=icon.querySelector('.wd-lotto-lock');
   if(open)badge?.remove();else if(!badge)icon.insertAdjacentHTML('beforeend','<i class="wd-lotto-lock" aria-hidden="true">'+window.WDLobby._pf.ic('lock')+'</i>');
  }
