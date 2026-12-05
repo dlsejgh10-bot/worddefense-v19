@@ -7,7 +7,7 @@ function acqBezier(x1,y1,x2,y2,p){p=clamp(p);const at=(a,b,t)=>3*(1-t)*(1-t)*t*a
 class SummonUpgradeEffect {
  constructor(canvas){
   this.canvas=canvas;this.ctx=canvas.getContext('2d');this.frame=0;this.generation=0;this.variant=1;this.duration=1650;this.onEnd=null;
-  this.art=new Image();this.slash=new Image();this.art.src=ASSET_BASE+'summon-bonus-reward-v1.png';this.slash.src=ASSET_BASE+'summon-bonus-swish-v1.png';
+  this.art=new Image();this.slash=new Image();this.art.src=ASSET_BASE+'summon-bonus-reward-four-v2.png';this.slash.src=ASSET_BASE+'summon-bonus-swish-v1.png';
   this.ready=Promise.all([this.art.decode(),this.slash.decode()]);
  }
  stop(){this.generation++;cancelAnimationFrame(this.frame);this.frame=0;const g=this.ctx;g.save();g.resetTransform();g.clearRect(0,0,this.canvas.width,this.canvas.height);g.restore();}

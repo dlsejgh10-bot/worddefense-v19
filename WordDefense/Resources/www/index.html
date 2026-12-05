@@ -2416,7 +2416,7 @@ html body #wdl .wd-skill-badge::before,html body #wdl .wd-skill-badge::after{con
 <style>
 #wdl-ov .wd-minus{font:inherit;-webkit-text-stroke:.065em currentColor;paint-order:stroke fill}
 </style>
-<script src="combat-hud/summon-upgrade-effect.js?v=20261204-assets-upgrade2"></script>
+<script src="combat-hud/summon-upgrade-effect.js?v=20261205-four1"></script>
 </head>
 <body>
 <link rel="stylesheet" href="startup/loading.css?v=20261130-r28">
@@ -8377,7 +8377,7 @@ function playWordUpgradeBonus() {
 function countWordSummon() {
   if (!G || G.over) return false;
   G.wordSummons = (G.wordSummons || 0) + 1;
-  if (G.wordSummons % 5) return false;
+  if (G.wordSummons % 4) return false;
   const groups = new Set();
   for(let i=0;i<G.upg.length;i++)if(G.upg[i]<CFG.UPG_MAX){G.upg[i]++;groups.add(i);}
   let gained = groups.size > 0;
