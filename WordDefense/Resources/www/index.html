@@ -9625,7 +9625,7 @@ function supDesc(T) {
   if(R.type==='buff'){
     if(T.el===0||T.el===8){const strength=heroBufferElementDamage(T),attack=1+(T.el===8?SUP.B_LIGHT_LEFT:SUP.B_PHYS_ATK)*k;return (T.el===8?'바로 왼쪽 유닛 공격력 +':'아군이 가하는 피해 +')+(+((attack-1)*100).toFixed(2))+'%'+(strength>0?'\n'+ELEMS[T.el].name+'속성 강화 +'+(+(strength*100).toFixed(1))+'%':'');}
     if(T.el===5)return '액티브 스킬 재사용시간 −'+(+(SUP.B_WIND_CDR*k*100).toFixed(2))+'% (버프 유지 중)'+(heroBufferElementDamage(T)>0?'\n바람속성 강화 +'+(+(heroBufferElementDamage(T)*100).toFixed(1))+'%':'');
-    const base=SUPPORT_MULT[T.len]*grK(T)*(1+heroBuffEffect(T)),fmt=n=>String(+n.toFixed(1)),game=T.side==='me'?CFG.UPG_SUPPORT*upgLv(T.role):0,upgrade=game>0?' × (+'+fmt(game*100)+'%)':'',final='';
+    const base=k,fmt=n=>String(Math.round((n+1e-9)*100)/100),upgrade='',final='';
     const pc=v=>fmt(v*base*100)+'%',v=[SUP.B_PHYS_ATK,SUP.B_FIRE_MULT,SUP.B_WATER_CRIT,SUP.B_ICE_CRITDMG,SUP.B_BOLT_ASPD,SUP.B_WIND_CDR,SUP.B_EARTH_STUN,SUP.B_POISON_BOSS,SUP.B_LIGHT_LEFT,SUP.B_DARK_EXEC][T.el];
     const body=['아군 공격력 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'가하는 피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+pc(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 가하는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛 공격력 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
     const strengthen=heroBufferElementDamage(T);
