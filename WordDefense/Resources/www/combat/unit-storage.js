@@ -5,7 +5,9 @@
   let held=null,lastGame=null,shakeAt=-999,bagAt=-999;
   const api=window.WDStorage={ready:false,errors,capacity:3};
   const clock=()=>performance.now()/1000;
+  const alphaBounds={"room-v1.png":[1254,1254,53,91,1148,1029],"pouch-v1.png":[1278,1230,227,231,741,781],"empty-hint.png":[2172,724,64,243,2047,231]};
   function load(key,file){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{
+    const cached=alphaBounds[file];if(cached&&cached[0]===im.width&&cached[1]===im.height){art[key]={im,x:cached[2],y:cached[3],w:cached[4],h:cached[5]};resolve();return;}
     const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
     const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
     for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>12){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}

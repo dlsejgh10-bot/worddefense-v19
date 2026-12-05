@@ -1,0 +1,222 @@
+{
+  "elements/5-0.png": {
+    "bounds": [
+      315,
+      287,
+      4,
+      0,
+      298,
+      287
+    ],
+    "sha256": "03e77aaec20ff8f85afea8a3fee0c9daf930c33e5e37b60cb83d7e43fd2223ad"
+  },
+  "elements/5-1.png": {
+    "bounds": [
+      305,
+      287,
+      5,
+      0,
+      297,
+      286
+    ],
+    "sha256": "01799c32056dd90d1c5ad0e1423978227751b37972cdc2491308aa374612978e"
+  },
+  "elements/5-2.png": {
+    "bounds": [
+      310,
+      287,
+      4,
+      0,
+      299,
+      285
+    ],
+    "sha256": "54eadecec2aff52cf54902b4517ffdcea7dd160329b4a6c78629cefe34736ecd"
+  },
+  "elements/5-3.png": {
+    "bounds": [
+      355,
+      287,
+      5,
+      1,
+      350,
+      285
+    ],
+    "sha256": "32a94663e46f99edc2da4adfc8f8d50a6d6badd5e2be51bd2bfadebb5544ccc5"
+  },
+  "elements/5-4.png": {
+    "bounds": [
+      305,
+      287,
+      0,
+      0,
+      301,
+      287
+    ],
+    "sha256": "ac8fdabed8efcfba7c96ca65c415bf4f6b7a02e81f5b32ddcbeb6b418f00d143"
+  },
+  "elements/5-5.png": {
+    "bounds": [
+      341,
+      287,
+      40,
+      0,
+      298,
+      285
+    ],
+    "sha256": "cd036888ff044fefc852b55218e940ee326175284ac6d5b8a8d3c44ec5d0cf80"
+  },
+  "elements/5-6.png": {
+    "bounds": [
+      329,
+      287,
+      6,
+      0,
+      298,
+      287
+    ],
+    "sha256": "31ad7d29f49366d8f0967510fc17d57d6d44489162eadbbd08f1a84002819a94"
+  },
+  "elements/5-7.png": {
+    "bounds": [
+      353,
+      287,
+      14,
+      1,
+      301,
+      286
+    ],
+    "sha256": "03536498319783b7cdf4d0cebc7ffee1e6d09cd939fb9d0a872b09e7ca19f9e8"
+  },
+  "elements/5-8.png": {
+    "bounds": [
+      355,
+      287,
+      6,
+      1,
+      349,
+      286
+    ],
+    "sha256": "c5c1457d682822936ba7e37d3217aa6c19d932fb3f658a34e1fe08600e34648f"
+  },
+  "elements/5-9.png": {
+    "bounds": [
+      321,
+      287,
+      0,
+      0,
+      302,
+      287
+    ],
+    "sha256": "9687c676417f98f19496491013857d0efe647ae836500c146c360fbf602b289a"
+  },
+  "elements/6-0.png": {
+    "bounds": [
+      316,
+      306,
+      3,
+      1,
+      279,
+      305
+    ],
+    "sha256": "43ef8bdacfe1a060b3f1232f163b830598325340b24c5f077deaa80e57c84457"
+  },
+  "elements/6-1.png": {
+    "bounds": [
+      354,
+      306,
+      35,
+      0,
+      277,
+      306
+    ],
+    "sha256": "afd84262eaee83145fef26fa99b706a7a3a73d5862e852aceadc199402aa416c"
+  },
+  "elements/6-2.png": {
+    "bounds": [
+      309,
+      306,
+      12,
+      0,
+      279,
+      306
+    ],
+    "sha256": "fa65061a9bf15b47deba6e7dc61e515d9fefc6a0aa9895e830a18d15263e7466"
+  },
+  "elements/6-3.png": {
+    "bounds": [
+      328,
+      306,
+      4,
+      0,
+      278,
+      306
+    ],
+    "sha256": "38de5a265115a2418ec95e52f30d79ff6322f6a2541c80ba89443c72c1eefb51"
+  },
+  "elements/6-4.png": {
+    "bounds": [
+      316,
+      306,
+      3,
+      0,
+      279,
+      306
+    ],
+    "sha256": "c879bd8c9bfda9660095743b2e89589b304013dc34439b395aa563ea7c932090"
+  },
+  "elements/6-5.png": {
+    "bounds": [
+      294,
+      308,
+      6,
+      1,
+      278,
+      307
+    ],
+    "sha256": "b5ab28f632a735bd115b46f90ab4b7dd1e0fd39130ebda178cc831af0d26ed56"
+  },
+  "elements/6-6.png": {
+    "bounds": [
+      318,
+      308,
+      4,
+      1,
+      277,
+      307
+    ],
+    "sha256": "f919f0d0b346257d5faa3001f27814bb867b494bca223c25d21e6356b16d7ca3"
+  },
+  "elements/6-7.png": {
+    "bounds": [
+      325,
+      308,
+      11,
+      0,
+      280,
+      308
+    ],
+    "sha256": "af86ec30a892de57809b73a3ba4a1ab9e6d0b4603a705cf36fe6f2e55f580c90"
+  },
+  "elements/6-8.png": {
+    "bounds": [
+      339,
+      308,
+      6,
+      0,
+      281,
+      308
+    ],
+    "sha256": "bb594b767ba3bb1a7cea578259b99b2f01a0d6bbd8023d81767c7f67b4cc19b3"
+  },
+  "elements/6-9.png": {
+    "bounds": [
+      316,
+      308,
+      14,
+      1,
+      283,
+      307
+    ],
+    "sha256": "b6cfc205d50b6d79dafcb4a8a161ced31bb142ba4bd666a34b7d340a8fb50091"
+  }
+}

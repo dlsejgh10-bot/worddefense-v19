@@ -10,7 +10,9 @@
   const diameter=gold=>gold<=0?100:400+(api.maxDiameter-400)*clamp((gold-10000)/(MAX_GOLD-10000));
   const scenes=()=>G?(G.adiosScenes||(G.adiosScenes=[])):[];
   const remaining=s=>s.gold*(1-out((s.t-.10)/.78));
+  const alphaBounds={"elements/5-0.png":[315,287,4,0,298,287],"elements/5-1.png":[305,287,5,0,297,286],"elements/5-2.png":[310,287,4,0,299,285],"elements/5-3.png":[355,287,5,1,350,285],"elements/5-4.png":[305,287,0,0,301,287],"elements/5-5.png":[341,287,40,0,298,285],"elements/5-6.png":[329,287,6,0,298,287],"elements/5-7.png":[353,287,14,1,301,286],"elements/5-8.png":[355,287,6,1,349,286],"elements/5-9.png":[321,287,0,0,302,287],"elements/6-0.png":[316,306,3,1,279,305],"elements/6-1.png":[354,306,35,0,277,306],"elements/6-2.png":[309,306,12,0,279,306],"elements/6-3.png":[328,306,4,0,278,306],"elements/6-4.png":[316,306,3,0,279,306],"elements/6-5.png":[294,308,6,1,278,307],"elements/6-6.png":[318,308,4,1,277,307],"elements/6-7.png":[325,308,11,0,280,308],"elements/6-8.png":[339,308,6,0,281,308],"elements/6-9.png":[316,308,14,1,283,307]};
   function loadTier(len,el,file){const art=new Image();art.onload=()=>{
+    const cached=alphaBounds[file];if(cached&&cached[0]===art.width&&cached[1]===art.height){tierSprites[len+'/'+el]={im:art,l:cached[2],t:cached[3],w:cached[4],h:cached[5]};api.ready=[5,6].every(n=>Array.from({length:10},(_,e)=>tierSprites[n+'/'+e]).every(Boolean));return;}
     const c=document.createElement('canvas');c.width=art.width;c.height=art.height;const g=c.getContext('2d');g.drawImage(art,0,0);
     const d=g.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=0,b=0;
     for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>16){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);}

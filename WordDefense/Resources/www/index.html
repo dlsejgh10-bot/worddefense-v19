@@ -3204,9 +3204,9 @@ function hudCount() {   /* 11/17d 숫자 촤르륵: 날아온 아이콘이 닿�
 window.addEventListener('wd-acq-done', () => { if (hudT) clearTimeout(hudT); hudT = 0; hudRel(); });
 const hudV = k => Math.max(0, (S[k] | 0) - HUDG[k]);
 window.WDHud = { shown: () => ({ gold: hudV('gold'), gems: hudV('gems') }), pending: () => ({ gold: HUDG.gold, gems: HUDG.gems }) };
-function fitChipFonts() {
+function fitChipFonts(host) {
   try {
-    document.querySelectorAll('#wdl-top .t1c b, #wdl-hskn, html body #wdl .shead.collection-head.hr-head .hr-skslot b').forEach(el => {
+    (host ? host.querySelectorAll('.t1c b') : document.querySelectorAll('#wdl-top .t1c b, #wdl-hskn, html body #wdl .shead.collection-head.hr-head .hr-skslot b')).forEach(el => {
       if (!el) return;
       el.style.fontSize = '';
       const wrap = el.closest('.t1c, .hr-skslot') || el.parentElement;
@@ -3219,8 +3219,8 @@ function fitChipFonts() {
       const min = 7;
       while (fs > min && el.scrollWidth > maxW) { fs -= 0.4; el.style.fontSize = fs + 'px'; }
     });
-    const goldB = document.querySelector('#wdl-top .t1c[data-cur="gold"] b');
-    const gemB = document.querySelector('#wdl-top .t1c[data-cur="gems"] b');
+    const goldB = (host || document).querySelector(host ? '.t1c[data-cur="gold"] b' : '#wdl-top .t1c[data-cur="gold"] b');
+    const gemB = (host || document).querySelector(host ? '.t1c[data-cur="gems"] b' : '#wdl-top .t1c[data-cur="gems"] b');
     if (goldB && gemB) {
       const px = el => parseFloat(el.style.fontSize) || parseFloat(getComputedStyle(el).fontSize) || 16;
       const fs = Math.max(px(goldB), px(gemB));
@@ -3262,10 +3262,38 @@ function renderTop() {
   if (old.gems != null && old.gems !== hudV('gems')) pop($('[data-cur=gems]', topEl));
   lastTop = { gold: hudV('gold'), gems: hudV('gems') };
 }
-function t1Fit() {   /* 11/10: 칩 폭 = 글자 폭 (남는 빈칸 없음) · 크게 · 에너지 맨 오른쪽. 남는 폭은 닉네임과 재화 사이 빈 공간으로 */
-  if (window.__wdAcqBusy && window.__wdAcqLater) { window.__wdAcqLater('t1Fit', t1Fit); return; }   /* b146: 획득 연출 중엔 상단 칩 폭 맞추기(측정 100여 번)를 연출 뒤로 */
+// Fit the tiny header in an isolated layout tree; retain exact fitted styles for re-entry.
+const topFitCache = new Map();
+const topFitNodes = row => [row, ...row.querySelectorAll('.t1-nb, .t1-nb b, .t1c, .t1c img, .t1c b, .t1c s, .t1c .eic')];
+function t1Fit() {
+  if (window.__wdAcqBusy && window.__wdAcqLater) { window.__wdAcqLater('t1Fit', t1Fit); return; }
   const row = topEl && topEl.querySelector('.t1row'); if (!row) return;
   const rowW = Math.floor(row.getBoundingClientRect().width); if (!(rowW > 0)) return;
+  const key = [rowW, topEl.clientWidth, row.textContent, S.avatar|0, S.frame|0, document.fonts?.status,
+    row.querySelector('.t1-pf')?.className, !!row.querySelector('.t1-vip')].join('|');
+  if (row._wdFitKey === key) { t1Logo(); return; }
+  let fit = topFitCache.get(key);
+  if (!fit) {
+    const probe = topEl.cloneNode(true);
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText += ';position:absolute!important;inset:0 auto auto 0!important;width:' + topEl.clientWidth + 'px!important;height:120px!important;contain:strict!important;visibility:hidden!important;pointer-events:none!important;';
+    topEl.parentElement.appendChild(probe);
+    try {
+      const copy = probe.querySelector('.t1row');
+      t1FitRow(copy, rowW);
+      fit = topFitNodes(copy).map(el => [el.getAttribute('style'), el.classList.contains('t1n')]);
+      topFitCache.set(key, fit);
+      if (topFitCache.size > 24) topFitCache.delete(topFitCache.keys().next().value);
+    } finally { probe.remove(); }
+  }
+  const nodes = topFitNodes(row);
+  if (nodes.length !== fit.length) return;
+  nodes.forEach((el, i) => { const [style, narrow] = fit[i]; if (style == null) el.removeAttribute('style'); else el.setAttribute('style', style); if (i === 0) el.classList.toggle('t1n', narrow); });
+  row._wdFitKey = key;
+  T1.w = rowW;
+  t1Logo();
+}
+function t1FitRow(row, rowW) {
   const nb = row.querySelector('.t1-nb'), ch = row.querySelectorAll('.t1c');
   if (!nb || ch.length < 3) return;
   nb.style.width = ''; ch.forEach(c => { c.style.width = ''; c.style.minWidth = ''; }); row.classList.remove('t1n'); t1K(row, true);
@@ -3273,7 +3301,7 @@ function t1Fit() {   /* 11/10: 칩 폭 = 글자 폭 (남는 빈칸 없음) · �
   let ts = Math.max(1, Math.min(1.45, rowW / 420));   /* 넓은 화면(태블릿)에선 칩도 같이 커짐, 좁으면 조금씩 줄임 */
   { const ts0 = ts; let ok = false;   /* 11/10c: 글자 크기 우선 — 판(칩)을 먼저 조금 줄이고, 글자는 최대한 크게 (360폭: 11px → 14px). 긴 닉네임은 닉네임만 최대 4px 더 작게 */
     for (let nf = Math.round(16 * ts0); nf >= 12 && !ok; nf--) for (let t2 = ts0; t2 >= 0.74 - 1e-9 && Math.round(16 * t2) >= nf; t2 -= 0.06) { set('--ts', t2.toFixed(3)); set('--nf', nf + 'px'); set('--nk', nf + 'px'); for (let nk = nf - 1; !fits() && nk >= Math.max(9, nf - 4); nk--) set('--nk', nk + 'px'); if (fits()) { ok = true; break; } }
-    if (ok) { T1.w = rowW; t1Narrow(row, fits, set); t1ChipMins(row); t1FillNick(row); t1K(row); t1Logo(); fitChipFonts(); return; } }
+    if (ok) { T1.w = rowW; t1Narrow(row, fits, set); t1ChipMins(row); t1FillNick(row); t1K(row); fitChipFonts(row); return; } }
   for (; ts >= 0.74; ts -= 0.06) {
     set('--ts', ts.toFixed(3)); let nf = Math.round(16 * Math.min(1, ts) * Math.max(1, ts));
     for (; nf >= 11; nf--) { set('--nf', nf + 'px'); set('--nk', nf + 'px'); if (fits()) break; }
@@ -3286,8 +3314,7 @@ function t1Fit() {   /* 11/10: 칩 폭 = 글자 폭 (남는 빈칸 없음) · �
   t1ChipMins(row);
   t1FillNick(row);
   t1K(row);
-  t1Logo();
-  fitChipFonts();
+  fitChipFonts(row);
 }
 const T1K = 0.87;
 function t1K(row, clear) {
@@ -3320,6 +3347,9 @@ window.__wdNickFit = nickFit;
 function t1ChipMins(row) {   /* 골드·보석 칸은 같은 폭·같은 글자 크기 (보석을 좁혀 글자가 작아지던 것 수정). 에너지 그대로. 남는 폭은 닉네임 */
   const gold = row.querySelector('.t1c[data-cur="gold"]'); if (!gold) return;
   const gems = row.querySelector('.t1c[data-cur="gems"]');
+  const key = [row.style.getPropertyValue('--ts'), row.style.getPropertyValue('--nf'), row.classList.contains('t1n'), gold.querySelector('b')?.innerHTML, gems?.querySelector('b')?.innerHTML].join('|');
+  const widths = row._wdChipWidths || (row._wdChipWidths = new Map());
+  if (widths.has(key)) { const w = widths.get(key); gold.style.minWidth = gold.style.width = w + 'px'; if (gems) gems.style.minWidth = gems.style.width = w + 'px'; return; }
   const measure = (chip, sample) => {
     if (!chip) return 0;
     const b = chip.querySelector('b'); if (!b) return 0;
@@ -3336,6 +3366,7 @@ function t1ChipMins(row) {   /* 골드·보석 칸은 같은 폭·같은 글자 
   const gemTxt = (gems && gems.querySelector('b') && gems.querySelector('b').innerHTML) || '0';
   const sample = '1,000,000';
   const w = Math.max(measure(gold, sample), measure(gold, goldTxt), measure(gems, sample), measure(gems, gemTxt), 1);
+  widths.set(key, w);
   gold.style.minWidth = gold.style.width = w + 'px';
   if (gems) { gems.style.minWidth = gems.style.width = w + 'px'; }
 }
@@ -8120,10 +8151,18 @@ function normalEdgeLayer(im,edge,top,bottom){
   const image=g.getImageData(0,0,w,h),d=image.data,smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
   // Blend only open grass across the outpaint boundary. Trees, snow and rocks
   // retain their solid silhouettes rather than becoming translucent doubles.
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const i=(y*w+x)*4,lawn=d[i]>105&&d[i+1]>130&&d[i+1]>d[i]*1.10&&d[i+1]>d[i+2]*1.4;
-    const a=lawn?Math.min(smooth(x/edge),smooth((w-1-x)/edge),smooth(y/top),smooth((h-1-y)/bottom)):Math.min(smooth(x/8),smooth((w-1-x)/8),smooth(y/(im===IMG.mapOriginal?80:8)),smooth((h-1-y)/8));
-    d[i+3]=Math.round(d[i+3]*a);
+  // The interior has alpha multiplier 1. Reuse identical edge weights per axis.
+  const softX=new Float64Array(w),hardX=new Float64Array(w),hardTop=im===IMG.mapOriginal?80:8;
+  for(let x=0;x<w;x++){softX[x]=Math.min(smooth(x/edge),smooth((w-1-x)/edge));hardX[x]=Math.min(smooth(x/8),smooth((w-1-x)/8));}
+  const border=Math.max(8,Math.ceil(edge));
+  for(let y=0;y<h;y++){
+    const softY=Math.min(smooth(y/top),smooth((h-1-y)/bottom)),hardY=Math.min(smooth(y/hardTop),smooth((h-1-y)/8));
+    const full=softY<1||hardY<1;
+    for(let x=0;x<w;x++){
+      if(!full&&x>=border&&x<w-border){x=w-border-1;continue;}
+      const i=(y*w+x)*4,lawn=d[i]>105&&d[i+1]>130&&d[i+1]>d[i]*1.10&&d[i+1]>d[i+2]*1.4;
+      d[i+3]=Math.round(d[i+3]*(lawn?Math.min(softX[x],softY):Math.min(hardX[x],hardY)));
+    }
   }
   g.putImageData(image,0,0);NORMAL_LAYERS.set(im,c);return c;
 }
@@ -27691,7 +27730,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
 <script src="skill-vfx-v4/archer-comet-art.js?v=20261203-proportion1"></script>
 <script src="skill-vfx-v4/archer-comet-reference.js?v=20261203-proportion1"></script>
-<script src="combat/unit-storage.js?v=20261202-storage3"></script>
+<script src="combat/unit-storage.js?v=20261205-alpha-bounds"></script>
 <script src="combat-hud/tiles.js?v=20261205-merge-cache2"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
 <script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
@@ -27833,12 +27872,12 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 </style>
 <link rel="stylesheet" href="sword-ui/sword-ui.css?v=20261203-r13"><script src="sword-ui/sword-ui.js?v=20261205-anchor1"></script>
 
-<script src="skill-vfx-v4/adios.js?v=20261205-royal-lock2"></script>
+<script src="skill-vfx-v4/adios.js?v=20261205-alpha-bounds"></script>
 
 <script src="combat/level-up-v1.js?v=20261204-level4-elastic"></script>
 <script src="combat/starter-cannon.js?v=20261204-windcdr-next3"></script><script src="combat/unused-letter-gold.js?v=20261205-pop-min1"></script>
 
-<script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261204-identity3"></script><script src="maryong/runtime.js?v=20261205-shadow-ground1"></script><script src="maryong/render-performance.js?v=20261205-perf1"></script>
+<script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261204-identity3"></script><script src="maryong/runtime.js?v=20261205-alpha-bounds"></script><script src="maryong/render-performance.js?v=20261205-perf1"></script>
 
 <script src="maryong/break-feedback.js?v=20261204-impact3"></script>
 <script src="maryong/break.js?v=20261205-focus-pause"></script><script src="maryong/lobby.js?v=2"></script>

@@ -1,0 +1,89 @@
+{
+  "bounds": {
+    "maryong/assets/idle.webp": {
+      "width": 339,
+      "height": 289,
+      "l": 0,
+      "t": 0,
+      "w": 339,
+      "h": 289,
+      "sha256": "58dae82c2077379a2d37fce186a43723efd8db84bad5855e7b55236de6f2a123"
+    },
+    "maryong/assets/roar-selected-source.png": {
+      "width": 1377,
+      "height": 1142,
+      "l": 72,
+      "t": 68,
+      "w": 1237,
+      "h": 1011,
+      "sha256": "a18f7dd93fd1c172623a9e96633d35e45dac5a59c81a1f315b07cc5002dd343b"
+    },
+    "maryong/assets/stun-clean-source.png": {
+      "width": 1457,
+      "height": 1080,
+      "l": 118,
+      "t": 65,
+      "w": 1252,
+      "h": 961,
+      "sha256": "70dc0677b45369c2049d894fec1e1c6c8c9e0a4ffe69794620968b4933343459"
+    },
+    "maryong/assets/big-clean-source.png": {
+      "width": 1479,
+      "height": 1064,
+      "l": 28,
+      "t": 150,
+      "w": 1423,
+      "h": 789,
+      "sha256": "c967dead7028be9fa2afd2c267bd3fe80a4752e03f104f86af2ab9660d4f04c6"
+    },
+    "combat/storage-assets/room-v1.png": {
+      "width": 1254,
+      "height": 1254,
+      "l": 53,
+      "t": 91,
+      "w": 1148,
+      "h": 1029,
+      "sha256": "e9337d3f489bae79724776f120488f74efb13d8a1b55d1f4c15c388b142f2101"
+    },
+    "combat/storage-assets/pouch-v1.png": {
+      "width": 1278,
+      "height": 1230,
+      "l": 227,
+      "t": 231,
+      "w": 741,
+      "h": 781,
+      "sha256": "97db4d949d1f8ad4920d96ce6ad65ebc42e334b07cbe6ab74c628552e33570a7"
+    },
+    "combat/storage-assets/empty-hint.png": {
+      "width": 2172,
+      "height": 724,
+      "l": 64,
+      "t": 243,
+      "w": 2047,
+      "h": 231,
+      "sha256": "f33ebf03eb70014d745f71695bda7674fdf88fa40439d6f0316360bbae13c9a2"
+    }
+  },
+  "feet": {
+    "idle": {
+      "canvasWidth": 940,
+      "canvasHeight": 801,
+      "foot": 420.2077582271957
+    },
+    "roar": {
+      "canvasWidth": 976,
+      "canvasHeight": 801,
+      "foot": 401.3604114199731
+    },
+    "big": {
+      "canvasWidth": 1260,
+      "canvasHeight": 708,
+      "foot": 336.5
+    },
+    "stun": {
+      "canvasWidth": 1038,
+      "canvasHeight": 801,
+      "foot": 485.2107219076122
+    }
+  }
+}
