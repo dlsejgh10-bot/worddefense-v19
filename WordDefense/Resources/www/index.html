@@ -8896,6 +8896,7 @@ function recordMarkDamage(m,amount,kind){
 }
 function damage(m, amt, col, show, crit, src, isolationRaw = amt, kind = isMagJob(src)?'magic':'physical') {
   if (m.dead || (m.wbBoss&&kind==='percent')) return;
+  amt *= ghostDamageMultiplier(m,kind);
   amt *= bufferElementDamageMult(src,kind)*ghostElementTakenMult(m,src,kind); // Independent outgoing and incoming multipliers; no fixed/percent amplification.
   amt *= window.WDBossTraits?.multiplier(m,src)||1;
   amt *= dmgTaken10(m);
@@ -8969,9 +8970,14 @@ function ghostDamageBonus(m, magic) {
   return (m.vuln || 0) + (magic ? m.takeMag || 0 : m.takePhys || 0);
 }
 function conditionalGhostDamageBonus(m) {
-  const light = m.lightMult > 1 && m.hp <= m.maxHp * SUP.D_LIGHT_HP ? m.lightMult - 1 : 0;
-  const dark = m.darkMult > 1 && m.hp >= m.maxHp * SUP.D_DARK_HP ? m.darkMult - 1 : 0;
+  const wb = m.wbBoss && G.wb && G.wb.boss === m ? G.wb : null;
+  const hp = wb ? Math.max(0,m.hp-(wb.xDmg||0)) : m.hp, maxHp = wb ? wb.maxHp : m.maxHp;
+  const light = m.lightMult > 1 && hp <= maxHp * SUP.D_LIGHT_HP ? m.lightMult - 1 : 0;
+  const dark = m.darkMult > 1 && hp >= maxHp * SUP.D_DARK_HP ? m.darkMult - 1 : 0;
   return light + dark;
+}
+function ghostDamageMultiplier(m,kind) {
+  return kind === 'physical' || kind === 'magic' ? 1 + ghostDamageBonus(m,kind === 'magic') + conditionalGhostDamageBonus(m) : 1;
 }
 // main hit pipeline: role damage -> element modifiers -> on-hit effects
 let STUN_ROLL = null;   /* v23/v24: area attacks (shell, orb burst, spin, zone tick, sniper pierce) = ONE earth-stun roll per attack, shared by every enemy it hits */
@@ -9000,11 +9006,10 @@ function hit(T, m, base) {
     big = true;
   }
   d *= 1 + buffDamage;
-  const magJob = isMagJob(T), ghostBonus = ghostDamageBonus(m, magJob);
+  const magJob = isMagJob(T);
   // Status damage uses the skill before target debuffs and checks them at each tick.
   const dotElementHit = d;
-  let elementHit = d * (1 + ghostBonus);
-  d *= 1 + ghostBonus + conditionalGhostDamageBonus(m);
+  let elementHit = d;
   // The final damage pipeline records the actual damage for marks, after armor and criticals.
   if (!magJob) d *= armorMult(m); // v17: 물리 직업만 방어력 (속성 무관). mage/zone 우회
   if (false) { // 11/16k 어둠 중첩 삭제 (한 번 더 공격으로 바뀜: fireAttack)
@@ -9016,8 +9021,9 @@ function hit(T, m, base) {
   }
   const crit = rand() < (T.critC || 0); if (crit) { d *= T.critD || CFG.CRIT_DMG; elementHit *= T.critD || CFG.CRIT_DMG; }
   m.flashCol = EFX[el];
+  const impactGhost = ghostDamageMultiplier(m,magJob?'magic':'physical');
   DMG_W3 = wBoost; try { damage(m, d, col, true, crit ? true : big ? 'big' : false, T, elementHit); } finally { DMG_W3 = false; }
-  if (skillEl && el === 9) window.WDSkillElements.echo(T, m, Math.max(0, d * dmgTaken10(m)), elementHit);
+  if (skillEl && el === 9) window.WDSkillElements.echo(T, m, Math.max(0, d * dmgTaken10(m) * impactGhost), elementHit);
   if (extra > 0) damageFixed(m, extra, col, true, 'big', T, 'percent'); // 빛 Lv4 20% 순수 고정: damage()/dmgTaken10/어둠처형 미적용
   if (wBoost && lv >= 3) for (const o of mobsIn(m.x, m.y, ELV.R70)) if (o !== m) damage(o, d * ELV.WATER_SPLASH4, DMG_COL[2], true, false, T, elementHit * ELV.WATER_SPLASH4); // 물 Lv4: 강화된 타격의 30% 를 주변 70px 에 (큰 물폭발 FX 는 3타째만)
   if (m.dead) { if (el === 4) chain(T, m, d, elementHit); return; } /* v10: 한 방에 죽어도 연쇄 */
@@ -9033,7 +9039,7 @@ function hit(T, m, base) {
     case 4: chain(T, m, d, elementHit); break; // every hit chains (no cooldown)
     case 5: break; // 바람: no knockback (range +30% in updateSupport)
     case 6: if ((STUN_ROLL !== null ? STUN_ROLL : rand()) < ELV.stunP[lv]) { m.stunT = Math.max(m.stunT, (lv >= 3 ? ELV.STUN_DUR4 : EL.STUN_DUR) * (T.ccMult || 1) * (T.side === 'me' ? 1 + RLG('stunDur') : 1));ccJolt(m); } break;
-    case 7: { const dps = EL.POISON_ATK * (skillEl ? dotElementHit : atk) * (T.dotMult || 1) * (1 + ELV.poisonB[lv]) * (T.side === 'me' ? 1 + RLG('poisonDmg') : 1); const a = m.pois || (m.pois = []); { let c = 0, old = null; for (const e of a) if (e.src === T.id) { c++; if (!old || e.t < old.t) old = e; } if (c >= 10 && old) a.splice(a.indexOf(old), 1); } a.push({ iso:window.WDSniperIsolation?.snapshot(T), el:T.el, elementDamage:T._buffElementDamage||0, dps, t: EL.POISON_DUR, critC: T.critC || 0, critD: T.critD || CFG.CRIT_DMG, sp: lv >= 3 ? 1 : 0, mag: isMagJob(T) ? 1 : 0, me: T.side === 'me' || skillEl ? 1 : 0, src: T.id }); /* shared contact audio */ break; } // 독: 타격마다 독립 인스턴스 (합산, 상한 없음)
+    case 7: { const dps = EL.POISON_ATK * (skillEl ? dotElementHit : base * T.dmgMult) * (T.dotMult || 1) * (1 + ELV.poisonB[lv]) * (T.side === 'me' ? 1 + RLG('poisonDmg') : 1); const a = m.pois || (m.pois = []); { let c = 0, old = null; for (const e of a) if (e.src === T.id) { c++; if (!old || e.t < old.t) old = e; } if (c >= 10 && old) a.splice(a.indexOf(old), 1); } a.push({ iso:window.WDSniperIsolation?.snapshot(T), el:T.el, elementDamage:T._buffElementDamage||0, dps, t: EL.POISON_DUR, critC: T.critC || 0, critD: T.critD || CFG.CRIT_DMG, sp: lv >= 3 ? 1 : 0, mag: isMagJob(T) ? 1 : 0, me: T.side === 'me' || skillEl ? 1 : 0, src: T.id }); /* shared contact audio */ break; } // 독: 타격마다 독립 인스턴스 (합산, 상한 없음)
     case 9: break;
   }
 }
@@ -9306,14 +9312,13 @@ function update(dt) {
     m.spawnT += dt; m.flash -= dt; m.flashCd -= dt; m.knockCd -= dt; m.efxCd -= dt;
     // DoTs
     if (m.burns || m.pois?.length || m.auraBurn > 0) {
-      const darkBonus = conditionalGhostDamageBonus(m);
-      const physicalGhost = 1 + ghostDamageBonus(m, false) + darkBonus;
-      const magicGhost = 1 + ghostDamageBonus(m, true) + darkBonus;
+      const physicalGhost = ghostDamageMultiplier(m,'physical');
+      const magicGhost = ghostDamageMultiplier(m,'magic');
       const taken = dmgTaken10(m);
       let burnDamage = 0, poisonDamage = 0, physicalDamage = 0, magicDamage = 0, isolated;
       const applyTick = e => {
         const raw = dotTickDamage(e, dt), ghost = e.mag ? magicGhost : physicalGhost;
-        const isolation = (e.iso && (isolated ??= window.WDSniperIsolation?.qualifies(m))) ? raw * ghost * e.iso._isolationRatio * (window.WDMaryongBreak?.multiplier(m)||1) : 0;
+        const isolation = (e.iso && (isolated ??= window.WDSniperIsolation?.qualifies(m))) ? raw * e.iso._isolationRatio * (window.WDMaryongBreak?.multiplier(m)||1) : 0;
         if (isolation > 0) {
           window.WDMaryong?.contactSound(m,isolation);m.hp -= isolation;
           if (e.me) m.isoDotMe = (m.isoDotMe || 0) + isolation;
