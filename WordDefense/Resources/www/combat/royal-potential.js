@@ -117,14 +117,14 @@ if(typeof window==='object')(()=>{
   if(s.failedAt!=null&&now-s.failedAt<800)text('실패!',labelPoint.x,labelPoint.y-35,25,'#ff5544',style);
   ctx.restore();
  }
- function buttonRect(T,x=T.x,y=T.y){const w=Math.min(128,Math.max(92,PLOTS[T.side].w/COLS-6));return{x:x-w/2,y:y+FOOT_DY+36,w,h:30};}
+ function buttonRect(T,x=T.x,y=T.y){const w=Math.min(160,Math.max(132,PLOTS[T.side].w/COLS+16));return{x:x-w/2,y:y+FOOT_DY+36,w,h:52};}
  function drawButton(T,b=buttonRect(T)){
   if(!unlocked(T)||T.stored||T._adios)return false;const stake=stakeFor(T),ok=wagers()<model.maxWagers&&!busy()&&!T.walk&&!T.fuse&&!(T.wbStun>0)&&G.stones>=model.clovers&&G.gold>=stake;
-  if(!window.__wdDrawBtnC?.(ctx,ok?'gold':'gray',b.x,b.y,b.w,b.h))panel(b.x,b.y,b.w,b.h,{r:7,lw:2,fill:ok?'#d9aa43':'#9b9079',stroke:'#694b26'});
-  const fs=13,style={stroke:'#30251c',lw:2.5},label='배팅 '+wagers()+'/3';ctx.save();ctx.font=canvasFont(fs);const tw=ctx.measureText(label).width,total=tw+28,left=b.x+(b.w-total)/2,yy=b.y+b.h/2;
+  if(!window.__wdDrawBtnC?.(ctx,ok?'yellow':'gray',b.x,b.y,b.w,b.h))panel(b.x,b.y,b.w,b.h,{r:7,lw:2,fill:ok?'#d9aa43':'#9b9079',stroke:'#694b26'});
+  const fs=17,style={stroke:'#30251c',lw:2.5},label='배팅 '+wagers()+'/3';ctx.save();ctx.font=canvasFont(fs);const tw=ctx.measureText(label).width,total=tw+28,left=b.x+(b.w-total)/2,yy=b.y+b.h/2;
   text(label,left,yy,fs,'#fff8ec',Object.assign({align:'left'},style));stoneIcon(left+tw+12,yy,5);text('1',left+total,yy,fs,'#fff8ec',Object.assign({align:'right'},style));ctx.restore();return true;
  }
- function tap(p){if(!G||G.over||G.storageOpen||G.settingsOpen)return false;if(G.selTower&&inR(p,infoRect(G.selTower)))return false;const q=fzS(p),T=G.towers.find(T=>unlocked(T)&&!T.stored&&!T._adios&&inR(q,buttonRect(T)));if(!T)return false;start(T);return true;}
+ function tap(p){if(!G||G.over||G.storageOpen||G.settingsOpen)return false;if(G.selTower&&inR(p,infoRect(G.selTower)))return false;const q=fzS(p),T=G.towers.find(T=>unlocked(T)&&!T.stored&&!T._adios&&inR(q,buttonRect(T)));if(!T)return false;if(start(T))SFX.play('click');return true;}
  Object.assign(api,{level,unlocked,stakeFor,busy,wagers,locked,start,settle,advance,draw,buttonRect,drawButton,tap,pose,anchor,labelAnchor,clearFlight,sparkPoint,front,back,multiplierColor:model.multiplierColor});
  const oldTag=drawTag;drawTag=function(T,x,y){const r=oldTag.apply(this,arguments);if(!unlocked(T)||T.stored||(T.hideUntil&&nowMs()<T.hideUntil))return r;drawButton(T,buttonRect(T,x,y));return r;
  };

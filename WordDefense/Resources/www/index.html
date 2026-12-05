@@ -6845,6 +6845,13 @@ window.WDLobby = {
     try{renderTop();}catch(e){}return true;
   } }; },
   get _att() { return { startGame, exitToLobby, modal, save, giveRw, attendanceReady, num, IMG: (typeof IMG !== 'undefined' ? IMG : null), ACT, renderTop, sfx, vib }; }, get _acq() { return { acqRw, acqKind, IMG, RELICS }; }, tutRelic(i) { const col = S.relics; i = Math.max(0, Math.min(RELICS.length - 1, i | 0)); const c0 = col[i]; if (!c0) col[i] = { lv: 1, n: 1, p: 0, isNew: true }; else if (c0.lv < RMAXLV) { c0.n++; c0.p = (c0.p | 0) + 1; } else { c0.n++; S.gems += RELIC_DUP_GEM; } try { rebuildRC(); } catch (e) {} save(true); try { renderTop(); } catch (e) {} acqKind('relic', i); return RELICS[i] && RELICS[i].key; },
+  async qaEnterCombat() {
+    if(!window.__wdQA)return false;
+    window.WD_WB_RUN=null;window.__wdIntro=false;
+    LOBBY.open=false;root.hidden=true;mstack.slice().forEach(closeModal);
+    if(!gateOpened){gateOpened=true;gateOpen();await window.__wdGate;}
+    return true;
+  },
   dbgResult(p) { pendingRun = Object.assign({ gold: 1240, stone: 3, gem: 20, win: true, wave: 30, rec: true }, p || {}); openResult({}); },   /* 11/10g 확인용: 결과 화면 */
   dbgGemWeek(v) { _gemWeek = (v == null || v === '') ? null : (v | 0); if (route === 'shop') refresh(); return gemWeekNow(); },
   gemDeal, gemOffOf, gemWeekNow,
@@ -9108,6 +9115,9 @@ function dkShadowOld(f, p) {
   for (let i = 1; i >= 0; i--) { const k = Math.max(0, 0.15 + 0.55 * q - i * 0.16); ctx.globalAlpha = (1 - p) * (i ? 0.35 : 0.75); drawTower(f.T, lerp(f.x, f.tx, k), lerp(f.y, f.ty, k * 0.7), 1, true, true); }
   ctx.restore(); ctx.globalAlpha = 1;
 }
+function waterAttackStep(T) {
+  const owner=T._skillOwner||T;owner.wHit=(owner.wHit||0)+1;return owner.wHit%3===0;
+}
 function fireAttack(T, tgt) {
   const R = ROLES[T.role], range = trange(T);
   if (T.el === 9 && R.dmg && !T._dk2 && (!T._passiveHit || T._mageShot) && rand() < ELV.darkP[Math.min(3, T.elLv | 0)]) { const A = anim3(T) || ANIM[T.role], dur = T.animDur > 0 ? T.animDur : 0.36, rt = A && A.relT != null ? A.relT : 0.5, ox = -(T.face || 1) * 18, oy = -7; addFx({ k: 'shadow', T, ox, oy, aD: dur, life: dur + 0.16 }); (G.dk2 || (G.dk2 = [])).push({ T:T._skillOwner||T, mageShot:!!T._mageShot, tgt, t: Math.max(0.12, rt * dur), ox, oy }); }   /* 11/16k 어둠: 한 번 더 공격 */ if(!T._passiveHit&&!(R.key==='archer'&&T.lhX>1)) {
@@ -9115,7 +9125,7 @@ function fireAttack(T, tgt) {
     if(sharedShot)sharedShot();else SFX.play(R.key === 'miner' && T.el === 3 ? 'slamIce' : ROLE_SFX[R.key],R.key==='miner'?1.2:1);
   }
   let dmg = R.dmg * TIER_MULT[T.len], wb = false; const ec = EFX[T.el];
-  if (T.el === 2 && R.dmg && R.type !== 'zone') { T.wHit = (T.wHit || 0) + 1; if (T.wHit % 3 === 0) { dmg *= ELV.waterX[T.elLv | 0]; wb = true; } }   /* 물: 3타마다 피해 x1.5 (레벨 x2/2.5/3) (공격 1회 기준, 투사체/범위 전체) */
+  if (T.el === 2 && R.dmg && R.type !== 'zone') { if (waterAttackStep(T)) { dmg *= ELV.waterX[T.elLv | 0]; wb = true; } }   /* 물: 3타마다 피해 x1.5 (레벨 x2/2.5/3) (공격 1회 기준, 투사체/범위 전체) */
   switch (R.type) {
     case 'proj': G.projs.push({ k: 'arrow', x: T.x + T.face * 20, y: T.y - 16, tgt, tx: tgt.x, ty: tgt.y, sp: R.speed, T, dmg, col: ec }); break;
     case 'shell': { const d = Math.hypot(tgt.x - T.x, tgt.y - T.y); G.projs.push({ k: 'shell', sx: T.x + T.face * 26, sy: T.y - 10, tx: tgt.x, ty: tgt.y, x: T.x, y: T.y, t: 0, dur: Math.max(0.35, d / R.speed), T, dmg, col: ec, splash: R.splash * (T.areaMult || 1) }); break; }
@@ -9431,7 +9441,7 @@ function update(dt) {
     if (z.tick <= 0) {
       z.tick = ROLES[z.T.role].tick;
       z.waterTicks = (z.waterTicks || 0) + 1;
-      const water = z.T.el === 2, strong = water && z.waterTicks % 3 === 0;
+      const water = z.T.el === 2, strong = water && waterAttackStep(z.T);
       const source = water ? Object.assign(Object.create(z.T), {wBoost:strong,_zoneTick:true}) : z.T;
       const tickDamage = z.dmg * (strong ? ELV.waterX[z.T.elLv | 0] : 1);
       oneStunRoll(source, () => { for (const m of mobsIn(z.x, z.y, z.r)) hit(source, m, tickDamage); });
@@ -10086,7 +10096,7 @@ function boltDamageRate(T,level) {
 }
 function boltLevelDescription(level) {
   const lv = Math.max(0,Math.min(3,level|0));
-  return `번개 피해량 ${lv}단계 증가\n추가 공속 +100%당 번개 피해량 +30%\n연쇄 대상 ${EL.CHAIN_N+ELV.chainN[lv]}마리`;
+  return `번개 피해량 ${lv}단계 증가\n연쇄 대상 ${EL.CHAIN_N+ELV.chainN[lv]}마리`;
 }
 const JOB_NM10 = ['사수', '연사', '저격', '포병', '전사', '마이', '장판', '마법', '버퍼', '디버', '상인'], JOB_COL10 = ['#d9822b', '#c9a43a', '#4f86c6', '#8a5e32', '#b0463c', '#6f7a86', '#7a48a0', '#5a4ac0', '#3f9a6a', '#a0568a', '#bf8f10'];
 function elLevelOf(n) { let lv = 0; for (let i = 0; i < EL_LEVEL.thresholds.length; i++) if (n >= EL_LEVEL.thresholds[i]) lv = i + 1; return lv; }
@@ -10101,7 +10111,7 @@ function elTxt16(el, L, T) {   /* 11/16h: 속성 효과 실제 숫자 (L = 0~3) 
     case 1: return `적중 시 ${EL.BURN_DUR}초간 매초 피해량의 ${pc(EL.BURN_RATIO * ELV.burnX[L])} 화상` + (L >= 3 ? `\n불타는 적 타격 시 폭발 (공격력 ${pc(ELV.FIRE_EXP4)})` : '');
     case 2: return `3타마다 피해 x${ELV.waterX[L]}` + (L >= 3 ? `\n강화 타격의 ${pc(ELV.WATER_SPLASH4)}가 주변 적에게 튐` : '');
     case 3: return `적중 시 ${EL.ICE_DUR}초간 이동속도 ${pc(ELV.iceS[L])} 감소` + (L >= 3 ? `\n둔화 ${ELV.ICE_FREEZE_T}초 지속 시 ${pc(ELV.ICE_FREEZE_DMG)} 데미지로 ${ELV.ICE_FREEZE_DUR}초 빙결` : '');
-    case 4: { if (!T) return boltLevelDescription(L); const n = EL.CHAIN_N + ELV.chainN[L] + (T.chainN || 0), h = +(boltDamageRate(T,L)*100).toFixed(2); return `적중 시 주변 적 ${n}마리에게 연쇄\n번개 피해량: 공격력의 ${h}%`; }
+    case 4: { if (!T) return boltLevelDescription(L); const n = EL.CHAIN_N + ELV.chainN[L] + (T.chainN || 0), h = +(boltDamageRate(T,L)*100).toFixed(2); return `적중 시 주변 적 ${n}마리에게 연쇄\n번개 피해량: 피해량의 ${h}%`; }
     case 5: return `사거리 +${pc(T ? windRange(T) : [0.30, 0.40, 0.50, 0.60][L])}\n먼 적일수록 피해 최대 +${pc(ELV.windB[L])}`;
     case 6: return `${pc(ELV.stunP[L])} 확률 ${L >= 3 ? ELV.STUN_DUR4 : EL.STUN_DUR}초 기절` + (L >= 3 ? `\n기절한 적에게 가하는 피해 +${pc(ELV.STUN_VULN4)}` : '');
     case 7: return `적중 시 ${EL.POISON_DUR}초간 매초 피해량의 ${pc(EL.POISON_ATK * (1 + ELV.poisonB[L]))} 독\n최대 10중첩` + (L >= 3 ? '\n죽을 때 독이 주변으로 번짐' : '');   /* 11/16l '유닛마다 따로 중첩' 문구 뺌 (규칙 그대로) */
@@ -26679,7 +26689,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   function skillTargetHasCC(m) { return !!(m&&!m.dead&&!m.wbBoss&&(m.stunT>0||m.rootT>0||m.freezeT>0||m.fearT>0||m.iceT>0||m.auraSlow>0||(m.kb10||[]).some(k=>k.dist>0&&k.t<KB10_DUR))); }
   function finishHealthProgress(m) { return m&&m.maxHp>0?Math.max(0,Math.min(1,(1-m.hp/m.maxHp)/.9)):0; }
   window.WDConditionalSkillDamage={hasCC:skillTargetHasCC,finishProgress:finishHealthProgress};
-  function pHit(T, m, mul, sk, shotIdx, event) { if (!m || m.dead) return; const P = prox(T, mul, sk); P._skillEvent = window.WDSkillElements?.eventFor(T, event || P._skillEvent, shotIdx); if (T && T.el === 2 && skWaterBoost(T, m, shotIdx)) P.wBoost = 1; hit(P, m, unitDmg(T)); }
+  function pHit(T, m, mul, sk, shotIdx, event) { if (!m || m.dead) return; const P = prox(T, mul, sk); P._skillEvent = window.WDSkillElements?.eventFor(T, event || P._skillEvent, shotIdx); if (T && T.el === 2 && skWaterBoost(T, m, shotIdx, P._skillEvent)) P.wBoost = 1; hit(P, m, unitDmg(T)); }
   function stun(m, d) { if (!m || m.dead || m.wbBoss) return; m.stunT = Math.max(m.stunT || 0, d); if(d>0)ccJolt(m); }
   const alive = T => G && G.towers.includes(T) && !T.walk;
   const ecol = T => {
@@ -26703,12 +26713,12 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     }
     return out;
   }
-  function skWaterBoost(T, m, shotIdx) {
+  function skWaterBoost(T, m, shotIdx, sharedEvent) {
     if (!T || T.el !== 2) return false;
-    if (shotIdx != null) return (shotIdx + 1) % 3 === 0;
-    const id = T.id, o = m.skW || (m.skW = {});
-    o[id] = (o[id] | 0) + 1;
-    return o[id] % 3 === 0;
+    const event=sharedEvent||T._skillEvent||window.WDSkillElements?.context,key=shotIdx??'area';
+    const steps=event?(event.waterSteps||(event.waterSteps=new Map())):null;
+    if(steps?.has(key))return steps.get(key);
+    const strong=waterAttackStep(T);if(steps)steps.set(key,strong);return strong;
   }
   function Q(t, fn) { const event = window.WDSkillElements?.context; (G.skq || (G.skq = [])).push({ t, fn: () => { const api = window.WDSkillElements; if (!api) return fn(); const prev = api.context; api.context = event; try { return fn(); } finally { api.context = prev; } } }); }
   function txt(x, y, s, col, size) { try { floatText(x, y, s, col || '#fff3b0', size || 24, 0.9); } catch (e) {} }
@@ -26725,7 +26735,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       const v = V.rapid; if (!rapidTargets(T).length) return false;
       const n = v.n(L), per = v.total(L) / n; T.skPause = n * v.gap;
       for (let i = 0; i < n; i++) Q(i * v.gap, () => { if (!alive(T)) return; const ms = rapidTargets(T); castVisualFx({ k: 'burst', x: T.x, y: T.y, r: rapidRadius(T), col: ecol(T), life: 0.18 });
-        for (const m of ms) { castVisualFx({ k: 'line', x1: T.x, y1: T.y - 16, x2: m.x, y2: m.y - 12, col: ecol(T), life: 0.1, w: 3 }); pHit(T, m, per, 1, i); } try { SFX.skillShot('gunR'); } catch (e) {} });
+        for (const m of ms) { castVisualFx({ k: 'line', x1: T.x, y1: T.y - 16, x2: m.x, y2: m.y - 12, col: ecol(T), life: 0.1, w: 3 }); pHit(T, m, per, 1, i); } try { SFX.skillShot('gunR',1.2); } catch (e) {} });
       return true;
     },
     archer(T, L) {   /* 심판: 한 명에게 n발, 대상이 죽으면 남은 화살은 다른 적 (이미 날아간 화살은 낭비) */
@@ -26799,7 +26809,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       return true;
     },
     debuffer(T, L) {   /* 낙인: 범위 안 적에게 5초 낙인. 받는 원래 피해(방어 전)를 모았다가 종료 시 N% 고정 피해. N%는 강화창과 공유하는 V.debuffer.markPct */
-      const v = V.debuffer, r = trange(T), ms = attackTargets(T,r); if (!ms.length) return false;
+      const v = V.debuffer, r = ghostAuraRange(T), ms = ghostAuraTargets(T); if (!ms.length) return false;
       const dur = v.markDur(L), pct = v.markPct(L);
       const marksPerTick=Math.max(1,Math.ceil(ms.length/20));
       ms.forEach((m,i)=>addGhostMark(T,m,L,Math.floor(i/marksPerTick)));
@@ -26836,11 +26846,11 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (!v) return false;
     if (key === 'merchant') return !!window.WDAdios?.canCast(T);
     if (key === 'buffer') return blessNeedsCast(T);   /* 축복: 주변 9칸의 필드 아군에게 CC가 있을 때만 발동 */
+    if(key==='debuffer')return ghostAuraTargets(T).length>0;
     if(key==='rapid')return rapidTargets(T).length>0;
     if(!attackTargets(T).length)return false;
     if(T._skillCommit?.anchor&&!T._skillCommit.anchor.dead&&mobRange2(T.x,T.y,T._skillCommit.anchor)<=trange(T)**2)return true;
     if (key === 'warrior') return !!baldoAim(T, L);
-    if (key === 'debuffer') return attackTargets(T).length > 0;
     return !!front(T, trange(T));   /* 심판·필살·진심 펀치·탄도미사일·메테오·에너지 구: 사거리 안 대상. 펀치·미사일 폭발만 rangeMul */
   }
   function skTick(T, dt) {
@@ -27042,7 +27052,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (key === 'artillery' && passiveRoll(T,V.artillery.dudP)) { const game=G,r = _faSK(T, tgt); const x = tgt.x, y = tgt.y, fl = Math.min(V.artillery.dudMaxDelay-V.artillery.dudMinFuse,Math.max(0.35, Math.hypot(x - T.x, y - T.y) / (R.speed || 430))), X = V.artillery.dudX(P), rr = V.artillery.dudR, fuse = V.artillery.dudMinFuse + rand()*Math.max(0,V.artillery.dudMaxDelay-fl-V.artillery.dudMinFuse);
       T._dudTiming={flight:fl,fuse};
       T.dudN = (T.dudN | 0) + 1; Q(fl, () => {if(G===game)(G.skfx || (G.skfx = [])).push({ k: 'dud', x, y, t: 0, life: fuse });});
-      const dudBoom = dk => { if (!G || G!==game) return; const prev = T._skDk; if (dk) T._skDk = 1; for (const m of mobsIn(x, y, rr)) pHit(T, m, X, 0); addFx({ k: 'boom', x, y, r: rr, col: dk ? '#2a1048' : '#ff9a3a', life: 0.4, el: T.el }); try { SFX.playScaled('boom',.9); } catch (e) {} T._skDk = prev; };
+      const dudBoom = dk => { if (!G || G!==game) return; const prev = T._skDk,event=T.el===2?{key:'water-dud',waterSteps:new Map()}:null; if (dk) T._skDk = 1; for (const m of mobsIn(x, y, rr)) pHit(T, m, X, 0, undefined, event); addFx({ k: 'boom', x, y, r: rr, col: dk ? '#2a1048' : '#ff9a3a', life: 0.4, el: T.el }); try { SFX.playScaled('boom',.9); } catch (e) {} T._skDk = prev; };
       Q(fl + fuse, () => dudBoom(0));
 
       return r; }
@@ -27255,7 +27265,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/miner-dream-level3.js?v=20261129-r1"></script>
 <script src="skill-vfx-v4/miner-sleep.js?v=20261130-counter-r25"></script>
 <script src="skill-vfx-v4/mage-meteor-upgrade.js?v=20261204-meteor2"></script>
-<script src="combat/royal-potential.js?v=20261205-field-button2"></script>
+<script src="combat/royal-potential.js?v=20261205-field-button3"></script>
 <script id="wd-coop-net">
 /* 11/18 같이하기 인터넷 매칭 + 협동 동기화 (Firebase Realtime Database REST/스트리밍, 별도 서버 없음)
    매칭: mq/{uid} 대기열 (작은 uid 쪽이 큰 uid 를 잡음, 잡기는 규칙상 1번만) · 친구 = codes/{4자리} → rooms/{rid}
@@ -27745,7 +27755,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261205-break-focus"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261205-aura-showtime1"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
 <script src="skill-vfx-v4/passive-runtime.js?v=20261202-rhythm2"></script>
@@ -27767,7 +27777,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/unit-storage.js?v=20261205-alpha-bounds"></script>
 <script src="combat-hud/tiles.js?v=20261205-merge-cache2"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
-<script src="skill-vfx-v4/sandbox.js?v=20261129-r20"></script>
+<script src="skill-vfx-v4/sandbox.js?v=20261205-qa-entry1"></script>
 <script id="t73-perf">
 /* t73 (11/30) 1) 스타일 계산 줄이기: 선택자 맨 끝 칸이 :is(.a,.b,…) 인 규칙은 브라우저가 "모든 요소"에 대해 검사함(측정: 스타일 계산 시간의 69%).
    같은 뜻의 여러 선택자(.a / .b …)로 펼쳐서 해당 클래스가 있는 요소만 검사하게 함. 특이도가 모두 같은 경우만 펼치므로 적용 결과(모양) 동일.

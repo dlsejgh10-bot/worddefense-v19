@@ -42,10 +42,10 @@
   const bursts=()=>G?(G.skillBurstsV4||(G.skillBurstsV4=[])):[];
   const copy=m=>({...m,_source:m});
   const nearby=(x,y,r)=>G.mobs.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r);
-  function target(T,key){if(key==='buffer')return T;const focus=window.WDMaryongBreak?.target(T,trange(T));if(focus)return focus;const ms=nearby(T.x,T.y,trange(T));if(key==='archer'||key==='sniper')return ms.reduce((a,b)=>!a||b.hp>a.hp?b:a,null);return findTarget(T,trange(T));}
+  function target(T,key){if(key==='debuffer')return ghostAuraTargets(T)[0]||null;if(key==='buffer')return T;const focus=window.WDMaryongBreak?.target(T,trange(T));if(focus)return focus;const ms=nearby(T.x,T.y,trange(T));if(key==='archer'||key==='sniper')return ms.reduce((a,b)=>!a||b.hp>a.hp?b:a,null);return findTarget(T,trange(T));}
   function create(key,T,L,start,reference=null){
     const tg=(key!=='buffer'&&window.WDMaryongBreak?.target(T,trange(T)))||reference?.anchor||target(T,key);if(!tg&&key!=='rapid'&&key!=='warrior')return null;
-    if(key==='debuffer')return {key,source:T,T:copy(T),start,dur:.65,R:trange(T),tg:nearby(T.x,T.y,trange(T)).map(copy)};
+    if(key==='debuffer')return {key,source:T,T:copy(T),start,dur:.65,R:ghostAuraRange(T),tg:ghostAuraTargets(T).map(copy)};
     const name=key==='sniper'?'sniper_ult_'+(['phys','fire','water','ice','lightning'][T.el]||'phys'):map[key];
     const model=P.S[name];if(!model)return null;
     const s=Object.assign(Object.create(model),{key,source:T,T:copy(T),start,L,anchor:tg,copies:new Map()});
@@ -131,7 +131,7 @@
       }
       im=cache.get(number);sx=sy=0;
     }
-    return {img:im,sx,sy,sw:crop.w,sh:crop.h,dw:crop.w,dh:crop.h,box:null,flip:!!pose.flip,fb:{cx:(l+r)/2,foot:b},v2:{k:scale,mx:1,my:1,rot:0,dx:0,dy:0},ownFrame:pose.nm,ownKey:path+'#'+number};
+    return {img:im,sx,sy,sw:crop.w,sh:crop.h,dw:crop.w,dh:crop.h,box:null,flip:!!pose.flip,fb:{cx:(l+r)/2,foot:b},v2:{k:scale,mx:1+(T._showtimePulse||0),my:1-1.25*(T._showtimePulse||0),rot:0,dx:0,dy:0},ownFrame:pose.nm,ownKey:path+'#'+number};
   }
   const originalSrc=unitSrc;
   // Reference cuts define timing/geometry only. Draw the unit's own i/a/w bytes and anchors.
@@ -140,7 +140,7 @@
     const frame=T?._skillFrame,A=frame&&anim3(T),M=A?.v2&&A.M;
     if(!M)return originalSrc(T);
     const key=M.p[frame]&&A.im[frame]?frame:(M.p.a&&A.im.a?'a':'i'),p=M.p[key],im=A.im[key];
-    return {img:im,sx:0,sw:im.width,sh:im.height,dw:p[2],dh:p[3],box:null,flip:T.face<0,fb:{cx:M.ax-p[0],foot:p[3]},v2:{k:UNIT_H/M.p.i[3]*(T._minerChargeScale||1),mx:1,my:1,rot:0,dx:0,dy:0},ownFrame:key,ownKey:u2Id(T)+'_'+key};
+    return {img:im,sx:0,sw:im.width,sh:im.height,dw:p[2],dh:p[3],box:null,flip:T.face<0,fb:{cx:M.ax-p[0],foot:p[3]},v2:{k:UNIT_H/M.p.i[3]*(T._minerChargeScale||1),mx:1+(T._showtimePulse||0),my:1-1.25*(T._showtimePulse||0),rot:0,dx:0,dy:0},ownFrame:key,ownKey:u2Id(T)+'_'+key};
   };
   api.applyOwnPose=function(T,motion){
     const pose=T.__spr,name=pose?.nm;T._skillPose=pose?{...pose}:null;
@@ -153,6 +153,12 @@
   function pose(s){const t=G.t-s.start;Object.assign(s.T,s.source);for(const [original,c]of s.copies||[])Object.assign(c,original);if(s.key==='sniper'&&!s.aimLocked){s.M=api.sniperMuzzle(s.source,s.aimTarget);const dx=s.aimTarget.x-s.M.x,dy=s.aimTarget.y-10-s.M.y,d=Math.hypot(dx,dy)||1;s.u={x:dx/d,y:dy/d};const ray=s.source._skillRay;if(ray&&ray.time>=s.start){s.u={x:ray.ux,y:ray.uy};s.M={x:ray.x,y:ray.y};s.aimLocked=true;}else if(t>=s.tf)s.aimLocked=true;}P.t=t;s.update?.(t);
     if(s.key==='sniper')s.T.face=s.u.x<0?-1:1;
     api.applyOwnPose(s.T,{key:s.key,t,impact:s.ti});
+    if(s.key==='rapid'){
+      const key=(s.T._skillPose?.nm||s.T._skillFrame||'')+':'+(s.T._skillPose?.flip?1:0);
+      if(s.poseKey!==key){s.poseKey=key;s.poseChangedAt=t;}
+      const q=Math.max(0,Math.min(1,(t-s.poseChangedAt)/.12));
+      s.T._showtimePulse=q<.3?.07*Math.sin(Math.PI*q/.3):-.035*Math.sin(Math.PI*(q-.3)/.7);
+    }else s.T._showtimePulse=0;
     if(s.key==='debuffer'){s.T._skillPose=null;s.T._skillFrame=t<.10?'w':t<.50?'a':'i';s.T.y-=Math.sin(Math.PI*Math.min(1,t/.65))*5;}
 
     soundFrame(s,t);if(s.quakeAt!=null&&!s.quaked&&t>=s.quakeAt){s.quaked=true;G.shake7={t0:nowMs(),a:1.6};}return s.T;}
@@ -414,7 +420,7 @@
   function soundFrame(s,t){
     if(s.key==='debuffer'&&!s.shadow){if(!window.WDTempGhostMark)cue(s,'wave',0,'ghostCrow',.64);return;}if(s.key==='buffer'){cue(s,'shield',s.tb,'bufferShield',.65);return;}
     if(s.shadow){
-      if(s.key==='rapid'){const fired=s.soundFired||(s.soundFired=new Set());for(let i=0;i<s.shots.length;i++)if(t>=s.shots[i]&&!fired.has('gun'+i)){fired.add('gun'+i);SFX.skillShot('gunR');}}
+      if(s.key==='rapid'){const fired=s.soundFired||(s.soundFired=new Set());for(let i=0;i<s.shots.length;i++)if(t>=s.shots[i]&&!fired.has('gun'+i)){fired.add('gun'+i);SFX.skillShot('gunR',1.2);}}
       if(s.key==='archer'&&!window.WDShootingStar)for(let i=0;i<s.ts.length;i++)cue(s,'hit'+i,s.ts[i],'holyHit',.65);
       if(s.key==='sniper')cue(s,'beam',s.tf,'rail',1,s.source.el);
       if(s.key==='warrior'){cue(s,'slash',s.ts,'shaang');for(let i=0;i<s.th.length;i++)cue(s,'cut'+i,s.th[i],'cutHit2',.7);}

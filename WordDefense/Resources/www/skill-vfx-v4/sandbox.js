@@ -26,6 +26,7 @@
     for(const side of ['me','partner'])g.grid[side].forEach(row=>row.fill(null));
     const slots=[[0,0],[0,1],[0,2],[0,3],[2,0],[2,1],[2,2],[2,3],[1,2],[1,0],[1,4]],words=Object.keys(DICT);
     for(let i=0;i<ROLES.length;i++){
+      if(ROLES[i].key==='starterCannon')continue; // Fixed map cannon has no summon word.
       const w=words.find(w=>[...w].length===tier&&DICT[w][0]===i&&DICT[w][1]===element)||words.find(w=>[...w].length===tier&&DICT[w][0]===i);
       if(!w)throw Error(tier+'글자 유닛 없음: '+ROLES[i].key);
       const [r,c]=slots[i],T=placeTower('me',w,{r,c});T.el=element;T.convEl=0;T.convT=0;T.born=0;T.hideUntil=0;T.desc7=0;T.skCd=tier<5||mode==='passive'?9999:2+i*.3;
@@ -82,6 +83,6 @@
   panel.querySelector('[data-pause]').onclick=e=>{paused=!paused;e.target.textContent=paused?'재생':'일시정지';};
   panel.querySelector('[data-exit]').onclick=()=>{paused=true;if(G)G.skillSandbox=false;panel.remove();const u=new URL(location.href);u.searchParams.delete('wdcombat');u.searchParams.delete('wdresident');u.searchParams.delete('wdlen');navigateQA(u);};
   window.WDSkillSandbox={start,recast,step(dt){if(G?.skillSandbox){nativeUpdate(dt);render();}},get selected(){return selected;},get tier(){return tier;},get mode(){return mode;},levels:()=>G?.towers.map(T=>({key:ROLES[T.role].key,len:T.len,element:T.el,elementLevel:T.elLv,active:__wd.WD_SKILL.skLv(T),passive:__wd.WD_SKILL.psLv(T),r:T.r,c:T.c,x:T.x,y:T.y}))};
-  Promise.all([window.WDSkillVFX.loaded,new Promise(resolve=>{const wait=()=>window.__wdLoaded?resolve():setTimeout(wait,50);wait();})]).then(()=>{start();document.body.append(panel);requestAnimationFrame(frame);if(query.has('wdresident'))setTimeout(()=>resident(query.get('wdresident')==='again'),350);}).catch(console.error);
+  Promise.all([window.WDSkillVFX.loaded,new Promise(resolve=>{const wait=()=>window.__wdLoaded&&window.__wdStartupClosed&&(!document.querySelector('script[src="/__local/client.js"]')||window.__localGameReady)?resolve():setTimeout(wait,50);wait();})]).then(async()=>{if(!await window.WDLobby.qaEnterCombat())return;start();document.body.append(panel);requestAnimationFrame(frame);if(query.has('wdresident'))setTimeout(()=>resident(query.get('wdresident')==='again'),350);}).catch(console.error);
   Object.assign(window.__wd,{update,towerAct});
 })();
