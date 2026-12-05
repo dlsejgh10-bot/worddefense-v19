@@ -21,7 +21,7 @@ def api(method,path,data=None):
         j=json.loads(e.read());status['appleErrors']=j.get('errors',[]);persist();raise RuntimeError('Apple HTTP '+str(e.code)+': '+str(status['appleErrors'])) from None
 try:
     old=api('GET','appStoreVersions/'+OLD_ID)['data'];assert old['attributes']['platform']=='IOS'
-    related=api('GET','appStoreVersions/'+OLD_ID+'/app')['data'];assert related['id']==APP
+    versions=api('GET','apps/'+APP+'/appStoreVersions?limit=30')['data'];assert any(v['id']==OLD_ID for v in versions),'Version does not belong to this app'
     build=api('GET','builds/'+TARGET_BUILD)['data'];assert build['attributes']['version']=='88' and build['attributes']['processingState']=='VALID'
     train=api('GET','builds/'+TARGET_BUILD+'/preReleaseVersion')['data'];assert train['attributes']['version']=='1.0.40'
     a=old['attributes'];status['before']={k:a.get(k) for k in ['versionString','appStoreState','releaseType']};persist()
