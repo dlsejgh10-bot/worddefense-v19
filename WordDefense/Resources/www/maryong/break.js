@@ -1,7 +1,7 @@
 /* Maryong's own break mechanic is independent of ordinary CC immunity. */
 (()=>{'use strict';
  const current=()=>window.WDWorldBoss.isMaryong(G?.wb)?G.wb:null;
- function state(){const B=current();if(!B)return null;return B.maryongBreak||(B.maryongBreak={required:100,hits:0,stunUntil:0,readyAt:0,round:0,bannerAt:-999});}
+ function state(){const B=current();if(!B)return null;return B.maryongBreak||(B.maryongBreak={required:300,hits:0,stunUntil:0,readyAt:0,round:0,bannerAt:-999});}
  function stunned(){const s=state();return !!(s&&G.wb.t<s.stunUntil);}
  function held(m){return !!(m?.wbMob&&!m.dead&&stunned());}
  function target(T,range){const B=current(),m=B?.boss;return T&&m&&!m.dead&&m.spawnT>=.15&&stunned()&&(T.starterCannon?dist2(T.x,T.y,m.x,m.y):mobRange2(T.x,T.y,m))<=range*range?m:null;}
@@ -27,7 +27,7 @@
   // Count successful attack contacts, including skills, never secondary DoT/percent/echo bookkeeping.
   if(!boost&&now>=s.readyAt&&src&&src.side==='me'&&!src._isolationHit&&!src._dot&&kind!=='percent'){
    s.hits++;
-   if(s.hits>=s.required){s.round++;s.required+=100;s.hits=0;s.stunUntil=now+10;s.readyAt=s.stunUntil+30;s.bannerAt=now;focus();SFX.sample('maryongRoarWeak',.5);G.wb.strikes=[];G.wb.castT=-999;G.wb.punchT=-999;G.shake7=null;G.wb.flash=0;window.WDMaryongBreakFeedback?.trigger();}
+   if(s.hits>=s.required){s.round++;s.required=300;s.hits=0;s.stunUntil=now+10;s.readyAt=s.stunUntil+30;s.bannerAt=now;focus();SFX.sample('maryongRoarWeak',.5);G.wb.strikes=[];G.wb.castT=-999;G.wb.punchT=-999;G.shake7=null;G.wb.flash=0;window.WDMaryongBreakFeedback?.trigger();}
   }
   return amount*(boost?2:1);
  }
