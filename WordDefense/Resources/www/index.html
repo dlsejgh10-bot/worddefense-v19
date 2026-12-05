@@ -8311,7 +8311,7 @@ function clearAllCards() { let n = 0; for (const t of G.tiles) if (t.state !== '
 function curWord() { return G.sel.map(id => tileById(id).ch).join(''); }
 function vanishTile(t) { t.state = 'vanish'; t.t = 0; }
 function mkCard(ch, x, y, w, h, extra) { return Object.assign({ id: G.nextId++, ch, state: 'hand', delay: 0, flip: 1, x, y, w, h, vx: 0, vy: 0, vw: 0, vh: 0, q: 0, vq: 0, rot: 0, vr: 0, fails: 0, a: 1, t: 0, red: 0, rowIdx: 0 }, extra || {}); }
-function cardCapacity(wave = G.wave) { return Math.max(2, CFG.TILE_COUNT - [41,51,61,71].filter(n => wave >= n).length); }
+function cardCapacity(wave = G.wave) { return Math.max(2, CFG.TILE_COUNT - [31,41,51,61].filter(n => wave >= n).length); }
 function dealTiles(n, reclaimUnused = false) {
   if(reclaimUnused)window.WDUnusedLetters?.collect(G);
   if (!G.wb) n = Math.min(n, cardCapacity());
