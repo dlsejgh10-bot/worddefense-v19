@@ -1,8 +1,8 @@
 /* Approved forge backdrop and horizontal weapon popup. Existing gray sword cards stay native. */
 html body #wdl .wdl-app[data-route="sword"]:not(#swu-legacy){background:#292b4b url('assets/forge-background-v1.webp') center top/100% auto no-repeat!important}
-html body #wdl .wdl-app[data-route="sword"] .sw2h .sw2-pd{visibility:hidden}
-html body #wdl .wdl-app[data-route="sword"] .sw2h .sw2-ped[data-act]{cursor:pointer;touch-action:manipulation}
-html body #wdl .wdl-app[data-route="sword"] .sw2h:not(#_sw):not(#_t):not(#_f) .sw2-sw{height:calc(162*var(--u));bottom:calc(41*var(--u));transform:translateX(-50%) rotate(-9deg);--tx:50%}
+html body #wdl .wdl-app [data-vr="sword"] .sw2h .sw2-pd{visibility:hidden}
+html body #wdl .wdl-app [data-vr="sword"] .sw2h .sw2-ped[data-act]{cursor:pointer;touch-action:manipulation}
+html body #wdl .wdl-app [data-vr="sword"] .sw2h:not(#_sw):not(#_t):not(#_f) .sw2-sw{height:calc(162*var(--u));bottom:calc(41*var(--u));transform:translateX(-50%) rotate(-9deg);--tx:50%}
 html body #wdl-ov .mback .modal.emd.swu-modal{position:relative;width:min(calc(374*var(--u)),96vw)!important;aspect-ratio:1100/803;border:0!important;border-image:none!important;border-radius:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
 html body #wdl-ov .modal.swu-modal .mbody{height:100%;margin:0!important;padding:0!important;background:none!important;overflow:visible!important}
 html body #wdl-ov .swu-modal .wdp-sw.swu-panel:not(#swu-legacy){isolation:isolate;min-height:0;position:relative;height:100%;width:100%;box-sizing:border-box;padding:calc(22*var(--u)) calc(18*var(--u)) calc(17*var(--u));border:0!important;border-image:none!important;background:none!important;display:grid;grid-template-rows:calc(30*var(--u)) minmax(calc(75*var(--u)),1fr) calc(34*var(--u)) calc(23*var(--u)) calc(47*var(--u));gap:calc(4*var(--u));color:#fff;font-family:var(--fd);text-shadow:none}
@@ -42,14 +42,14 @@ html body #wdl-ov .swu-modal #wdl-ehero .swi{left:50%!important;top:50%!importan
 
 /* Reference layout: fixed frame proportions, a single damage line, visible next card row. */
 html body #wdl-ov .swu-modal #wdl-mbody{height:100%}
-html body #wdl #wdl-app[data-route="sword"] #wdl-views>.view:has(>.sw2h){display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-bottom:calc(8*var(--u))!important}
-html body #wdl #wdl-app[data-route="sword"] #wdl-views>.view>.sw2h{grid-template-rows:calc(158*var(--u)) auto!important;min-height:0!important;flex:0 0 auto!important}
-html body #wdl #wdl-app[data-route="sword"] #wdl-views>.view>.grid{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+html body #wdl #wdl-app #wdl-views>.view[data-vr="sword"]:has(>.sw2h){display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-bottom:calc(8*var(--u))!important}
+html body #wdl #wdl-app #wdl-views>.view[data-vr="sword"]>.sw2h{grid-template-rows:calc(158*var(--u)) auto!important;min-height:0!important;flex:0 0 auto!important}
+html body #wdl #wdl-app #wdl-views>.view[data-vr="sword"]>.grid{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
 html body #wdl .wdl-app[data-route="sword"]:not(#swu-legacy){background-position:center calc(-22*var(--u))!important}
-html body #wdl .wdl-app[data-route="sword"] .sw2h:not(#_sw):not(#_t):not(#_f){flex:none;min-height:calc(180*var(--u));margin-top:calc(8*var(--u))}
-html body #wdl .wdl-app[data-route="sword"] .sw2h:not(#_sw):not(#_t):not(#_f) .sw2-ped{height:calc(180*var(--u))}
-html body #wdl .wdl-app[data-route="sword"] .sw2h:not(#_sw):not(#_t):not(#_f) .sw2-sw{height:calc(142*var(--u));bottom:calc(37*var(--u))}
-html body #wdl .wdl-app[data-route="sword"] .view>.grid{padding-bottom:calc(12*var(--u))!important;scrollbar-width:none}
+html body #wdl .wdl-app [data-vr="sword"] .sw2h:not(#_sw):not(#_t):not(#_f){flex:none;min-height:calc(180*var(--u));margin-top:calc(8*var(--u))}
+html body #wdl .wdl-app [data-vr="sword"] .sw2h:not(#_sw):not(#_t):not(#_f) .sw2-ped{height:calc(180*var(--u))}
+html body #wdl .wdl-app [data-vr="sword"] .sw2h:not(#_sw):not(#_t):not(#_f) .sw2-sw{height:calc(142*var(--u));bottom:calc(37*var(--u))}
+html body #wdl .wdl-app .view[data-vr="sword"]>.grid{padding-bottom:calc(12*var(--u))!important;scrollbar-width:none}
 .swu-scroll-track{position:absolute;right:calc(3*var(--u));width:calc(5*var(--u));border:calc(1*var(--u)) solid #1d1310;border-radius:99px;background:#382c24;pointer-events:none;z-index:8;box-sizing:border-box;overflow:hidden}
 .swu-scroll-track[hidden]{display:none}.swu-scroll-track>i{display:block;width:100%;border-radius:99px;background:linear-gradient(90deg,#f4ab25,#ffe878,#cf7a19);will-change:transform}
 html body #wdl-ov .swu-modal .wdp-sw.swu-panel:not(#swu-legacy){display:block;padding:0!important;min-height:0!important}
@@ -120,7 +120,7 @@ html body #wdl-ov .swu-success-ok{position:absolute;left:22%;bottom:5.3%;width:5
 
 html body #wdl-ov .mback:has(.swu-modal){align-items:center!important;padding:calc(18*var(--u)) 0!important}
 
-html body #wdl .wdl-app[data-route="sword"] .sw2h .sw2-d{background:rgba(24,21,25,.91);line-height:1.35;padding:calc(5*var(--u)) calc(10*var(--u));text-wrap:balance}
+html body #wdl .wdl-app [data-vr="sword"] .sw2h .sw2-d{background:rgba(24,21,25,.91);line-height:1.35;padding:calc(5*var(--u)) calc(10*var(--u));text-wrap:balance}
 
 /* Identical outcome frame and layout; only failure text is recolored. */
 .swu-failed .swu-success-title{color:#ff9591;filter:drop-shadow(0 calc(2*var(--u)) #6c2630)}
@@ -147,7 +147,7 @@ html body #wdl .wdl-app[data-route="sword"] .sw2h .sw2-d{background:rgba(24,21,2
 @keyframes swu-forge-flash{0%{opacity:0;scale:.65}25%{opacity:.9}100%{opacity:0;scale:1.25}}
 /* The wood rack uses our original native frame behind the existing gray cards. */
 .swu-rack-frame{position:absolute;box-sizing:border-box;border:calc(12*var(--u)) solid transparent;border-image:var(--wd-frame) 130 fill / calc(12*var(--u)) stretch;z-index:0;pointer-events:none}
-html body #wdl .wdl-app[data-route="sword"] .view>.grid{position:relative;z-index:1;mask-image:linear-gradient(to bottom,transparent 0,#000 var(--swu-fade-top,0px),#000 calc(100% - var(--swu-fade-bottom,0px)),transparent 100%)}
+html body #wdl .wdl-app .view[data-vr="sword"]>.grid{position:relative;z-index:1;mask-image:linear-gradient(to bottom,transparent 0,#000 var(--swu-fade-top,0px),#000 calc(100% - var(--swu-fade-bottom,0px)),transparent 100%)}
 .swu-scroll-track{display:none!important}
 .swu-rack-shade{position:absolute;pointer-events:none;z-index:4;background:linear-gradient(to bottom,#17131fe6,transparent);opacity:var(--shade,0)}
 .swu-rack-shade.bottom{background:linear-gradient(to top,#17131fe6,transparent)}
@@ -248,20 +248,20 @@ html body #wdl-ov .swu-core .ehero.wdp-art#wdl-ehero{position:relative;isolation
 html body #wdl-ov .swu-core .ehero.wdp-art#wdl-ehero .swi{filter:drop-shadow(0 0 calc(3*var(--u)) color-mix(in srgb,var(--gc) 55%,transparent)) drop-shadow(0 calc(2*var(--u)) calc(1*var(--u)) #271d1840)!important}
 html body #wdl-ov .swu-values{align-items:center}
 html body #wdl-ov .swu-values .swu-level,html body #wdl-ov .swu-values .swu-damage{width:100%;justify-content:center;text-align:center;align-items:center}
-html body #wdl #wdl-app[data-route="sword"] #wdl-views>.view:has(.swu-scroll-body){padding:calc(4*var(--u)) 0 0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+html body #wdl #wdl-app #wdl-views>.view[data-vr="sword"]:has(.swu-scroll-body){padding:calc(4*var(--u)) 0 0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
 .swu-scroll-body{position:relative;isolation:isolate;flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(to bottom,transparent,#000 var(--swu-fade-top,0px),#000 calc(100% - var(--swu-fade-bottom,0px)),transparent)}
 .swu-scroll-body::-webkit-scrollbar{display:none}
-html body #wdl #wdl-app[data-route="sword"] .view:has(.swu-scroll-body)>.shead{flex:none;margin-left:calc(14*var(--u));margin-right:calc(14*var(--u));z-index:3}
-html body #wdl #wdl-app[data-route="sword"] .swu-scroll-body>.sw2h:not(#_sw):not(#_t):not(#_f){grid-template-rows:calc(158*var(--u)) auto!important;margin-left:calc(24*var(--u));margin-right:calc(24*var(--u));flex:none}
-html body #wdl #wdl-app[data-route="sword"] .swu-scroll-body>.grid{position:relative;z-index:1;flex:none!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%;box-sizing:border-box;padding:0 calc(14*var(--u)) calc(12*var(--u))!important}
+html body #wdl #wdl-app .view[data-vr="sword"]:has(.swu-scroll-body)>.shead{flex:none;margin-left:calc(14*var(--u));margin-right:calc(14*var(--u));z-index:3}
+html body #wdl #wdl-app [data-vr="sword"] .swu-scroll-body>.sw2h:not(#_sw):not(#_t):not(#_f){grid-template-rows:calc(158*var(--u)) auto!important;margin-left:calc(24*var(--u));margin-right:calc(24*var(--u));flex:none}
+html body #wdl #wdl-app [data-vr="sword"] .swu-scroll-body>.grid{position:relative;z-index:1;flex:none!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%;box-sizing:border-box;padding:0 calc(14*var(--u)) calc(12*var(--u))!important}
 .swu-scroll-body>.swu-rack-frame{z-index:0}
 .swu-forging .swu-scroll-body{opacity:0!important;pointer-events:none!important}
 .swu-forge-stage{background:#222941}
 html body #wdl .wdl-app[data-route="sword"]:not(#swu-legacy){background:#242941!important}
-html body #wdl #wdl-app[data-route="sword"] .view.swu-native-scroll{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none;mask-image:none}
-html body #wdl #wdl-app[data-route="sword"] .view.swu-native-scroll>.shead{position:sticky!important;top:calc(8*var(--u));z-index:30;flex:none}
-html body #wdl #wdl-app[data-route="sword"] .view.swu-native-scroll>.sw2h{flex:none}
-html body #wdl #wdl-app[data-route="sword"] .view.swu-native-scroll>.grid{position:relative;z-index:1;flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;mask-image:none!important}
+html body #wdl #wdl-app .view[data-vr="sword"].swu-native-scroll{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none;mask-image:none}
+html body #wdl #wdl-app .view[data-vr="sword"].swu-native-scroll>.shead{position:sticky!important;top:calc(8*var(--u));z-index:30;flex:none}
+html body #wdl #wdl-app .view[data-vr="sword"].swu-native-scroll>.sw2h{flex:none}
+html body #wdl #wdl-app .view[data-vr="sword"].swu-native-scroll>.grid{position:relative;z-index:1;flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;mask-image:none!important}
 .wdl-app[data-route="sword"]{isolation:isolate}
 .wdl-app>.swu-forge-room,.wdl-app>.swu-floor{z-index:-2}
 .wdl-app>.swu-rack-frame{z-index:-1}

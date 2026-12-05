@@ -98,7 +98,7 @@
     status.textContent = '';
     const role = model.role == null ? ROLES.findIndex(r => r.key === 'warrior') : model.role, key = model.spec.n + '_' + model.spec.element + '_' + ROLES[role].key + '_i';
     const source = ASSETS.u2?.img[key]; portrait.hidden = !source;
-    if (source && portrait.dataset.key !== key) { portrait.dataset.key = key; portrait.src = 'data:image/webp;base64,' + source; }
+    if (source && portrait.dataset.key !== key) { portrait.dataset.key = key; portrait.src = source; }
   }
   function open(k, sourceTile = null) {
     if (!/^sum[2-6]$/.test(k)) return false;

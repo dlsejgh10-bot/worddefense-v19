@@ -24,13 +24,22 @@
       const ctx = canvas.getContext('2d'), scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
       const iw = image.naturalWidth * scale, ih = image.naturalHeight * scale;
       ctx.drawImage(image, (w-iw)/2, (h-ih)/2, iw, ih);
+      const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!png) throw new Error('Could not encode lobby backdrop');
+      const embedded = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(png);
+      });
+      if (generation !== backdropGeneration) return;
       // Rasterize the existing CSS filter once. SVG provides the same filter
       // primitives on Safari versions without CanvasRenderingContext2D.filter.
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+
         '<defs><filter id="f" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">'+
         '<feGaussianBlur stdDeviation="14"/><feComponentTransfer><feFuncR type="linear" slope=".55"/>'+
         '<feFuncG type="linear" slope=".55"/><feFuncB type="linear" slope=".55"/></feComponentTransfer>'+
-        '<feColorMatrix type="saturate" values=".9"/></filter></defs><image width="100%" height="100%" filter="url(#f)" href="'+canvas.toDataURL('image/png')+'"/></svg>';
+        '<feColorMatrix type="saturate" values=".9"/></filter></defs><image width="100%" height="100%" filter="url(#f)" href="'+embedded+'"/></svg>';
       const svgURL = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
       try {
         const filtered = await loadImage(svgURL); ctx.clearRect(0,0,w,h); ctx.drawImage(filtered,0,0);
@@ -44,7 +53,7 @@
       host.style.setProperty('filter','none'); host.style.backgroundSize = '100% 100%';
       host.dataset.rasterBackdrop = '1';
       if (previous) URL.revokeObjectURL(previous);
-    } catch (_) { backdropKey = ''; } // Keep the original CSS background on failure.
+    } catch (_) { if (generation === backdropGeneration) backdropKey = ''; } // Keep the original CSS background on failure.
   }
   function sync() {
     queued = false;
@@ -53,12 +62,13 @@
     const covered = app.classList.contains('wd-modal-covered');
     // Pause the Animation objects too: inherited pseudo-element animations can
     // retain a running timeline even when the host's computed CSS says paused.
-    const toPause = [], toPlay = [];
+    const toPause = [], toPlay = [], mark = new Set();
     for (const animation of document.getAnimations()) {
       const target = animation.effect?.target;
       const state = animation.playState;
       if (!target?.isConnected || state === 'idle') { suspended.delete(animation); continue; }
       if (!target?.closest) continue;
+      if (target.closest('.view') && !target.hasAttribute('data-view-motion')) mark.add(target);
       const inactive = target.closest('.wd-parked') ||
         (covered && target.closest('#wdl-app') && !target.closest('.hr-ov, .swu-forge-stage:not(.finished)'));
       if (inactive) {
@@ -67,6 +77,7 @@
     }
     // Reading CSSAnimation.playState can resolve pending styles. Finish every
     // state read before pause()/play() writes, avoiding one flush per effect.
+    for (const target of mark) target.setAttribute('data-view-motion', '');
     for (const animation of toPause) { animation.pause(); suspended.add(animation); }
     for (const animation of toPlay) { animation.play(); suspended.delete(animation); }
     for (const animation of suspended) if (!animation.effect?.target?.isConnected) suspended.delete(animation);

@@ -1,7 +1,7 @@
 /* Cached views retain their decoded images and resume the same effects on entry. */
-html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked *,
-html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked *::before,
-html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked *::after {
+html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked [data-view-motion],
+html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked [data-view-motion]::before,
+html body #wdl#wdl#wdl#wdl#wdl .view.wd-parked [data-view-motion]::after {
   animation-play-state: paused !important;
   will-change: auto !important;
 }

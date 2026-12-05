@@ -1,7 +1,7 @@
 /* Keep the equipped sword view; reveal all nine cards with an upward swipe. */
 (()=>{'use strict';
  const style=document.createElement('style');style.textContent=`
- html body #wdl#wdl#wdl #wdl-app[data-route="sword"] .view.wd-sword-drawer:not(.wd-parked){display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ html body #wdl#wdl#wdl #wdl-app .view[data-vr="sword"].wd-sword-drawer{display:flex!important;flex-direction:column!important;overflow:hidden!important}
  #wdl .view.wd-sword-drawer>.sw2h{flex:none!important;height:var(--wd-sword-stage)!important;min-height:0!important;overflow:hidden!important;transition:height 330ms cubic-bezier(.16,1,.3,1),opacity 180ms ease,margin-bottom 330ms cubic-bezier(.16,1,.3,1)}
  #wdl .view.wd-sword-drawer.wd-sword-open>.sw2h{height:0!important;opacity:0;margin-bottom:0!important;pointer-events:none}
  #wdl .view.wd-sword-drawer.wd-sword-drag>.sw2h{transition:none!important}
