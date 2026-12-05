@@ -24198,6 +24198,10 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
   const MODAL_OK = { inbox: '.modal.qm, .mbx-m, .atm, .modal:has(.mbx), .modal:has(.att-grid)' };
   function safeFor(id) {
     if (document.visibilityState === 'hidden' || !lobbyOn()) return false;
+    if(id==='wb'||id==='wbR'||/^B\d+$/.test(id)){
+      if(document.querySelector('#wdl .wdl-app')?.dataset.route!=='worldBoss')return false;
+      try{const ph=LB().wbPhase?.();if(ph&&(ph.settle||ph.wait||ph.done))return false;if(/^B\d+$/.test(id)&&ph?.p!=null&&id!=='B'+(ph.p|0))return false;}catch(e){return false;}
+    }
     if(/^instructor[123]$/.test(id)&&Math.max(0,(LB().state.stats?.runs|0)-(LB().state.stats?.quit|0))>3)return false;
     if((id==='win1'||id==='defeat')&&(LB().state.instructorRuns|0)>0&&(LB().state.instructorRuns|0)<=3)return false;
     const smith=/^(smith|SM\d)/.test(id), result=smith?[...document.querySelectorAll('.swu-result[data-smith-event]')].find(e=>e.dataset.smithEvent===id&&vis(e)):null;
@@ -24297,14 +24301,14 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
      b181: 같은 보스(정산·휴식 포함)를 다시 들어오면 대화 없음. 첫 대사(리버샷)는 평생 1번.
      진짜 새 보스(시즌 S.wb.p가 바뀌고, 정산·휴식이 아닐 때) 첫 입장만 WB_POOL 무작위 하나.
      b176이 '들어올 때마다 무작위'로 바꿔 로비에 갈 때마다 대사가 나오던 것을 되돌림 */
-  let wbPrev = '', wbWant = 0;
+  let wbPrev = '', wbWant = null;
   function wbTick(route) {
-    /* 월보 로비를 나가며 대화를 중간에 닫으면 본 것으로 (다시 들어와도 같은 대사 반복 없음) */
+    // Leaving a visible WB conversation keeps the existing once-per-period behavior.
     if (wbPrev === 'worldBoss' && route !== 'worldBoss' && cur && (cur.id === 'wb' || cur.id === 'wbR' || /^B\d+$/.test(cur.id || ''))) {
       try { const tt = tut(); if (tt) { tt[cur.id] = 3; save(); } } catch (e) {}
       try { cur.abort(); } catch (e) {}
     }
-    if (route === 'worldBoss' && wbPrev !== 'worldBoss') {
+    if (route === 'worldBoss') {
       let p = null, hold = false;
       try {
         const ph = (typeof LB().wbPhase === 'function') ? LB().wbPhase() : null;
@@ -24312,13 +24316,20 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
         hold = !!(ph && (ph.settle || ph.wait || ph.done));
       } catch (e) {}
       if (p == null) { try { const S0 = LB().state; if (S0.wb && S0.wb.p != null) p = S0.wb.p | 0; } catch (e) {} }
-      const t = tut();
-      if (t && p != null) { const bid = 'B' + p;
-        if (get('wb') === 3 && !Object.keys(t).some(k => /^B\d+$/.test(k))) { t[bid] = 3; save(); }   /* 예전에 첫 대사만 본 저장 = 지금 기수도 본 것으로 */
-        if (get('wb') === 0) { t[bid] = 3; fire('wb'); }   /* 맨 처음: 리버샷(보상) 한 번, 이 시즌도 본 것으로 */
-        else if (get(bid) === 0 && !hold) fire(bid);       /* 진짜 새 보스 첫 입장만 무작위. 정산·휴식·같은 보스 재입장 = 없음 */
-        else if (get(bid) === 0 && hold) { t[bid] = 3; save(); } }
-    }
+      const t = tut(), active = p != null && !hold;
+      if (t && active && (wbPrev !== 'worldBoss' || wbWant !== p)) {
+        const bid = 'B' + p;
+        // A reset can happen while this screen stays open. Finish only an old WB conversation.
+        if (cur && ((/^B\d+$/.test(cur.id || '') && cur.id !== bid) || (cur.id === 'wb' && get(bid) === 0))) {
+          try { t[cur.id] = 3; save(); cur.abort(); } catch (e) {}
+        }
+        if (get('wb') === 3 && !Object.keys(t).some(k => /^B\d+$/.test(k))) { t[bid] = 3; save(); }
+        if (get('wb') === 0) { t[bid] = 3; fire('wb'); }
+        else if (get(bid) === 0) fire(bid);
+      }
+      // Settlement/rest must not consume the next period's first-visit dialogue.
+      wbWant = active ? p : null;
+    } else wbWant = null;
     wbPrev = route;
   }
   const dialogueLoading = () => window.__wdWarming || !!document.getElementById('wd-startup');
