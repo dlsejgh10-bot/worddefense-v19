@@ -3,7 +3,22 @@
  const current=()=>window.WDWorldBoss.isMaryong(G?.wb)?G.wb:null;
  function state(){const B=current();if(!B)return null;return B.maryongBreak||(B.maryongBreak={required:100,hits:0,stunUntil:0,readyAt:0,round:0,bannerAt:-999});}
  function stunned(){const s=state();return !!(s&&G.wb.t<s.stunUntil);}
- function tick(){const s=state();if(!s)return;if(s.stunUntil&&G.wb.t>=s.stunUntil){s.stunUntil=0;s.hits=0;} }
+ function held(m){return !!(m?.wbMob&&!m.dead&&stunned());}
+ function target(T,range){const B=current(),m=B?.boss;return T&&m&&!m.dead&&m.spawnT>=.15&&stunned()&&(T.starterCannon?dist2(T.x,T.y,m.x,m.y):mobRange2(T.x,T.y,m))<=range*range?m:null;}
+ function focus(){
+  for(const T of G.towers){const m=target(T,trange(T));if(!m)continue;T.tgt=m;if(T.pend)T.pend.tgt=m;
+   if(T._skillCharging&&T._skillCommit?.anchor!==m){T._skillCommit=null;T._skillCharging=false;G.skillVfxV4=(G.skillVfxV4||[]).filter(s=>!s.prepared||s.source!==T);}}
+  for(const m of G.mobs)if(m.wbMob&&!m.dead)m.stunT=Math.max(m.stunT||0,10);
+ }
+ function tick(dt=0){
+  const s=state();if(!s)return dt;const B=G.wb;
+  const paused=Math.max(0,Math.min(dt,s.stunUntil-(B.t-dt)));
+  B.maryongSpawnDt=Math.max(0,dt-paused);
+  B.maryongMobTime=(B.maryongMobTime??B.t-dt)+B.maryongSpawnDt;
+  if(s.stunUntil&&B.t>=s.stunUntil){s.stunUntil=0;s.hits=0;}
+  return B.maryongSpawnDt;
+ }
+ function spawnDelta(dt){return current()?Math.max(0,Math.min(dt,G.wb.maryongSpawnDt??dt)):dt;}
  function multiplier(m){return m?.wbBoss&&current()&&m===G.wb.boss&&stunned()?2:1;}
  function damage(m,src,amount,kind){
   if(!current()||!m?.wbBoss||m!==G.wb.boss||!(amount>0)||m.dead||G.over)return amount;
@@ -11,7 +26,7 @@
   // Count successful attack contacts, including skills, never secondary DoT/percent/echo bookkeeping.
   if(!boost&&now>=s.readyAt&&src&&src.side==='me'&&!src._isolationHit&&!src._dot&&kind!=='percent'){
    s.hits++;
-   if(s.hits>=s.required){s.round++;s.required+=100;s.hits=0;s.stunUntil=now+10;s.readyAt=s.stunUntil+30;s.bannerAt=now;SFX.sample('maryongRoarWeak',.5);G.wb.strikes=[];G.wb.castT=-999;G.wb.punchT=-999;G.shake7=null;G.wb.flash=0;window.WDMaryongBreakFeedback?.trigger();}
+   if(s.hits>=s.required){s.round++;s.required+=100;s.hits=0;s.stunUntil=now+10;s.readyAt=s.stunUntil+30;s.bannerAt=now;focus();SFX.sample('maryongRoarWeak',.5);G.wb.strikes=[];G.wb.castT=-999;G.wb.punchT=-999;G.shake7=null;G.wb.flash=0;window.WDMaryongBreakFeedback?.trigger();}
   }
   return amount*(boost?2:1);
  }
@@ -32,5 +47,5 @@
   const q=Math.min(1,Math.max(0,(age-.08)/.3)),scale=.68+.32*(1+2.70158*Math.pow(q-1,3)+1.70158*Math.pow(q-1,2));ctx.translate(W/2,y);ctx.scale(scale,scale);text('딜량 2배 찬스!',0,0,45,'#ffe15b',{stroke:'#24180f',lw:7});ctx.restore();
  }
  const oldTop=drawTop;drawTop=function(){const r=oldTop.apply(this,arguments);if(current())banner();return r;};
- window.WDMaryongBreak={state,stunned,tick,damage,draw,banner,multiplier};
+ window.WDMaryongBreak={state,stunned,held,target,tick,spawnDelta,damage,draw,banner,multiplier};
 })();

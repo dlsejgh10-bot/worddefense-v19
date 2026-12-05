@@ -24,10 +24,11 @@
  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(mount);}}
  document.addEventListener('pointerdown',e=>{if(e.button!==0||!current||active()!==current.view||e.target.closest('.mback'))return;if(!current.grid.contains(e.target)&&!current.stage.contains(e.target))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),open:current.view.classList.contains('wd-sword-open'),moved:false};},true);
  document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.abs(dx)>Math.abs(dy)+8){drag=null;return;}if(Math.abs(dy)<8&&!drag.moved)return;drag.moved=true;e.preventDefault();current.view.classList.add('wd-sword-drag');current.stage.style.setProperty('height',Math.max(0,Math.min(current.height,(drag.open?0:current.height)+dy/current.scale))+'px','important');}, {capture:true,passive:false});
+ function cancel(){if(!drag)return;const d=drag;drag=null;current.view.classList.remove('wd-sword-drag');if(d.moved){suppressClick=performance.now()+350;open(d.open);}}
  function end(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;current.view.classList.remove('wd-sword-drag');if(d.moved){suppressClick=performance.now()+350;const dy=e.clientY-d.y,velocity=dy/Math.max(1,performance.now()-d.time);open(cancel?d.open:Math.abs(dy)>26||Math.abs(velocity)>.25?dy<0:d.open);}}
  document.addEventListener('pointerup',e=>end(e),true);document.addEventListener('pointercancel',e=>end(e,true),true);
  document.addEventListener('click',e=>{if(performance.now()<suppressClick&&current?.view.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
  document.addEventListener('wheel',e=>{if(!current||active()!==current.view||Math.abs(e.deltaY)<3||(!current.grid.contains(e.target)&&!current.stage.contains(e.target)))return;e.preventDefault();open(e.deltaY>0);},{capture:true,passive:false});
  const observer=new MutationObserver(schedule);observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-route']});schedule();
- window.WDSwordDrawer={setOpen:open,refresh(view){mount();if(current?.view===view)layout(current);},get open(){return !!current?.view.classList.contains('wd-sword-open');}};
+ window.WDSwordDrawer={cancel,setOpen:open,refresh(view){mount();if(current?.view===view)layout(current);},get open(){return !!current?.view.classList.contains('wd-sword-open');}};
 })();

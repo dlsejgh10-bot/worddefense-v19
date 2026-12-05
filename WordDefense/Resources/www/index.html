@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="network/online-gate.css?v=20261202-online1">
 <script src="hero-ui/mail-senders.js?v=b186-mail1"></script>
 <script src="hero-ui/sword-reset-v1.js?v=20261204-light-only2"></script>
-<script src="hero-ui/sword-drawer.js?v=20261205-fixed-slide2"></script>
+<script src="hero-ui/sword-drawer.js?v=20261205-popup-cancel"></script>
 <script src="worldboss/identity.js?v=2"></script>
 <script src="hero-ui/boss-traits.js?v=20261204-identity-next4"></script>
 <link rel="stylesheet" href="hero-ui/boss-traits.css?v=20261204-traits3-assets">
@@ -6861,7 +6861,7 @@ window.WDLobby = {
     }
   }, { capture: true, passive: false }));
   UP.forEach(k => window.addEventListener(k, e => {
-    if (now() < until || (dp && (dp.cv || gone(dp)))) { eat(e); if (k === 'click') dp = null; }
+    if (now() < until || (dp && (dp.cv || gone(dp)))) { window.WDSwordDrawer?.cancel(); eat(e); if (k === 'click') dp = null; }
   }, { capture: true, passive: false }));
   window.addEventListener('pointercancel', () => { dp = null; }, true);
   const isPop = n => n.nodeType === 1 && (n.classList.contains('mback') || n.id === 'wd-acq' || n.id === 'wd-tut' || n.classList.contains('bpchov') || n.id === 'wdl-res' || n.id === 'wdl-rlx');
@@ -8998,6 +8998,7 @@ function hit(T, m, base) {
 }
 function mobRange2(x,y,m){return window.WDMaryong?.range2(m,x,y)??dist2(x,y,m.x,m.y);}
 function findTarget(T, range) {
+  const focus = window.WDMaryongBreak?.target(T, range); if (focus) return focus;
   let best = null, bd = -1; const r2 = range * range;
   for (const m of G.mobs) { if (m.dead || m.spawnT < 0.15) continue; if (mobRange2(T.x,T.y,m) <= r2 && m.d > bd) { bd = m.d; best = m; } }
   return best;
@@ -9244,7 +9245,7 @@ function update(dt) {
     if (G.clrT >= 1) { G.clrT = 0; if (G.wave >= CFG.MAX_WAVE) G.waveT = 0; else { G.skips = (G.skips || 0) + 1; clearTimedWaveRemainder();startWave(G.wave + 1); } }
   } else G.clrT = 0;
   // spawns
-  for (const q of G.spawnQ) { q.t -= dt; if (q.t <= 0) spawnMob(q); }
+  for (const q of G.spawnQ) { q.t -= q.wbMob ? (window.WDMaryongBreak?.spawnDelta(dt) ?? dt) : dt; if (q.t <= 0) spawnMob(q); }
   G.spawnQ = G.spawnQ.filter(q => q.t > 0);
   // Check clear rewards after the spawned entries have left the queue.
   if (G._coopSpawnKills) {
@@ -9338,7 +9339,7 @@ function update(dt) {
       m.freezeT = Math.max(0,m.freezeT-dt);
       if(m.freezeT===0){const a=m._freezeDamage||0,me=m._freezeDamageMe;m._freezeDamage=0;m._freezeDamageMe=false;window.WDElementFX?.freezeEnd(m);if(a>0)damage(m,a,DMG_COL[3],me?'me':'partner','big',{side:me?'me':'partner',_sharedSkill:true});for(const part of m._freezeIsolationParts||[])isolationExtra(m,part.raw,part.source);m._freezeIsolationParts=null;if(m.dead)continue;}
     }
-    if (m.skillFlinchUntil > G.t) sp = 0;
+    if (window.WDMaryongBreak?.held(m) || m.skillFlinchUntil > G.t) sp = 0;
     else if (m.fearT > 0) sp = -Math.max(0,m.speed) * .05;
     else if (held) sp = 0;
     else { let sf = 1 - Math.min(1, m.auraSlow); if (m.iceT > 0) { m.iceT -= dt; sf *= 1 - Math.min(1, m.iceS || EL.ICE_SLOW); } sf = Math.max(0.2, sf); m.slowF = sf; sp *= sf;   /* 둔화 곱연산 (디버퍼 x 얼음), 최대 80% */
@@ -12867,7 +12868,7 @@ function chain(T, m, hd, rawHd = hd) {
 const KB10_DUR = 0.3;
 function kb10(m, dist) { if (!(dist > 0) || m.dead) return; (m.kb10 || (m.kb10 = [])).push({ dist, t: 0 }); }
 function kbStep10(dt) {
-  for (const m of G.mobs) { const q = m.kb10; if (!q || !q.length) continue;
+  for (const m of G.mobs) { const q = m.kb10; if (!q || !q.length || window.WDMaryongBreak?.held(m)) continue;
     let dd = 0; for (const e of q) { const t0 = e.t; e.t = Math.min(KB10_DUR, e.t + dt); const f = u => 1 - Math.pow(1 - u / KB10_DUR, 3); dd += e.dist * (f(e.t) - f(t0)); }
     m.kb10 = q.filter(e => e.t < KB10_DUR); if (m.dead) { m.kb10 = null; continue; }
     m.d = Math.max(0, Math.min(m.d, (m.path && m.path.entryLen) || 0), m.d - dd); }   /* 11/27: 시작점(길 입구 entryLen / 아직 입구 구간이면 지금 자리, 최소 0) 뒤로는 절대 안 밀림. 입구 구간 적을 앞으로 당기지도 않음 */
@@ -15038,9 +15039,10 @@ function wbClover(n) {   /* 시간 지급: 정확히 n개 (클로버 주머니 �
 }
 const _p2 = { x: 0, y: 0, dx: 1 };
 function wbTick(dt) {
-  const B = G.wb; B.t += dt; window.WDMaryongBreak?.tick();
+  const B = G.wb; B.t += dt; window.WDMaryongBreak?.tick(dt);
+  const mobClock = B.maryongMobTime ?? B.t;
   G.wave = 10 * Math.min(10, Math.floor(Math.min(B.t, WBC.TIME - 0.001) / 60) + 1);
-  while (B.nextMob <= B.t && B.nextMob < WBC.TIME) {
+  while (B.nextMob <= mobClock && B.nextMob < WBC.TIME) {
     const w = 10 * (Math.floor(B.nextMob / 60) + 1);
     const wi = Math.floor(B.nextMob / WBC.MOB_EVERY) + 1, el = wi % WBC.ELITE_EVERY === 0;   /* 몇 번째 소환인지 (1부터). 짝수 번째 = 정예 선두 */
     for (let i = 0; i < WBC.MOB_COUNT; i++) G.spawnQ.push({ t: 0.2 + i * WBC.SPAWN_GAP + (el && i > 0 ? WBC.ELITE_LEAD : 0), portal: 'wb', type: 'slime', boss: false, wave: w, wbMob: true, wbElite: el && i === 0 });
@@ -26638,7 +26640,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   function Q(t, fn) { const event = window.WDSkillElements?.context; (G.skq || (G.skq = [])).push({ t, fn: () => { const api = window.WDSkillElements; if (!api) return fn(); const prev = api.context; api.context = event; try { return fn(); } finally { api.context = prev; } } }); }
   function txt(x, y, s, col, size) { try { floatText(x, y, s, col || '#fff3b0', size || 24, 0.9); } catch (e) {} }
   function lineMobs(x0, y0, ux, uy, len, w) { const out = []; for (const m of G.mobs) { if (m.dead) continue; const px = m.x - x0, py = m.y - y0, al = px * ux + py * uy; if (al < 0 || al > len) continue; if (Math.abs(px * uy - py * ux) <= w / 2 + (m.r || 12)) out.push(m); } return out; }
-  function front(T, r) { const m=T._skillCommit?.anchor;return m&&!m.dead&&mobRange2(T.x,T.y,m)<=r*r?m:findTarget(T,r); }
+  function front(T, r) { const focus=window.WDMaryongBreak?.target(T,r);if(focus)return focus;const m=T._skillCommit?.anchor;return m&&!m.dead&&mobRange2(T.x,T.y,m)<=r*r?m:findTarget(T,r); }
   /* ---- 액티브 ---- */
   function castVisualFx(f) { if (!window.WDSkillVFX?.ready) addFx(f); }
   const blessTargets = T => G.towers.concat(G.storage||[],G.partnerStorage||[]).filter(U => U.side === T.side && !U.walk && Number.isInteger(U.r) && Number.isInteger(U.c) && Math.abs(U.r-T.r)<=1 && Math.abs(U.c-T.c)<=1);
@@ -26654,7 +26656,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       return true;
     },
     archer(T, L) {   /* 심판: 한 명에게 n발, 대상이 죽으면 남은 화살은 다른 적 (이미 날아간 화살은 낭비) */
-      const v = V.archer, top = () => { let b = null; for (const m of mobsIn(T.x, T.y, trange(T))) if (!b || m.hp > b.hp) b = m; return b; }; let tg = T._skillCommit?.anchor||top(); if (!tg) return false;   /* 체력이 가장 높은 적 */
+      const v = V.archer, top = () => { const focus=window.WDMaryongBreak?.target(T,trange(T));if(focus)return focus;let b = null; for (const m of mobsIn(T.x, T.y, trange(T))) if (!b || m.hp > b.hp) b = m; return b; }; let tg = window.WDMaryongBreak?.target(T,trange(T))||T._skillCommit?.anchor||top(); if (!tg) return false;   /* 체력이 가장 높은 적 */
       const n = v.n(L), per = v.total(L) / n; T.skPause = n * v.gap;
       for (let i = 0; i < n; i++) Q(i * v.gap, () => { if (!alive(T)) return; if (!tg || tg.dead) tg = top(); if (!tg) return;
         const wb = skWaterBoost(T, tg, i); const P = prox(T, per, 1); P._cometLast=i===n-1; if (wb) P.wBoost = 1;
@@ -26662,7 +26664,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       return true;
     },
     sniper(T, L) {   /* 필살 조준: 1초 조준 → 화면 끝까지 관통 한 발 */
-      const v = V.sniper; let tg = T._skillCommit?.anchor||null; for (const m of mobsIn(T.x, T.y, trange(T))) if (!tg || m.hp > tg.hp) tg = m; if (!tg) return false;
+      const v = V.sniper, focus=window.WDMaryongBreak?.target(T,trange(T)); let tg = focus||T._skillCommit?.anchor||null; if(!focus)for (const m of mobsIn(T.x, T.y, trange(T))) if (!tg || m.hp > tg.hp) tg = m; if (!tg) return false;
       T.skPause = v.aim + 0.15; (G.skfx || (G.skfx = [])).push({ k: 'aim', T, m: tg, t: 0, life: v.aim });
       Q(v.aim, () => { if (!alive(T)) return; const M=window.WDSkillVFX?.sniperMuzzle(T,tg)||{x:T.x+30,y:T.y-40};const dx=tg.x-M.x,dy=tg.y-10-M.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
         T._skillRay={x:M.x,y:M.y,ux,uy,time:G.t,target:tg};
@@ -27670,7 +27672,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261203-buffer-cc1"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261205-break-focus"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
 <script src="skill-vfx-v4/passive-runtime.js?v=20261202-rhythm2"></script>
@@ -27839,7 +27841,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261204-identity3"></script><script src="maryong/runtime.js?v=20261205-shadow-ground1"></script><script src="maryong/render-performance.js?v=20261205-perf1"></script>
 
 <script src="maryong/break-feedback.js?v=20261204-impact3"></script>
-<script src="maryong/break.js?v=20261204-feedback5"></script><script src="maryong/lobby.js?v=2"></script>
+<script src="maryong/break.js?v=20261205-focus-pause"></script><script src="maryong/lobby.js?v=2"></script>
 
 <style>html body .pfav.pfav-maryong>.pfav-window{background:#242236!important}</style>
 <script src="maryong/portrait.js?v=1"></script>

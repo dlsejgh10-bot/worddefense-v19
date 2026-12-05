@@ -42,9 +42,9 @@
   const bursts=()=>G?(G.skillBurstsV4||(G.skillBurstsV4=[])):[];
   const copy=m=>({...m,_source:m});
   const nearby=(x,y,r)=>G.mobs.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=r);
-  function target(T,key){if(key==='buffer')return T;const ms=nearby(T.x,T.y,trange(T));if(key==='archer'||key==='sniper')return ms.reduce((a,b)=>!a||b.hp>a.hp?b:a,null);return findTarget(T,trange(T));}
+  function target(T,key){if(key==='buffer')return T;const focus=window.WDMaryongBreak?.target(T,trange(T));if(focus)return focus;const ms=nearby(T.x,T.y,trange(T));if(key==='archer'||key==='sniper')return ms.reduce((a,b)=>!a||b.hp>a.hp?b:a,null);return findTarget(T,trange(T));}
   function create(key,T,L,start,reference=null){
-    const tg=reference?.anchor||target(T,key);if(!tg&&key!=='rapid'&&key!=='warrior')return null;
+    const tg=(key!=='buffer'&&window.WDMaryongBreak?.target(T,trange(T)))||reference?.anchor||target(T,key);if(!tg&&key!=='rapid'&&key!=='warrior')return null;
     if(key==='debuffer')return {key,source:T,T:copy(T),start,dur:.65,R:trange(T),tg:nearby(T.x,T.y,trange(T)).map(copy)};
     const name=key==='sniper'?'sniper_ult_'+(['phys','fire','water','ice','lightning'][T.el]||'phys'):map[key];
     const model=P.S[name];if(!model)return null;
