@@ -99,7 +99,7 @@
   if(target&&!target.disabled){e.preventDefault();e.stopImmediatePropagation();show();}
  },true);
  const boot=()=>{
-  if(window.WDLobby){window.WDLobby._att.ACT.lottoOpen=show;mount();}
+  if(window.WDLobby){window.WDLobby._att.ACT.lottoOpen=show;mount();if(localStorage.getItem('wd_lotto_wb_journal_v1'))try{battleService||=window.WDLottoService();}catch(e){}}
   const views=document.getElementById('wdl-views');
   if(views&&!menuObserver){menuObserver=new MutationObserver(records=>{if(records.some(r=>r.target===views||r.target.matches?.('.view[data-vr="home"]')))mount();});menuObserver.observe(views,{childList:true,subtree:true});}
  };

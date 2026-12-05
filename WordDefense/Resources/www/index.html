@@ -10879,7 +10879,7 @@ function onDown(e) {
   if (G.over) { if(G.over.win&&nowMs()<(G.over.resultAt||0))window.__wd?.dropPickup?.tap(fzS(p));return; }
   if (window.__wbPauseTap && window.__wbPauseTap(p)) return;   /* 11/11: 월보 일시정지 버튼/창 */ /* v10: 다시하기 없음 */
   if (G.settingsOpen) { settingsTap(p); return; }
-  if (window.WD_VIP && inR(p, SPD_BTN)) { G.press.spd = 0.12; spdToggle(); return; }
+  if (window.WD_VIP && inR(p, SPD_BTN)) { if(spdToggle())G.press.spd = 0.12; return; }
   if (G.merge) { mergeTap(p); return; }
   if (G.upgOpen) { upgTap(p); return; }
   if (G.boxOpen) {
@@ -13415,10 +13415,13 @@ function spdSt() {
 }
 function spdCan() { const s = spdSt(); return s.me && s.host === 'me'; }
 function spdToggle() {
+  const now=performance.now();if(now<(G.spdNextAt||0))return false;
   SFX.play('click');
   if (!spdCan()) { toast('방장만 배속을 바꿀 수 있어요', '#b5432f'); return; }
+  G.spdNextAt=now+3000;
   G.speed = SET.speed = G.speed > 1 ? 1 : 2;
   try { document.querySelectorAll('.x2b').forEach(b => b.classList.toggle('on', G.speed > 1)); } catch (e) {}
+  return true;
 }
 window.__wdSpdToggle = function () {
   const wdl = document.getElementById('wdl');
@@ -15163,7 +15166,7 @@ function wbSetup(run) {
   const bossHp = Math.max(1, Math.round(run.hp || 1e7)), maxHp = Math.max(bossHp, Math.round(run.maxHp || bossHp));
   /* 철벽 유물(r3, key 'gate'): 일반전 = 패배 몬스터 수 +N. 월보에는 '패배 몬스터 수'가 없으니 그 +N을 내 체력에 더함 (내 체력 기준) */
   const gateRelic = Math.max(0, RLG('gate') | 0), hpMax = WBC.HP + gateRelic;
-  G.wb = { lottoRunId: 'worldboss-'+crypto.randomUUID(), lottoRetry: {}, bossId: run.bossId, recordBossId: run.recordBossId, period: run.period, t: 0, hp: hpMax, hpMax, gateRelic, gateHit: 0, nextMob: 0, nextInt: WBC.INTEREST_EVERY, nextClover: WBC.CLOVER_EVERY, nextSup: WBC.SUPPORT_EVERY, nextDeal: WBC.DEAL_EVERY,
+  G.wb = { lottoRunId: 'worldboss-'+(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('')), lottoRetry: {}, bossId: run.bossId, recordBossId: run.recordBossId, period: run.period, t: 0, hp: hpMax, hpMax, gateRelic, gateHit: 0, nextMob: 0, nextInt: WBC.INTEREST_EVERY, nextClover: WBC.CLOVER_EVERY, nextSup: WBC.SUPPORT_EVERY, nextDeal: WBC.DEAL_EVERY,
     boltT: rnd(WBC.BOLT_MIN, WBC.BOLT_MAX), strikes: [], boss: null, bossHp, maxHp, dmg: 0, flash: 0, leakFx: [], radio: null, radioQ: [], said: {}, mobsSent: 0, leaks: 0, clovers: WBC.START_CLOVER };
   { const vip = !!window.WD_VIP; G.spd = { me: vip, pv: false, host: vip ? 'me' : null, wb: true }; }   /* 배속: 솔로 = 내가 방장 */
   wbSideBg(true);
