@@ -7091,7 +7091,7 @@ const SUP = {
   D_PHYS_SHRED: 0.10,      // 물리: armor -10%
   D_FIRE_EXPLODE: 0.05, D_FIRE_R: 105, /* 11/11: 폭발 범위 70 → 105 (1.5배) */ // 불: on death explode for 5% max HP to nearby enemies (bosses immune)
   D_WATER_VULN: 0.15,      // 물: damage taken +15%
-  D_ICE_SLOW: 0.07,        // 얼음: slow 7% (no cap)
+  D_ICE_SLOW: 0.90 / 9.2, // ordinary 6 letters, support +20: 90% slow
   D_BOLT_PERIOD: 5, D_BOLT_STUN: 0.5, // 번개: AoE stun every 5 s (Lv20 = 2.5 s, 공속 배율 적용), 0.5 s x K
   D_WIND_PERIOD: 10, D_WIND_KNOCK: 25, // 바람: knockback every 10 s (11/27: 5 → 10, 기본 공속 0.10/초; Lv20 = 5 s, 공속 배율 적용), 38 px x K, pushed smoothly over 0.3 s
   D_EARTH_VULN: 0.30,      // 땅: physical-type units' damage taken +30%
@@ -9247,7 +9247,7 @@ function updateSupport(dt) {
       case 0: m.physVuln = Math.max(m.physVuln, SUP.D_PHYS_SHRED * k); break; // armor -15% (x SUPPORT_MULT)
       case 1: m.fireExp = Math.max(m.fireExp, SUP.D_FIRE_EXPLODE * k); break;
       case 2: m.vuln = Math.max(m.vuln, SUP.D_WATER_VULN * k); break;
-      case 3: m.auraSlow = Math.max(m.auraSlow, SUP.D_ICE_SLOW * k); break;
+      case 3: m.auraSlow = Math.max(m.auraSlow, Math.min(0.90, SUP.D_ICE_SLOW * k)); break;
       case 6: m.takePhys = Math.max(m.takePhys, SUP.D_EARTH_VULN * k); break;
       case 7: m.takeMag = Math.max(m.takeMag, SUP.D_POISON_VULN * k); break;
       case 8: m.stoneUp = Math.max(m.stoneUp, SUP.D_LIGHT_STONE * k); break;
@@ -9382,7 +9382,7 @@ function update(dt) {
     if (window.WDMaryongBreak?.held(m) || m.skillFlinchUntil > G.t) sp = 0;
     else if (m.fearT > 0) sp = -Math.max(0,m.speed) * .05;
     else if (held) sp = 0;
-    else { let sf = 1 - Math.min(1, m.auraSlow); if (m.iceT > 0) { m.iceT -= dt; sf *= 1 - Math.min(1, m.iceS || EL.ICE_SLOW); } sf = Math.max(0.2, sf); m.slowF = sf; sp *= sf;   /* 둔화 곱연산 (디버퍼 x 얼음), 최대 80% */
+    else { let sf = 1 - Math.min(1, m.auraSlow); if (m.iceT > 0) { m.iceT -= dt; sf *= 1 - Math.min(1, m.iceS || EL.ICE_SLOW); } sf = Math.max(m.auraSlow > 0.8 ? 0.1 : 0.2, sf); m.slowF = sf; sp *= sf;   /* 얼음 유령이 80%를 넘기면 최대90%, 나머지 기존80% */
       if (sf < 1) { m.slowAcc = (m.slowAcc || 0) + dt;   /* 얼음 Lv4: 2초(v23) 연속 둔화 -> 빙결 1초 + 타격한 모든 얼음 Lv4 유닛 공격력 200% 합산(타워당 1회, 빙결시간은 다음 둔화 누적에 안 셈) */
         if (m.slowAcc >= ELV.ICE_FREEZE_T && m.iceSrc) { const a = iceFreezeDmg(m); m.slowAcc = 0; m.freezeT = ELV.ICE_FREEZE_DUR; ccJolt(m); m._freezeDamage = a; m._freezeDamageMe = !!m._frzMe; sp = 0; window.WDElementFX?.freezeStart(m); } }
       else { m.slowAcc = 0; m.iceSrc = null; } }
@@ -9627,11 +9627,11 @@ function supDesc(T) {
     if(T.el===5)return '액티브 스킬 재사용시간 −'+(+(SUP.B_WIND_CDR*k*100).toFixed(2))+'% (버프 유지 중)'+(heroBufferElementDamage(T)>0?'\n바람속성 강화 +'+(+(heroBufferElementDamage(T)*100).toFixed(1))+'%':'');
     const base=k,fmt=n=>String(Math.round((n+1e-9)*100)/100),upgrade='',final='';
     const pc=v=>fmt(v*base*100)+'%',chance=v=>fmt(Math.min(1,v*base)*100)+'%',v=[SUP.B_PHYS_ATK,SUP.B_FIRE_MULT,SUP.B_WATER_CRIT,SUP.B_ICE_CRITDMG,SUP.B_BOLT_ASPD,SUP.B_WIND_CDR,SUP.B_EARTH_STUN,SUP.B_POISON_BOSS,SUP.B_LIGHT_LEFT,SUP.B_DARK_EXEC][T.el];
-    const body=['아군 공격력 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'가하는 피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+chance(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 가하는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛 공격력 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (일반 보스 '+pc(SUP.B_DARK_EXEC/2)+', 월드보스 제외)'][T.el];
+    const body=['아군 공격력 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'가하는 피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+chance(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 가하는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛 공격력 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (일반 보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
     const strengthen=heroBufferElementDamage(T);
     return body+upgrade+(strengthen>0?'\n'+ELEMS[T.el].name+'속성 강화 +'+fmt(strengthen*100)+'%':'');
   }
-  if (R.type === 'debuff') { const description=['방어력 -' + pc(SUP.D_PHYS_SHRED), '죽을 때 폭발: 주변 적 최대체력 ' + pc1(SUP.D_FIRE_EXPLODE), '받는 피해 +' + pc(SUP.D_WATER_VULN), '둔화 ' + pc1(SUP.D_ICE_SLOW), '자신의 공포 지속시간 +' + (Math.round(ghostOwnStunBonus(T)*1000)/10) + '%', '넉백 ' + Math.round(SUP.D_WIND_KNOCK * k) + 'px (' + +(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1) + '초마다)', '물리 공격으로 받는 피해 +' + pc(SUP.D_EARTH_VULN), '마법 공격으로 받는 피해 +' + pc(SUP.D_POISON_VULN), '클로버 확률 +' + pc1(SUP.D_LIGHT_STONE) + 'p', '체력 ' + Math.round(SUP.D_DARK_HP * 100) + '% 이하 적이 받는 피해 +' + pc(SUP.D_DARK_MULT_PER_K)][T.el]; const down=heroGhostResistDown(T);return description+(down>0?'\n'+ELEMS[T.el].name+'저항 감소 −'+(+(down*100).toFixed(1))+'%':''); }
+  if (R.type === 'debuff') { const description=['방어력 -' + pc(SUP.D_PHYS_SHRED), '죽을 때 폭발: 주변 적 최대체력 ' + pc1(SUP.D_FIRE_EXPLODE), '받는 피해 +' + pc(SUP.D_WATER_VULN), '둔화 ' + (+(Math.min(0.90,SUP.D_ICE_SLOW*k)*100).toFixed(1)) + '%', '자신의 공포 지속시간 +' + (Math.round(ghostOwnStunBonus(T)*1000)/10) + '%', '넉백 ' + Math.round(SUP.D_WIND_KNOCK * k) + 'px (' + +(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1) + '초마다)', '물리 공격으로 받는 피해 +' + pc(SUP.D_EARTH_VULN), '마법 공격으로 받는 피해 +' + pc(SUP.D_POISON_VULN), '클로버 확률 +' + pc1(SUP.D_LIGHT_STONE) + 'p', '체력 ' + Math.round(SUP.D_DARK_HP * 100) + '% 이하 적이 받는 피해 +' + pc(SUP.D_DARK_MULT_PER_K)][T.el]; const down=heroGhostResistDown(T);return description+(down>0?'\n'+ELEMS[T.el].name+'저항 감소 −'+(+(down*100).toFixed(1))+'%':''); }
   return '';   /* 11/17 상인 같은 속성 공격 보너스 제거 */
 }
 /* ---------- unit details ---------- */
