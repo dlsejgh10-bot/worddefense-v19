@@ -17,7 +17,7 @@
         "windCDR": 20,
         "earthStunChance": 64,
         "poisonBoss": 150,
-        "lightRightAttack": 200,
+        "lightLeftAttack": 200,
         "darkExecute": 20,
         "ordinaryBossExecute": 10
       },
@@ -53,7 +53,7 @@
         "windCDR": 28.749999999999996,
         "earthStunChance": 92,
         "poisonBoss": 215.62499999999997,
-        "lightRightAttack": 287.5,
+        "lightLeftAttack": 287.5,
         "darkExecute": 28.749999999999996,
         "ordinaryBossExecute": 14.374999999999998
       },

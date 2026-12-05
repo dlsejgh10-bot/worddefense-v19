@@ -7085,7 +7085,7 @@ const SUP = {
   B_WIND_CDR: 0.20 / 6.4, // 5 letters, +20: active remaining cooldown -20%
   B_EARTH_STUN: 0.10, B_EARTH_STUN_DUR: 1.0, // 땅: 10% chance on hit to stun 1s
   B_POISON_BOSS: 1.5 / 6.4, // 5 letters, +20: boss damage +150%
-  B_LIGHT_LEFT: 2 / 6.4,   // 5 letters, upgrade +20, normal grade: right ally attack x3, separate from physical attack (legacy constant name).
+  B_LIGHT_LEFT: 2 / 6.4,   // 5 letters, upgrade +20, normal grade: left ally attack x3, separate from physical attack.
   B_DARK_EXEC: 0.20 / 6.4, B_DARK_BOSS: true, // 5 letters, +20: execute at 20%; ordinary bosses half; world boss excluded.
   // ---- DEBUFFER effects ----
   D_PHYS_SHRED: 0.10,      // 물리: armor -10%
@@ -9159,6 +9159,7 @@ function updateSupport(dt) {
     const u = T.side === 'me' && isAttacker(T.role) ? upgLv(T.role) : 0;
     T.dmgMult = (1 + CFG.UPG_ATK * u + (T.side === 'me' ? (G.gold / 10000) * RLG('goldAtk') : (G.om && G.omAI && window.WD_PARTNER_RL && window.WD_PARTNER_RL.om ? (Math.max(0, G.omAI.gold || 0) / 10000) * (+window.WD_PARTNER_RL.goldAtk || 0) : 0))) * grK(T); T.aspd = (1 + CFG.UPG_ASPD * u + (T.side === 'me' ? (ROLES[T.role].type === 'debuff' ? CFG.UPG_GHOST_ASPD : ROLES[T.role].type === 'buff' ? CFG.UPG_BUFF_ASPD : 0) * upgLv(T.role) : 0)) * grK(T); T.critC = CFG.CRIT_BASE + CFG.UPG_CRIT * u; T.critD = CFG.CRIT_DMG;
     if(ROLES[T.role].type==='debuff')T.aspd*=1+((T.side==='me'?window.WDHero?.bonus('debuffer'):window.WDPartnerAI?.bonus(T))?.aspd||0); // Apply before native pulse timers are set.
+    if(T.el===8&&ROLES[T.role].type==='buff')T.lightAdj=[];
     T.windBuffCDR = 0; T.chainN = 0; T.elLv = G.elLv[T.side === 'me' ? 'me' : 'partner'][T.el] | 0; T.rangeMult = T.el === 5 && ROLES[T.role].dmg ? 1 + windRange(T) : 1; T.ccMult = 1; T.dotMult = 1; T.areaMult = 1; T.bossMult = 1; T.bossDamageBuff = 0; T.buffed = 0; T._buffAtkFactor=1;T._buffAspdFactor=1;T._hasteFactor=1;T._buffCritChance=0;T._buffElementDamage=0;
     // Wind ghosts use the same base radius as the other ghost attributes. // 번개 debuffer: 2-cell radius
   }
@@ -9197,7 +9198,7 @@ function updateSupport(dt) {
         case 5: o.cooldown = Math.max(o.cooldown || 0, SUP.B_WIND_CDR * k); break;
         case 6: o.stun = Math.max(o.stun, k); break;
         case 7: o.boss = Math.max(o.boss, SUP.B_POISON_BOSS * k); break;
-        case 8: break; // Light attack is a separate, always-on right-cell aura.
+        case 8: break; // Light attack is a separate, always-on left-cell aura.
         case 9: o.dark = Math.max(o.dark, SUP.B_DARK_EXEC * k); break; // execute threshold, only while the buff lasts
       } } }
   for (const B of buffers) {
@@ -9205,7 +9206,7 @@ function updateSupport(dt) {
     for(const T of supportTowers){
       if(T===B||T.side!==B.side)continue;
       const cell=cellAt(T.side,T.x,T.y)||{r:T.r,c:T.c};
-      if(cell.r!==B.r||cell.c!==B.c+1)continue;
+      if(cell.r!==B.r||cell.c!==B.c-1)continue;
       let o=BB.get(T);if(!o){o={atk:0,atkL:0,fire:0,stun:0,crit:0,critD:0,aspd:0,range:0,area:0,stack:0,boss:0,dark:0,last:{el:8,g:G.t}};BB.set(T,o);}
       o.atkL=Math.max(o.atkL,SUP.B_LIGHT_LEFT*supEffK(B));B.lightAdj.push(T);
     }
@@ -9639,11 +9640,11 @@ function drawTag(T, x, y) {
 function supDesc(T) {
   const R = ROLES[T.role], k = supEffK(T), pc = v => Math.round(v * k * 100) + '%', pc1 = v => (+(v * k * 100).toFixed(1)) + '%';
   if(R.type==='buff'){
-    if(T.el===0||T.el===8){const strength=heroBufferElementDamage(T),attack=1+(T.el===8?SUP.B_LIGHT_LEFT:SUP.B_PHYS_ATK)*k;return (T.el===8?'바로 오른쪽 유닛 공격력 +':'아군이 가하는 피해 +')+(+((attack-1)*100).toFixed(2))+'%'+(T.el===8?'\n주변 3×3 아군에게 응원·속성 강화':'')+(strength>0?'\n'+ELEMS[T.el].name+'속성 강화 +'+(+(strength*100).toFixed(1))+'%':'');}
+    if(T.el===0||T.el===8){const strength=heroBufferElementDamage(T),attack=1+(T.el===8?SUP.B_LIGHT_LEFT:SUP.B_PHYS_ATK)*k;return (T.el===8?'바로 왼쪽 유닛 공격력 +':'아군이 가하는 피해 +')+(+((attack-1)*100).toFixed(2))+'%'+(T.el===8?'\n주변 3×3 아군에게 응원·속성 강화':'')+(strength>0?'\n'+ELEMS[T.el].name+'속성 강화 +'+(+(strength*100).toFixed(1))+'%':'');}
     if(T.el===5)return '액티브 스킬 재사용시간 −'+(+(SUP.B_WIND_CDR*k*100).toFixed(2))+'% (버프 유지 중)'+(heroBufferElementDamage(T)>0?'\n바람속성 강화 +'+(+(heroBufferElementDamage(T)*100).toFixed(1))+'%':'');
     const base=k,fmt=n=>String(Math.round((n+1e-9)*100)/100),upgrade='',final='';
     const pc=v=>fmt(v*base*100)+'%',chance=v=>fmt(Math.min(1,v*base)*100)+'%',v=[SUP.B_PHYS_ATK,SUP.B_FIRE_MULT,SUP.B_WATER_CRIT,SUP.B_ICE_CRITDMG,SUP.B_BOLT_ASPD,SUP.B_WIND_CDR,SUP.B_EARTH_STUN,SUP.B_POISON_BOSS,SUP.B_LIGHT_LEFT,SUP.B_DARK_EXEC][T.el];
-    const body=['아군 공격력 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'가하는 피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+chance(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 가하는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 오른쪽 유닛 공격력 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (일반 보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
+    const body=['아군 공격력 '+final+'+'+pc(SUP.B_PHYS_ATK),Math.round(SUP.B_FIRE_CHANCE*100)+'% 확률로 '+final+'가하는 피해 +'+pc(SUP.B_FIRE_MULT),'치명확률 '+final+'+'+pc(SUP.B_WATER_CRIT),'치명피해 '+final+'+'+pc(SUP.B_ICE_CRITDMG),'공속 '+final+'+'+pc(SUP.B_BOLT_ASPD),'액티브 스킬 재사용시간 −'+pc(SUP.B_WIND_CDR),'공격할 때 '+final+chance(SUP.B_EARTH_STUN)+' 확률로 '+SUP.B_EARTH_STUN_DUR+'초 기절','보스에게 가하는 피해 '+final+'+'+pc(SUP.B_POISON_BOSS),'바로 왼쪽 유닛 공격력 '+final+'+'+pc(SUP.B_LIGHT_LEFT),'체력 '+final+pc(SUP.B_DARK_EXEC)+' 이하 적 즉시 처치 (일반 보스 '+pc(SUP.B_DARK_EXEC/2)+')'][T.el];
     const strengthen=heroBufferElementDamage(T);
     return body+upgrade+(strengthen>0?'\n'+ELEMS[T.el].name+'속성 강화 +'+fmt(strengthen*100)+'%':'');
   }
@@ -9725,7 +9726,7 @@ function elAtkDesc10(T) { if (T.el > 0) return elTxt16(T.el, T.elLv | 0, T);   /
 }
 function mRelTxt16(base, rel) { const f = v => '' + (+v.toFixed(1)); return rel > 0 ? f(base) + '(+' + f(base * rel) + ')' : f(base); }
 function dbCells(T) { return +(ghostAuraRange(T) / (PLOTS.me.w / COLS)).toFixed(1); }   /* 오라 반경은 검사와 같은 공격 사거리와 별도 */
-function areaText(T) { const R = ROLES[T.role]; return R.type === 'buff' ? (T.el === 8 ? `항상 바로 오른쪽 1칸 (빛줄기)\n공통 효과: 주변 3×3` : `${+(SUP.PERIOD / dbSpd(T)).toFixed(1)}초마다 주변 8칸 아군\n${SUP.DUR}초 지속`) : R.type === 'debuff' ? ((T.el === 3 || T.el === 8) ? `반경 ${dbCells(T)}칸 안 적\n상시` : T.el === 4 ? `반경 ${dbCells(T)}칸 안 적\n자신의 공포 지속시간 증가` : T.el === 5 ? `${+(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1)}초마다 반경 ${dbCells(T)}칸 적\n넉백` : `${+(SUP.D_PERIOD / dbSpd(T)).toFixed(1)}초마다 반경 ${dbCells(T)}칸 적\n${SUP.DUR}초 지속`) : `웨이브 시작마다 보유 골드의 ${mRelTxt16((SUP.M_RATE[T.len] || 0) * grK(T) * mInt16(T) * 100, T.side === 'me' ? RLG('merchGold') : 0)}% 이자`; }
+function areaText(T) { const R = ROLES[T.role]; return R.type === 'buff' ? (T.el === 8 ? `항상 바로 왼쪽 1칸 (빛줄기)\n공통 효과: 주변 3×3` : `${+(SUP.PERIOD / dbSpd(T)).toFixed(1)}초마다 주변 8칸 아군\n${SUP.DUR}초 지속`) : R.type === 'debuff' ? ((T.el === 3 || T.el === 8) ? `반경 ${dbCells(T)}칸 안 적\n상시` : T.el === 4 ? `반경 ${dbCells(T)}칸 안 적\n자신의 공포 지속시간 증가` : T.el === 5 ? `${+(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1)}초마다 반경 ${dbCells(T)}칸 적\n넉백` : `${+(SUP.D_PERIOD / dbSpd(T)).toFixed(1)}초마다 반경 ${dbCells(T)}칸 적\n${SUP.DUR}초 지속`) : `웨이브 시작마다 보유 골드의 ${mRelTxt16((SUP.M_RATE[T.len] || 0) * grK(T) * mInt16(T) * 100, T.side === 'me' ? RLG('merchGold') : 0)}% 이자`; }
 /* 자동 줄바꿈 (한글은 띄어쓰기 단위, 한 단어가 너무 길면 글자 단위) */
 function dbSpdShown(T) { return ROLES[T.role].type === 'debuff' && ((T.len >= 4 && (window.__wd?.WD_SKILL?.psLv?.(T) || 0) > 0) || (T.el !== 8 && (T.el !== 3 || T.len >= 4))); }   /* 상시 속성 효과와 별도로 패시브 판정 주기를 표시한다. */   // 얼음/빛 디버퍼는 상시 효과라 공속(주기) 없음
 function dbSpdRows(T) {
@@ -12753,7 +12754,7 @@ const LBC10 = '#f4dc98';
 function drawBeams10() {
   const tt = G.t, BY = -10, FADE = 0.1; // beam anchors at the torso (not the head); drawn on the ground layer BEHIND every unit; alpha fades along the length
   for (const B of G.towers) {
-    if (B.el !== 8 || ROLES[B.role].type !== 'buff' || !B.lightAdj || !B.lightAdj.length) continue; if (B.hideUntil && performance.now() < B.hideUntil) continue;
+    if (B.el !== 8 || ROLES[B.role].type !== 'buff' || B.walk || !B.lightAdj || !B.lightAdj.length) continue; if (B.hideUntil && performance.now() < B.hideUntil) continue;
     const x0 = B.x, y0 = B.y + BY;
     for (const T of B.lightAdj) {
       if (!G.towers.includes(T)) continue; if (T.hideUntil && performance.now() < T.hideUntil) continue;
