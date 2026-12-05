@@ -9666,7 +9666,7 @@ function infoUpgBtn(T, r = infoRect(T)) {
   return { x: r.x + L.pad, y: r.y + r.h - L.pad - L.btnH, w: r.w - L.pad * 2 - (T.walk ? 0 : sw + L.gap), h: L.btnH };
 }
 /* v17b: key numbers / effect words highlighted in unit descriptions */
-const HL_KEYS = ['가하는[ \u00A0]피해', '받는[ \u00A0]피해', '받는 물리 피해', '받는 마법 피해', '받는 피해', '즉시 처치', '치명확률', '치명피해', '클로버 확률', '이동속도', '공격력', '사거리', '방어력', '공격', '공속', '기절', '넉백', '둔화', '빙결', '폭발', '화상', '연쇄', '이자', '피해', '독'];
+const HL_KEYS = ['가하는[ \u00A0]피해량?', '받는[ \u00A0]피해량?', '받는 물리 피해량?', '받는 마법 피해량?', '받는 피해량?', '즉시 처치', '치명확률', '치명피해량?', '클로버 확률', '이동속도', '공격력', '사거리', '방어력', '공격', '공속', '기절', '넉백', '둔화', '빙결', '폭발', '화상', '연쇄', '이자', '피해량?', '독'];
 const HL_RE = new RegExp('([x×+\\-]?\\d+(?:\\.\\d+)?(?:%p|%|칸|초|px|마리|중첩)?(?:[ \u00A0](?:이하|이상))?)|(' + HL_KEYS.join('|') + ')', 'g');
 /* v17c: ONE accent per unit = its element colour, re-lit in HSL until it reads strongly on the cream popup (contrast >= 4.8) */
 const _ACC = {};
