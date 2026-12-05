@@ -1,7 +1,7 @@
 /* Basic buffer effect 4-1. Original blessing renderer variant 1, replacing the prior basic aura. */
 (()=>{'use strict';const api=WDSkillVFX,scenes=()=>G?(G.basicBlessing41||(G.basicBlessing41=[])):[],lastSound=new WeakMap();
 SFX.preloadSample('basicBlessing41');
-function cast(B,allies){if(!G||B.el===8||!allies?.length)return;const targets=allies.filter(T=>T&&T!==B);if(!targets.length)return;
+function cast(B,allies){if(!G||!allies?.length)return;const targets=allies.filter(T=>T&&T!==B);if(!targets.length)return;
  const old=scenes().find(s=>s.B===B&&G.t-s.start<.2);if(old)return;
  const caster={x:B.x,y:B.y-19},al=targets.map(a=>({x:a.x,y:a.y-19})),scene=OriginalBlessing.create(ctx,0,caster,al);
  // Preserve the chosen renderer and adapt only live origins and the native support footprint.
@@ -9,7 +9,7 @@ function cast(B,allies){if(!G||B.el===8||!allies?.length)return;const targets=al
  scenes().push({B,targets,caster,al,scene,start:G.t,sounded:false});
  for(const a of targets)a._basicBlessingAt=G.t;supMotion(B);
 }
-supBuffFx=function(B,adj){if(B.el===8)return;const col=AURA_COL[B.el]||'#fff';for(const a of adj){a.buffCol=col;a.buffEl=B.el;a.buffG=G.t;}B.bset=new Set(adj);B.bT=3;B.motCd=.5;cast(B,adj);};
+supBuffFx=function(B,adj){const col=AURA_COL[B.el]||'#fff';for(const a of adj){a.buffCol=col;a.buffEl=B.el;a.buffG=G.t;}B.bset=new Set(adj);B.bT=3;B.motCd=.5;cast(B,adj);};
 api.buffAura=cast;
 // Retire previous body orbit, cast swirls and buffer beams. Stat calculation is untouched.
 if(typeof bufSfx10==='function')bufSfx10=function(){};
