@@ -31,9 +31,10 @@
         "windKnockPixels": 160,
         "earthPhysicalTaken": 192,
         "poisonMagicTaken": 192,
-        "lightClover": 3.2,
-        "darkBelowHP": 30,
-        "darkTakenBonus": 320
+        "lightBelowHP": 30,
+        "lightTakenBonus": 208.69565217391306,
+        "darkAboveHP": 70,
+        "darkTakenBonus": 139.13043478260872
       },
       "elementStrength": 100,
       "ghostResistance": 50,
@@ -66,9 +67,10 @@
         "windKnockPixels": 229.99999999999997,
         "earthPhysicalTaken": 276,
         "poisonMagicTaken": 276,
-        "lightClover": 4.6,
-        "darkBelowHP": 30,
-        "darkTakenBonus": 459.99999999999994
+        "lightBelowHP": 30,
+        "lightTakenBonus": 300,
+        "darkAboveHP": 70,
+        "darkTakenBonus": 200
       },
       "elementStrength": 100,
       "ghostResistance": 50,

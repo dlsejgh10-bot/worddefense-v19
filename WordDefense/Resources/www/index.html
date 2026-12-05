@@ -7096,8 +7096,8 @@ const SUP = {
   D_WIND_PERIOD: 10, D_WIND_KNOCK: 25, // 바람: knockback every 10 s (11/27: 5 → 10, 기본 공속 0.10/초; Lv20 = 5 s, 공속 배율 적용), 38 px x K, pushed smoothly over 0.3 s
   D_EARTH_VULN: 0.30,      // 땅: physical-type units' damage taken +30%
   D_POISON_VULN: 0.30,     // 독: magic-type units' damage taken +30%
-  D_LIGHT_STONE: 0.005,    // 빛: +0.5% 클로버 chance per kill (x K)
-  D_DARK_HP: 0.30, D_DARK_MULT_PER_K: 0.5, // 어둠: below 30% HP damage taken x(1 + 0.5 K)
+  D_LIGHT_HP: 0.30, D_LIGHT_MULT_PER_K: 3 / 9.2, // 6 letters, support +20: low-HP damage taken +300%
+  D_DARK_HP: 0.70, D_DARK_MULT_PER_K: 2 / 9.2, // 6 letters, support +20: high-HP damage taken +200%
   D_BOSS_CC: 0.3, D_BOSS_PCT: 0.25,
   PERIOD: 8, DUR: 5, FIRST: 0.6, D_ICE_ALWAYS: true, D_PERIOD: 10,
   // ---- MERCHANT: 저금통 (interest) + same-element attack ----
@@ -8661,7 +8661,7 @@ function spawnMob(q) {
     speed: CFG.MOB_SPEED * def.spd * (q.boss ? CFG.BOSS_SPEED_MULT : 1), hp, maxHp: hp, armor: waveArmor(q.wave),
     ox: q.boss ? 0 : rnd(-9, 9), oy: q.boss ? 0 : rnd(-9, 9), phase: rand() * 6.28,
     flash: 0, flashCd: 0, fearT: 0, fearBorn: 0, iceT: 0, stunT: 0, burnT: 0, burnDps: 0, poison: 0, pois: [], slowAcc: 0, iceSrc: null, freezeT: 0, poisonT: 0, poisonPct: 0,
-    auraSlow: 0, vuln: 0, physVuln: 0, auraBurn: 0, auraPoison: 0, rootT: 0, shred: 0, lightSpread: 0, darkExec: 0, fireExp: 0, takePhys: 0, takeMag: 0, stoneUp: 0, darkMult: 1, wet: new Set(), knockCd: 0, efxCd: 0, flashCol: '#ffffff', dotAcc: 0, dotT: 0, dead: false, spawnT: 0,
+    auraSlow: 0, vuln: 0, physVuln: 0, auraBurn: 0, auraPoison: 0, rootT: 0, shred: 0, lightSpread: 0, darkExec: 0, fireExp: 0, takePhys: 0, takeMag: 0, stoneUp: 0, lightMult: 1, darkMult: 1, wet: new Set(), knockCd: 0, efxCd: 0, flashCol: '#ffffff', dotAcc: 0, dotT: 0, dead: false, spawnT: 0,
     r: def.size * 0.38,
   };
   pathPos(m.path, 0, m); m.x += m.ox; m.y += m.oy;
@@ -8968,8 +8968,10 @@ function pctOf(T, m, pct) { if (m.wbBoss) return 0; return m.maxHp * pct * EL.PC
 function ghostDamageBonus(m, magic) {
   return (m.vuln || 0) + (magic ? m.takeMag || 0 : m.takePhys || 0);
 }
-function darkGhostDamageBonus(m) {
-  return m.darkMult > 1 && m.hp <= m.maxHp * SUP.D_DARK_HP ? m.darkMult - 1 : 0;
+function conditionalGhostDamageBonus(m) {
+  const light = m.lightMult > 1 && m.hp <= m.maxHp * SUP.D_LIGHT_HP ? m.lightMult - 1 : 0;
+  const dark = m.darkMult > 1 && m.hp >= m.maxHp * SUP.D_DARK_HP ? m.darkMult - 1 : 0;
+  return light + dark;
 }
 // main hit pipeline: role damage -> element modifiers -> on-hit effects
 let STUN_ROLL = null;   /* v23/v24: area attacks (shell, orb burst, spin, zone tick, sniper pierce) = ONE earth-stun roll per attack, shared by every enemy it hits */
@@ -9002,7 +9004,7 @@ function hit(T, m, base) {
   // Status damage uses the skill before target debuffs and checks them at each tick.
   const dotElementHit = d;
   let elementHit = d * (1 + ghostBonus);
-  d *= 1 + ghostBonus + darkGhostDamageBonus(m);
+  d *= 1 + ghostBonus + conditionalGhostDamageBonus(m);
   // The final damage pipeline records the actual damage for marks, after armor and criticals.
   if (!magJob) d *= armorMult(m); // v17: 물리 직업만 방어력 (속성 무관). mage/zone 우회
   if (false) { // 11/16k 어둠 중첩 삭제 (한 번 더 공격으로 바뀜: fireAttack)
@@ -9221,7 +9223,7 @@ function updateSupport(dt) {
   } } catch (e) {}
   // debuffers CAST: every SUP.PERIOD s they hit every enemy in range once; the debuff lasts SUP.DUR s on each enemy (all elements incl. 독/어둠).
   // Instant CC (번개 stun, 바람 knockback, 땅 root) fires once per cast. Nothing is applied between casts. If no enemy is in range the cast waits until one enters.
-  for (const m of G.mobs) { if(m.heroResistDown)m.heroResistDown.fill(0);else m.heroResistDown=Array(10).fill(0);m.auraSlow = 0; m.vuln = 0; m.physVuln = 0; m.auraBurn = 0; m.lightSpread = 0; m.darkExec = 0; m.fireExp = 0; m.takePhys = 0; m.takeMag = 0; m.stoneUp = 0; m.darkMult = 1;
+  for (const m of G.mobs) { if(m.heroResistDown)m.heroResistDown.fill(0);else m.heroResistDown=Array(10).fill(0);m.auraSlow = 0; m.vuln = 0; m.physVuln = 0; m.auraBurn = 0; m.lightSpread = 0; m.darkExec = 0; m.fireExp = 0; m.takePhys = 0; m.takeMag = 0; m.stoneUp = 0; m.lightMult = 1; m.darkMult = 1;
     if (!m.dbT) { m.dbT = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; m.dbK = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; } for (let e = 0; e < 10; e++) if (m.dbT[e] > 0) { m.dbT[e] -= dt; if (m.dbT[e] <= 0) { m.dbT[e] = 0; m.dbK[e] = 0; } } }
   for (const D of debuffers) {
     const k = supEffK(D), el = D.el, resistance=heroGhostResistDown(D), heroTargets=resistance>0?ghostAuraTargets(D):null;
@@ -9250,7 +9252,7 @@ function updateSupport(dt) {
       case 3: m.auraSlow = Math.max(m.auraSlow, Math.min(0.90, SUP.D_ICE_SLOW * k)); break;
       case 6: m.takePhys = Math.max(m.takePhys, SUP.D_EARTH_VULN * k); break;
       case 7: m.takeMag = Math.max(m.takeMag, SUP.D_POISON_VULN * k); break;
-      case 8: m.stoneUp = Math.max(m.stoneUp, SUP.D_LIGHT_STONE * k); break;
+      case 8: m.lightMult = Math.max(m.lightMult, 1 + SUP.D_LIGHT_MULT_PER_K * k); break;
       case 9: m.darkMult = Math.max(m.darkMult, 1 + SUP.D_DARK_MULT_PER_K * k); break;
     }
   }
@@ -9304,7 +9306,7 @@ function update(dt) {
     m.spawnT += dt; m.flash -= dt; m.flashCd -= dt; m.knockCd -= dt; m.efxCd -= dt;
     // DoTs
     if (m.burns || m.pois?.length || m.auraBurn > 0) {
-      const darkBonus = darkGhostDamageBonus(m);
+      const darkBonus = conditionalGhostDamageBonus(m);
       const physicalGhost = 1 + ghostDamageBonus(m, false) + darkBonus;
       const magicGhost = 1 + ghostDamageBonus(m, true) + darkBonus;
       const taken = dmgTaken10(m);
@@ -9631,7 +9633,7 @@ function supDesc(T) {
     const strengthen=heroBufferElementDamage(T);
     return body+upgrade+(strengthen>0?'\n'+ELEMS[T.el].name+'속성 강화 +'+fmt(strengthen*100)+'%':'');
   }
-  if (R.type === 'debuff') { const description=['방어력 -' + pc(SUP.D_PHYS_SHRED), '죽을 때 폭발: 주변 적 최대체력 ' + pc1(SUP.D_FIRE_EXPLODE), '받는 피해 +' + pc(SUP.D_WATER_VULN), '둔화 ' + (+(Math.min(0.90,SUP.D_ICE_SLOW*k)*100).toFixed(1)) + '%', '자신의 공포 지속시간 +' + (Math.round(ghostOwnStunBonus(T)*1000)/10) + '%', '넉백 ' + Math.round(SUP.D_WIND_KNOCK * k) + 'px (' + +(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1) + '초마다)', '물리 공격으로 받는 피해 +' + pc(SUP.D_EARTH_VULN), '마법 공격으로 받는 피해 +' + pc(SUP.D_POISON_VULN), '클로버 확률 +' + pc1(SUP.D_LIGHT_STONE) + 'p', '체력 ' + Math.round(SUP.D_DARK_HP * 100) + '% 이하 적이 받는 피해 +' + pc(SUP.D_DARK_MULT_PER_K)][T.el]; const down=heroGhostResistDown(T);return description+(down>0?'\n'+ELEMS[T.el].name+'저항 감소 −'+(+(down*100).toFixed(1))+'%':''); }
+  if (R.type === 'debuff') { const description=['방어력 -' + pc(SUP.D_PHYS_SHRED), '죽을 때 폭발: 주변 적 최대체력 ' + pc1(SUP.D_FIRE_EXPLODE), '받는 피해 +' + pc(SUP.D_WATER_VULN), '둔화 ' + (+(Math.min(0.90,SUP.D_ICE_SLOW*k)*100).toFixed(1)) + '%', '자신의 공포 지속시간 +' + (Math.round(ghostOwnStunBonus(T)*1000)/10) + '%', '넉백 ' + Math.round(SUP.D_WIND_KNOCK * k) + 'px (' + +(SUP.D_WIND_PERIOD / dbSpd(T)).toFixed(1) + '초마다)', '물리 공격으로 받는 피해 +' + pc(SUP.D_EARTH_VULN), '마법 공격으로 받는 피해 +' + pc(SUP.D_POISON_VULN), '체력 ' + Math.round(SUP.D_LIGHT_HP * 100) + '% 이하 적이 받는 피해 +' + pc(SUP.D_LIGHT_MULT_PER_K), '체력 ' + Math.round(SUP.D_DARK_HP * 100) + '% 이상 적이 받는 피해 +' + pc(SUP.D_DARK_MULT_PER_K)][T.el]; const down=heroGhostResistDown(T);return description+(down>0?'\n'+ELEMS[T.el].name+'저항 감소 −'+(+(down*100).toFixed(1))+'%':''); }
   return '';   /* 11/17 상인 같은 속성 공격 보너스 제거 */
 }
 /* ---------- unit details ---------- */
@@ -9693,17 +9695,17 @@ function unitStats(T) { // Only hero growth joins native base stats; game upgrad
     {k:'사거리',v:''+Math.round(rb),b:rn-rb>.5?'+'+Math.round(rn-rb):''},
   ];
 }
-const EL_ATK_DESC = ['피해 +10%', '적중 시 3초간 매초 공격력의 20% 화상 피해', '3타마다 피해 x1.5', '적중 시 2초간 이동속도 35% 감소', '적중 시 주변 적 2마리에게 연쇄 (피해 25%)', '사거리 +30~60% (속성 레벨)\n먼 적일수록 피해 최대 +10~40%', '30% 확률 1초 기절', '적중 시 4초간 매초 공격력의 10% 독 피해', '각 적에게 첫 타 x2 (12초마다)', '__DARK__'];
+const EL_ATK_DESC = ['피해 +10%', '적중 시 3초간 매초 피해량의 20% 화상 피해', '3타마다 피해 x1.5', '적중 시 2초간 이동속도 35% 감소', '적중 시 주변 적 2마리에게 연쇄 (피해 25%)', '사거리 +30~60% (속성 레벨)\n먼 적일수록 피해 최대 +10~40%', '30% 확률 1초 기절', '적중 시 4초간 매초 피해량의 10% 독 피해', '각 적에게 첫 타 x2 (12초마다)', '__DARK__'];
 function elAtkDesc10(T) { if (T.el > 0) return elTxt16(T.el, T.elLv | 0, T);   /* 11/10: 속성 설명 = 지금 속성 레벨(T.elLv)의 실제 숫자 */
   const L = Math.min(3, T.elLv | 0), pc = v => Math.round(v * 100) + '%';
   switch (T.el) {
-    case 1: return `적중 시 ${EL.BURN_DUR}초간 매초 공격력의 ${pc(EL.BURN_RATIO * ELV.burnX[L])} 화상 피해` + (L >= 3 ? '\n불타는 적 타격 시 폭발 (공격력 50%)' : '');
+    case 1: return `적중 시 ${EL.BURN_DUR}초간 매초 피해량의 ${pc(EL.BURN_RATIO * ELV.burnX[L])} 화상 피해` + (L >= 3 ? '\n불타는 적 타격 시 폭발 (공격력 50%)' : '');
     case 2: return `3타마다 피해 x${ELV.waterX[L]}` + (L >= 3 ? '\n주변 적에게 30% 폭발' : '');
     case 3: return `적중 시 ${EL.ICE_DUR}초간 이동속도 ${pc(ELV.iceS[L])} 감소` + (L >= 3 ? `\n둔화 ${ELV.ICE_FREEZE_T}초 지속 시 빙결` : '');
     case 4: { const n = EL.CHAIN_N + ELV.chainN[L] + (T.chainN || 0), h = EL.CHAIN_HIT * (L >= 3 ? ELV.CHAIN_X4 : 1);
       return `적중 시 주변 적 ${n}마리에게 연쇄 (피해 ${pc(h)})`; }
     case 6: return `${pc(ELV.stunP[L])} 확률 ${L >= 3 ? ELV.STUN_DUR4 : EL.STUN_DUR}초 기절` + (L >= 3 ? '\n기절한 적 받는 피해 +50%' : '');
-    case 7: return `적중 시 ${EL.POISON_DUR}초간 매초 공격력의 ${pc(EL.POISON_ATK * (1 + ELV.poisonB[L]))} 독 피해`;
+    case 7: return `적중 시 ${EL.POISON_DUR}초간 매초 피해량의 ${pc(EL.POISON_ATK * (1 + ELV.poisonB[L]))} 독 피해`;
     case 8: return `각 적에게 첫 타 x${ELV.lightX[L]} (${ELV.LIGHT_RECHARGE}초마다)` + (L >= 3 ? `\n최대 체력 ${pc(ELV.LIGHT_PCT4)} 추가 피해` : '');
   }
   return EL_ATK_DESC[T.el];
@@ -10067,13 +10069,13 @@ function dmgTaken10(m) { return (m.stunT > 0 && G.earth4 ? 1 + ELV.STUN_VULN4 : 
 function elTxt16(el, L, T) {   /* 11/16h: 속성 효과 실제 숫자 (L = 0~3) */
   L = Math.max(0, Math.min(3, L | 0)); const pc = v => (Math.round(v * 1000) / 10) + '%';
   switch (el) {
-    case 1: return `적중 시 ${EL.BURN_DUR}초간 매초 공격력의 ${pc(EL.BURN_RATIO * ELV.burnX[L])} 화상` + (L >= 3 ? `\n불타는 적 타격 시 폭발 (공격력 ${pc(ELV.FIRE_EXP4)})` : '');
+    case 1: return `적중 시 ${EL.BURN_DUR}초간 매초 피해량의 ${pc(EL.BURN_RATIO * ELV.burnX[L])} 화상` + (L >= 3 ? `\n불타는 적 타격 시 폭발 (공격력 ${pc(ELV.FIRE_EXP4)})` : '');
     case 2: return `3타마다 피해 x${ELV.waterX[L]}` + (L >= 3 ? `\n강화 타격의 ${pc(ELV.WATER_SPLASH4)}가 주변 적에게 튐` : '');
     case 3: return `적중 시 ${EL.ICE_DUR}초간 이동속도 ${pc(ELV.iceS[L])} 감소` + (L >= 3 ? `\n둔화 ${ELV.ICE_FREEZE_T}초 지속 시 ${pc(ELV.ICE_FREEZE_DMG)} 데미지로 ${ELV.ICE_FREEZE_DUR}초 빙결` : '');
     case 4: { const n = EL.CHAIN_N + ELV.chainN[L] + ((T && T.chainN) || 0), h = EL.CHAIN_HIT * (L >= 3 ? ELV.CHAIN_X4 : 1); return `적중 시 주변 적 ${n}마리에게 연쇄\n연쇄 피해 ${pc(h)}`; }
     case 5: return `사거리 +${pc(T ? windRange(T) : [0.30, 0.40, 0.50, 0.60][L])}\n먼 적일수록 피해 최대 +${pc(ELV.windB[L])}`;
     case 6: return `${pc(ELV.stunP[L])} 확률 ${L >= 3 ? ELV.STUN_DUR4 : EL.STUN_DUR}초 기절` + (L >= 3 ? `\n기절한 적에게 가하는 피해 +${pc(ELV.STUN_VULN4)}` : '');
-    case 7: return `적중 시 ${EL.POISON_DUR}초간 매초 공격력의 ${pc(EL.POISON_ATK * (1 + ELV.poisonB[L]))} 독\n최대 10중첩` + (L >= 3 ? '\n죽을 때 독이 주변으로 번짐' : '');   /* 11/16l '유닛마다 따로 중첩' 문구 뺌 (규칙 그대로) */
+    case 7: return `적중 시 ${EL.POISON_DUR}초간 매초 피해량의 ${pc(EL.POISON_ATK * (1 + ELV.poisonB[L]))} 독\n최대 10중첩` + (L >= 3 ? '\n죽을 때 독이 주변으로 번짐' : '');   /* 11/16l '유닛마다 따로 중첩' 문구 뺌 (규칙 그대로) */
     case 8: return `각 적에게 첫 타 x${ELV.lightX[L]} (${ELV.LIGHT_RECHARGE}초마다)` + (L >= 3 ? `\n최대 체력 ${pc(ELV.LIGHT_PCT4)} 추가 피해` : '');
     case 9: return `공격할 때 ${pc(ELV.darkP[L])} 확률로 한 번 더 공격`;
   }
