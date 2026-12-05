@@ -57,7 +57,7 @@
     if (!G || G.over || G.wbPause || e.target !== cv || (typeof LOBBY !== 'undefined' && LOBBY.open)) return;
     const p = toLocal(e);
     if (inR(p, speedRect()) && window.WD_VIP && !emoBlocked()) {
-      e.stopImmediatePropagation(); e.preventDefault(); G.press.spd = .14; spdToggle(); return;
+      e.stopImmediatePropagation(); e.preventDefault(); if(spdToggle())G.press.spd = .14; return;
     }
     if (inR(p, swordRect()) && !emoBlocked()) {
       e.stopImmediatePropagation(); e.preventDefault(); SFX.unlock(); SFX.play('click');
