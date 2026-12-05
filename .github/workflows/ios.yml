@@ -53,6 +53,10 @@ on:
         description: "Save requested description and screenshots on the editable version without submitting review"
         type: boolean
         default: false
+      replace_approved:
+        description: "Replace unpublished approved 1.0.39(86) with verified 1.0.40(88), then resubmit without publishing the old build"
+        type: boolean
+        default: false
       build_number:
         description: "New iOS build number, greater than the last uploaded build"
         type: string
@@ -64,6 +68,32 @@ permissions:
   actions: read
 
 jobs:
+  replace-approved:
+    if: ${{ inputs.replace_approved }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace unpublished approved version and submit latest build
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          WD_BUILD_NUMBER: '88'
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/private_keys"
+          printf '%s\n' "$ASC_KEY_P8" | sed 's/\\n/\n/g' > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          python3 scripts/appstore_replace_approved.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worddefense-appstore-replacement
+          path: |
+            dist/appstore-replacement.json
+            dist/appstore-submission.json
+            dist/testflight-status.json
+          if-no-files-found: warn
   store-metadata:
     if: ${{ inputs.store_metadata_only }}
     runs-on: ubuntu-latest
@@ -87,7 +117,7 @@ jobs:
           if-no-files-found: error
   build:
     name: Unsigned simulator + device
-    if: github.event_name != 'push' && (github.event.inputs.upload_appstore != 'true' || inputs.validate_then_upload) && !inputs.store_metadata_only
+    if: github.event_name != 'push' && (github.event.inputs.upload_appstore != 'true' || inputs.validate_then_upload) && !inputs.store_metadata_only && !inputs.replace_approved
     runs-on: ${{ inputs.diagnostics_runner || 'macos-26-intel' }}
     steps:
       - name: Check out iOS branch
