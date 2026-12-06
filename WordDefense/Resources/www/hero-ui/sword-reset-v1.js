@@ -1,4 +1,4 @@
-/* Next-update mail candidate. No automatic mailing or reset on load. */
+/* Update compensation mail: issue once, reset only after explicit acceptance. */
 (function(root){
   'use strict';
   const campaign='light-sword-reset-next-update-v1';
@@ -38,7 +38,16 @@
       return rw;
     }
     const draft=()=>({id:campaign,campaign,kind:'swreset',from:'운영진',title:'빛 속성검 초기화권',body:'받기 후 수락하면 빛 속성검의 강화가 초기화되고 골드와 강화석이 환급됩니다.',rw:{swordReset:1},t:now(),got:0,read:0});
-    return Object.freeze({campaign,isMail,quote,claim,draft,autoSend:false,rounding:{gold:100,stone:1,mode:'ceil-per-sword'}});
+    function issue(){
+      const s=state();if(s.mailSeed?.[campaign]||s.swordResetClaims?.[campaign])return false;
+      const mails=Array.isArray(s.mails)?s.mails:[],existing=mails.find(m=>isMail(m));
+      const oldMails=s.mails,oldSeed=s.mailSeed;
+      s.mails=existing?mails:[...mails,draft()];s.mailSeed={...oldSeed,[campaign]:1};
+      let ok=false;try{ok=save(true)===true;}catch(e){}
+      if(!ok){s.mails=oldMails;s.mailSeed=oldSeed;return false;}
+      return !existing;
+    }
+    return Object.freeze({campaign,isMail,quote,claim,draft,issue,autoSend:true,rounding:{gold:100,stone:1,mode:'ceil-per-sword'}});
   }
   root.WDSwordResetFactory={create};
   if(typeof module==='object')module.exports={create};

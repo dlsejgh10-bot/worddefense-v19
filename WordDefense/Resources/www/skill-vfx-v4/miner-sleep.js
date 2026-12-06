@@ -5,7 +5,7 @@
   const sheets={};for(const len of [4,5,6]){const im=new Image();im.src='skill-vfx-v4/motions/miner-sleep-'+len+'-elements.png';sheets[len]=im;}
   const elementFrames={"4":[[29,72,371,260],[405,72,376,260],[791,72,374,260],[1174,72,373,261],[1555,72,378,262],[29,459,371,262],[408,459,375,260],[791,459,375,261],[1175,458,375,261],[1559,459,380,263]],"5":[[31,61,359,266],[419,61,360,266],[805,60,362,267],[1193,60,361,267],[1580,60,364,267],[31,437,359,266],[419,437,360,266],[804,436,363,267],[1193,437,362,266],[1580,437,365,266]],"6":[[28,28,367,308],[415,29,368,307],[803,28,366,308],[1191,28,367,308],[1578,28,369,308],[28,422,368,308],[416,424,368,306],[804,422,367,308],[1191,422,367,308],[1578,422,369,308]]};
   const isMiner=T=>!!T&&ROLES[T.role]?.key==='miner';
-  const unlocked=T=>isMiner(T)&&T.side==='me'&&SK.psLv(T)>0;
+  const unlocked=T=>isMiner(T)&&(T.side==='me'||window.WDWelcomeAI?.smith(T))&&SK.psLv(T)>0;
   const levelOf=T=>Math.max(0,Math.floor(Number(T?.sleepLevel)||0));
   const bonus=T=>isMiner(T)?Math.pow(1+V.sleepAtk(SK.psLv(T)),levelOf(T))-1:0;
   function sleep(T){
@@ -42,7 +42,7 @@
     return true;
   }
   function buttons(T,r=infoRect(T)){
-    if(!unlocked(T))return null;
+    if(T.side!=='me'||!unlocked(T))return null;
     const L=infoLayout(T,infoText(T)),available=r.w-2*L.pad-L.gap,w=available/2;
     const y=r.y+r.h-L.pad-2*L.btnH-L.gap;
     return [{x:r.x+L.pad,y,w,h:L.btnH},{x:r.x+L.pad+w+L.gap,y,w:available-w,h:L.btnH}];
