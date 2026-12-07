@@ -1,7 +1,7 @@
 /* Local AI hero levels and the requested first-row fear / sword formation. */
 (() => {
   'use strict';
-  const enabled = () => !!G && !G.wb && !G.om && !G.netGid && !window.WDCoop?.live();
+  const enabled = () => !!G && !G.wb && !G.om && !G.netGid && !window.WDCoop?.live()&&!window.WDWelcomeAI?.restricted();
   const role = T => ROLES[T.role]?.key;
   const level = T => !enabled() || T.side !== 'partner' ? null : role(T) === 'debuffer' ? 10 : role(T) === 'warrior' ? 15 : null;
   const preferred = (roleIndex, len) => !enabled() ? [] : ROLES[roleIndex]?.key === 'debuffer' && len >= 4 ? [[0,1],[0,3]] : ROLES[roleIndex]?.key === 'warrior' ? [[0,2]] : [];
@@ -14,14 +14,14 @@
   }
   function arrange() {
     for (const {T,r,c} of targets()) {
-      if (T.walk || (T.r === r && T.c === c)) continue;
+      if (T.walk || T.sleeping || window.WDWelcomeAI?.smith(T) || (T.r === r && T.c === c)) continue;
       const other = G.grid.partner[r][c]; if (other?.walk || other?.fuse) continue;
       moveTower(T,r,c); return true;
     }
     return false;
   }
-  const fixed = T => targets().some(q => q.T === T && T.r === q.r && T.c === q.c);
-  const keep = T => T.len >= 4 && targets().some(q => q.T === T);
+  const fixed = T => (window.WDWelcomeAI?.smith(T)&&T.sleeping)||targets().some(q => q.T === T && T.r === q.r && T.c === q.c);
+  const keep = T => window.WDWelcomeAI?.smith(T)||T.len >= 4 && targets().some(q => q.T === T);
   window.WDPartnerAI = {enabled,preferred,arrange,fixed,keep,level,
     passive:T => {const L=level(T);return L==null?null:Math.min(10,Math.floor(L/3));},
     // Hero level does not grant separately learned active-skill levels.

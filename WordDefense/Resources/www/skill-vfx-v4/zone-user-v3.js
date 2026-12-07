@@ -401,17 +401,7 @@ function edgeMatter(el, R, t, fade, sd, cel, heavy) {
         if (cel) { ctx.lineWidth = 1; ctx.strokeStyle = d; ctx.stroke(); }
       }
       ctx.globalAlpha = 1; break;
-    case 3:
-      for (let i = 0; i < (heavy ? 10 : 6); i++) {
-        const a = i / (heavy ? 10 : 6) * 6.283 + hsh(sd + i) * 0.2;
-        const h = (5 + 6 * hsh(sd + i * 3)) * (heavy ? 1 : 0.75);
-        const x = Math.cos(a) * R * 0.9, y = Math.sin(a) * R * 0.9 * FY;
-        const tw = 0.8 + 0.2 * Math.sin(t * 5 + i);
-        ctx.globalAlpha = fade * tw;
-        ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x, y - h); ctx.lineTo(x + 3, y); ctx.closePath();
-        ctx.fillStyle = '#eafaff'; ctx.fill();
-        ctx.lineWidth = cel || heavy ? 1.2 : 1; ctx.strokeStyle = d; ctx.stroke();
-      }
+    case 3: // Ice ground cracks remain; standing icicles removed.
       if (heavy) {
         ctx.lineCap = 'round';
         for (let i = 0; i < 6; i++) {

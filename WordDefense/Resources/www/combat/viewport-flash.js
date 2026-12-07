@@ -8,7 +8,7 @@
   const before=drawHud;drawHud=function(){sync(G?.wb?G.wb.flash:0);return before.apply(this,arguments);};
   let dangerCanvas,dangerLayout,dangerContext;
   function danger(alpha){
-    const a=Math.max(0,Math.min(1,Number(alpha)||0));
+    let a=Math.max(0,Math.min(1,Number(alpha)||0));
     if(!a||!G||G.over||WDLobby.open){if(dangerCanvas)dangerCanvas.hidden=true;return true;}
     try{
       if(!dangerCanvas){
@@ -21,7 +21,9 @@
         const r=cv.getBoundingClientRect();dangerLayout={key,left:r.left,top:r.top,width:r.width,height:r.height,scale:r.width/W};
         dangerCanvas.width=Math.ceil(width*dpr);dangerCanvas.height=Math.ceil(height*dpr);
       }
-      const r=dangerLayout,g=dangerContext;dangerCanvas.hidden=false;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,width,height);
+      dangerCanvas.hidden=false;dangerCanvas.style.opacity=String(Math.round(a*200)/200);
+      if(dangerLayout.drawn)return true; // 12/07 perf: painted once per screen size, strength comes from CSS opacity
+      dangerLayout.drawn=true;const r=dangerLayout,g=dangerContext;a=1;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,width,height);
       // Continue the existing vignette only outside the game canvas. Its HUD,
       // warning banner and central tint are still drawn once by drawDanger10.
       g.save();g.beginPath();g.rect(0,0,width,height);g.rect(r.left,r.top,r.width,r.height);g.clip('evenodd');
@@ -54,7 +56,8 @@
     if(!surface){surface=document.createElement('canvas');surface.id='wd-popup-exterior';surface.setAttribute('aria-hidden','true');surface.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:13';document.body.append(surface);g=surface.getContext('2d');}
     const key=[innerWidth,innerHeight,devicePixelRatio,cv.style.left,cv.style.top,cv.style.width,cv.style.height].join('|');
     if(!layout||layout.key!==key){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);layout={key,r,dpr};surface.width=Math.ceil(innerWidth*dpr);surface.height=Math.ceil(innerHeight*dpr);}
-    const {r,dpr}=layout;surface.hidden=false;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,innerWidth,innerHeight);
+    const sig=shades.map(s=>s.color+'@'+Math.round(s.alpha*100)).join('|');surface.hidden=false;if(layout.sig===sig)return;layout.sig=sig; // 12/07 perf: same shades as last frame = keep the pixels
+    const {r,dpr}=layout;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,innerWidth,innerHeight);
     g.save();g.beginPath();g.rect(0,0,innerWidth,innerHeight);g.rect(r.left,r.top,r.width,r.height);g.clip('evenodd');
     for(const s of shades){g.globalAlpha=s.alpha;g.fillStyle=s.color;g.fillRect(0,0,innerWidth,innerHeight);}g.restore();
   }

@@ -1,0 +1,18 @@
+#wdl.welcome-first-main .home>:not(.dock):not(.lstage):not(.logo6),
+#wdl.welcome-first-main .home .dock>:not(.brow),
+#wdl.welcome-first-main .home .fside{visibility:hidden!important;pointer-events:none!important}
+#wdl.welcome-first-main .home #wdl-fm{display:none!important}
+#wdl.welcome-first-main .home .brow{justify-content:center}
+#wdl.welcome-first-main .home #wdl-play{flex:0 1 60%;margin-inline:auto}
+
+/* Bubble lives under body, outside the lobby font/size variables. */
+.om-bub{font-family:GWTT,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;font-size:clamp(13px,calc(min(100vw,46vh)/390 * 16),20px);line-height:1.35;font-weight:400!important;-webkit-text-stroke:0;letter-spacing:0}
+
+.pfav-smith .pfav-window{background:#56352b}
+
+
+#wd-tut.tut-pudding .tut-nm{background:#f5c9dd}
+#wd-tut.tut-pudding .tut-pt{left:calc(-32*var(--cu));bottom:calc(-4*var(--cu));width:calc(208*var(--cu));height:auto;max-height:none}
+#wd-tut.tut-pudding .tut-box{min-height:calc(136*var(--cu));padding-left:calc(153*var(--cu))}
+
+#wdl.welcome-first-main #wdl-tabs,#wdl.welcome-first-main .tabbar{visibility:hidden!important;pointer-events:none!important}
