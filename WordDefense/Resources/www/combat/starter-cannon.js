@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const TAU=Math.PI*2,config=Object.freeze({damage:500,damageStep:200,maxLevel:10,upgradeCosts:Object.freeze([50,100,200,350,550,850,1250,1700,2200,2750]),reloadCost:1,rate:.5,interval:2,range:200,splash:120,moveSpeed:.5,capacity:10,sellInitial:200,upgradeRefund:0});
-  const api=window.WDStarterCannon={ready:false,errors:[],config,revision:'starter-cannon-v8-cost50-original'};
+  const api=window.WDStarterCannon={ready:false,errors:[],config,revision:'starter-cannon-v9-contained-actions'};
   const role=ROLES.length;
   ASSETS.units.starterCannon='combat/starter-cannon/cannon-1.png';
   // Separate from summonable artillery and its hero, element and upgrade multipliers.
@@ -120,10 +120,16 @@
   const oldMergeTarget=mergeTarget;mergeTarget=function(d){if(isCannon(d.T))return null;const T=oldMergeTarget(d);return isCannon(T)?null:T;};
   const oldStartMerge=startMerge;startMerge=function(A,B,...rest){if(isCannon(A)||isCannon(B))return false;return oldStartMerge(A,B,...rest);};
   const oldMerge=doMerge;doMerge=function(side,A,B,...rest){if(isCannon(A)||isCannon(B))return false;return oldMerge(side,A,B,...rest);};
-  function info(T){const w=infoW(),h=T.side==='me'?266:210,extra=T.side==='me'?116:0,x=Math.max(12,Math.min(W-w-12,fzX(T.x)-w/2)),above=fzY(T.y)-h-extra-78,below=fzY(T.y)+64;return{x,y:above>=150?above:below+h+extra<HUD_Y-12?below:Math.max(12,Math.min(150,HUD_Y-h-extra-12)),w,h};}
-  const sellRect=T=>{const r=info(T);return{x:r.x+18,y:r.y+r.h-62,w:r.w-36,h:44};};
-  const upgradeRect=T=>{const r=info(T);return{x:r.x+2,y:r.y+r.h+18,w:(r.w-16)/2,h:92};};
-  const reloadRect=T=>{const b=upgradeRect(T);return{x:b.x+b.w+12,y:b.y,w:b.w,h:b.h};};
+  function info(T){const w=infoW(),h=T.side==='me'?308:210,x=Math.max(12,Math.min(W-w-12,fzX(T.x)-w/2)),above=fzY(T.y)-h-78,below=fzY(T.y+FOOT_DY+88)+18;return{x,y:above>=150?above:below+h<HUD_Y-12?below:Math.max(12,Math.min(150,HUD_Y-h-12)),w,h};}
+  const upgradeRect=T=>{const r=info(T);return{x:r.x+18,y:r.y+r.h-98,w:(r.w-48)/2,h:80};};
+  const sellRect=T=>{const b=upgradeRect(T);return{x:b.x+b.w+12,y:b.y,w:b.w,h:b.h};};
+  function reloadRect(T,x=T.x,y=T.y){const w=Math.min(160,Math.max(132,PLOTS[T.side].w/COLS+16));return{x:x-w/2,y:y+FOOT_DY+36,w,h:52};}
+  const reloadVisible=T=>!!G&&G.selTower===T&&isCannon(T)&&T.side==='me'&&!T.stored&&G.towers.includes(T);
+  function drawReload(T,x,y){if(!reloadVisible(T))return;const b=reloadRect(T,x,y),cost=reloadCostOf(T),ok=usable(T)&&T.ammo<config.capacity&&G.stones>=cost;
+    if(!window.__wdDrawBtnC?.(ctx,ok?'blue':'gray',b.x,b.y,b.w,b.h))panel(b.x,b.y,b.w,b.h,{r:7,lw:2,fill:ok?'#8ac2dc':'#9b9079'});
+    ctx.save();const fs=17,label='재장전',value=String(cost);ctx.font=canvasFont(fs);const tw=ctx.measureText(label).width,vw=ctx.measureText(value).width,total=tw+vw+26,left=b.x+(b.w-total)/2,yy=b.y+b.h/2,style={align:'left',stroke:'#30251c',lw:2.5};
+    text(label,left,yy,fs,'#fff8ec',style);stoneIcon(left+tw+13,yy,5);text(value,left+tw+26,yy,fs,'#fff8ec',style);ctx.restore();
+  }
   const oldInfoRect=infoRect;infoRect=function(T,...a){return isCannon(T)?info(T):oldInfoRect(T,...a);};
   const oldSellBtn=sellBtn;sellBtn=function(T,...a){return isCannon(T)?sellRect(T):oldSellBtn(T,...a);};
   const oldUpg=infoUpgBtn;infoUpgBtn=function(T,...a){return isCannon(T)?{x:-1000,y:-1000,w:0,h:0}:oldUpg(T,...a);};
@@ -131,28 +137,25 @@
     if(!isCannon(T))return oldInfo(T);
     const r=info(T),x=r.x+22,w=r.w-44;ctx.save();
     panel(r.x,r.y,r.w,r.h,{r:18,lw:3,fill:'#fff7e6',depth:4,depthCol:'#795a39'});
-    text('대포'+(levelOf(T)?' +'+levelOf(T):''),x,r.y+33,32,'#36251b',{align:'left'});text('기본 유닛',r.x+r.w-22,r.y+34,18,'#795b41',{align:'right'});
+    text('대포'+(levelOf(T)?' +'+levelOf(T):''),x,r.y+33,ifs(24),'#36251b',{align:'left'});text('기본 유닛',r.x+r.w-22,r.y+34,ifs(14),'#795b41',{align:'right'});
     ctx.fillStyle='#dfcfb0';ctx.fillRect(x,r.y+59,w,2);
     const rows=[['피해',Math.round(damageOf(T)*(T.dmgMult||1)).toLocaleString('en-US')],['공속',+(config.rate*(T.aspd||1)).toFixed(2)+' /초'],['사거리',String(Math.round(trange(T)))],['남은 탄약',T.ammo+' / '+config.capacity]];
-    rows.forEach(([label,value],i)=>{text(label,x,r.y+82+i*30,21,'#6b5340',{align:'left'});text(value,r.x+r.w-22,r.y+82+i*30,24,i===3&&T.ammo===0?'#b64738':'#36251b',{align:'right'});});
+    rows.forEach(([label,value],i)=>{text(label,x,r.y+82+i*30,ifs(13),'#6b5340',{align:'left'});text(value,r.x+r.w-22,r.y+82+i*30,ifs(20),i===3&&T.ammo===0?'#b64738':'#36251b',{align:'right'});});
     if(T.side==='me'){
-    const costLine=(b,num,icon,y,fs=28)=>{const value=num.toLocaleString('en-US');ctx.font=canvasFont(fs);const width=ctx.measureText(value).width,total=width+34,x=b.x+(b.w-total)/2;icon(x+12,y,12);text(value,x+34,y,fs,'#fff4dc',{align:'left',stroke:'#37271d',lw:3});};
-    const drawAction=(b,color,label,cost,icon,enabled)=>{ctx.save();if(!enabled)ctx.globalAlpha=.5;if(!window.__wdDrawBtnC?.(ctx,color,b.x,b.y,b.w,b.h))panel(b.x,b.y,b.w,b.h,{r:9,lw:2,fill:color==='blue'?'#8ac2dc':'#9dca6d'});text(label,b.x+b.w/2,b.y+(cost==null?46:29),32,'#fff4dc',{stroke:'#37271d',lw:3});if(cost!=null)costLine(b,cost,icon,b.y+66,28);ctx.restore();};
-    drawAction(reloadRect(T),'blue','재장전',reloadCostOf(T),stoneIcon,usable(T)&&T.ammo<config.capacity&&G.stones>=reloadCostOf(T));
+    const drawAction=(b,color,label,value,enabled=true)=>{const col=enabled?color:'gray';if(!window.__wdDrawBtnC?.(ctx,col,b.x,b.y,b.w,b.h))panel(b.x,b.y,b.w,b.h,{r:10,lw:2,fill:col==='red'?'#ee6555':col==='yellow'?'#edbd4f':'#aaa08e'});
+      const fs=Math.min(ifs(16),b.h*.3),style={stroke:'#30251c',lw:Math.max(3,fs*.2)};text(label,b.x+b.w/2,b.y+b.h*.31,fs,'#fff8ec',style);text(value,b.x+b.w/2,b.y+b.h*.69,fs,'#ffd23f',style);};
     const max=levelOf(T)>=config.maxLevel,cost=costOf(T);
-    drawAction(upgradeRect(T),'green',max?'최대 강화':'강화',max?null:cost,coinIcon,usable(T)&&!max&&G.gold>=cost);
-    const b=sellRect(T);if(!window.__wdDrawBtnC?.(ctx,'orange',b.x,b.y,b.w,b.h))panel(b.x,b.y,b.w,b.h,{r:10,lw:2,fill:'#efa55d'});
-    const value=sell(T).toLocaleString('en-US');ctx.font=canvasFont(26);const labelWidth=ctx.measureText('판매').width,valueWidth=ctx.measureText(value).width,start=b.x+(b.w-labelWidth-valueWidth-45)/2;
-    text('판매',start,b.y+b.h/2,26,'#fff4dc',{align:'left',stroke:'#37271d',lw:3});coinIcon(start+labelWidth+21,b.y+b.h/2,10);text(value,start+labelWidth+40,b.y+b.h/2,26,'#fff4dc',{align:'left',stroke:'#37271d',lw:3});}ctx.restore();
+    drawAction(upgradeRect(T),'yellow','강화',max?'MAX':cost.toLocaleString('en-US')+'G',usable(T)&&!max&&G.gold>=cost);
+    drawAction(sellRect(T),'red','판매','+'+sell(T).toLocaleString('en-US')+'G');}ctx.restore();
   };
   cv.addEventListener('pointerdown',e=>{
     if(!G||WDLobby.open||G.over||G.settingsOpen||G.storageOpen||G.merge||G.upgOpen||G.boxOpen||G.elOpen||G.bPop||G.choice||G.summonOpen||G.swordConvertOpen)return;
     const T=G.selTower;if(!isCannon(T)||T.side!=='me')return;
-    const p=toLocal(e),isReload=inR(p,reloadRect(T)),isUpgrade=inR(p,upgradeRect(T));
+    const p=toLocal(e),isReload=reloadVisible(T)&&!inR(p,info(T))&&inR(fzS(p),reloadRect(T)),isUpgrade=inR(p,upgradeRect(T));
     if(!isReload&&!isUpgrade)return;
     e.preventDefault();e.stopImmediatePropagation();SFX.unlock();if(isReload)reload(T);else upgrade(T);
   },{capture:true,passive:false});
-  function ammoTag(T,x,y){const ty=y+FOOT_DY+4;panel(x-36,ty,72,25,{r:7,lw:2.5,fill:T.ammo?'#fff4df':'#e0d8cf',stroke:'#49382b'});text(T.ammo+'/'+config.capacity,x,ty+13,21,T.ammo?'#36251b':'#897669');if(levelOf(T)>0)text('+'+levelOf(T),x,y-56,22,'#fff1c6',{stroke:'#211b18',lw:5});}
+  function ammoTag(T,x,y){const ty=y+FOOT_DY+4;panel(x-36,ty,72,25,{r:7,lw:2.5,fill:T.ammo?'#fff4df':'#e0d8cf',stroke:'#49382b'});text(T.ammo+'/'+config.capacity,x,ty+13,21,T.ammo?'#36251b':'#897669');if(levelOf(T)>0)text('+'+levelOf(T),x,y-56,22,'#fff1c6',{stroke:'#211b18',lw:5});drawReload(T,x,y);}
   const oldTag=drawTag;drawTag=function(T,x,y){return isCannon(T)?ammoTag(T,x,y):oldTag(T,x,y);};
   const ease=v=>1-(1-Math.max(0,Math.min(1,v)))**3;
   const kick=T=>{const t=G.t-T.shotAt;if(t<0||t>.6)return 0;return t<.045?ease(t/.045):Math.exp(-(t-.045)*9)*Math.cos((t-.045)*24);};
@@ -193,6 +196,6 @@
     ctx.restore();
   }
   const oldFx=drawFx;drawFx=function(ui){const r=oldFx(ui);if(G&&!ui){for(const f of G.starterCannonFx||[])blast(f);}return r;};
-  Object.assign(api,{isCannon,spawn,autoSellAI,advanceAI,fire,sellValue:sell,infoRect:info,sellRect,reloadRect,upgradeRect,levelOf,damageOf,costOf,reloadCostOf,upgrade,bonusUpgrade,reload,kick});
+  Object.assign(api,{isCannon,spawn,autoSellAI,advanceAI,fire,sellValue:sell,infoRect:info,sellRect,reloadRect,reloadVisible,upgradeRect,levelOf,damageOf,costOf,reloadCostOf,upgrade,bonusUpgrade,reload,kick});
   Object.assign(window.__wd,{towerAct,updateSupport,updateWalk,update,drawTower,drawTag,drawTowerInfo,drawFx,sellValue,sellBtn,infoUpgBtn,mergeTarget,startMerge,doMerge,trange});
 })();

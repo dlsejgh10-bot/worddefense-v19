@@ -32,7 +32,14 @@
   const composite=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'globalCompositeOperation');
   Object.defineProperty(ctx,'globalCompositeOperation',{configurable:true,get(){return composite.get.call(this);},set(value){composite.set.call(this,inkShadow&&['lighter','screen'].includes(value)?'source-over':value);}});
   const sourceDrawImage=ctx.drawImage;
-  ctx.drawImage=function(...args){if(!inkShadow)return sourceDrawImage.apply(this,args);this.save();try{this.filter='brightness(0) opacity(.84)';return sourceDrawImage.apply(this,args);}finally{this.restore();}};
+  // 12/07 perf: shadow scenes drew every sprite through ctx.filter. Bake one black copy per source rectangle (same look: black at 84%).
+  const inkCache=new WeakMap();let inkCount=0;
+  function inkOf(img,sx,sy,sw,sh){if(!(typeof HTMLImageElement!=='undefined'&&img instanceof HTMLImageElement||typeof ImageBitmap!=='undefined'&&img instanceof ImageBitmap))return null; /* canvases may change every frame: keep the original filter path */ if(!img||!(img.naturalWidth||img.width)||!(sw>0&&sh>0))return null;let per=inkCache.get(img);if(!per){per=new Map();inkCache.set(img,per);}const key=sx+','+sy+','+sw+','+sh;let c=per.get(key);
+    if(c===undefined){if(inkCount>600){per.clear();inkCount=0;}try{c=document.createElement('canvas');c.width=Math.ceil(sw);c.height=Math.ceil(sh);const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);}catch(e){c=null;}per.set(key,c);inkCount++;}return c;}
+  ctx.drawImage=function(...args){if(!inkShadow)return sourceDrawImage.apply(this,args);const img=args[0],iw=img&&(img.naturalWidth||img.width),ih=img&&(img.naturalHeight||img.height);
+    let s=null,d=null;if(args.length===9){s=args.slice(1,5);d=args.slice(5,9);}else if(args.length===5){s=[0,0,iw,ih];d=args.slice(1,5);}else if(args.length===3){s=[0,0,iw,ih];d=[args[1],args[2],iw,ih];}
+    const c=s&&inkOf(img,s[0],s[1],s[2],s[3]);if(c){this.save();try{this.globalAlpha*=.84;return sourceDrawImage.call(this,c,0,0,c.width,c.height,d[0],d[1],d[2],d[3]);}finally{this.restore();}}
+    this.save();try{this.filter='brightness(0) opacity(.84)';return sourceDrawImage.apply(this,args);}finally{this.restore();}};
   const root=new URL('.',document.currentScript.src);
   const api=window.WDSkillVFX={ready:false,errors,missingPoses,chargeLead:key=>lead[key]||0,prepare,castEcho,renderElement:palette,ghostAttack,dusk,markBurst,shadowHit,rhythm,snapshot:()=>({ready:api.ready,scenes:list().map(s=>({key:s.key,t:G.t-s.start,dur:s.dur,prepared:s.prepared,shadow:!!s.shadow})),bursts:bursts().length,errors:errors.slice()})};
   api.loaded=fetch(new URL('sheets/meta.json',root)).then(r=>{if(!r.ok)throw Error('VFX meta '+r.status);return r.json();}).then(async meta=>{
@@ -381,6 +388,22 @@
     if(kind==='finish'&&t<.12){const f=1-t/.12;P.bloom(0,0,28*f,'#dc5e70',f*.65);P.streak(-R*.3,0,R*.3,0,1.5,'#ffe5df',f,'#ffe5df');}
     ctx.restore();
   }
+  function energyPops(s){
+    // 펑-펑-펑: 본폭발 뒤 0.1초 간격으로 반경 안쪽 세 곳이 연달아 터짐 (연출 전용, 피해 없음).
+    if(s._pops)return s._pops;const R=s.R,x=s.Bp.x,y=s.Bp.y,base=P.H((x|0)*.37+(y|0)*.11)*Math.PI*2;
+    return s._pops=[0,1,2].map(i=>{const a=base+i*2.2+P.H(i+301)*.5,d=R*(.38+.2*P.H(i+311));return{x:x+Math.cos(a)*d,y:y-14+Math.sin(a)*d*.6,r:R*(.27+.06*P.H(i+321)),d:.1+i*.1,seed:i*13+7};});
+  }
+  function energyPop(px,py,r,a,seed){
+    // 연쇄 2차 폭발: 본폭발과 같은 푸른 에너지 재질, 더 작고 빠르게.
+    const D=.42;if(a<0||a>=D)return;const q=a/D,open=P.E.out5(P.cl(a/.09)),f=(1-q)**1.6;
+    P.bloom(px,py,r*1.45,'#139ff0',.6*f);
+    const rr=r*(.3+.7*open),g=ctx.createRadialGradient(px,py,0,px,py,rr);
+    g.addColorStop(0,`rgba(255,255,255,${f})`);g.addColorStop(.28,`rgba(214,252,255,${f})`);g.addColorStop(.58,`rgba(70,215,255,${.9*f})`);g.addColorStop(1,'rgba(0,100,230,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,rr,0,Math.PI*2);ctx.fill();
+    if(a<.07)P.bloom(px,py,r*.8,'#ffffff',1-a/.07);
+    for(let i=0;i<8;i++){const an=i/8*Math.PI*2+P.H(seed+i)*.5,d=r*(.5+1.1*P.E.out5(P.cl(a/.2)))*(.75+.4*P.H(seed+i+9)),len=r*.45*(1-q);
+      P.streak(px+Math.cos(an)*(d-len),py+Math.sin(an)*(d-len)*.66,px+Math.cos(an)*d,py+Math.sin(an)*d*.66,1+2.2*f,'#38dcff',f,'#effdff');}
+  }
   function energyExplosion(s,t,layer){
     const u=t-s.tb,D=1.08,q=P.cl(u/D),R=s.R,x=s.Bp.x,y=s.Bp.y;if(u<0||q>=1)return;
     const open=P.E.out5(P.cl(u/.16)),hot=1-P.cl((u-.09)/.46);
@@ -389,6 +412,7 @@
       P.bloom(x,y,R*.94,'#129eea',.5*hot);
       P.ringGlow(x,y,radius,.62,7*fade+.7,'#51dfff',fade);
       if(u>.055){const f=1-P.cl((u-.055)/.42);P.ringGlow(x,y,R*.84*P.E.out5(P.cl((u-.055)/.28)),.62,3.2*f+.4,'#d8fcff',f*.9);}
+      for(const p of energyPops(s)){const a=u-p.d;if(a<0||a>.4)continue;const f=1-a/.4;P.ringGlow(p.x,p.y+p.r*.35,p.r*1.6*P.E.out5(P.cl(a/.18)),.62,2.6*f+.4,'#6fe6ff',f*.85);}
       return;
     }
     ctx.save();ctx.globalCompositeOperation='screen';
@@ -412,6 +436,7 @@
       const age=u-.025*i;if(age<0||age>.65)continue;const f=1-age/.65,a=P.H(i+111)*Math.PI*2,r=R*(.15+.65*P.H(i+112))*P.E.out3(P.cl(age/.3)),px=x+Math.cos(a)*r,py=y-12+Math.sin(a)*r*.62-age*36;
       P.bloom(px,py,3+5*f,'#8cedff',f*.7);P.streak(px,py+5,px-2,py-7,1,'#d5fcff',f,'#ffffff');
     }
+    for(const p of energyPops(s))energyPop(p.x,p.y,p.r,u-p.d,p.seed);
     ctx.restore();
     for(let i=0;i<6;i++){const age=u-.12-i*.025;if(age<0)continue;const f=P.cl(age/.8),a=i/6*Math.PI*2,rr=R*.3*P.E.out3(f);P.smoke(x+Math.cos(a)*rr,y-16-Math.sin(a)*rr*.3-age*49,10+f*23,.20*(1-f),'#315267');}
   }

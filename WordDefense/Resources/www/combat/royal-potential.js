@@ -127,8 +127,8 @@ if(typeof window==='object')(()=>{
  }
  function tap(p){if(!G||G.over||G.storageOpen||G.settingsOpen)return false;if(G.selTower&&inR(p,infoRect(G.selTower)))return false;const q=fzS(p),T=G.selTower;if(!buttonVisible(T)||!G.towers.includes(T)||!inR(q,buttonRect(T)))return false;if(start(T))SFX.play('click');return true;}
  Object.assign(api,{level,unlocked,stakeFor,busy,wagers,locked,start,settle,advance,draw,buttonRect,drawButton,tap,pose,anchor,labelAnchor,clearFlight,sparkPoint,front,back,multiplierColor:model.multiplierColor});
- const oldTag=drawTag;drawTag=function(T,x,y){const r=oldTag.apply(this,arguments);if(!unlocked(T)||T.stored||(T.hideUntil&&nowMs()<T.hideUntil))return r;drawButton(T,buttonRect(T,x,y));return r;
- };
+ // 12/07: the 배팅 button is drawn after the whole field (units, mobs, effects) so mobs never cover it.
+ const oldField=drawField;drawField=function(){const r=oldField.apply(this,arguments);const T=G?.selTower;if(T&&buttonVisible(T)){ctx.save();if(typeof FZ!=='undefined'&&FZ){ctx.translate(FZ.tx,FZ.ty);ctx.scale(FZ.z,FZ.z);}drawButton(T,buttonRect(T));ctx.restore();}return r;};
  const oldUnitFx=drawUnitFx;drawUnitFx=function(T,S,x,y,sx,sy,ghost){
   if(!ghost&&ROLES[T.role]?.key==='merchant'){
    const age=(nowMs()-(T.royalLandingAt??-1e9))/1000;
