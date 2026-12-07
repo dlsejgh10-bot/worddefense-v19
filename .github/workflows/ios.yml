@@ -450,7 +450,7 @@ jobs:
           EXPORT="$RUNNER_TEMP/ExportOptions.plist"
           /usr/libexec/PlistBuddy -c "Clear dict" "$EXPORT" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" "$EXPORT"
-          /usr/libexec/PlistBuddy -c "Add :destination string upload" "$EXPORT"
+          /usr/libexec/PlistBuddy -c "Add :destination string export" "$EXPORT"
           /usr/libexec/PlistBuddy -c "Add :signingStyle string manual" "$EXPORT"
           /usr/libexec/PlistBuddy -c "Add :signingCertificate string Apple Distribution" "$EXPORT"
           /usr/libexec/PlistBuddy -c "Add :teamID string $ASC_TEAM_ID" "$EXPORT"
@@ -466,20 +466,11 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
-      - name: Wait for TestFlight processing and distribute internally
-        timeout-minutes: 35
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          WD_BUILD_NUMBER: ${{ inputs.build_number || '42' }}
-        run: python3 scripts/testflight_status.py
-
-      - name: Save TestFlight upload result
-        if: success()
+      - name: Save signed IPA file
         uses: actions/upload-artifact@v4
         with:
-          name: worddefense-testflight-status
-          path: dist/testflight-status.json
+          name: worddefense-ios-sound-ipa
+          path: dist/export/*.ipa
           if-no-files-found: error
 
       - name: Submit requested App Store update
