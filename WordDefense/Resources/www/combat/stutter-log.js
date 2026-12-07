@@ -1,0 +1,78 @@
+/* 끊김 기록기 (숨김): 화면이 순간 멈춘 때만 기록한다. 평소 비용 0 (long-animation-frame 관측기만 사용, 미지원 기기는 가벼운 rAF 간격 검사).
+   보기: 로비에서 로고 자리(상단 중앙)를 4초 안에 8번 탭 → 기록 창(복사 버튼). 기록은 이 기기 localStorage 에만 남고 서버로 보내지 않는다. */
+(function () {
+  if (window.WDStutter) return;
+  const KEY = 'wd_stutter_log', MAX = 60, MIN_MS = 70;
+  let buf = [];
+  try { buf = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(buf)) buf = []; } catch (e) { buf = []; }
+  let act = '', actT = 0, saveT = 0, lastRec = 0;
+  function mark(n) { act = n; actT = performance.now(); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(buf.slice(-MAX))); } catch (e) {} }
+  function ctx() {
+    const o = {};
+    try { if (typeof G !== 'undefined' && G) { o.w = G.wave; o.tw = G.towers ? G.towers.length : 0; o.mb = G.mobs ? G.mobs.length : 0; } } catch (e) {}
+    try { if (performance.memory) o.mem = Math.round(performance.memory.usedJSHeapSize / 1048576); } catch (e) {}
+    return o;
+  }
+  function rec(d, extra) {
+    const now = performance.now(), e = Object.assign({ at: new Date().toISOString().slice(5, 19), ms: Math.round(d) }, ctx(), extra || {});
+    if (act && now - actT < 1500) e.act = act + ' ' + Math.round(now - actT) + 'ms전';
+    lastRec = now; buf.push(e); if (buf.length > MAX) buf.shift();
+    if (now - saveT > 1500) { saveT = now; save(); } else { clearTimeout(rec._t); rec._t = setTimeout(save, 1600); }
+  }
+  /* 사용자 동작 표시: 리롤·합성·소환·글자 다시 깔기 등 */
+  function wrapActions() {
+    ['reroll', 'confirmMerge', 'startMerge', 'fuseDecide', 'dealTiles', 'summon3', 'startWave', 'placeTower'].forEach(n => {
+      try {
+        const f = window[n]; if (typeof f !== 'function' || f.__wdsl) return;
+        const w = function () { mark(n); return f.apply(this, arguments); }; w.__wdsl = 1; window[n] = w;
+      } catch (e) {}
+    });
+  }
+  setTimeout(wrapActions, 3000); setTimeout(wrapActions, 12000);
+  let loaf = false;
+  try {
+    const po = new PerformanceObserver(list => {
+      for (const en of list.getEntries()) {
+        if (en.duration < MIN_MS) continue;
+        const s = (en.scripts || []).slice().sort((a, b) => b.duration - a.duration)[0];
+        rec(en.duration, s ? { src: ((s.sourceURL || '').split('/').pop().split('?')[0] || 'inline') + ':' + (s.sourceFunctionName || s.invokerType || '') + ':' + (s.sourceCharPosition || 0) + ' ' + Math.round(s.duration) + 'ms' + (s.forcedStyleAndLayoutDuration > 8 ? ' layout' + Math.round(s.forcedStyleAndLayoutDuration) : '') } : { src: 'render/gc?' });
+      }
+    });
+    po.observe({ type: 'long-animation-frame', buffered: false }); loaf = true;
+  } catch (e) {}
+  /* 프레임 간격 검사는 항상 병행 (관측기가 못 잡는 기기 대비). 같은 순간 중복 기록은 건너뜀 */
+  let last = 0;
+  document.addEventListener('visibilitychange', () => { last = 0; lastRec = performance.now(); });   /* 백그라운드 복귀 시 쉬던 시간은 끊김이 아님 */
+  (function tick(t) {
+    if (last && !document.hidden && t - last > MIN_MS + 16 && t - last < 5000 && performance.now() - lastRec > 400) rec(t - last, { src: 'frame' });
+    last = document.hidden ? 0 : t; requestAnimationFrame(tick);
+  })(0);
+  function text() {
+    if (!buf.length) return '기록 없음 (끊김 ' + MIN_MS + 'ms 이상 없음)';
+    return buf.slice(-MAX).map(e => Object.keys(e).map(k => k + '=' + e[k]).join(' ')).join('\n');
+  }
+  function show() {
+    if (document.getElementById('wd-stutter-box')) return;
+    const d = document.createElement('div'); d.id = 'wd-stutter-box';
+    d.style.cssText = 'position:fixed;inset:6% 4% 6% 4%;z-index:2147483000;background:#150f0bee;color:#f3e6cf;font:12px/1.4 monospace;padding:10px;border:2px solid #c9a26b;border-radius:10px;display:flex;flex-direction:column;gap:8px';
+    const pre = document.createElement('pre'); pre.style.cssText = 'flex:1;overflow:auto;margin:0;white-space:pre-wrap;word-break:break-all'; pre.textContent = text();
+    const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+    const mk = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'font:14px sans-serif;padding:8px 14px;border-radius:8px;border:0;background:#c9a26b;color:#2a1a0e'; b.onclick = fn; bar.appendChild(b); };
+    mk('복사', () => { try { navigator.clipboard.writeText(text()); } catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } });
+    mk('지우기', () => { buf = []; save(); pre.textContent = text(); });
+    mk('닫기', () => d.remove());
+    d.append(pre, bar); document.body.appendChild(d);
+  }
+  let taps = [];
+  document.addEventListener('pointerdown', ev => {
+    try {
+      if (typeof G !== 'undefined' && G) return;   /* 판 중에는 동작 안 함 */
+      const w = innerWidth, h = innerHeight;
+      if (ev.clientX < w * .25 || ev.clientX > w * .75 || ev.clientY < h * .06 || ev.clientY > h * .2) return;
+      const n = performance.now(); taps = taps.filter(t => n - t < 4000); taps.push(n);
+      if (taps.length >= 8) { taps = []; show(); }
+    } catch (e) {}
+  }, true);
+  window.WDStutter = { log: () => buf.slice(), text, show, mark, clear: () => { buf = []; save(); } };
+})();

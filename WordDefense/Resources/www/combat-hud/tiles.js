@@ -69,7 +69,19 @@
   // Normalize transparent margins, so ordinary/wild/blue plates share visible edges.
   // Alpha above 32/255: faint generation residue is not the visible frame.
   const bounds={tile:[7,25,461,468],wild:[10,6,491,499],'tile-merge':[10,6,466,470],'wild-merge':[42,9,464,468],locked:[7,25,461,468],slot:[7,25,461,468],red:[7,25,461,468]};
-  function face(key,r){if(!api.ready)return false;const b=bounds[key];ctx.drawImage(images[key],...b,r.x,r.y,r.w,r.h);return true;}
+  const faces=new Map();let facePixels=0;
+  function face(key,r,stableW=r.w,stableH=r.h,scale){
+    if(!api.ready)return false;
+    if(!scale){const m=ctx.getTransform();scale=Math.hypot(m.a,m.b)||1;}
+    const w=Math.max(1,Math.round(stableW*scale)),h=Math.max(1,Math.round(stableH*scale)),id=key+':'+w+':'+h;
+    let c=faces.get(id);
+    if(!c){
+      const area=w*h;
+      while(faces.size&&(faces.size>=64||facePixels+area>4*1024*1024)){const k=faces.keys().next().value,v=faces.get(k);facePixels-=v.width*v.height;faces.delete(k);}
+      c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(images[key],...bounds[key],0,0,w,h);faces.set(id,c);facePixels+=area;
+    }
+    ctx.drawImage(c,r.x,r.y,r.w,r.h);return true;
+  }
   api.artBounds=bounds;
   api.drawSlot=(r,pool=false)=>{if(!api.ready)return false;if(!pool)return face('slot',r);ctx.save();rr(r.x,r.y,r.w,r.h,Math.min(r.w,r.h)*.065);ctx.fillStyle='#e2cfa6';ctx.fill();ctx.restore();return true;};
   api.drawLockedFace=r=>face('locked',r);
@@ -111,20 +123,17 @@
     const area=w*h;while(mergeRasters.size&&(mergeRasters.size>=128||mergePixels+area>1024*1024)){const key=mergeRasters.keys().next().value,c=mergeRasters.get(key);mergePixels-=c.width*c.height;mergeRasters.delete(key);}
     raster=document.createElement('canvas');raster.width=w;raster.height=h;const g=raster.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(art.c,0,0,w,h);mergeRasters.set(key,raster);mergePixels+=area;mergeStats.rasterMisses++;mergeStats.rasterPixels=mergePixels;mergeStats.rasterEntries=mergeRasters.size;return raster;
   }
-  function drawGlyphAtDevicePixels(art,x,y,mergeCard=false){
-    const m=ctx.getTransform();
+  function drawGlyphAtDevicePixels(art,x,y,mergeCard=false,stableScale=1){
+    const m=ctx.getTransform(),w=Math.max(1,Math.round(art.w*stableScale)),h=Math.max(1,Math.round(art.h*stableScale));
+    // Rasterize at the settled card's device resolution. Flip/spring frames
+    // reuse this sprite instead of allocating a different canvas each frame.
+    const raster=mergeRaster(art,w,h);
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    if(Math.abs(m.b)>.00001||Math.abs(m.c)>.00001||m.a<=0||m.d<=0){ctx.drawImage(art.c,x-art.left,y-art.top,art.w,art.h);return;}
-    const w=Math.max(1,Math.round(art.w*m.a)),h=Math.max(1,Math.round(art.h*m.d));
-    let raster=mergeCard?mergeRaster(art,w,h):art.deviceRaster;
-    if(!mergeCard&&(!raster||raster.width!==w||raster.height!==h)){
-      raster=document.createElement('canvas');raster.width=w;raster.height=h;
-      const g=raster.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(art.c,0,0,w,h);art.deviceRaster=raster;
-    }
-    // The glyph has already been filtered to device resolution. Avoid a second
-    // fractional resample when placing it inside the scaled game canvas.
-    const px=Math.round((x-art.left)*m.a+m.e),py=Math.round((y-art.top)*m.d+m.f);
-    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(raster,px,py);ctx.restore();
+    const axis=Math.abs(m.b)<.00001&&Math.abs(m.c)<.00001&&m.a>0&&m.d>0;
+    if(axis&&Math.abs(art.w*m.a-w)<.51&&Math.abs(art.h*m.d-h)<.51){
+      const px=Math.round((x-art.left)*m.a+m.e),py=Math.round((y-art.top)*m.d+m.f);
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(raster,px,py);ctx.restore();
+    }else ctx.drawImage(raster,x-art.left,y-art.top,art.w,art.h);
   }
   const oldTile=drawTile;
   drawTile=function(t){
@@ -136,22 +145,22 @@
     if(t.state==='fail')ox=Math.sin(t.t*75)*7*Math.max(0,1-t.t/CFG.FAIL_SHOW);
     if(t.state==='pop')k=1+t.t*1.4;
     if(t.state==='vanish'||t.state==='fade')k=1-t.t*.8;
-    const mergeCard=!!G.merge&&G.merge.cards[t.k]===t,parentMatrix=mergeCard?ctx.getTransform():null;
+    const mergeCard=!!G.merge&&G.merge.cards[t.k]===t,parentMatrix=ctx.getTransform();
     ctx.save();ctx.globalAlpha=clamp(t.a,0,1);ctx.translate(t.x+ox,t.y);ctx.rotate(t.rot);ctx.scale(sx*fx*k,sy*k);
     const dx=-t.w/2,dy=-t.h/2,dw=t.w,dh=t.h,wild=t.ch===WILD;
-    face(t.red>0?'red':t.fromHand?(wild?'wild-merge':'tile-merge'):wild?'wild':'tile',{x:dx,y:dy,w:dw,h:dh});
-    const matrix=ctx.getTransform(),requested=Math.round(Math.min(t.h,t.w*1.05)*.73*.9);
-    // Quantize against the stable game scale, not the card's changing flip/spring
-    // scale. Otherwise every animation frame creates a different font/cache key.
-    const sizeMatrix=mergeCard?parentMatrix:matrix;
-    const size=!matrix.b&&!matrix.c&&sizeMatrix.a>0?Math.max(1,Math.round(requested*sizeMatrix.a))/sizeMatrix.a:requested;
+    const target=mergeCard?poolRect(t.k):Number.isFinite(t.i)?homeRect(t.i):{w:t.w,h:t.h};
+    face(t.red>0?'red':t.fromHand?(wild?'wild-merge':'tile-merge'):wild?'wild':'tile',{x:dx,y:dy,w:dw,h:dh},target.w,target.h,Math.hypot(parentMatrix.a,parentMatrix.b)||1);
+    const requested=Math.max(1,Math.round(Math.min(t.h,t.w*1.05)*.73*.9));
+    const settled=Math.max(1,Math.round(Math.min(target.h,target.w*1.05)*.73*.9));
+    const stableScale=Math.hypot(parentMatrix.a,parentMatrix.b)||1;
+    const size=Math.max(1,Math.round(settled*stableScale))/stableScale,glyphScale=requested/settled;
     const font=canvasFont(size),key=t.ch+'|'+font+'|'+document.fonts.status;
     ctx.font=font;ctx.textAlign='left';ctx.textBaseline='alphabetic';
     let metrics=glyphs.get(key);
     if(!metrics){const m=ctx.measureText(t.ch);metrics={left:m.actualBoundingBoxLeft||0,right:m.actualBoundingBoxRight||m.width,ascent:m.actualBoundingBoxAscent||size*.8,descent:m.actualBoundingBoxDescent||0};if(glyphs.size>=512)glyphs.delete(glyphs.keys().next().value);glyphs.set(key,metrics);}
     const cx=dx+dw/2,cy=dy+dh/2;
     ctx.fillStyle=t.red>0?'#5a1408':wild?'#7a3fc0':COL.ink;
-    if(!wild){const before=glyphArt.size,art=slimGlyph(t.ch,font,size,ctx.fillStyle,metrics),x=cx-(metrics.right-metrics.left)/2,y=cy+(metrics.ascent-metrics.descent)/2;if(mergeCard&&glyphArt.size>before)mergeStats.sourceMisses++;drawGlyphAtDevicePixels(art,x,y,mergeCard);}
+    if(!wild){const before=glyphArt.size,art=slimGlyph(t.ch,font,size,ctx.fillStyle,metrics),x=cx-(metrics.right-metrics.left)*glyphScale/2,y=cy+(metrics.ascent-metrics.descent)*glyphScale/2;if(mergeCard&&glyphArt.size>before)mergeStats.sourceMisses++;ctx.save();ctx.translate(x,y);ctx.scale(glyphScale,glyphScale);drawGlyphAtDevicePixels(art,0,0,mergeCard,stableScale);ctx.restore();}
     ctx.restore();
   };
 })();

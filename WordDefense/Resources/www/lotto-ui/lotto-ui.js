@@ -127,7 +127,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  async function watchAd(){
   if(!visible||adBusy||!adAvailable||['loading','opening','claiming','requesting'].includes(phase))return;
   adDayRead=null;adBusy=true;setPhase(phase);status.textContent='';const epoch=generation;
-  try{const s=await service.watchAd({requestId:requestId()});if(s.rewarded!==true)throw Error(s.message||'광고 시청이 완료되지 않았어요.');if(epoch===generation&&visible){updateCount(s.tickets);adAvailable=s.adAvailable!==false;status.textContent='광고보상 오늘 1/1';setAdDay(s.nextAdAt);if(phase==='empty')phase='idle';}}
+  try{const id=requestId(),s=await service.watchAd({requestId:id});if(s.rewarded!==true)throw Error(s.message||'광고 시청이 완료되지 않았어요.');if(epoch===generation&&visible){updateCount(s.tickets);adAvailable=s.adAvailable!==false;status.textContent='광고보상 오늘 1/1';setAdDay(s.nextAdAt);if(phase==='empty')phase='idle';const key='ad:'+id;if(!presented.has(key)){presented.add(key);emit('acquire',{requestId:id,lotto:1});await onAcquire({lotto:1},{requestId:id,alreadyCredited:true});}}}
   catch(e){if(e.code==='daily-limit')adAvailable=false;if(epoch===generation&&visible)fail(e);}
   finally{adBusy=false;if(visible){setPhase(phase);refreshAdDay();}}
  }
@@ -144,7 +144,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
 function createPreviewSound(){
  let audioContext,buffer,loading,source,activeGain,enabled=true,volume=.75,gainDb=-24;
  const C=globalThis.AudioContext||globalThis.webkitAudioContext;
- const level=()=>.72*Math.pow(10,gainDb/20)*(volume/.75);
+ const level=()=>.72*1.2*Math.pow(10,gainDb/20)*(volume/.75);
  function sync(){if(activeGain&&audioContext)activeGain.gain.setTargetAtTime(enabled?level():0,audioContext.currentTime,.015);}
  async function load(){if(!C)return;audioContext ||= new C();loading ||= fetch(assetURL('lotto-swish.wav')).then(r=>r.arrayBuffer()).then(b=>audioContext.decodeAudioData(b)).then(b=>buffer=b);return loading;}
  load().catch(()=>{});

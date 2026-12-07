@@ -13,11 +13,13 @@ window.MaryongAttackModel=(()=>{'use strict';
   else if(mode==='burst'){const live=G.towers.filter(T=>T.side==='me'&&!T.stored&&!T.fuse);if(!live.length)return false;const T=live[Math.floor(rand()*live.length)],p=position(T),q=cellAt('me',p.x,p.y)||{r:T.r,c:T.c};enqueue(q.r,q.c,0,{mode,targetId:T.id,fill:1.5});cycle.weak++;}
   B.lastBoltN=B.strikes.filter(s=>!s.hit).length;(B.maryongCastLog??=[]).push({t:B.t,mode,weak:cycle.weak});return true;
  }
+ function recoveryRoarStun(){const B=current();if(!B||G.over)return 0;window.WDCastleGuard?.stun(1);let n=0;for(const T of G.towers){if(T.stored||T.fuse)continue;T.wbStun=Math.max(T.wbStun||0,1);T.wbStunUntil=Math.max(T.wbStunUntil||0,B.t+1);T.tgt=null;T.pend=null;n++;}return n;}
+ function recoverBurst(){const B=current();if(!B||window.WDMaryongBreak?.stunned())return false;const live=G.towers.filter(T=>T.side==='me'&&!T.stored&&!T.fuse);if(!live.length)return false;for(let i=live.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[live[i],live[j]]=[live[j],live[i]];}B.maryongMode='burst';B.castT=B.t;B.castFill=1.5;const cycle=B.maryongCycle??={first:false,weak:0,variant:0};cycle.first=true;cycle.weak++;for(let i=0;i<3;i++){const T=live[i%live.length],p=position(T),q=cellAt('me',p.x,p.y)||{r:T.r,c:T.c};enqueue(q.r,q.c,i*.1,{mode:'burst',targetId:T.id,fill:1.5});}B.lastBoltN=B.strikes.filter(s=>!s.hit).length;B.boltT=rnd(20/3,40/3);(B.maryongCastLog??=[]).push({t:B.t,mode:'recovery-burst',weak:cycle.weak});return true;}
  function schedule(dt){const B=current();if(!B)return;if(window.WDMaryongBreak?.stunned())return;const C=B.maryongCycle??={first:false,weak:0,variant:0};if(!C.first){if(B.radio?.k==='start'||B.radioQ?.some(q=>q.k==='start'))return;if(C.introDoneAt==null)C.introDoneAt=B.t;if(B.t>=8){if(cast('x'))B.boltT=rnd(20/3,40/3);}return;}B.boltT-=dt;if(B.boltT<=0)B.boltT=cast()?rnd(20/3,40/3):1;}
  function strike(s){if(!current()||s.hit)return;s.hit=true;s.ht=s.t;const B=G.wb;const hits=G.towers.filter(T=>T.side==='me'&&!T.stored&&contains(s,T));s.hits=hits;
   for(const T of hits){T.wbStun=Math.max(T.wbStun||0,5);T.wbStunUntil=B.t+5;T.wbBlindUntil=B.t+10;T.tgt=null;T.pend=null;T.squash=1;window.WDMaryong?.kick(T,s.burstOnly?1.5:1);if(G.drag?.T===T)G.drag=null;}
   if(s.mode==='burst'&&!s.burstOnly){enqueue(s.r,s.c,0,{mode:'burst',burstOnly:true,radius:146,fill:.65});}
   window.WDMaryong?.screenShake(s.burstOnly?14:s.mode==='x'?11:9);B.flash=0;if(!s.burstOnly)window.WDMaryong?.impact(s);else window.WDMaryong?.sound();B.punchT=B.t;
  }
- return{circle,position,contains,enqueue,cast,schedule,strike};
+ return{circle,position,contains,enqueue,cast,recoverBurst,recoveryRoarStun,schedule,strike};
 })();
