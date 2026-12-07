@@ -7524,7 +7524,7 @@ const SFX = (() => {
       if ((last[name] != null && t - last[name] < gap) || a.length >= 2 || GL.length >= 4) ok = 0; else { a.push(t); GL.push(t); } }
     else if (last[name] != null && t - last[name] < gap) ok = 0;
     if (window.__sfxlog) window.__sfxlog(name, ok);
-    if (!ok) return; last[name] = t; const vg=(name==='wsplash'?(SFXVOL[name]||1)*.7225:(SFXVOL[name]??1))*(combatRoleMix[name]??1)*level;
+    if (!ok) return; last[name] = t; const vg=(name==='merge'?.8:1)*(name==='wsplash'?(SFXVOL[name]||1)*.7225:(SFXVOL[name]??1))*(combatRoleMix[name]??1)*level;
     if(cachedCombat(name,t,vg))return;
     if (vg) { const keep = sfxBus, g = ac.createGain(); g.gain.value = vg; g.connect(keep); sfxBus = g; try { N[name][1](t + 0.005); } catch (e) {} sfxBus = keep; return; }
     try { N[name][1](t + 0.005); } catch (e) {}
@@ -7815,7 +7815,7 @@ const SFX = (() => {
   let approvedBank=null,approvedContext=null;const approvedLast=Object.create(null);
   // Match authored combat cues to the native hit bus, preserving their sound recipes.
   const skillMix={cometHitA:.85,cometHitB:.85,holyHit:.85,bang:.65,burst2:.50,rail:.65,shaang:1.3,eboom:.95,embed2:.13,artilleryBurst:1.35,ghostCrow:.25,orbOpen:.30,orbTick:1.6,bufferShield:.65,rackClick:.45,launch2:.22,whistle2:.60,roar:.65,fireboom:1.2,splash:1.25,minerCrush:2.3};
-  const combatRoleMix={bow:1.71955,rapid:1.9,gun:.40,thump:.45,slam:1,zone:2.5,zap:1.157};
+  const combatRoleMix={bow:1.71955,rapid:1.9,gun:.40,thump:.45,slam:1,zone:2.5,zap:1.0413};
   const contactMix={sizzle:1.38,hWind:1.25,hEarth:.50,hPoison:1.33,hDark:.71};
   const sampleMix={gaulbiAir:.612,refHeadshotLock:1.4875,refHeadshotShot:.7803,refHeadshotHit:1.7,basicBlessing41:.5,refMarkSlash:1.8,refMarkHit:1.65};
   const nativeContacts=new Set(['sizzle','wsplash','frost','pajik','hWind','hEarth','hPoison','hLight','hDark','shine']);
