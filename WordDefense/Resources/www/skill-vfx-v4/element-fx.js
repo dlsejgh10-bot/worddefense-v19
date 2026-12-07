@@ -6,7 +6,7 @@
   fx.waterHit=(T,m,strong)=>{if(!G||!m)return;push(strong?'water':'waterSoft',m.x,m.y-8,strong?58:15,strong?.52:.22);if(strong)SFX.approved('splash',.5202);};
   fx.fireBurst=m=>{const L=list();if(L.some(b=>b.k==='fire'&&G.t-b.start<.1&&Math.hypot(b.x-m.x,b.y-(m.y-8))<28))return;
     // 화면에 동시에 남는 화상 폭발은 최대 14개: 넘치면 그림만 생략하고 소리·피해는 그대로.
-    let n=0;for(const b of L)if(b.k==='fire')n++;if(n<14)push('fire',m.x,m.y-8,70,.62);SFX.approved('fireboom',.495);};
+    let n=0;for(const b of L)if(b.k==='fire')n++;if(n<14)push('fire',m.x,m.y-8,70,.62);SFX.approved('fireboom',.396);};
   fx.freezeStart=m=>{m._iceVisualAt=G.t;SFX.approved('iceCrack',.8);};
   fx.freezeEnd=m=>{push('ice',m.x,m.y-12,46,.48);SFX.approved('iceShatter',1.17);};
   function water(x,y,R,t,D,seed){
