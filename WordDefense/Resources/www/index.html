@@ -5543,7 +5543,7 @@ const mbHasRw = m => !!(m.rw && Object.values(m.rw).some(v => v > 0));
 const mbKeep = m => m.kind === 'iap' ? 3650 * MAIL_DAY : (mbHasRw(m) ? MAIL_KEEP_RW : MAIL_KEEP_TXT) * MAIL_DAY;
 const VIP3_T = '첫 가입 기념 VIP 3일', VIP3_B = '단어 디펜스를 플레이해 주셔서 감사합니다! 첫 가입 기념으로 VIP 3일을 드려요.';
 function mbList() {
-  swordReset.issue(); // One update mail; never automatically resets a sword.
+
   const L = S.mails = Array.isArray(S.mails) ? S.mails : [];
   const seed = S.mailSeed = (S.mailSeed && typeof S.mailSeed === 'object') ? S.mailSeed : {}; let ch = false;
   for (const m of L) { const from=window.WDMailSender.resolve(m,{legacy:S.mailSenderVersion!==2});if(m.from!==from){m.from=from;ch=true;} const fx = v => typeof v === 'string' ? v.replace(/(\uB871\uAE30\uB204\uC2A4|\uC544\uD14C\uB098)\uC758 \uCC3D/g, '\uAE08\uAC04 \uBC29\uD328') : v; m.title = fx(m.title); m.body = fx(m.body); if (Array.isArray(m.lines)) m.lines = m.lines.map(fx);
@@ -5555,7 +5555,7 @@ function mbList() {
   const now = Date.now(), keep = L.filter(m => now < (m.t || now) + mbKeep(m));
   if (keep.length !== L.length) { S.mails = keep; ch = true; }
   if (ch) save(true);
-  return S.mails.slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+  return S.mails.filter(m => !swordReset.isMail(m) || m.got).sort((a, b) => (b.t || 0) - (a.t || 0));
 }
 const mbUnread = m => !m.read;   /* 11/10g: 안 읽음 = 아직 안 열어 봄 */
 const mbPending = m => !m.read || (mbHasRw(m) && !m.got);   /* 배지 = 안 읽음 + 안 받음 */
