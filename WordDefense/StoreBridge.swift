@@ -19,7 +19,7 @@ final class StoreBridge {
                     if t.revocationDate != nil { await t.finish(); if t.productType == .autoRenewable { self.subStatus() }; continue }
                     if t.productType == .autoRenewable { await t.finish(); self.subStatus(); continue }   // 11/18 b146 VIP subscription renewals
                     self.open[String(t.id)] = t
-                    self.push([Self.payload(t)])
+                    self.push([Self.payload(t, jws: result.jwsRepresentation)])
                 }
             }
         }
@@ -40,7 +40,7 @@ final class StoreBridge {
                     }
                     if t.productType == .autoRenewable {   // entitlement, not a mailbox item: finish now and report the expiry
                         await t.finish()
-                        var o = Self.payload(t)
+                        var o = Self.payload(t, jws: verification.jwsRepresentation)
                         o["sub"] = 1
                         o["orig"] = String(t.originalID)
                         o["exp"] = (t.expirationDate?.timeIntervalSince1970 ?? 0) * 1000
@@ -48,7 +48,7 @@ final class StoreBridge {
                         return
                     }
                     self.open[String(t.id)] = t
-                    self.callback(id: id, result: Self.payload(t), err: nil)
+                    self.callback(id: id, result: Self.payload(t, jws: verification.jwsRepresentation), err: nil)
                 case .userCancelled:
                     self.callback(id: id, result: nil, err: "cancel")
                 case .pending:
@@ -93,7 +93,7 @@ final class StoreBridge {
                 if case .verified(let t) = result, t.productType == .autoRenewable { await t.finish(); continue }
                 if case .verified(let t) = result, t.revocationDate == nil {
                     self.open[String(t.id)] = t
-                    if seen.insert(String(t.id)).inserted { list.append(Self.payload(t)) }
+                    if seen.insert(String(t.id)).inserted { list.append(Self.payload(t, jws: result.jwsRepresentation)) }
                 }
             }
             // 11/18 b146: no automatic re-delivery of the old non-consumable vip_pass (no VIP re-grant after a game reset).
@@ -129,10 +129,11 @@ final class StoreBridge {
         }
     }
 
-    private static func payload(_ t: Transaction) -> [String: Any] {
+    /// 12/08: jws = Apple-signed transaction, checked on the game server (iapApi) before the item is granted.
+    private static func payload(_ t: Transaction, jws: String) -> [String: Any] {
         // VIP (non-consumable) uses the original transaction id so a restore after reinstall maps to the same order
         let order = t.productType == .nonConsumable ? String(t.originalID) : String(t.id)
-        return ["orderId": "ios_" + order, "transactionId": String(t.id), "purchaseToken": String(t.id), "sku": t.productID, "store": "appstore"]
+        return ["orderId": "ios_" + order, "transactionId": String(t.id), "purchaseToken": String(t.id), "sku": t.productID, "store": "appstore", "jws": jws]
     }
 
     private static func json(_ obj: Any) -> String {

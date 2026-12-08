@@ -14,7 +14,7 @@ const pop=(t,f)=>tone(t,.09,f,f*1.7,.2,'sine',.004);
 const shim=(t,v)=>[1568,1976,2349,2637].forEach((f,i)=>tone(t+i*.05,.16,f,f,v,'triangle',.005));
 
 function sound({context,output}){
- if(!context||!output)return false;C=context;const bus=C.createGain();bus.gain.value=.54;bus.connect(output);M=bus;const t=C.currentTime+.01;
+ if(!context||!output)return false;C=context;const bus=C.createGain();bus.gain.value=.432;bus.connect(output);M=bus;const t=C.currentTime+.01;
  whoosh(t);boing(t+.24);thump(t+.35,.55);pop(t+.38,900);
  for(let p=0;p<[...NAME].length;p++)pop(t+.4+p*.035,430+p*80);
  shim(t+.78,.1);setTimeout(()=>bus.disconnect(),3000);return true;

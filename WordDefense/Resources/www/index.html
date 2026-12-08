@@ -20,12 +20,12 @@
 <link rel="stylesheet" href="network/online-gate.css?v=20261202-online1">
 <script src="hero-ui/mail-senders.js?v=b186-mail1"></script>
 <script src="hero-ui/vip-daily-mail.js?v=20261207-all-vip-paid"></script>
-<script src="hero-ui/paid-acquisition.js?v=20261207-dom-smooth-20261207-spring1"></script>
+<script src="hero-ui/paid-acquisition.js?v=20261208-vol80"></script>
 <link rel="stylesheet" href="hero-ui/paid-acquisition.css?v=20261207-gold-smooth-20261207-spring1">
 <script src="hero-ui/sword-reset-v1.js?v=20261206-issue-once"></script>
 <script src="hero-ui/sword-drawer.js?v=20261205-layout-stable"></script>
 <script src="worldboss/identity.js?v=2"></script>
-<script src="worldboss/clock-core.js?v=20261206-server12h-active"></script>
+<script src="worldboss/clock-core.js?v=20261208-rules-v2b"></script>
 <script src="hero-ui/boss-traits.js?v=20261204-identity-next4"></script>
 <link rel="stylesheet" href="hero-ui/boss-traits.css?v=20261204-traits3-assets">
 <link rel="stylesheet" href="combat/drop-results.css?v=b186-drop-result1">
@@ -510,7 +510,7 @@ body.wd-nick1 #wdl-top,body.wd-nick1 #wdl-views,body.wd-nick1 #wdl-tabs{visibili
 #wdl-wipe p{position:absolute;bottom:22%;margin:0;font-family:var(--font);font-size:calc(20*var(--u));color:var(--ink)}
 .coachs{position:absolute;inset:0;pointer-events:none}
 
-.fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9950}
+.fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9950}#wdl-wipe[style*="circle(0px"]{visibility:hidden}
 
 .pv #wdl-pvav{margin-bottom:calc(10*var(--u))}
 
@@ -2441,7 +2441,7 @@ html body #wdl .wd-skill-badge::before,html body #wdl .wd-skill-badge::after{con
 <link rel="stylesheet" href="hero-ui/ui-boundary-fixes.css?v=20261205-loading-relic">
 <link rel="stylesheet" href="hero-ui/gem-crystal.css?v=20261202-chest-anchor">
 
-<script defer src="hero-ui/ui-layout.js?v=20261201-active-layout-r8"></script>
+<script defer src="hero-ui/ui-layout.js?v=20261208-perf1"></script>
 <style>
 #wdl-ov .wd-minus{font:inherit;-webkit-text-stroke:.065em currentColor;paint-order:stroke fill}
 </style>
@@ -3073,6 +3073,7 @@ const FX = (() => {
       const a = rand() * 6.283, sp = pw * (0.35 + rand() * 0.85);
       ps.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - pw * 0.25, r: (o.r || 4) * (0.6 + rand()), t: 0, life: 0.6 + rand() * 0.8, col: cols[i % cols.length], st: rand() < 0.6, rot: rand() * 6, vr: (rand() - 0.5) * 9, g: o.g == null ? 700 : o.g });
     }
+    if (cv.style.visibility) cv.style.visibility = '';
     if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(loop); }
   }
   function loop(t) {
@@ -3085,7 +3086,7 @@ const FX = (() => {
       if (p.st) star(p.x, p.y, p.r * (0.5 + k), p.rot); else { c2.beginPath(); c2.arc(p.x, p.y, p.r * (0.4 + k * 0.7), 0, 6.283); c2.fill(); }
     }
     c2.globalAlpha = 1;
-    if (ps.length) raf = requestAnimationFrame(loop); else { raf = 0; c2.clearRect(0, 0, W, H); }
+    if (ps.length) raf = requestAnimationFrame(loop); else { raf = 0; c2.clearRect(0, 0, W, H); cv.style.visibility = 'hidden'; }   /* 12/08 perf: 빈 전체화면 캔버스를 숨김 → 전투 중 매 프레임 투명 층 한 장 안 그림 (모양 같음) */
   }
   return { burst };
 })();
@@ -3499,8 +3500,8 @@ const WORLD_BOSS_BACKGROUND = "runtime-images/a025c3d172f901564f3a6168.webp";
 let WORLD_BOSS_ICON = "runtime-images/ca2e5d73cdc0b56ecf5bf0ab.webp";
 window.WD_WB_ART = WORLD_BOSS_ART;   /* 월보 전투(게임 스크립트)에서 보스 그림으로 사용 */
 const WORLD_BOSS_PREVIEW = {
-  get hp(){return window.WDWorldBoss.get().maxHp;},
-  get maxHp(){return window.WDWorldBoss.get().maxHp;},
+  get hp(){return wbMx();},
+  get maxHp(){return wbMx();},
   get rewards(){return window.WDWorldBoss.get().rewards;}
 };
 
@@ -3569,9 +3570,11 @@ function wbSeasonMail(w, o) {   /* 11/18: 실제 시즌 보상 = 서버 순위 �
     const R = wbSeasonRw(dmg, killed), m = wbMailMake(o.test ? 'wbt' + Date.now() + (killed ? 'k' : 'f') : window.WDWorldBoss.mailId(w.p,w.bossId), w.p, dmg, killed, R, w.bossId);
     mbPush(m); if (!o.test) try { wbApplySeasonRank(w.p, R.rank, w.bossId); } catch (e) {} save(true); return m;
   }
-  wbPendAdd({ k: 'mail', id: window.WDWorldBoss.mailId(w.p,w.bossId), bossId: w.bossId, p: w.p | 0, dmg, killed }); return null;
+  wbPendAdd({ k: 'mail', id: window.WDWorldBoss.mailId(w.p,w.bossId), bossId: w.bossId, p: w.p | 0, dmg, killed, mx: wbMx(w) }); return null;
 }
-const wbRawHp = w => window.WDWorldBoss.get(w.bossId).maxHp - (w.dmg || 0) - (w.ext || 0);
+/* 12/08: 기수별 체력 = 서버 시계(wb_clock/current)가 준 값(w.mx). 없으면(옛 문서·QA) 기본 5억 */
+function wbMx(w) { let m = 0; try { w = w || S.wb; m = +(w && w.mx) || 0; } catch (e) {} return m > 0 ? m : window.WDWorldBoss.get(w && w.bossId).maxHp; }
+const wbRawHp = w => wbMx(w) - (w.dmg || 0) - (w.ext || 0);
 const wbKilled = w => !!(w.cleared || wbRawHp(w) <= 0);
 function wbFailPend(w) {   /* 11/12: 미격파 시즌 종료 → 절반 보상은 우편 1번, 창은 순위·우편 보상만 보여 주고 확인으로 닫음. 11/18: 순위 = 서버 (확정되면 w.fr + 우편) */
   w.paid = w.p; const dmg = Math.max(0, w.dmg | 0);
@@ -3580,7 +3583,7 @@ function wbFailPend(w) {   /* 11/12: 미격파 시즌 종료 → 절반 보상�
       const R = wbSeasonRw(dmg, false); w.fr = { p: w.p, dmg, rank: R.rank, label: R.label, rw: R.rw };
       mbPush(wbMailMake(window.WDWorldBoss.mailId(w.p,w.bossId,true), w.p, dmg, false, R, w.bossId));
       try { wbApplySeasonRank(w.p, R.rank, w.bossId); } catch (e) {}
-    } else wbPendAdd({ k: 'fail', id: window.WDWorldBoss.mailId(w.p,w.bossId,true), bossId: w.bossId, p: w.p | 0, dmg, killed: false });
+    } else wbPendAdd({ k: 'fail', id: window.WDWorldBoss.mailId(w.p,w.bossId,true), bossId: w.bossId, p: w.p | 0, dmg, killed: false, mx: wbMx(w) });
   }
   save(true);
 }
@@ -3882,7 +3885,7 @@ async function wbPendRun() {
     for (const it of S.wbPend.slice()) {
       let R = null;
       try { if (!wbNet()) throw new Error('off'); try { await wbPost(it.p, it.dmg, it.dmg, it.bossId); } catch (e) {} const r = await wbRankAt(it.p, it.dmg, it.bossId);
-        if (!it.killed && r.sum >= window.WDWorldBoss.get(it.bossId).maxHp) it.killed = true;   /* 11/18 다른 사람들과 함께 체력을 다 깎음 = 격파 보상 */
+        if (!it.killed && r.sum >= (it.mx > 0 ? it.mx : window.WDWorldBoss.get(it.bossId).maxHp)) it.killed = true;   /* 11/18 다른 사람들과 함께 체력을 다 깎음 = 격파 보상 */
         if (!it.cl) { if (!(await wbClaim(it.p, it.bossId))) { S.wbPend = (S.wbPend || []).filter(x => x.id !== it.id); save(true); continue; } it.cl = 1; save(true); }   /* 다른 기기에서 이미 받음 = 안 보냄 */
         R = wbSeasonRw(it.dmg, it.killed, r.rank, r.cnt, it.bossId); }
       catch (e) {
@@ -4115,7 +4118,8 @@ const gemSold = () => shopStock('gemShop', kstWeek());
 /* 주간 보석(현금 IAP): 매주 월요일 00:00 KST, 팩마다 0/10/20/30% 중 하나. 주는 주 번호+팩으로 결정(같은 주면 모두 같음). Play는 등록 가격만 받으므로 단계별 상품 ID를 씀 */
 const GEM_OFF_TIERS = [0, 10, 20, 30];
 let _gemWeek = null;   // 주 번호 덮어쓰기
-const gemWeekNow = () => (_gemWeek == null ? kstWeek() : _gemWeek);
+/* 12/08 보안: 할인 주 = 서버 시각 기준 (폰 날짜를 바꿔 30% 주 상품을 고르는 것 방지). 서버 시차(WD_SRV_OFF)는 월보 시계와 같은 값, 오프라인이면 마지막으로 잰 값 */
+const gemWeekNow = () => { if (_gemWeek != null) return _gemWeek; let off = 0; try { off = wbSrvOff(); } catch (e) {} return Math.floor((Math.floor((Date.now() + off + KST_MS) / DAY_MS) + 3) / 7); };
 const gemWonOf = p => (p && p.won != null) ? (p.won | 0) : (+String((p && p.p) || '').replace(/[^0-9]/g, '') || 0);
 const gemRoundWon = n => Math.max(100, Math.round(n / 100) * 100);
 function gemOffHash(week, packI) {
@@ -4147,7 +4151,7 @@ function requestGemPurchase(i, el, ok) {
         if (res === false || (res && (res.ok === false || res.cancelled))) return;
         gemGrant(i, el, res);
         window.WDStore.finish(res);
-      }).catch(() => toast('구매를 완료하지 못했어요'));
+      }).catch(e => toast(e && e.code === 'pending' ? '결제 확인 중이에요. 확인되면 우편함으로 보내드려요' : '구매를 완료하지 못했어요', 2600));
     } catch (e) { toast('구매를 완료하지 못했어요'); }
     return;
   }
@@ -4495,7 +4499,7 @@ function go(r, o) {
   }
   updateTabs(); sfx('tap'); mstack.slice().forEach(m => closeModal(m));
   try { if (window.WBBGM) { if (r === 'worldBoss') window.WBBGM.play('lobby'); else if (r === 'hero') window.WBBGM.play('hero'); else window.WBBGM.stop(); } } catch (e) {}   /* 월보 탭 BGM = wb_bgm_C, 영웅 탭 = hero_bgm_A */
-  window.__wdLastGo = { r, ms: +(performance.now() - __goT0).toFixed(2), rebuilt, anim };
+  window.__wdLastGo = { r, ms: +(performance.now() - __goT0).toFixed(2), rebuilt, anim, at: performance.now() };
 }
 function refresh() {
   if (!cur) return; renderTop(); const top = cur.scrollTop; setViewContent(cur, route); viewCache[route] = cur; viewDirty[route] = false;
@@ -5754,6 +5758,30 @@ window.revokePurchase = revokePurchase; window.WDIap = { send: iapSend, apply: i
     try { grant(r); finish(r); } catch (e) { console.warn('iap-delivery-pending'); } }); };
   const PR = {}, price = sku => (PR[String(sku)] > 0 ? PR[String(sku)] : 0);
   window.WDStore = { on, buy, finish, price };
+  /* 12/08 결제 서버 확인: 스토어 결과를 서버가 구글/애플에 직접 물어보고 진짜일 때만 지급 (가짜 결제 앱 막기).
+     연결 실패·서버 오류 = 지급도 마무리도 안 함 → 다음 실행 때 스토어가 다시 보내서 그때 확인 (결제한 사람은 잃지 않음) */
+  const IAP_API = 'https://asia-northeast3-word-defense-adbf8.cloudfunctions.net/iapApi', vOk = {};
+  async function verified(r) {
+    if (!r || r.cancelled || r.qa) return r;
+    const key = String(r.purchaseToken || r.transactionId || ''); if (vOk[key]) return r;
+    const store = r.store === 'appstore' ? 'appstore' : 'play';
+    const fail = code => Object.assign(new Error(code), { code });
+    let res, out;
+    try {
+      const net = window.WDNet; if (!net || !net._ || !net._.token) throw fail('pending');
+      const acc = await net._.token(); if (!acc || !acc.id) throw fail('pending');
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+      try { res = await fetch(IAP_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + acc.id }, body: JSON.stringify({ store, sku: String(r.sku || ''), token: store === 'play' ? r.purchaseToken : undefined, jws: store === 'appstore' ? r.jws : undefined }), signal: ctl.signal }); out = await res.json().catch(() => ({})); }
+      finally { clearTimeout(to); }
+    } catch (e) { if (e && e.code) throw e; throw fail('pending'); }
+    if (res.ok && out && out.ok) { vOk[key] = 1; return r; }
+    const code = (out && out.error && out.error.code) || '';
+    if (res.status === 402 || code === 'bad-sku' || code === 'bad-token' || code === 'bad-store') { console.warn('iap-rejected', code); throw fail('rejected'); }
+    if (res.status === 409) { toast('다른 게임 계정에서 이미 받은 결제예요', 2600); throw fail('rejected'); }
+    throw fail('pending');
+  }
+  window.WDStore.buy = sku => buy(sku).then(verified);
+  { const push0 = window.__wdIapPush; window.__wdIapPush = L => { (J(L) || []).forEach(r => { if (r) verified(r).then(() => push0([r]), () => {}); }); }; }
   if (native() && typeof window.WDNativeRaw.iapPrices === 'function') setTimeout(() => {   /* iOS: StoreKit 가격 (원화만) */
     const L = ['vip_pass30', 'bp_premium']; for (let n = 1; n <= 6; n++) { L.push('gem_pack' + n); [10, 20, 30].forEach(o => L.push('gem_pack' + n + '_d' + o)); }
     const id = 'q' + (++seq) + '_' + Date.now();
@@ -5761,7 +5789,7 @@ window.revokePurchase = revokePurchase; window.WDIap = { send: iapSend, apply: i
     try { window.WDNativeRaw.iapPrices(id, JSON.stringify(L)); } catch (e) { delete cbs[id]; }
   }, 600);
   if (on()) {
-    window.WDIap.purchase = sku => buy(sku);   /* 지급·영속 저장 확인 전에는 스토어 거래를 끝내지 않는다. */
+    window.WDIap.purchase = sku => window.WDStore.buy(sku);   /* 지급·영속 저장 확인 전에는 스토어 거래를 끝내지 않는다. */
     setTimeout(() => { try { window.WDNativeRaw.iapRestore(); } catch (e) {} }, 2500);
   }
 })();
@@ -6270,7 +6298,7 @@ function heroElRgb() {
 function heroElRgbStyle() { const rgb = heroElRgb(); return rgb ? '--hr-el-rgb:' + rgb : ''; }
 function heroElAuraHtml() { return '<i class="hr-aura" aria-hidden="true"></i><canvas class="hr-starlight" aria-hidden="true"></canvas>'; }
 const _hrBodyX = {};
-const _hrBodyCenters=new Map();
+const _hrBodyCenters=new Map();let _hrBodyWrites=null;
 function heroApplyBodyCenter(root) {
   try {
     (root || document).querySelectorAll('#wdl .hr-art img, #wdl .hr-range img.hr-unit').forEach(img => {
@@ -6288,7 +6316,8 @@ function heroApplyBodyCenter(root) {
           }
           const box = art.getBoundingClientRect(), iw = img.getBoundingClientRect().width || box.width;
           const px = ratio * iw;
-          art.style.setProperty('--hr-body-x', px.toFixed(2) + 'px');
+          /* 12/08 perf: 쓰기는 모아서 한 번에 (카드마다 읽기→쓰기→읽기 강제 레이아웃 반복 방지, 값 동일) */
+          (_hrBodyWrites || (_hrBodyWrites = [], queueMicrotask(() => { const L = _hrBodyWrites; _hrBodyWrites = null; for (const [a, v] of L) a.style.setProperty('--hr-body-x', v); }), _hrBodyWrites)).push([art, px.toFixed(2) + 'px']);
         } catch (e) {}
       };
       if (img.complete && img.naturalWidth) apply(); else img.addEventListener('load', apply, { once: true });
@@ -6313,6 +6342,8 @@ function heroStarlightTick(ts) {
   if (!_hrStarT0) _hrStarT0 = ts;
   const t = (ts - _hrStarT0) / 1000;
   try {
+    /* 12/08 perf: 새 카드 크기는 그리기(쓰기) 전에 한꺼번에 읽음 → 카드마다 강제 레이아웃 반복 없음 (값 동일) */
+    for (const cv of _hrStarCanvases) { const art = cv.parentElement; if (art && !_hrStarLayout.get(art)) { _hrStarLayout.set(art, {w:art.clientWidth,h:art.clientHeight,style:null,rgb:'',visible:true,glow:null}); _hrStarResize?.observe(art); _hrStarVisibility?.observe(art); } }
     _hrStarCanvases.forEach(cv => {
       const art = cv.parentElement; if (!art) return;
       let layout = _hrStarLayout.get(art);
@@ -6412,16 +6443,23 @@ function heroRangePlay(root, k) {   // 사격장: 발=과녁 받침대와 같은
   const tot = (typeof U2T !== 'undefined' && U2T.TOT) || 0.8;
   let atkT0 = 0, lastAtk = 0, attacking = false, posed = 'i';
   const setPose = p => { if (p === posed) return; const s = p === 'a' ? srcA : p === 'w' ? srcW : srcI; if (s) img.src = s; posed = p; };
-  const plantNudge = () => { const h = img.getBoundingClientRect().height || 0; return foot * h; };
+  /* 12/08 perf: 매 프레임 getBoundingClientRect 2번(강제 레이아웃) 대신, 그림 레이아웃 크기(크기 바뀔 때만 갱신) × 마지막으로 준 늘림/회전으로
+     같은 화면 높이를 계산. 평소 값 동일(실측 74.70 = 75 × 0.9960), 팝업 열리는 0.4초 동안만 0.2px 미만 차이 */
+  let boxW = img.offsetWidth || 0, boxH = img.offsetHeight || 0, curSx = 1, curSy = 1, curRot = 0;
+  const boxRO = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { boxW = img.offsetWidth || 0; boxH = img.offsetHeight || 0; }) : null;
+  if (boxRO) boxRO.observe(img);
+  const dispH = () => { const r = curRot * Math.PI / 180; return Math.abs(boxW * curSx * Math.sin(r)) + Math.abs(boxH * curSy * Math.cos(r)); };
+  const plantNudge = () => { const h = dispH() || 0; return foot * h; };
   const applyXform = (sx, sy, rot, fwd, nudge) => {
     img.style.transformOrigin = '50% ' + ((1 - foot) * 100).toFixed(3) + '%';
-    const disp = img.getBoundingClientRect().height || 80;
+    const disp = dispH() || 80;
     const fw = (fwd || 0) * (disp / 90);
     img.style.transform = 'translateX(calc(-50% + ' + fw.toFixed(2) + 'px)) translateY(' + nudge.toFixed(2) + 'px) rotate(' + (rot || 0).toFixed(2) + 'deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+    curSx = +sx.toFixed(4); curSy = +sy.toFixed(4); curRot = +(rot || 0).toFixed(2);
   };
   let shot = false;
   const loop = (now) => {
-    if (gen !== _hrRangeGen) return;
+    if (gen !== _hrRangeGen) { if (boxRO) boxRO.disconnect(); return; }
     _hrRangeRAF = requestAnimationFrame(loop);
     const nudge = plantNudge();
     if (!lastAtk) lastAtk = now;
@@ -8488,6 +8526,12 @@ function springTile(t, tg, dt) {
   t.x += t.vx * dt; t.y += t.vy * dt; t.w += t.vw * dt; t.h += t.vh * dt;
   t.vq += (-900 * t.q - 15 * t.vq) * dt; t.q = clamp(t.q + t.vq * dt, -0.3, 0.3);
   t.vr += (-320 * t.rot - 20 * t.vr) * dt; t.rot += t.vr * dt;
+  /* 12/08 버그(갤럭시: 합성 창에서 고른 글자가 위아래로 떨림): 거의 멈춘 카드가 목표 근처에서 아주 작게 계속 왔다갔다 하면서
+     화면 픽셀 반올림이 매 프레임 바뀜 → 1픽셀 떨림. 충분히 가까워지면 목표에 딱 붙이고 속도 0 (눈에 보이는 움직임은 그대로) */
+  if (Math.abs(tx - t.x) < 0.02 && Math.abs(ty - t.y) < 0.02 && Math.abs(t.vx) < 0.5 && Math.abs(t.vy) < 0.5) { t.x = tx; t.y = ty; t.vx = 0; t.vy = 0; }
+  if (Math.abs(tg.w - t.w) < 0.02 && Math.abs(tg.h - t.h) < 0.02 && Math.abs(t.vw) < 0.5 && Math.abs(t.vh) < 0.5) { t.w = tg.w; t.h = tg.h; t.vw = 0; t.vh = 0; }
+  if (Math.abs(t.q) < 0.0005 && Math.abs(t.vq) < 0.01) { t.q = 0; t.vq = 0; }
+  if (Math.abs(t.rot) < 0.0005 && Math.abs(t.vr) < 0.01) { t.rot = 0; t.vr = 0; }
 }
 function updateTiles(dt) {
   for (const t of G.tiles) {
@@ -14525,7 +14569,7 @@ html.wd-ios-compact-lobby #wdl .wdl-app[data-route="home"] #wdl-top.topbar{--wd-
 
 
 <link rel="stylesheet" href="combat/welcome-ai.css?v=1">
-<script src="combat/welcome-ai.js?v=20261206-pudding-lines2"></script>
+<script src="combat/welcome-ai.js?v=20261208-pudding-lines3"></script>
 <script src="combat/shop-greeting.js?v=1"></script>
 <script src="network/invite-service.js?v=1"></script>
 </body>
@@ -23600,6 +23644,13 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
     const n = 'btn_c_' + L + '_' + col, im = imgs[n];
     if (!im || !im.complete || !im.naturalWidth) return null;
     const k = n + '@' + W + 'x' + H; let u = bmp.get(k); if (u) return u;
+    const c = plate(L, col, W, H); if (!c) return null;
+    u = window.__wdCvURL(c, k); bmp.set(k, u); return u;
+  }
+  /* 12/08: 판 비트맵(캔버스) 자체. DOM 버튼은 위 render 가 URL 로 바꿔 쓰고, 캔버스 버튼(__wdDrawBtnC)은 PNG 변환 없이 이걸 바로 그림 (같은 픽셀) */
+  function plate(L, col, W, H) {
+    const n = 'btn_c_' + L + '_' + col, im = imgs[n];
+    if (!im || !im.complete || !im.naturalWidth) return null;
     const iw = im.naturalWidth, ih = im.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     const [sl, sr] = SL[L], k2 = H / ih;
@@ -23618,7 +23669,7 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
       x.drawImage(im, 0, 0, sl, ih, 0, 0, cl, H);
       x.drawImage(im, iw - sr, 0, sr, ih, W - cr, 0, cr, H);
     }
-    u = window.__wdCvURL(c, k); bmp.set(k, u); return u;
+    return c;
   }
   window.__wdBtnRender = render;
   /* canvas plate for kitBtn (pause 계속/포기): same single bitmap, drawn once (no per-slice joints) */
@@ -23631,10 +23682,9 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
     const tf = ctx.getTransform ? ctx.getTransform() : { a: 2, d: 2 }, ksx = Math.abs(tf.a) || 2, ksy = Math.abs(tf.d) || 2;
     const W = Math.max(2, Math.round(w * ksx)), H = Math.max(2, Math.round(h * ksy)), k = L + col + W + 'x' + H;
     let c = kitC.get(k);
-    if (!c) { const u = render(L, col, W, H); if (!u) return false; c = new Image(); c.src = u; kitC.set(k, c); }
-    if (!c.complete) { const iw = im.naturalWidth, ih = im.naturalHeight; ctx.drawImage(im, 0, 0, iw, ih, x, y, w, h); return true; }
+    if (!c) { c = plate(L, col, W, H); if (!c) return false; if (kitC.size >= 96) kitC.delete(kitC.keys().next().value); kitC.set(k, c); }   /* 12/08: PNG 변환·이미지 디코드 없이 캔버스 그대로 (크기가 계속 바뀌는 버튼도 매 프레임 변환 안 함). 오래된 것부터 96개까지만 */
     /* 축 정렬(회전/기울임 없음)이면 디바이스 픽셀에 딱 맞춰 1:1 로 찍음 -> 리샘플 번짐 없음 */
-    if (tf.b === 0 && tf.c === 0 && tf.a > 0 && tf.d > 0 && Math.abs(c.naturalWidth - W) < 1 && Math.abs(c.naturalHeight - H) < 1) {
+    if (tf.b === 0 && tf.c === 0 && tf.a > 0 && tf.d > 0 && Math.abs(c.width - W) < 1 && Math.abs(c.height - H) < 1) {
       const dx = Math.round(tf.a * x + tf.e), dy = Math.round(tf.d * y + tf.f);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, dx, dy); ctx.restore(); return true;
     }
@@ -26688,7 +26738,7 @@ html body #wdl .shead.collection-head.hr-head .hr-skslot b{color:#fff;font-size:
 #wdl .hr-skb{position:relative;display:flex;align-items:center;justify-content:center;gap:calc(8*var(--u));margin-top:0;padding:calc(4*var(--u));box-sizing:border-box;border:0;background:transparent;overflow:visible}
 #wdl .hr-ico{position:relative;isolation:isolate;flex:none;display:grid;place-items:center;width:calc(72*var(--u));height:calc(72*var(--u));border-radius:0;background:none;box-shadow:none;overflow:visible}
 #wdl .hr-ico img{width:100%;height:100%;object-fit:contain;object-position:center;image-rendering:auto;image-rendering:high-quality;-ms-interpolation-mode:bicubic;position:relative;z-index:1;clip-path:none}
-#wdl .hr-ico:not(.empty) .hr-shine-clip{position:absolute;inset:10%;border-radius:12%;overflow:hidden;pointer-events:none;z-index:2}#wdl .hr-ico:not(.empty) .hr-shine-clip::after{content:"";position:absolute;top:-70%;bottom:-70%;left:0;width:42%;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,0) 22%,rgba(255,255,255,.35) 40%,rgba(255,255,255,.45) 50%,rgba(255,255,255,.35) 60%,rgba(255,255,255,0) 78%,transparent 100%);mix-blend-mode:screen;transform:translateX(-220%) rotate(24deg);animation:hrShine 2.8s ease-in-out infinite}
+#wdl .hr-ico:not(.empty) .hr-shine-clip{position:absolute;inset:10%;border-radius:12%;overflow:hidden;pointer-events:none;z-index:2}#wdl .hr-ico:not(.empty) .hr-shine-clip::after{content:"";position:absolute;top:-70%;bottom:-70%;left:0;width:42%;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,0) 22%,rgba(255,255,255,.35) 40%,rgba(255,255,255,.45) 50%,rgba(255,255,255,.35) 60%,rgba(255,255,255,0) 78%,transparent 100%);transform:translateX(-220%) rotate(24deg);animation:hrShine 2.8s ease-in-out infinite}
 @keyframes hrShine{0%,10%{transform:translateX(-220%) rotate(24deg)}50%,100%{transform:translateX(320%) rotate(24deg)}}
 html.hr-shine-0 #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!important;transform:translateX(-220%) rotate(24deg)!important}
 html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!important;transform:translateX(70%) rotate(24deg)!important}
@@ -28109,7 +28159,8 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
 <script src="skill-vfx-v4/passive-runtime.js?v=20261207-magecrack"></script>
-<script src="skill-vfx-v4/element-fx.js?v=20261207-fire1"></script>
+<script src="skill-vfx-v4/element-fx.js?v=20261208-firevol85"></script>
+<script src="skill-vfx-v4/fx-1208.js?v=2"></script>
 <script src="skill-vfx-v4/chain-options.js"></script>
 <script src="skill-vfx-v4/chain-b.js?v=20261129r56"></script>
 <link rel="stylesheet" href="bounty/bounty.css?v=20261129r70">
@@ -28211,6 +28262,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
   let raf = 0, seen = null; const ro = window.ResizeObserver ? new ResizeObserver(() => kick()) : null;
   function align() {
     raf = 0;
+    const host = document.getElementById('wdl'); if (host && host.hidden) return;   /* 12/08: 로비가 가려진 동안(전투)엔 강제 레이아웃 안 함. 다시 보이면 hidden 감시가 맞춤 */
     const app = document.getElementById('wdl-app'); if (!app || app.dataset.route !== 'home') return;
     const view = document.querySelector('#wdl-views .view[data-vr="home"]:not(.wd-parked)'); if (!view) return;
     const st = view.querySelector('.lstage'), units = st && st.querySelector('.units'), btn = units && units.querySelector('[data-act="mascot"]'), bgw = document.querySelector('#wdl-scene .bgw');
@@ -28227,6 +28279,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     const app = document.getElementById('wdl-app'), views = document.getElementById('wdl-views'); if (!app || !views) { setTimeout(boot, 200); return; }
     new MutationObserver(kick).observe(app, { attributes: true, attributeFilter: ['data-route'] });
     new MutationObserver(kick).observe(views, { childList: true, subtree: true });
+    { const host = document.getElementById('wdl'); if (host) new MutationObserver(kick).observe(host, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); }
     if (ro) ro.observe(app);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(kick);
     kick(); setTimeout(kick, 600);
@@ -28240,7 +28293,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <!-- Lotto: approved artwork, authenticated server draws, daily verified-ad reward. Lazy UI load. -->
 <link rel="stylesheet" href="hero-ui/render-lifecycle.css?v=20261208-perf3">
 <script src="hero-ui/render-lifecycle.js?v=20261208-rv"></script>
-<script src="combat/render-cache.js?v=20261208-perf2"></script>
+<script src="combat/render-cache.js?v=20261208-perf4"></script>
 <link rel="stylesheet" href="combat/summon-selector.css?v=20261202-selector-dim2">
 <script src="combat/summon-frame.js?v=b186-frame1"></script>
 <script src="combat/summon-selector.js?v=20261205-loading-relic"></script>
@@ -28248,7 +28301,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/contract-ui.js?v=20261202-contract-dim2"></script>
 <link rel="stylesheet" href="combat/sword-conversion.css?v=20261202-convert-dim2">
 <script src="combat/sword-conversion.js?v=20261203-cost5"></script>
-<script src="combat/viewport-flash.js?v=20261207-perf-once"></script><script src="combat/stutter-log.js?v=20261208-act"></script>
+<script src="combat/viewport-flash.js?v=20261207-perf-once"></script><script src="combat/stutter-log.js?v=20261208-fps"></script>
 <script src="combat/corner-buttons.js?v=20261205-debounce3s"></script>
 <script src="combat/summon-icons.js?v=20261202-pool1"></script>
 <script src="combat/summon-tiles.js?v=20261202-pool1"></script>

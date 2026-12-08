@@ -11,6 +11,7 @@
   function ctx() {
     const o = {};
     try { if (typeof G !== 'undefined' && G) { o.w = G.wave; o.tw = G.towers ? G.towers.length : 0; o.mb = G.mobs ? G.mobs.length : 0; } } catch (e) {}
+    try { const g = window.__wdLastGo; if (g && performance.now() - (g.at || 0) < 2000) o.go = g.r + ' js' + g.ms + 'ms' + (g.rebuilt ? ' rebuilt' : ''); } catch (e) {}
     try { if (performance.memory) o.mem = Math.round(performance.memory.usedJSHeapSize / 1048576); } catch (e) {}
     return o;
   }
@@ -48,6 +49,26 @@
     if (last && !document.hidden && t - last > MIN_MS + 16 && t - last < 5000 && performance.now() - lastRec > 400) rec(t - last, { src: 'frame' });
     last = document.hidden ? 0 : t; requestAnimationFrame(tick);
   })(0);
+  /* 12/08: 전투 중 2초마다 FPS 와 그리기 JS 시간을 잼 → 45fps 아래로 떨어지면 기록.
+     js 가 작은데 fps 가 낮으면 = 그래픽(GPU) 쪽, js 가 크면 = 코드 쪽. 원인 구분용 (평소 비용: 함수 한 번 감싸기) */
+  let bN = 0, bJs = 0, bMax = 0, bT0 = 0;
+  function wrapRender() {
+    try { const r = window.render; if (typeof r !== 'function' || r.__wdsl) return; const w = function () { const a = performance.now(); try { return r.apply(this, arguments); } finally { const d = performance.now() - a; bN++; bJs += d; if (d > bMax) bMax = d; } }; w.__wdsl = 1; window.render = w; } catch (e) {}
+  }
+  setTimeout(wrapRender, 3000); setTimeout(wrapRender, 12000);
+  setInterval(() => {
+    const now = performance.now();
+    let live = false; try { live = typeof G !== 'undefined' && G && !G.over && !document.hidden && (document.getElementById('wdl') || {}).hidden; } catch (e) {}
+    if (!live) { bN = 0; bJs = 0; bMax = 0; bT0 = now; return; }
+    const sec = (now - bT0) / 1000; if (sec < 1.5) return;
+    const fps = bN / sec;
+    if (bN && fps < 45) {
+      const o = { src: 'battle', fps: Math.round(fps), js: (bJs / bN).toFixed(1) + '/' + bMax.toFixed(0) + 'ms' };
+      try { o.fx = (G.fx || []).length; o.zn = (G.zones || []).length; o.nm = (G.nums || []).length; o.pj = (G.projs || []).length; o.fire = (G.towers || []).filter(t => t.el === 1).length; } catch (e) {}
+      if (now - lastRec > 1500) rec(1000 / Math.max(1, fps), o);
+    }
+    bN = 0; bJs = 0; bMax = 0; bT0 = now;
+  }, 2000);
   function text() {
     if (!buf.length) return '기록 없음 (끊김 ' + MIN_MS + 'ms 이상 없음)';
     return buf.slice(-MAX).map(e => Object.keys(e).map(k => k + '=' + e[k]).join(' ')).join('\n');

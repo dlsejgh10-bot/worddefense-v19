@@ -73,12 +73,32 @@ function glyph(ch,fs,lw,n,m){const key=[ch,fs,lw,n.col,!!n.skill,m.a,m.d,documen
   const area=fill.width*fill.height*2;while(glyphs.size&&(glyphs.size>=1024||glyphPixels+area>4*1024*1024)){const first=glyphs.keys().next().value;glyphPixels-=glyphs.get(first).area;glyphs.delete(first);}
   e={fill,stroke,x,y,adv:t.width,area};glyphs.set(key,e);glyphPixels+=area;return e;}
 const GLYPH_TMP=[];
-function glyphNumber(str,fs,lw,n,m,x,y){let W=0;GLYPH_TMP.length=0;for(const ch of str){const e=glyph(ch,fs,lw,n,m);GLYPH_TMP.push(e);W+=e.adv;}
+// 12/08 perf (S23 실측: 불 유닛 30 + 몹 80 = 프레임당 drawImage 791번 중 ~350번이 숫자 글자). 숫자 하나는 떠 있는 동안
+// 글자·크기·색이 그대로라, 처음 그릴 때 글자들을 외곽선 판 1장 + 채우기 판 1장으로 모아 두고 매 프레임 2번만 찍는다.
+// 레이어 순서(외곽선 → 채우기)와 투명도 적용은 그대로. 다 쓴 판은 다시 씀(메모리 고정).
+const numPool=[],numLive=new Set();let numFrame=0;
+function numComposite(str,fs,lw,n,m){
+  const key=[str,fs,lw,n.col,!!n.skill,m.a,m.d,document.fonts.status].join('|');let c=n._wdGC;
+  if(c&&c.key===key){c.seen=numFrame;api.numHit=(api.numHit|0)+1;return c;}api.numMiss=(api.numMiss|0)+1;
+  let W=0;GLYPH_TMP.length=0;for(const ch of str){const e=glyph(ch,fs,lw,n,m);GLYPH_TMP.push(e);W+=e.adv;}
+  let pen=-W/2,x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;const place=[];
+  for(const e of GLYPH_TMP){const gx=Math.round(pen*m.a)+e.x;place.push(gx);x0=Math.min(x0,gx);x1=Math.max(x1,gx+e.fill.width);y0=Math.min(y0,e.y);y1=Math.max(y1,e.y+e.fill.height);pen+=e.adv;}
+  const w=Math.max(1,x1-x0),h=Math.max(1,y1-y0);
+  if(!c){c=numPool.pop()||{stroke:document.createElement('canvas'),fill:document.createElement('canvas')};n._wdGC=c;numLive.add(n);}
+  for(const cv of[c.stroke,c.fill]){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}else cv.getContext('2d').clearRect(0,0,w,h);}
+  const sg=c.stroke.getContext('2d'),fg=c.fill.getContext('2d');
+  GLYPH_TMP.forEach((e,i)=>{sg.drawImage(e.stroke,place[i]-x0,e.y-y0);fg.drawImage(e.fill,place[i]-x0,e.y-y0);});
+  c.key=key;c.x0=x0;c.y0=y0;c.seen=numFrame;return c;}
+function numRecycle(){for(const n of numLive)if(n._wdGC&&n._wdGC.seen!==numFrame){const c=n._wdGC;n._wdGC=null;numLive.delete(n);if(numPool.length<96)numPool.push(c);}}
+function glyphNumber(str,fs,lw,n,m,x,y){
+  if(api.numComposite!==false){const c=numComposite(str,fs,lw,n,m),dx=(Math.round(x*m.a)+c.x0)/m.a,dy=y+c.y0/m.d;
+    ctx.drawImage(c.stroke,dx,dy,c.stroke.width/m.a,c.stroke.height/m.d);ctx.drawImage(c.fill,dx,dy,c.fill.width/m.a,c.fill.height/m.d);return;}
+  let W=0;GLYPH_TMP.length=0;for(const ch of str){const e=glyph(ch,fs,lw,n,m);GLYPH_TMP.push(e);W+=e.adv;}
   for(let pass=0;pass<2;pass++){let pen=-W/2;for(const e of GLYPH_TMP){const c=pass?e.fill:e.stroke,ox=Math.round((x+pen)*m.a)/m.a;ctx.drawImage(c,ox+e.x/m.a,y+e.y/m.d,c.width/m.a,c.height/m.d);pen+=e.adv;}}}
 const originalDamage=drawDamageNumbers,damage=new Map();let damagePixels=0;
 drawDamageNumbers=function(){
   const m=ctx.getTransform();if(!api.enabled||m.b||m.c||m.a<=0||m.d<=0)return originalDamage();
-  ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';numFrame++;
   for(const n of damageNumberLayers()){
     const fs=damageFontSize(n.crit,n.skill,n.w3)*(n.breakScale||1),str=n.label||(fmt(n.v)+(n.crit===true?'!':'')),lw=Math.max(4,Math.round(fs*.24));
     if(api.glyphs&&GLYPH_OK.test(str)){const x=Math.round(n.x),y=Math.round(n.mob?Math.min(n.y,mobDamageCeiling(n.mob,n.crit,n.skill,n.w3)):n.y);ctx.globalAlpha=1-Math.max(0,n.t-.4)/.25;glyphNumber(str,fs,lw,n,m,x,y);continue;}
@@ -98,6 +118,6 @@ drawDamageNumbers=function(){
     ctx.globalAlpha=1-Math.max(0,n.t-.4)/.25;
     for(const c of[e.stroke,e.fill])ctx.drawImage(c,x+e.x/m.a,y+e.y/m.d,c.width/m.a,c.height/m.d);
   }
-  ctx.restore();ctx.globalAlpha=1;
+  ctx.restore();ctx.globalAlpha=1;numRecycle();
 };
 })();

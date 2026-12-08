@@ -136,7 +136,7 @@
       run.lastCountAt=age;
       const alive=game.mobs.reduce((count,mob)=>count+(!mob.dead?1:0),0);
       if(run.kind==='first'){
-        if(alive>=85)line('warning85','오..빠..??',true);
+        if(alive>=85)line('warning85','저기요..??',true);
         if(alive>=90)line('warning90','어..?',true);
         if(alive>=95)line('warning95','어어..? 설마..',true);
       } else if(run.kind==='second') {
@@ -182,7 +182,7 @@
   }
 
   function bossKill() {
-    if(run?.kind==='first'){const wins=['우왕! 역시 오빠 최고에영!','저 서포팅 잘했죠?','보스도 별거 아니네영!'];line('catBoss'+run.bosses,wins[run.bosses%wins.length],true);run.bosses++;return;}
+    if(run?.kind==='first'){const wins=['우왕! 님아 최고에영!','저 서포팅 잘했죠?','보스도 별거 아니네영!'];line('catBoss'+run.bosses,wins[run.bosses%wins.length],true);run.bosses++;return;}
     if(run?.kind==='third'){
       const wins=[['망치 한 방이면 충분하다!'],['이 정도면 몸풀기도 안 됐군!'],['다음 놈은 좀 튼튼한 걸로 데려와!'],['보스라길래 좀 단단할 줄 알았지!'],['쇠도 두들기면 펴지는데, 네놈이라고 다를까!']];
       const index=run.bosses++,pair=wins[index%wins.length];

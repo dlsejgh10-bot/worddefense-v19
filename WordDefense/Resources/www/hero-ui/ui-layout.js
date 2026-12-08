@@ -2,9 +2,9 @@
 (() => {
   let queued = false;
   const observed = new WeakSet();
-  const fittedValues = new WeakMap(), gemFootprints = new Map();
+  const fittedValues = new WeakMap(), gemFootprints = new Map(), arrowFit = new WeakMap();
   const resize = new ResizeObserver(entries => {
-    for (const entry of entries) for (const value of entry.target.querySelectorAll('b')) fittedValues.delete(value);
+    for (const entry of entries) { arrowFit.delete(entry.target); for (const value of entry.target.querySelectorAll('b')) fittedValues.delete(value); }
     schedule();
   });
   const inactive = node => {const view=node.closest('.view[data-vr]');return view && (view.classList.contains('wd-parked') || view.dataset.vr!==document.getElementById('wdl-app')?.dataset.route);};
@@ -14,6 +14,9 @@
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
+      // 12/08 perf: 로비가 가려진 동안(전투)엔 로비 전용 맞춤을 건너뜀. 획득 창(#wd-acq) 높이만 맞춤
+      const lobbyHidden = !!document.getElementById('wdl')?.hidden;
+      if (!lobbyHidden) {
       // The sticky sword title has transparent space above its art. Clip the
       // scrolling preview/cards at the title's lower edge, preserving page scroll.
       document.querySelectorAll('.wdl-app[data-route="sword"] .view:not(.wd-parked)').forEach(view => {
@@ -64,7 +67,12 @@
         if(inactive(host))return;
         if (!observed.has(host)) { observed.add(host); resize.observe(host); }
         const a = host.querySelector('.hr-rc'), b = host.querySelector('.hr-nx,.hr-nv'), arrow = host.querySelector('.hr-arw');
-        if (!a || !b || !arrow || !host.offsetWidth) return;
+        if (!a || !b || !arrow) return;
+        // 12/08 perf: 숫자·크기가 그대로면 다시 재지 않음 (매 DOM 변경·스크롤마다 강제 레이아웃 하던 것)
+        const sig = [a.textContent, b.textContent, a.className, b.className, host.className, innerWidth, innerHeight, document.fonts?.status].join('|');
+        if (arrowFit.get(host) === sig) return;
+        if (!host.offsetWidth) return;
+        arrowFit.set(host, sig);
         const h = host.getBoundingClientRect(), x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
         const scale = h.width / host.offsetWidth;
         if (scale > 0) arrow.style.left = (((x.right + y.left) / 2 - h.left) / scale) + 'px';
@@ -81,6 +89,7 @@
           const inset=((1-bottom/c.height)*100)+'%';gemFootprints.set(source,inset);im.style.setProperty('--gem-foot-inset',inset);im.dataset.footAligned='1';
         } catch (_) {}
       });
+      }
       document.querySelectorAll('#wd-acq.hr-acq .acq-body').forEach(body => {
         if (!observed.has(body)) { observed.add(body); resize.observe(body); }
         const overlay = body.closest('#wd-acq');
