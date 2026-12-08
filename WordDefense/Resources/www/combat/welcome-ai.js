@@ -64,7 +64,7 @@
     const p=progress(),key=selected==='first'?'firstPlayed':selected==='second'?'secondPlayed':'thirdPlayed';
     const old=p[key];p[key]=true;
     if(!save()){p[key]=old;return false;}
-    run={game,kind:selected,element:selected==='first'?6:selected==='third'?9:2,seen:new Set(),queue:[],nextAt:0,lastCountAt:-1,bosses:0};
+    run={game,kind:selected,element:selected==='first'?6:selected==='third'?9:8,seen:new Set(),queue:[],nextAt:0,lastCountAt:-1,bosses:0};
     game.welcomeAI=selected;
     if(selected==='third')spawnSmith(game);
     refreshLobby();
