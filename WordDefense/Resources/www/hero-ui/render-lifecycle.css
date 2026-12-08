@@ -19,3 +19,20 @@ html body #wdl-app#wdl-app#wdl-app#wdl-app#wdl-app.wd-modal-covered > :not(.hr-o
 #wdl-ov .bpq2 .bpc.p:not(.bp-vis) .bp-sh::after {
   will-change: auto !important;
 }
+
+/* 12/08 perf: the battle pass list holds 50 rows (~680 elements); only lay out and paint the rows on screen.
+   Rows are a fixed 79px, so scroll height and the jump to the current level stay the same. */
+#wdl-ov .bpl > .bpr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 79px;
+}
+
+
+/* 12/08 perf: hero card aura — same gradient and blur, but the blur lives on a non-animated child, so it is
+   rasterized once into the aura's layer instead of being re-filtered on the GPU every frame while it pulses. */
+html body #wdl .hr-card .hr-aura { background: none !important; filter: none !important; }
+html body #wdl .hr-card .hr-aura::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 62%, rgba(var(--hr-el-rgb),0.8) 0%, rgba(var(--hr-el-rgb),0.4) 38%, rgba(var(--hr-el-rgb),0) 72%);
+  filter: blur(calc(3.5*var(--u)));
+}

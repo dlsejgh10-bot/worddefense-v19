@@ -206,7 +206,7 @@ b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:400}
 #wdl .view{contain:layout paint;transform:translateZ(0)}
 #wdl .view.enter,#wdl .view.leave{will-change:transform,opacity}
 .view.enter{animation:view-in .62s var(--spring) both;animation-delay:.02s}
-.view.leave{animation:view-out .22s var(--ease-out) both;pointer-events:none}
+.view.leave{animation:view-out .22s var(--ease-out) both}/* perf: pointer-events:none 대신 JS 로 터치 막음 */
 /* keep cached tabs in the tree (no display:none / no detach) so decoded images stay warm */
 #wdl .view.wd-parked{animation:none!important;will-change:auto!important;pointer-events:none!important;content-visibility:hidden;visibility:hidden!important;z-index:0}
 @supports (content-visibility:hidden){
@@ -3158,8 +3158,8 @@ function enPopup() {
 function enAd() {      // 광고 시청 완료로 간주 (AdMob 연결 시 콜백으로 교체)
   enTick(); const e = S.en;
   if (!enAdAllowed(e, enAdsLeft())) { enpSync(); return; }
-  e.n++; e.v += EN_AD; save(true); renderTop(); sfx('coin');
-  enpSync(); toast(`에너지 +${EN_AD}`);   // b7: 팝업은 닫지 않고 그 자리에서 갱신
+  e.n++; e.v += EN_AD; save(true); renderTop();
+  enpSync(); if (window.WDAcq) acqRw({ en: EN_AD }, { paid: true }); else { sfx('coin'); toast(`에너지 +${EN_AD}`); }   /* 12/08 광고 보상 = 유료 획득 연출 */   // b7: 팝업은 닫지 않고 그 자리에서 갱신
 }
 function enpSync() {
   const m = $('.enm'); if (!m) return; const e = enNorm(), left = enAdsLeft(), can = enAdAllowed(e, left);
@@ -4431,6 +4431,9 @@ function setViewContent(el, r) {
 let _warmPaintCancel = null;
 // Restore one visible cached view and its selected tab as a single operation.
 // A cancelled startup paint must not leave a different cached tab over home.
+/* perf (S23 탭 전환 멈춤): 떠나는 화면에 pointer-events:none 을 주면 상속 속성이라 화면 안 요소 전부 스타일 재계산(탭 전환 비용의 ~40%).
+   → CSS 는 그대로 두고, 떠나는 화면(0.22초) 터치만 여기서 막음. 모양·애니메이션 동일 */
+if (!window.__wdLeaveBlock) { window.__wdLeaveBlock = 1; ['pointerdown', 'pointerup', 'click', 'touchstart'].forEach(k => window.addEventListener(k, e => { const t = e.target; if (t && t.closest && t.closest('#wdl-views > .view.leave')) { e.stopImmediatePropagation(); if (k === 'click' || k === 'pointerup') e.preventDefault(); } }, { capture: true, passive: k === 'touchstart' })); }
 function settleCurrentView() {
   const active = viewCache[route];
   if (!active || active.parentNode !== views) return;
@@ -4775,7 +4778,9 @@ async function doDraw(n, pay) {                     // 유물 뽑기 = 열쇠 �
   busy = true; if (cost) S.keys = (S.keys | 0) - cost; const len = RELICS.length;
   const res = Array.from({ length: n }, () => ({ k: kind, i: Math.floor(rand() * len) }));
   applyDraw(kind, res); save(true); renderTop();
-  await reveal(kind, res);
+  if (pay === 'ad' && window.WDAcq) {   /* 12/08 광고 무료 뽑기 = 유료 획득 연출로 보여 줌 */
+    await new Promise(r => { window.addEventListener('wd-acq-done', r, { once: true }); setTimeout(r, 60000); ACQ_AD = 1; try { acqKind('relic', res[0].i); } finally { ACQ_AD = 0; } });
+  } else await reveal(kind, res);
   busy = false; if (route === 'gacha') refresh(); else if (route === 'relic') patchRelicTab(res);
 }
 function patchRelicTab(res) {
@@ -5055,8 +5060,8 @@ function giveRw(rw, x, y, o) {
   save(true); renderTop(); const sn = $('#wdl-stn'); if (sn) sn.textContent = num(S.enhStone);
   acqRw(rw, o);   /* Acquisition metadata does not change grants. */
 }
-let ACQB = null, ACQ_OPTIONS = null;
-function acqShow(list, o) { if (ACQB) { if (list) ACQB.push(...list); if(o?.paid)ACQ_OPTIONS={...(ACQ_OPTIONS||{}),paid:true}; return; } try { if (window.WDAcq && list && list.length) window.WDAcq.show(list,{...(ACQ_OK?{ok:1}:{}),...(o||{})}); } catch (e) { console.warn('acq', e); } }
+let ACQB = null, ACQ_OPTIONS = null, ACQ_AD = 0;
+function acqShow(list, o) { if (ACQ_AD) o = { ...(o || {}), paid: true };   /* 12/08 광고 보상 = 유료 획득 연출 */ if (ACQB) { if (list) ACQB.push(...list); if(o?.paid)ACQ_OPTIONS={...(ACQ_OPTIONS||{}),paid:true}; return; } try { if (window.WDAcq && list && list.length) window.WDAcq.show(list,{...(ACQ_OK?{ok:1}:{}),...(o||{})}); } catch (e) { console.warn('acq', e); } }
 function acqMerge(L) { const m = new Map(); for (const x of L || []) { if (!x) continue; const k = (x.name || '') + '|' + (x.img || ''); const o = m.get(k); if (o) { if (o.n != null || x.n != null) o.n = (+o.n || 1) + (+x.n || 1); } else m.set(k, Object.assign({}, x)); } return [...m.values()]; }
 function acqBegin() { ACQB = []; ACQ_OPTIONS = null; }
 function acqEnd() { const L = ACQB, o=ACQ_OPTIONS; ACQB = null; ACQ_OPTIONS=null; acqShow(acqMerge(L),o); }
@@ -5375,7 +5380,7 @@ Object.assign(ACT, {
       ds.b[0] = 1; S.dailyShopAdDay = day; S.dailyShopAdClaim = dsAdKey(ds); dsGive(it.g);
       if(!save(true)){S[field]=before.value;S.dailyShopAdDay=before.day;S.dailyShopAdClaim=before.claim;delete ds.b[0];toast('저장하지 못했어요. 다시 시도해 주세요');return;}
       dsSave(ds);
-      shopAcquire(t, it.g[0], it.g[1]); if (!window.WDAcq) toast(`${it.name} 받았어요 (광고 연결 전)`); refresh();
+      ACQ_AD = 1; try { shopAcquire(t, it.g[0], it.g[1]); } finally { ACQ_AD = 0; } if (!window.WDAcq) toast(`${it.name} 받았어요 (광고 연결 전)`); refresh();
     } finally { dailyShopClaiming = false; }
   },
   dsref: () => {
@@ -5883,6 +5888,8 @@ async function startGame(btn, wb) {
     if (!gateOpened) { gateOpened = true; gateOpen(); } else { try { newGame(); } catch (e) { console.error(e); } }
     t0 = performance.now(); while (!(typeof G !== 'undefined' && G && G.towers) && performance.now() - t0 < 15000) await wait(40);
     if (!(typeof G !== 'undefined' && G && G.towers)) throw new Error('game init failed');
+    try { render(); } catch (e) {}   /* 12/08 perf: 첫 전투 화면 그림(배경·HUD·버튼판·속성 문양 캐시)을 가림막이 덮고 있을 때 미리 그려 둠 → 가림막이 열릴 때 끊기지 않게 */
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     await wait(60); $('#wdl-wipe-p').hidden = true;
     if (window.WDOM && window.WDOM.begin() === false) throw new Error('resident-entry-save-failed');
     if(window.WDWelcomeAI?.begin(G)===false)throw Error('welcome-entry-save-failed');
@@ -5902,7 +5909,7 @@ function runAcqItems(P) {
   return L;
 }
 async function exitToLobby(toRoute) {
-  const runP = pendingRun; if (busy) return; if (pendingRun && !pendingRun.claimed) applyClaim(1); busy = true; try { if (runP && runP.claimed && !runP.acqShown && typeof toRoute !== 'string' && window.WDAcq) { runP.acqShown = true; const L = runAcqItems(runP); if (L.length) { closeResult(); const done = new Promise(r => { window.addEventListener('wd-acq-done', r, { once: true }); setTimeout(r, 60000); }); acqShow(L); await done; } } } catch (e) { console.warn('runAcq', e); } busy = false;   /* 12/07: 홈으로 → 이번 판 획득 연출 → 닫으면 홈으로 */ /* 결과 화면을 건너뛴 경우 1배 지급 */ busy = true; closeResult(); exitBtn.classList.remove('show');window.WDWelcomeAI?.end(typeof G!=='undefined'?G:null);
+  const runP = pendingRun; if (busy) return; if (pendingRun && !pendingRun.claimed) applyClaim(1); busy = true; try { if (runP && runP.claimed && !runP.acqShown && typeof toRoute !== 'string' && window.WDAcq) { runP.acqShown = true; const L = runAcqItems(runP); if (L.length) { closeResult(); const done = new Promise(r => { window.addEventListener('wd-acq-done', r, { once: true }); setTimeout(r, 60000); }); acqShow(L, (runP.mult || 1) > 1 ? { paid: true } : undefined); await done;   /* 12/08 광고 룰렛으로 늘린 결과 보상 = 유료 획득 연출 */ } } } catch (e) { console.warn('runAcq', e); } busy = false;   /* 12/07: 홈으로 → 이번 판 획득 연출 → 닫으면 홈으로 */ /* 결과 화면을 건너뛴 경우 1배 지급 */ busy = true; closeResult(); exitBtn.classList.remove('show');window.WDWelcomeAI?.end(typeof G!=='undefined'?G:null);
   window.__wdFMrun = 0;
   try {
     const fromWorldBoss=!!(typeof G!=='undefined'&&G?.wb);
@@ -6288,7 +6295,7 @@ function heroApplyBodyCenter(root) {
     });
   } catch (e) {}
 }
-let _hrStarRAF = 0, _hrStarT0 = 0, _hrStarCanvases = [];
+let _hrStarRAF = 0, _hrStarT0 = 0, _hrStarLast = -1e9, _hrStarCanvases = [];
 const _hrStarLayout = new WeakMap();
 const _hrStarVisibility = typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const entry of entries){const layout=_hrStarLayout.get(entry.target);if(layout)layout.visible=entry.isIntersecting;}
@@ -6302,6 +6309,7 @@ function heroStarlightTick(ts) {
   if(app?.dataset.route!=='hero'||document.getElementById('wdl')?.hidden){_hrStarCanvases=[];_hrStarResize?.disconnect();_hrStarVisibility?.disconnect();return;}
   _hrStarRAF = requestAnimationFrame(heroStarlightTick);
   if(document.hidden||app.classList.contains('wd-modal-covered'))return;
+  if (ts - _hrStarLast < 31) return; _hrStarLast = ts;   /* 12/08 perf: 별빛은 초당 약 30번만 다시 그림 (90/120Hz 폰에서 카드 11장 × 매 화면 갱신 방지) */
   if (!_hrStarT0) _hrStarT0 = ts;
   const t = (ts - _hrStarT0) / 1000;
   try {
@@ -24290,7 +24298,7 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
   }
   window.WDAcq = {
     cardsHTML,
-    show(items, o) { items = (items || []).filter(x => x && x.img); if (!items.length) return; try { if (!o?.paid && (window.WD_VIP || (typeof vipAny === 'function' && vipAny()))) o = { ...(o || {}), paid: true }; } catch (e) {}   /* 12/07: VIP(유료·체험) 중엔 모든 획득을 유료 획득 연출로 */ if (cur && !cur.isConnected) { cur = null; q.length = 0; } if (cur) q.push({ items, o }); else open(items, o); },
+    show(items, o) { items = (items || []).filter(x => x && x.img); if (!items.length) return; /* 12/08: 유료 획득 연출 = 결제·VIP 매일 보석·광고 보상만 (VIP 라고 모든 획득에 쓰지 않음) */ if (cur && !cur.isConnected) { cur = null; q.length = 0; } if (cur) q.push({ items, o }); else open(items, o); },
     get open() { return !!cur; }
   };
 })();
@@ -24301,9 +24309,10 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
   const A = window.__V19A || {};
   const im = new Image(); im.src = A['wave_frame.webp'] || 'v19_tab_assets/wave_frame.webp';
   const cache = new Map();
-  function draw(el) {
+  function draw(el, bs) {
     if (!im.complete || !im.naturalWidth) return;
-    const r = el.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    /* perf: ResizeObserver 가 이미 잰 크기(레이아웃 크기)를 쓰면 강제 레이아웃 없음 */
+    const r = bs && bs.inlineSize > 0 ? { width: bs.inlineSize, height: bs.blockSize } : el.getBoundingClientRect(), d = window.devicePixelRatio || 1;
     const W = Math.round(r.width * d), H = Math.round(r.height * d); if (!W || !H) return;
     const key = W + 'x' + H; if (el._wfK === key) return;
     let u = cache.get(key);
@@ -24319,7 +24328,7 @@ for(const k in window.__V19A){const src=window.__V19A[k];if(typeof src==='string
     }
     el._wfK = key; el.style.setProperty('--wf-bg', 'url("' + u + '")'); if (!el.classList.contains('wf-on')) el.classList.add('wf-on');
   }
-  const ro = ('ResizeObserver' in window) ? new ResizeObserver(es => es.forEach(e => draw(e.target))) : null;
+  const ro = ('ResizeObserver' in window) ? new ResizeObserver(es => es.forEach(e => draw(e.target, e.borderBoxSize && e.borderBoxSize[0]))) : null;
   const seen = new WeakSet();
   function scan() { document.querySelectorAll('#wdl .wcard').forEach(el => { if (seen.has(el) && el.classList.contains('wf-on')) return; if (ro && !seen.has(el)) { seen.add(el); ro.observe(el); } else draw(el); }); }
   let q = 0; const kick = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; scan(); }); };
@@ -28110,7 +28119,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/headshot-reference.js?v=20261206-batch-raster1"></script>
 <script src="skill-vfx-v4/blessing-user-source.js?v=20261129b"></script>
 <script src="skill-vfx-v4/basic-blessing-41.js?v=20261205-light-basic1"></script>
-<script src="skill-vfx-v4/burn-user-b.js?v=20261129r56"></script>
+<script src="skill-vfx-v4/burn-user-b.js?v=20261208-perf1"></script>
 <script src="skill-vfx-v4/ghost-mark-user.js?v=20261202-mark2"></script>
 <script src="skill-vfx-v4/fear-status-3.js?v=20261129-spawn-r4"></script>
 <script src="skill-vfx-v4/archer-comet-art.js?v=20261203-proportion1"></script>
@@ -28229,9 +28238,9 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 </html>
 
 <!-- Lotto: approved artwork, authenticated server draws, daily verified-ad reward. Lazy UI load. -->
-<link rel="stylesheet" href="hero-ui/render-lifecycle.css?v=20261205-cached-views">
-<script src="hero-ui/render-lifecycle.js?v=20261205-cached-views"></script>
-<script src="combat/render-cache.js?v=20261207-break-font2"></script>
+<link rel="stylesheet" href="hero-ui/render-lifecycle.css?v=20261208-perf3">
+<script src="hero-ui/render-lifecycle.js?v=20261208-rv"></script>
+<script src="combat/render-cache.js?v=20261208-perf2"></script>
 <link rel="stylesheet" href="combat/summon-selector.css?v=20261202-selector-dim2">
 <script src="combat/summon-frame.js?v=b186-frame1"></script>
 <script src="combat/summon-selector.js?v=20261205-loading-relic"></script>
@@ -28239,7 +28248,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/contract-ui.js?v=20261202-contract-dim2"></script>
 <link rel="stylesheet" href="combat/sword-conversion.css?v=20261202-convert-dim2">
 <script src="combat/sword-conversion.js?v=20261203-cost5"></script>
-<script src="combat/viewport-flash.js?v=20261207-perf-once"></script><script src="combat/stutter-log.js?v=20261208-1"></script>
+<script src="combat/viewport-flash.js?v=20261207-perf-once"></script><script src="combat/stutter-log.js?v=20261208-act"></script>
 <script src="combat/corner-buttons.js?v=20261205-debounce3s"></script>
 <script src="combat/summon-icons.js?v=20261202-pool1"></script>
 <script src="combat/summon-tiles.js?v=20261202-pool1"></script>
@@ -28248,7 +28257,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="hero-ui/popup-illustrations.js?v=20261205-wave-v5"></script>
 <script src="network/online-gate.js?v=20261207-srvtime"></script>
 <script src="lotto-ui/game-service.js?v=20261205-wb-elite1"></script>
-<script src="lotto-ui/bootstrap.js?v=adacquire-20261207-20261206-volume120"></script>
+<script src="lotto-ui/bootstrap.js?v=20261208-adpaid"></script>
 
 <style>
 /* Friend invite: native icon/title, without the unrelated quest illustration. */

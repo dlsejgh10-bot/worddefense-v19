@@ -85,7 +85,7 @@
   function schedule() {
     const app = document.getElementById('wdl-app');
     if (app) {
-      const covered = !!document.querySelector('#wdl-ov > .mback, #wdl-app > .hr-ov') || !!window.WDConnection?.blocked || document.documentElement.classList.contains('wd-lotto-visible');
+      const covered = !!document.querySelector('#wdl-ov > .mback, #wdl-ov > .rv, #wdl-app > .hr-ov')   /* 12/08: 유물 뽑기 결과(.rv)도 화면을 덮음 → 아래 유물 탭 연출 멈춤 */ || !!window.WDConnection?.blocked || document.documentElement.classList.contains('wd-lotto-visible');
       if (app.classList.contains('wd-modal-covered') !== covered)
         app.classList.toggle('wd-modal-covered', covered);
     }

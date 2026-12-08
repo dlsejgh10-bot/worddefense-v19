@@ -47,7 +47,7 @@
    if(!popup){
     sound=window.WDLottoUI.createPreviewSound();
     popup=window.WDLottoUI.createLottoPopup({service:window.WDLottoService(),sound,canOpen:unlocked,
-     onAcquire:rw=>window.WDLobby._acq.acqRw(rw)});
+     onAcquire:(rw,meta)=>window.WDLobby._acq.acqRw(rw,meta&&meta.requestId&&!meta.receiptId?{paid:true}:undefined)});
    }
    const sfxVolume=window.WDLobby.state.set?.sfx??.75;
    sound.setVolume(sfxVolume);sound.setEnabled(sfxVolume>0);

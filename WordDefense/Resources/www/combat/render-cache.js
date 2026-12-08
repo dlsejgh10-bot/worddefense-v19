@@ -32,7 +32,21 @@ function label(word,y,fs,col){
   }else labelHits++;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(e.c,Math.round(m.e)+e.x,Math.round(y*m.d+m.f)+e.top);ctx.restore();
 }
+// 12/08 perf: 2–3 letter plates (the most common units) are static, so draw the same rounded plate
+// once per size/scale into a bitmap and reuse it; the glyphs reuse the label cache above.
+api.small=true;
+function smallTag(word,L,cx,ty,tw,fs,m){
+  const ax=m.a,ay=m.d;cx=(Math.round(cx*ax+m.e)-m.e)/ax;ty=(Math.round(ty*ay+m.f)-m.f)/ay;tw=Math.max(2,Math.round(tw*ax)/ax);
+  const pad=3,left=(cx-tw/2-pad)*ax+m.e,top=(ty-pad)*ay+m.f,lx=Math.floor(left),ly=Math.floor(top),fx=Math.round((left-lx)*32)/32,fy=Math.round((top-ly)*32)/32;
+  const key=['s',L,tw,ax,ay,fx,fy].join('|');let e=cache.get(key);
+  if(!e){const c=document.createElement('canvas');c.width=Math.ceil((tw+pad*2)*ax+1);c.height=Math.ceil((28+pad*2)*ay+1);const g=c.getContext('2d');g.setTransform(ax,0,0,ay,fx+pad*ax,fy+pad*ay);
+    round(g,0,0,tw,28,7);g.fillStyle=L===2?'#ffffff':'#e2f2fb';g.fill();g.lineWidth=2.5;g.strokeStyle=L===2?COL.ink:'#3f6f8c';g.stroke();
+    e={c,area:c.width*c.height};while(cache.size&&(cache.size>=128||pixels+e.area>2*1024*1024)){const first=cache.keys().next().value;pixels-=cache.get(first).area;cache.delete(first);}cache.set(key,e);pixels+=e.area;misses++;}else hits++;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(e.c,lx,ly);ctx.restore();
+  ctx.save();ctx.translate(cx,ty);label(word,14,Math.round(fs||TAG_FS),'#261c16');ctx.restore();
+}
 drawTagBox=function(word,len,cx,ty,tw,ph,sc,fs){const L=clamp(len,2,6),m=ctx.getTransform();sc=sc||1;ph=ph||0;fs=fs||TAG_FS;
+if(L<4&&api.small&&api.labels.enabled&&api.enabled&&sc===1&&!m.b&&!m.c&&m.a>0&&m.d>0&&!ctx.shadowBlur&&ctx.filter==='none')return smallTag(word,L,cx,ty,tw,fs,m);
 if(!api.enabled||L<4||m.b||m.c||m.a<=0||m.d<=0)return original.apply(this,arguments);
 const k=Math.max(m.a,m.d)*sc,key=[L,tw,k].join('|');let entry=cache.get(key);
 if(!entry){const c=document.createElement('canvas'),pad=20,w=tw+pad*2,h=23+pad*2;c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const g=c.getContext('2d');g.scale(k,k);g.translate(w/2,pad);paint(g,L,tw);entry={c,w,h,pad,area:c.width*c.height};while(cache.size&&(cache.size>=128||pixels+entry.area>2*1024*1024)){const first=cache.keys().next().value;pixels-=cache.get(first).area;cache.delete(first);}cache.set(key,entry);pixels+=entry.area;misses++;}else hits++;
@@ -45,12 +59,29 @@ if(L===6)for(let n=0;n<3;n++){const q=(G.t*.45+n/3+ph*.21)%1,ex=(hsh(n*3.7+Math.
 ctx.restore();};window.__wd.drawTagBox=drawTagBox;
 // A hit's value/font stays constant while it rises and fades. Rasterize its
 // outline and fill separately so the original alpha blending remains intact.
+// 12/08 perf: damage values change on almost every hit, so a whole-string cache missed and built two new
+// canvases per hit. Cache each glyph (digits, ., K, M, !) instead and lay them out with the font's own advances:
+// outlines first, then fills, exactly like the original two-layer draw.
+api.glyphs=true;const GLYPH_OK=/^[0-9.,KMBT!+\-]+$/,glyphs=new Map();let glyphPixels=0;
+function glyph(ch,fs,lw,n,m){const key=[ch,fs,lw,n.col,!!n.skill,m.a,m.d,document.fonts.status].join('|');let e=glyphs.get(key);if(e)return e;
+  const fill=document.createElement('canvas'),g=fill.getContext('2d');g.font=canvasFont(fs);g.textAlign='left';g.textBaseline='middle';const t=g.measureText(ch),pad=lw/2+2;
+  const x=Math.floor((-t.actualBoundingBoxLeft-pad)*m.a),y=Math.floor((-t.actualBoundingBoxAscent-pad)*m.d),w=Math.ceil((t.actualBoundingBoxRight+pad)*m.a)-x,h=Math.ceil((t.actualBoundingBoxDescent+pad)*m.d)-y;
+  fill.width=Math.max(1,w);fill.height=Math.max(1,h);const stroke=document.createElement('canvas');stroke.width=fill.width;stroke.height=fill.height;
+  for(const[c,isStroke]of[[fill,false],[stroke,true]]){const a=c.getContext('2d');a.setTransform(m.a,0,0,m.d,-x,-y);a.font=canvasFont(fs);a.textAlign='left';a.textBaseline='middle';a.lineJoin='round';
+    if(isStroke){a.lineWidth=lw;a.strokeStyle='#2a1d16';a.strokeText(ch,0,0);}
+    else{if(n.skill){const grad=a.createLinearGradient(0,-fs*.5,0,fs*.5);grad.addColorStop(0,'#fff8e8');grad.addColorStop(.45,n.col);grad.addColorStop(1,n.col);a.fillStyle=grad;}else a.fillStyle=n.col;a.fillText(ch,0,0);}}
+  const area=fill.width*fill.height*2;while(glyphs.size&&(glyphs.size>=1024||glyphPixels+area>4*1024*1024)){const first=glyphs.keys().next().value;glyphPixels-=glyphs.get(first).area;glyphs.delete(first);}
+  e={fill,stroke,x,y,adv:t.width,area};glyphs.set(key,e);glyphPixels+=area;return e;}
+const GLYPH_TMP=[];
+function glyphNumber(str,fs,lw,n,m,x,y){let W=0;GLYPH_TMP.length=0;for(const ch of str){const e=glyph(ch,fs,lw,n,m);GLYPH_TMP.push(e);W+=e.adv;}
+  for(let pass=0;pass<2;pass++){let pen=-W/2;for(const e of GLYPH_TMP){const c=pass?e.fill:e.stroke,ox=Math.round((x+pen)*m.a)/m.a;ctx.drawImage(c,ox+e.x/m.a,y+e.y/m.d,c.width/m.a,c.height/m.d);pen+=e.adv;}}}
 const originalDamage=drawDamageNumbers,damage=new Map();let damagePixels=0;
 drawDamageNumbers=function(){
   const m=ctx.getTransform();if(!api.enabled||m.b||m.c||m.a<=0||m.d<=0)return originalDamage();
   ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';
   for(const n of damageNumberLayers()){
     const fs=damageFontSize(n.crit,n.skill,n.w3)*(n.breakScale||1),str=n.label||(fmt(n.v)+(n.crit===true?'!':'')),lw=Math.max(4,Math.round(fs*.24));
+    if(api.glyphs&&GLYPH_OK.test(str)){const x=Math.round(n.x),y=Math.round(n.mob?Math.min(n.y,mobDamageCeiling(n.mob,n.crit,n.skill,n.w3)):n.y);ctx.globalAlpha=1-Math.max(0,n.t-.4)/.25;glyphNumber(str,fs,lw,n,m,x,y);continue;}
     const key=[str,fs,n.col,!!n.skill,m.a,m.d,document.fonts.status].join('|');let e=damage.get(key);
     if(!e){
       const fill=document.createElement('canvas'),g=fill.getContext('2d');g.font=canvasFont(fs);g.textAlign='center';g.textBaseline='middle';const t=g.measureText(str),pad=lw/2+2;

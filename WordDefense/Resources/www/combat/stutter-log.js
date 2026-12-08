@@ -64,6 +64,8 @@
     mk('닫기', () => d.remove());
     d.append(pre, bar); document.body.appendChild(d);
   }
+  /* 어떤 버튼(data-act)을 눌렀는지 같이 적음 → 'onClick 85ms' 가 어떤 동작인지 알 수 있게 */
+  document.addEventListener('click', ev => { try { const t = ev.target && ev.target.closest && ev.target.closest('[data-act],[data-r]'); if (t) mark('tap:' + (t.dataset.act || ('tab-' + t.dataset.r))); } catch (e) {} }, true);
   let taps = [];
   document.addEventListener('pointerdown', ev => {
     try {
