@@ -23,7 +23,7 @@
 <script src="hero-ui/paid-acquisition.js?v=20261208-vol80"></script>
 <link rel="stylesheet" href="hero-ui/paid-acquisition.css?v=20261207-gold-smooth-20261207-spring1">
 <script src="hero-ui/levelup-fx.js?v=20261208-lvfx7"></script>
-<link rel="stylesheet" href="hero-ui/levelup-fx.css?v=20261208-lvfx4">
+<link rel="stylesheet" href="hero-ui/levelup-fx.css?v=20261208-lvfx5">
 <script src="hero-ui/sword-reset-v1.js?v=20261206-issue-once"></script>
 <script src="hero-ui/sword-drawer.js?v=20261205-layout-stable"></script>
 <script src="worldboss/identity.js?v=2"></script>
@@ -4656,7 +4656,7 @@ function relicBody(i) {   /* 11/10p: 강화 창과 같은 틀. 머리줄 = 아�
 function showRelicLevelUp(i, lv) {
   const relic = RELICS[i], rank = rlGrade(lv), raised = rank.n !== rlGrade(lv - 1).n;
   /* 12/08: 영웅·스킬 레벨업과 같은 연출(띠 열림 + 빛 모으기)로 교체. 실패하면 아래 옛 결과 창 */
-  try { if (typeof heroAcqShow === 'function') { const A = rlTxt(relic, lv - 1), B = rlTxt(relic, lv); heroAcqShow({ kind: 'sk', rl: '#b46cff', title: '유물 레벨업!', img: IMG[relic.img], name: relic.name, sub: 'Lv.' + (lv - 1) + ' → Lv.' + lv, sub2: raised ? [rlGrade(lv - 1), rank] : null, lines: [relic.lab + ' ' + A + ' → ' + B] }); return; } } catch (e) {}
+  try { if (typeof heroAcqShow === 'function') { const A = rlTxt(relic, lv - 1), B = rlTxt(relic, lv); heroAcqShow({ kind: 'sk', rl: '#be6eff', title: '유물 레벨업!', img: IMG[relic.img], name: relic.name, sub: 'Lv.' + (lv - 1) + ' → Lv.' + lv, sub2: raised ? [rlGrade(lv - 1), rank] : null, lines: [relic.lab + ' ' + A + ' → ' + B] }); return; } } catch (e) {}
   modal(`<button class="relic-level-result" data-act="close" aria-label="레벨업 결과 닫기" style="--result-color:${rank.hex}">
     <span class="relic-level-hero">
       <span class="relic-level-kicker">레벨업 완료</span>
@@ -27329,7 +27329,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     attacker(T) { return !!T && !['buffer','debuffer','merchant'].includes(ROLES[T.role]?.key); },
     eligible(T) { return this.attacker(T) && !!(T._sk || T._passiveHit); },
     delay(T) { const A=anim3(T)||ANIM[T.role],dur=T.animDur>0?T.animDur:.36,rt=A&&A.relT!=null?A.relT:.5;return Math.max(.12,rt*dur); },
-    create(T, key, L) { const e={ T, key, L, delay:this.delay(T), bullets:new Map(),rolled:false,copy:false,visual:false };if(T.el===9&&key!=='rapid'){e.rolled=true;e.copy=rand()<ELV.darkP[Math.min(3,T.elLv|0)];}return e; },
+    create(T, key, L) { const e={ T, key, L, delay:key==='miner'?Math.max(.25,this.delay(T)):this.delay(T), bullets:new Map(),rolled:false,copy:false,visual:false };if(T.el===9&&key!=='rapid'){e.rolled=true;e.copy=rand()<ELV.darkP[Math.min(3,T.elLv|0)];}return e; },
     eventFor(T, event, shotIdx) {
       if (!event) return null;
       if (event.key !== 'rapid' || shotIdx == null) return event;
@@ -28209,7 +28209,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/user-fx16/skill-fx.js"></script>
 <script src="skill-vfx-v4/user-fx-v2/crow-aura.js"></script>
 <script src="skill-vfx-v4/fear-wave-2.js"></script>
-<script src="skill-vfx-v4/runtime.js?v=20261207-pengpeng3"></script>
+<script src="skill-vfx-v4/runtime.js?v=20261208-mecho4"></script>
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
 <script src="skill-vfx-v4/passive-runtime.js?v=20261207-magecrack"></script>

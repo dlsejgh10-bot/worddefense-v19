@@ -96,7 +96,8 @@
     return s;
   }
   function prepare(T,L){
-    if(!api.ready||!G||T._dk2)return;const key=ROLES[T.role].key,pre=lead[key];if(key==='buffer'&&!SK.skCanCast(T,L)){G.skillVfxV4=list().filter(s=>!(s.prepared&&s.source===T));T._skillCommit=null;T._skillCharging=false;return;}if(!(pre>0)||T.skCd<=0||T.skCd>pre)return;
+    if(!api.ready||!G||T._dk2)return;const key=ROLES[T.role].key,pre=lead[key];if(key==='buffer'&&!SK.skCanCast(T,L)){G.skillVfxV4=list().filter(s=>!(s.prepared&&s.source===T));T._skillCommit=null;T._skillCharging=false;return;}if(!(pre>0)||T.skCd>pre)return;
+    if(T.skCd<=0){/* 12/08: 적을 기다리다 쏠 때도 차징부터 */if(key==='buffer')return;const old=list().find(s=>s.prepared&&s.source===T);if(old&&G.t-old.start<=pre+.05)return;if(!SK.skCanCast(T,L))return;if(old)G.skillVfxV4=list().filter(s=>s!==old);T.skCd=pre;}
     if(list().some(s=>s.prepared&&s.source===T))return;
     if(!SK.skCanCast(T,L))return;const s=create(key,T,L,G.t-(pre-T.skCd));if(s){s.prepared=true;T._skillCommit={anchor:s.anchor};T._skillCharging=true;T.pend=null;list().push(s);}
   }
@@ -202,7 +203,7 @@
     if(!api.ready||!G)return;
     for(const s of list()){
       const t=G.t-s.start;if(t<0||t>=s.dur||!G.towers.includes(s.source))continue;
-      ctx.save();try{if(s.shadow&&s.key==='miner'){api.drawMinerEcho({x:s.F.x,y:s.F.y,r:s.R},(t-s.ti)/.38,layer);continue;}if(s.shadow){ctx.translate(18,-7);ctx.globalAlpha=.45;}const el=['buffer','debuffer','merchant'].includes(s.key)?0:s.source.el;palette(el,()=>{if(s.key==='debuffer'){if(layer==='top')markCast(s,t);}else{pose(s);if(s.key==='buffer')magicShield(s,t,layer);else if(s.key==='mage'&&s.source.el===3&&t>=s.tb&&window.WDElementFX)WDElementFX.drawIceImpact(s.C.x,s.C.y,s.R,t-s.tb,layer);else if(s.key==='artillery'&&t>=s.tb)energyExplosion(s,t,layer);else { if(s.key==='zone')s.vic=nearby(s.o.x,s.o.y,s.R).map(m=>({...m,_source:m})); s[layer]?.(t); }}},!!s.shadow);}catch(e){if(errors.length<20)errors.push(s.key+': '+e.message);console.error(e);}finally{ctx.restore();}
+      ctx.save();try{if(s.shadow&&s.key==='miner')ctx.translate(s.R*.42,-s.R*.16);/* 12/08: 마이너 어둠 = 스킬 이펙트 그대로 복사, 옆으로 비켜 시간차 */else if(s.shadow){ctx.translate(18,-7);ctx.globalAlpha=.45;}const el=['buffer','debuffer','merchant'].includes(s.key)?0:s.source.el;palette(el,()=>{if(s.key==='debuffer'){if(layer==='top')markCast(s,t);}else{pose(s);if(s.key==='buffer')magicShield(s,t,layer);else if(s.key==='mage'&&s.source.el===3&&t>=s.tb&&window.WDElementFX)WDElementFX.drawIceImpact(s.C.x,s.C.y,s.R,t-s.tb,layer);else if(s.key==='artillery'&&t>=s.tb)energyExplosion(s,t,layer);else { if(s.key==='zone')s.vic=nearby(s.o.x,s.o.y,s.R).map(m=>({...m,_source:m})); s[layer]?.(t); }}},!!s.shadow);}catch(e){if(errors.length<20)errors.push(s.key+': '+e.message);console.error(e);}finally{ctx.restore();}
     }
     if(layer==='ground')for(const b of bursts())if(b.key==='ghost'){ctx.save();try{burst(b);}finally{ctx.restore();}}
     if(layer==='top'){for(const b of bursts()){if(b.key==='ghost'){spectralWave(b,G.t-b.start,'top');continue;}ctx.save();try{palette(['dusk','duskSingle'].includes(b.key)?b.el:0,()=>burst(b));}finally{ctx.restore();}}for(const m of G.mobs){/* Fear body-aura options are under review; no orbiting head markers. */if((m.nakinT>0||m._markCutVisual)&&!m.dead)brand(m);}}

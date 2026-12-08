@@ -14,7 +14,7 @@
 #wd-acq.lvfx-h .hr-acq-aura,#wd-acq.lvfx-s .hr-acq-aura{display:none!important}
 
 /* 12/08 유물 레벨업: 등급 색 띠 (--rc = 등급 색) */
-#wd-acq.lvfx-r{--fg:var(--rc,#ffc84a);--fl:#ffffff;--ft:rgba(20,22,34,.95);--fm:rgba(12,13,22,.95);--fe:rgba(6,6,12,.95);--fh:color-mix(in srgb,var(--rc,#ffc84a) 34%,transparent)}
+#wd-acq.lvfx-r{--fg:#c27bff;--fl:#f3ddff;--ft:rgba(51,22,88,.95);--fm:rgba(32,13,60,.95);--fe:rgba(17,6,34,.95);--fh:rgba(200,110,255,.34)}
 #wd-acq.lvfx-r .acq-band::before{background:radial-gradient(ellipse 62% 55% at 50% 42%,var(--fh),transparent 72%),linear-gradient(180deg,var(--ft),var(--fm) 50%,var(--fe))!important;box-shadow:inset 0 calc(14*var(--cu)) calc(22*var(--cu)) rgba(0,0,0,.45),inset 0 calc(-14*var(--cu)) calc(22*var(--cu)) rgba(0,0,0,.45)}
 #wd-acq.lvfx-r .acq-ln{height:calc(3*var(--cu));border:0!important;background:linear-gradient(90deg,transparent,var(--fg) 14%,var(--fl) 50%,var(--fg) 86%,transparent)!important;box-shadow:0 0 calc(7*var(--cu)) var(--fg),0 0 calc(18*var(--cu)) color-mix(in srgb,var(--fg) 45%,transparent)}
 #wd-acq.lvfx-r .acq-ln::after{content:"";position:absolute;left:50%;top:50%;width:calc(15*var(--cu));height:calc(15*var(--cu));translate:-50% -50%;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--fg);box-shadow:0 0 calc(9*var(--cu)) var(--fg)}
