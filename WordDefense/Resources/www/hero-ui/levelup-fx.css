@@ -1,0 +1,14 @@
+/* 영웅 레벨업 / 스킬 강화 팝업 연출 (levelup-fx.js 짝) */
+#wd-acq.hr-acq .lvfx-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wd-acq.hr-acq .lvfx-b{z-index:1}
+#wd-acq.hr-acq .lvfx-f{z-index:1} /* 캐릭터·글자는 항상 이펙트 위 */
+/* 불꽃/마법진이 모이는 동안 띠와 내용은 첫 프레임에서 기다림 (어둡게 깔리는 건 바로) */
+#wd-acq.lvfx-hold .acq-band,#wd-acq.lvfx-hold .acq-band *,#wd-acq.lvfx-hold .acq-band::before,#wd-acq.lvfx-hold .acq-band::after,
+#wd-acq.lvfx-hold .acq-body,#wd-acq.lvfx-hold .acq-body *,#wd-acq.lvfx-hold .acq-body *::before,#wd-acq.lvfx-hold .acq-body *::after{animation-play-state:paused!important}
+/* 새 띠 프레임: 가운데 은은한 빛 + 위아래 빛나는 테두리와 마름모 장식 */
+#wd-acq.lvfx-h{--fg:#ffc84a;--fl:#fff3c4;--ft:rgba(62,32,18,.95);--fm:rgba(42,21,11,.95);--fe:rgba(23,11,5,.95);--fh:rgba(255,186,70,.32)}
+#wd-acq.lvfx-s{--fg:#c27bff;--fl:#f3ddff;--ft:rgba(51,22,88,.95);--fm:rgba(32,13,60,.95);--fe:rgba(17,6,34,.95);--fh:rgba(200,110,255,.34)}
+#wd-acq.lvfx-h .acq-band::before,#wd-acq.lvfx-s .acq-band::before{background:radial-gradient(ellipse 62% 55% at 50% 42%,var(--fh),transparent 72%),linear-gradient(180deg,var(--ft),var(--fm) 50%,var(--fe))!important;box-shadow:inset 0 calc(14*var(--cu)) calc(22*var(--cu)) rgba(0,0,0,.45),inset 0 calc(-14*var(--cu)) calc(22*var(--cu)) rgba(0,0,0,.45)}
+#wd-acq.lvfx-h .acq-ln,#wd-acq.lvfx-s .acq-ln{height:calc(3*var(--cu));border:0!important;background:linear-gradient(90deg,transparent,var(--fg) 14%,var(--fl) 50%,var(--fg) 86%,transparent)!important;box-shadow:0 0 calc(7*var(--cu)) var(--fg),0 0 calc(18*var(--cu)) color-mix(in srgb,var(--fg) 45%,transparent)}
+#wd-acq.lvfx-h .acq-ln::after,#wd-acq.lvfx-s .acq-ln::after{content:"";position:absolute;left:50%;top:50%;width:calc(13*var(--cu));height:calc(13*var(--cu));translate:-50% -50%;rotate:45deg;background:var(--fl);border:calc(2*var(--cu)) solid var(--fg);box-shadow:0 0 calc(9*var(--cu)) var(--fg)}
+#wd-acq.lvfx-h .hr-acq-aura,#wd-acq.lvfx-s .hr-acq-aura{display:none!important}

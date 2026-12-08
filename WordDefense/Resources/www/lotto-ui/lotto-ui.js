@@ -99,7 +99,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  }
  async function show(){
   if(destroyed)throw Error('Destroyed popup');if(visible)return;
-  visible=true;document.documentElement.classList.add('wd-lotto-visible');const epoch=++generation;lastFocus=document.activeElement;root.hidden=false;status.textContent='';dialog.focus();setPhase('loading');
+  visible=true;document.documentElement.classList.add('wd-lotto-visible');const epoch=++generation;lastFocus=document.activeElement;root.hidden=false;status.textContent='';/* 12/08 perf: 열자마자 focus()가 새 창 레이아웃을 강제(4x 195ms) → 다음 프레임에 (자연 레이아웃 뒤) 포커스 */requestAnimationFrame(()=>{if(!root.hidden&&epoch===generation)dialog.focus({preventScroll:true});});setPhase('loading');
   try{const s=await service.state();if(epoch!==generation||!visible)return;updateCount(s.tickets);openRequest=null;adAvailable=s.adAvailable!==false;status.textContent=adText();setAdDay(s.nextAdAt);receipt=s.pending?validateReceipt(s.pending):null;
    if(receipt){label.textContent=receipt.rank+'등';dialog.classList.add('lt-rank');setPhase('revealed');emit('restored',{receiptId:receipt.id});}
    else{label.textContent='로또';dialog.classList.remove('lt-rank');setPhase(!canOpen()?'locked':tickets?'idle':'empty');}

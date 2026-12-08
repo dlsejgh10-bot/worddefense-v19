@@ -22,6 +22,8 @@
 <script src="hero-ui/vip-daily-mail.js?v=20261207-all-vip-paid"></script>
 <script src="hero-ui/paid-acquisition.js?v=20261208-vol80"></script>
 <link rel="stylesheet" href="hero-ui/paid-acquisition.css?v=20261207-gold-smooth-20261207-spring1">
+<script src="hero-ui/levelup-fx.js?v=20261208-lvfx4"></script>
+<link rel="stylesheet" href="hero-ui/levelup-fx.css?v=20261208-lvfx2">
 <script src="hero-ui/sword-reset-v1.js?v=20261206-issue-once"></script>
 <script src="hero-ui/sword-drawer.js?v=20261205-layout-stable"></script>
 <script src="worldboss/identity.js?v=2"></script>
@@ -2840,7 +2842,7 @@ const DEF = () => ({
   swords: Object.fromEntries(Array.from({ length: 9 }, (_, k) => [k, { lv: 0 }])),   // 9자루 전부 기본 보유, +0 에서 시작 (키 = 속성 인덱스 - 1)
   equip: -1, enhStone: 0,               // 주무기(키, -1=없음) / 범용 강화석
   relics: {}, rv: 2,
-  set: { bgm: 0.5, sfx: 0.75, vib: true, lang: 'ko' },
+  set: { bgm: 0.75, sfx: 0.75, vib: true, lang: 'ko' },
   stats: { bestWave: 0, best: { normal: 0, hard: 0 }, runs: 0, drawS: 0, drawR: 0 }, unlockAll: false,
   claimed: { normal: [], hard: [] },   // 받은 웨이브 보상(난이도별)
   seen: {},                            // 사이드 버튼 빨간 점(오늘 열어봤는지)
@@ -3065,7 +3067,8 @@ function avatarSq(pi, s, vip, fi) {
 const FX = (() => {
   let cv, c2, ps = [], raf = 0, dpr = 1, W = 0, H = 0, lastT = 0;
   function init() { cv = document.createElement('canvas'); cv.className = 'fxc'; ov.appendChild(cv); c2 = cv.getContext('2d'); }
-  function size() { dpr = Math.min(devicePixelRatio || 1, 3); W = innerWidth; H = innerHeight; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
+  let sizeDirty = true; addEventListener('resize', () => { sizeDirty = true; });   /* 12/08 perf: 매 프레임 innerWidth 읽기(강제 레이아웃) 대신 창 크기가 바뀔 때만 다시 잼 */
+  function size() { if (!sizeDirty && cv.width) return; sizeDirty = false; dpr = Math.min(devicePixelRatio || 1, 3); W = innerWidth; H = innerHeight; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
   function star(x, y, r, rot) { c2.beginPath(); for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4, rr = i % 2 ? r * 0.38 : r; c2.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c2.closePath(); c2.fill(); }
   function burst(x, y, cols, n, pw, o) {
     if (!cv) init(); o = o || {};
@@ -3296,6 +3299,7 @@ function t1Fit() {
     row.querySelector('.t1-pf')?.className, !!row.querySelector('.t1-vip')].join('|');
   if (row._wdFitKey === key) { t1Logo(); return; }
   let fit = topFitCache.get(key);
+  if (!fit) { try { const P = JSON.parse(localStorage.getItem('wd_t1fit') || '{}'); if (P && Array.isArray(P[key])) { fit = P[key]; topFitCache.set(key, fit); } } catch (e) {} }   /* 12/08 perf: 앱 켤 때마다 상단바를 수십 번 재던 것 → 같은 조건(key)이면 지난 실행 결과 재사용 */
   if (!fit) {
     const probe = topEl.cloneNode(true);
     probe.setAttribute('aria-hidden', 'true');
@@ -3307,6 +3311,7 @@ function t1Fit() {
       fit = topFitNodes(copy).map(el => [el.getAttribute('style'), el.classList.contains('t1n')]);
       topFitCache.set(key, fit);
       if (topFitCache.size > 24) topFitCache.delete(topFitCache.keys().next().value);
+      try { let P = {}; try { P = JSON.parse(localStorage.getItem('wd_t1fit') || '{}') || {}; } catch (e) {} delete P[key]; P[key] = fit; const ks = Object.keys(P); while (ks.length > 6) delete P[ks.shift()]; localStorage.setItem('wd_t1fit', JSON.stringify(P)); } catch (e) {}
     } finally { probe.remove(); }
   }
   const nodes = topFitNodes(row);
@@ -6484,6 +6489,33 @@ function heroRangePlay(root, k) {   // 사격장: 발=과녁 받침대와 같은
   if (img.complete && img.naturalWidth) start(); else img.addEventListener('load', start, { once: true });
 }
 
+/* 12/08 레벨업 팝업: 영웅이 나타나는 연출이 끝난 뒤(1.45초) 사격장과 같은 공격 모션을 하고, 2.6초마다 반복 */
+function heroAcqAttack(el, k) {
+  const img = el && el.querySelector('.hr-acq-fig img'); if (!img) return;
+  let srcI = '', srcA = '', srcW = '';
+  try { const U = ASSETS.u2.img, e = Math.max(0, heroSwordEl()), P = p => U['5_' + e + '_' + k + '_' + p] || U['5_0_' + k + '_' + p] || ''; srcI = P('i') || img.src; srcA = P('a'); srcW = P('w'); } catch (e) { return; }
+  if (!srcA || typeof u2Motion !== 'function') return;
+  const pre = {}; for (const s of [srcI, srcA, srcW]) if (s) { const im = new Image(); im.src = s; pre[s] = im; }
+  /* 공격 그림은 대기 그림보다 가로가 넓어서 칸에 맞추면 작아짐 → 대기 그림과 같은 배율(원본 픽셀 기준)로 고정 */
+  let px = 0; const fit = s => { const im = pre[s]; if (!px) { const nh = img.naturalHeight, oh = img.offsetHeight; if (nh && oh) px = oh / nh; } if (!px || !im || !im.naturalHeight) return; img.style.maxWidth = 'none'; img.style.maxHeight = 'none'; img.style.width = (im.naturalWidth * px).toFixed(1) + 'px'; img.style.height = (im.naturalHeight * px).toFixed(1) + 'px'; };
+  const hasW = !!srcW, tot = (typeof U2T !== 'undefined' && U2T.TOT) || 0.8, first = 1450, period = 2600, t0 = performance.now();
+  const foot = ((typeof HERO_FOOT !== 'undefined' && HERO_FOOT[k]) || 0) / 100;
+  img.style.transformOrigin = '50% ' + ((1 - foot) * 100).toFixed(2) + '%';
+  let posed = 'i';
+  const setPose = p => { if (p === posed) return; const s = p === 'a' ? srcA : p === 'w' ? srcW : srcI; if (s) { fit(s); img.src = s; } posed = p; };
+  const loop = now => {
+    if (!el.isConnected) return; requestAnimationFrame(loop);
+    const t = now - t0; if (t < first) return;
+    if (!px) fit(srcI);
+    const ta = ((t - first) % period) / 1000;
+    if (ta >= tot) { setPose('i'); img.style.transform = ''; return; }
+    const m = u2Motion(ta, hasW); setPose(m[0] || 'i');
+    const fw = (m[4] || 0) * ((img.offsetHeight || 90) / 90);
+    img.style.transform = 'translateX(' + fw.toFixed(2) + 'px) rotate(' + (m[3] || 0).toFixed(2) + 'deg) scale(' + (+m[1]).toFixed(4) + ',' + (+m[2]).toFixed(4) + ')';
+  };
+  requestAnimationFrame(loop);
+}
+
 const heroRec = k => { const h = S.heroLv && S.heroLv[k]; return h && typeof h === 'object' ? h : null; };
 const heroLvOf = k => Math.max(1, Math.min(HERO_MAX, ((heroRec(k) || {}).lv | 0) || 1));
 const heroSkOf = k => Math.max(0, Math.min(HERO_SK_MAX, (heroRec(k) && heroRec(k).s != null) ? (heroRec(k).s | 0) : 0));
@@ -6862,11 +6894,16 @@ function heroAcqShow(opt) {   // 기존 #wd-acq 획득 연출(가운데 금줄�
     };
     el._wdBack = close;
     window.addEventListener('pointerdown', close, { capture: true, passive: false });
-    try { const a = window.WDLobby && WDLobby._att; a && a.sfx && a.sfx('boxpop'); setTimeout(() => { try { a.sfx('coin'); } catch (e) {} }, 170); } catch (e) {}
+    let lvfxSnd = false; try { lvfxSnd = !!(SFX.levelUpFx && SFX.levelUpFx(kind)); } catch (e) {}   /* 12/08 레벨업·스킬강화 전용 효과음 (없으면 기존 소리) */
+    if (!lvfxSnd) try { const a = window.WDLobby && WDLobby._att; a && a.sfx && a.sfx('boxpop'); setTimeout(() => { try { a.sfx('coin'); } catch (e) {} }, 170); } catch (e) {}
   };
   document.body.appendChild(el);
   go();
+  if (kind === 'lv' && opt.k) try { heroAcqAttack(el, opt.k); } catch (e) {}
 }
+/* QA 전용: 재화 안 쓰고 레벨업·스킬강화 팝업만 띄워 보기 */
+try { if (window.__wdQA) window.__wdMaryongTest = () => { const st = wbStatus(); startGame(null, { bossId: window.WDWorldBoss.activeId, hp: st.hp, maxHp: WORLD_BOSS_PREVIEW.maxHp, period: st.sc.idx }); }; } catch (e) {}
+try { if (window.__wdQA) window.__wdHeroAcqTest = (k, kind) => heroAcqShow(kind === 'sk' ? { kind: 'sk', title: '스킬 강화!', img: HERO_SK_ICON[k + '_a'] || '', name: '스킬', sub: 'Lv.1 → Lv.2', lines: ['피해량 +300% → +360%'] } : { kind: 'lv', k, title: '레벨업!', img: heroPort(k), name: heroName(k), sub: 'Lv.1 → Lv.2', lines: ['공격력 +0% → +5%', '치명타 피해 +0% → +3%'] }); } catch (e) {}
 ACT.heroUp = t => {
   const k = t.dataset.k, lv = heroLvOf(k); if (!heroOpen()) { toast(HERO_LOCK_TXT); heroBad(); return; }
   if (lv >= HERO_MAX) { toast('최대 레벨이에요'); return; }
@@ -6882,7 +6919,7 @@ ACT.heroUp = t => {
   if (k === 'buffer' && nx.elementDamage > cu.elementDamage) lines.push(heroElementStrengthLabel()+' +' + pct0(cu.elementDamage) + ' → +' + pct0(nx.elementDamage));
   if (k === 'buffer' && nx.buffDur > cu.buffDur) lines.push('버프 지속시간 +' + pct0(cu.buffDur) + ' → +' + pct0(nx.buffDur));
   if (heroPsOf(lv + 1) > p0) { const pn1 = ((heroDesc(k, 1, Math.max(1, heroPsOf(lv + 1))) || {}).pn || '패시브'); lines.push(p0 <= 0 ? pn1 + ' 해금' : pn1 + ' Lv.' + p0 + ' → Lv.' + heroPsOf(lv + 1)); }
-  heroAcqShow({ kind: 'lv', title: '레벨업!', img: heroPort(k), name: heroName(k), sub: 'Lv.' + lv + ' → Lv.' + (lv + 1), lines });
+  heroAcqShow({ kind: 'lv', k, title: '레벨업!', img: heroPort(k), name: heroName(k), sub: 'Lv.' + lv + ' → Lv.' + (lv + 1), lines });
   heroRe();
 };
 ACT.heroSk = t => {
@@ -7104,9 +7141,11 @@ window.__wdIOS = /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigato
   let q = 0;
   const root = () => { q = 0; if (OK) convStyle(document.documentElement.style); };
   new MutationObserver(() => { if (!q && OK) { q = 1; Promise.resolve().then(root); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+  const SHDONE = new WeakSet();
   function sheets() {
     if (!OK) return;
-    for (const s of document.styleSheets) { let rs; try { rs = s.cssRules; } catch (e) { continue; } const walk = list => { for (const r of list) { if (r.style) convStyle(r.style); if (r.cssRules) walk(r.cssRules); } }; walk(rs); }
+    for (const s of document.styleSheets) { if (SHDONE.has(s)) continue; const on = s.ownerNode; if (on && on.nodeName === 'STYLE' && (on.textContent || '').indexOf('data:') < 0) { SHDONE.add(s); continue; }   /* 12/08 perf: data: 없는 <style> 은 안 훑고, 한 번 훑은 시트는 다시 안 봄 (결과 같음) */
+      let rs; try { rs = s.cssRules; } catch (e) { continue; } const walk = list => { for (const r of list) { if (r.style) convStyle(r.style); if (r.cssRules) walk(r.cssRules); } }; walk(rs); SHDONE.add(s); }
   }
   /* blob 그림이 실제로 그려지는지 한 번 확인 (1x1 PNG). 안 되면 되돌림 */
   function revert() {
@@ -7384,7 +7423,7 @@ function fmt(n) { n = Math.round(n); if (n >= 1e6) return (n / 1e6).toFixed(1) +
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
 
 /* ---------- audio: synthesized SFX + looping BGM (WebAudio, no files) ---------- */
-const SET = (() => { const d = { sfxOn: true, bgmOn: true, sfxVol: 0.75, bgmVol: 0.5, speed: 1 }; try { return Object.assign(d, JSON.parse(localStorage.getItem('wd_settings') || '{}')); } catch (e) { return d; } })();
+const SET = (() => { const d = { sfxOn: true, bgmOn: true, sfxVol: 0.75, bgmVol: 0.75, speed: 1 }; try { return Object.assign(d, JSON.parse(localStorage.getItem('wd_settings') || '{}')); } catch (e) { return d; } })();
 function saveSettings() { try { localStorage.setItem('wd_settings', JSON.stringify(SET)); } catch (e) {} }
 let RAPID_V = [];
 const SFX = (() => {
@@ -7858,7 +7897,7 @@ const SFX = (() => {
     }
   } catch (e) {}
   window.__wdAudioHold = holdAudio; window.__wdAudioRelease = releaseAudio; window.__wdOnAppPause = holdAudio; window.__wdOnAppResume = onVis;
-  const selectedAudio={maryongBreak:'maryong/assets/stun-impact-03.wav',maryongRoarBig:'maryong/assets/roar-big-selected.wav',maryongRoarWeak:'maryong/assets/roar-weak-selected.wav',maryongLightning:'maryong/assets/lightning-hit-1.wav',adiosVoice:'skill-vfx-v4/adios/voice.mp3',adiosSnap:'skill-vfx-v4/adios/snap.wav',adiosBoom:'skill-vfx-v4/adios/boom.wav',gaulbiAir:'skill-vfx-v4/audio/gaulbi-v2-01-air.wav',sniperCharge:'skill-vfx-v4/audio/sniper-charge-01-low.wav',sniperFourth:'skill-vfx-v4/audio/sniper-fourth-pierce-v1.wav',fearRoseIntro:'skill-vfx-v4/audio/fear-gravity-clamp.wav',ghostCrow:'skill-vfx-v4/audio/ghost-crow-03.wav',refHeadshotLock:'skill-vfx-v4/audio/headshot-reference-lock.wav',refHeadshotShot:'skill-vfx-v4/audio/headshot-reference-shot.wav',refHeadshotHit:'skill-vfx-v4/audio/headshot-reference-hit.wav',refMark:'skill-vfx-v4/audio/mark-reference-mark.wav',refMarkSlash:'skill-vfx-v4/audio/mark-reference-slash.wav',refMarkHit:'skill-vfx-v4/audio/mark-reference-kill.wav',basicBlessing41:'skill-vfx-v4/audio/basic-blessing-41.wav',minerEruptionImpact:'skill-vfx-v4/audio/miner-double-eruption-low-impact.wav',minerGroundImpact:'skill-vfx-v4/audio/miner-ground-impact-02.wav',headshot:'skill-vfx-v4/audio/headshot-user-firing.wav',water:'skill-vfx-v4/audio/water-03.wav',laser:'skill-vfx-v4/audio/laser-01.wav',fire:'skill-vfx-v4/audio/fire.wav',ice:'skill-vfx-v4/audio/ice-release.wav',dusk:'skill-vfx-v4/audio/baldo-dusk-fast.wav',punch:'skill-vfx-v4/audio/punch-01.wav',artillery:'skill-vfx-v4/audio/artillery.wav',buffer:'skill-vfx-v4/audio/buffer-shield.wav',minerPassive:'skill-vfx-v4/audio/miner-passive-03.wav',pistol:'skill-vfx-v4/audio/showtime-user-prep.wav',baldo:'skill-vfx-v4/audio/baldo-dusk-fast.wav'},sampleBuffers=new Map(),sampleLoads=new Map();let fearVoice=null,maryongVoice=null;
+  const selectedAudio={baldoHit:'skill-vfx-v4/audio/baldo-hit-v2.wav',maryongBreak:'maryong/assets/stun-impact-03.wav',maryongRoarBig:'maryong/assets/roar-big-selected.wav',maryongRoarWeak:'maryong/assets/roar-weak-selected.wav',maryongLightning:'maryong/assets/lightning-hit-1.wav',adiosVoice:'skill-vfx-v4/adios/voice.mp3',adiosSnap:'skill-vfx-v4/adios/snap.wav',adiosBoom:'skill-vfx-v4/adios/boom.wav',gaulbiAir:'skill-vfx-v4/audio/gaulbi-v3-cut.wav',sniperCharge:'skill-vfx-v4/audio/sniper-charge-01-low.wav',sniperFourth:'skill-vfx-v4/audio/sniper-fourth-pierce-v1.wav',fearRoseIntro:'skill-vfx-v4/audio/fear-gravity-clamp.wav',ghostCrow:'skill-vfx-v4/audio/ghost-crow-03.wav',refHeadshotLock:'skill-vfx-v4/audio/headshot-reference-lock.wav',refHeadshotShot:'skill-vfx-v4/audio/headshot-reference-shot.wav',refHeadshotHit:'skill-vfx-v4/audio/headshot-reference-hit.wav',refMark:'skill-vfx-v4/audio/mark-reference-mark.wav',refMarkSlash:'skill-vfx-v4/audio/mark-reference-slash.wav',refMarkHit:'skill-vfx-v4/audio/mark-reference-kill.wav',basicBlessing41:'skill-vfx-v4/audio/basic-blessing-41.wav',minerEruptionImpact:'skill-vfx-v4/audio/miner-double-eruption-low-impact.wav',minerGroundImpact:'skill-vfx-v4/audio/miner-ground-impact-02.wav',headshot:'skill-vfx-v4/audio/headshot-user-firing.wav',water:'skill-vfx-v4/audio/water-03.wav',laser:'skill-vfx-v4/audio/laser-01.wav',fire:'skill-vfx-v4/audio/fire.wav',ice:'skill-vfx-v4/audio/ice-release.wav',dusk:'skill-vfx-v4/audio/baldo-dusk-fast.wav',punch:'skill-vfx-v4/audio/punch-01.wav',artillery:'skill-vfx-v4/audio/artillery.wav',buffer:'skill-vfx-v4/audio/buffer-shield.wav',minerPassive:'skill-vfx-v4/audio/miner-passive-03.wav',pistol:'skill-vfx-v4/audio/showtime-user-prep.wav',baldo:'skill-vfx-v4/audio/baldo-dusk-fast.wav'},sampleBuffers=new Map(),sampleLoads=new Map();let fearVoice=null,maryongVoice=null;
   function preloadSample(name) {
     if(!ac||!selectedAudio[name])return Promise.resolve(false);
     const context=ac;if(sampleBuffers.get(name)?.context===context)return Promise.resolve(true);
@@ -7896,7 +7935,7 @@ const SFX = (() => {
   const skillMix={cometHitA:.85,cometHitB:.85,holyHit:.85,bang:.65,burst2:.50,rail:.65,shaang:1.3,eboom:.95,embed2:.13,artilleryBurst:1.35,ghostCrow:.25,orbOpen:.30,orbTick:1.6,bufferShield:.65,rackClick:.45,launch2:.22,whistle2:.60,roar:.65,fireboom:1.2,splash:1.25,minerCrush:2.3};
   const combatRoleMix={bow:1.71955,rapid:1.9,gun:.40,thump:.45,slam:1,zone:2.5,zap:1.0413};
   const contactMix={sizzle:1.38,hWind:1.25,hEarth:.50,hPoison:1.33,hDark:.71};
-  const sampleMix={gaulbiAir:.612,refHeadshotLock:1.4875,refHeadshotShot:.7803,refHeadshotHit:1.7,basicBlessing41:.5,refMarkSlash:1.8,refMarkHit:1.65};
+  const sampleMix={gaulbiAir:.5202,refHeadshotLock:1.4875,refHeadshotShot:.7803,refHeadshotHit:1.7,basicBlessing41:.5,refMarkSlash:1.8,refMarkHit:1.65};
   const nativeContacts=new Set(['sizzle','wsplash','frost','pajik','hWind','hEarth','hPoison','hLight','hDark','shine']);
   const authoredContacts=new Set(['sniperFourthHit','holyHit','cutHit2','mageCrack','iceCrack','iceShatter','orbTick','cometHitA','cometHitB']);
   let contactContext=null,contactVoices=[];const contactLast=Object.create(null);
@@ -7907,6 +7946,7 @@ const SFX = (() => {
     contactLast[name]=now;contactVoices.push(now);return 1/Math.sqrt(contactVoices.length);
   }
   function approved(name, gain=1, ...args) {
+    if(name==='baldoHit')return sample('baldoHit',gain*.5); // 발도 타격: 작고 짧은 '슥' (저음·음정 없음)
     if(name==='duskSlash')return sample('gaulbiAir',.55); // User selected revised air-cut option 1; native active Baldo is unchanged.
     if(name==='sniperCharge')return sample('sniperCharge',.36);
     if (!ac || !sfxBus || held || !SET.sfxOn || !window.WDApprovedSFXFactory) return false;
@@ -7944,7 +7984,7 @@ const SFX = (() => {
     else if(kind==='fail'){beep(150,.35,'sawtooth',.07);beep(120,.18,'triangle',.07,.1);beep(80,.3,'triangle',.06,.24);}
     if(window.__sfxlog)window.__sfxlog('royal:'+kind,1);return true;
   }
-  return { paidAcquire(){if(!ac||!sfxBus||held||!SET.sfxOn)return false;return window.WDPaidAcquire?.sound({context:ac,output:sfxBus})||false;}, itemChime(){if(!ac||!sfxBus||held||!SET.sfxOn)return false;return window.WDFever?.itemChime({context:ac,output:sfxBus})||false;}, royalCoin, warmCombat, combatCache, combatBuffers, unlock, play, playScaled:(name,level)=>play(name,level), approved, skillShot, sample, preloadSample, applyVol, hold: holdAudio, release: releaseAudio, get held() { return !!held; }, setBoss(b) { Music.boss = !!b; MusicB.boss = !!b; }, get ready() { return !!ac; }, get music() { return !!Music.timer; } };
+  return { paidAcquire(){if(!ac||!sfxBus||held||!SET.sfxOn)return false;return window.WDPaidAcquire?.sound({context:ac,output:sfxBus})||false;}, levelUpFx(kind){if(!ac||!sfxBus||held||!SET.sfxOn)return false;return window.WDLvFx?.sound(kind,{context:ac,output:sfxBus})||false;}, itemChime(){if(!ac||!sfxBus||held||!SET.sfxOn)return false;return window.WDFever?.itemChime({context:ac,output:sfxBus})||false;}, royalCoin, warmCombat, combatCache, combatBuffers, unlock, play, playScaled:(name,level)=>play(name,level), approved, skillShot, sample, preloadSample, applyVol, hold: holdAudio, release: releaseAudio, get held() { return !!held; }, setBoss(b) { Music.boss = !!b; MusicB.boss = !!b; }, get ready() { return !!ac; }, get music() { return !!Music.timer; } };
 })();
 /* v19: start BGM right at launch (the Android app allows media without a gesture); browsers stay suspended until the first touch (existing unlock listeners) */
 try { SFX.unlock(); SFX.warmCombat(); } catch (e) {}
@@ -8598,6 +8638,7 @@ function evaluateRow() {
   if (w.length >= 2 && DICT[w]) {   // instant summon as soon as the sequence is a word
     const empty = emptyCells('me');
     if (!empty.length) { toast('내 칸이 가득 찼어요!', '#b5432f'); for (const id of G.sel) tileById(id).state = 'hand'; G.sel = []; SFX.play('back'); return; }
+    if (w.length === 6 && sixTaken(DICT[w][0])) { sixMsg(DICT[w][0]); for (const id of G.sel) tileById(id).state = 'hand'; G.sel = []; SFX.play('back'); return; }
     G.sel.forEach((id, k) => { const t = tileById(id); t.state = 'pop'; t.rowIdx = k; t.t = 0; t.vq = 9; });
     successBurst(W / 2, CENTER.y);
     G.sel = [];
@@ -8742,6 +8783,7 @@ function confirmMerge() {
   const M = G.merge, cards = M.sel.map(id => M.cards.find(c => c.id === id)); let w = mergeWord(); if (w.includes(WILD)) { const b = bestWild(wildMatch(w, w.length, w.length)); if (b) { resolveWild(cards, b); w = b; } }
   cards.forEach((c, k) => { c.rowIdx = k; c.t = 0; });
   const handOk = cards.every(c => !c.fromHand || (tileById(c.tileId) && tileById(c.tileId).state === 'hand'));
+  if (DICT[w] && w.length === 6 && sixTaken(DICT[w][0], [M.A, M.B])) { cards.forEach(c => { c.state = 'hand'; }); M.sel = []; sixMsg(DICT[w][0]); SFX.play('fail'); return; }
   if (DICT[w] && w.length === M.n + 1 && handOk) {
     cards.forEach(c => { c.state = 'pop'; c.vq = 9; });
     for (const c of cards) if (c.fromHand) { const t = tileById(c.tileId); t.state = 'gone'; } // consumed, not refilled
@@ -8924,6 +8966,10 @@ function spawnMob(q) {
 }
 
 /* ---------- towers ---------- */
+/* 12/08: 6글자는 직업마다 1마리만 (내 쪽). ex = 합성으로 사라질 재료 */
+function sixTaken(role, ex) { return !!G?.towers?.some(T => T.side === 'me' && T.len === 6 && T.role === role && !(ex && ex.includes(T))); }
+function sixMsg(role) { toast(`6글자 ${ROLES[role]?.name || ''} 유닛은 한 판에 1마리만`, '#b5432f'); }
+function sixSwap(w) { if (!w || w.length !== 6 || !sixTaken(DICT[w][0])) return w; const f = BYLEN[6].filter(x => !sixTaken(DICT[x][0])); return f.length ? pick(f) : pick(BYLEN[5]); }
 function placeTower(side, word, cell) {
   if(side==='partner')word=window.WDWelcomeAI?.allowedWord(word)||word;
   if(G?.wb&&side==='me'&&(cell.r<0||cell.r>=5||cell.c<0||cell.c>=5||G.towers.filter(T=>T.side==='me'&&!T.stored).length>=15))return null;
@@ -9000,7 +9046,7 @@ function openBox(i) {
   const empty = emptyCells('me');
   if (!empty.length) { toast('내 칸이 가득 찼어요!', '#b5432f'); return; }
   G.stones -= b.cost; SFX.play('stone', 0.85);
-  const len = weighted(b.odds); const w = pick(BYLEN[len]);
+  const len = weighted(b.odds); const w = sixSwap(pick(BYLEN[len]));
   const T = placeTower('me', w, pick(empty));
   G.boxOpen = false;
   toast(`${b.name} 상자 → ${w} (${len}글자 ${ROLES[T.role].name})`, len >= 4 ? '#8a4fc0' : '#2f6b2a');
@@ -11334,6 +11380,7 @@ function startFuse(side, A, B, force) {
   if(A.sleeping){toast('잠든 마이너는 먼저 깨워야 해요');return null;}
   if (!G.fuses) G.fuses = [];
   if (A.fuse || B.fuse || A === B || A.len !== B.len || A.len >= CFG.MAX_LEN) return null;
+  if (side === 'me' && A.len === 5 && sixTaken(B.role, [A, B])) { sixMsg(B.role); return null; }
   const F = { side, A, B, t: 0, x0: A.x, y0: A.y, ...fuseDecide(A, B, force) };
   A.fuse = B.fuse = F; A.cd = B.cd = 99; G.fuses.push(F); SFX.play('click'); return F;
 }
@@ -11379,7 +11426,7 @@ const CH_P = { x: 100, y: 560 + EXT1, w: 520, h: 214 };
 const CH_MERGE = { x: 120, y: 680 + EXT1, w: 150, h: 70 }, CH_FUSE = { x: 285, y: 680 + EXT1, w: 150, h: 70 }, CH_CANCEL = { x: 450, y: 680 + EXT1, w: 150, h: 70 };
 const CF_OK = { x: 120, y: 720 + EXT1, w: 230, h: 70 }, CF_CANCEL = { x: 370, y: 720 + EXT1, w: 230, h: 70 };
 function chMergeOk(C) { return C.A.len === C.B.len && C.A.len < CFG.MAX_LEN && !G.merge; }
-function chFuseOk(C) { return C.A.len === C.B.len && C.A.len < CFG.MAX_LEN && !C.A.fuse && !C.B.fuse; }
+function chFuseOk(C) { return C.A.len === C.B.len && C.A.len < CFG.MAX_LEN && !C.A.fuse && !C.B.fuse && !(C.A.len === 5 && sixTaken(C.B.role, [C.A, C.B])); }
 function openChoice(A, B) { G.choice = { A, B, stage: 'pick', t: 0 }; G.selTower = null; G.boxOpen = false; SFX.play('click'); }
 function choiceTap(p) {
   const C = G.choice; if (!C) return;
@@ -11471,7 +11518,8 @@ function summonReward(k, side = 'me', selectedRole = null, sourceTile = null) {
   const empty = emptyCells(side);
   if (!empty.length) { if (side === 'me') { toast('내 칸이 가득 찼어요 · 자리를 비운 뒤 다시 시도', '#b5432f'); SFX.play('fail'); } return false; }
   const { n, element, roles } = summonRewardOptions(k, side);
-  const choices = selectedRole == null ? roles : roles.filter(words => DICT[words[0]][0] === selectedRole);
+  let choices = selectedRole == null ? roles : roles.filter(words => DICT[words[0]][0] === selectedRole);
+  if (side === 'me' && n === 6) { const free = choices.filter(words => !sixTaken(DICT[words[0]][0])); if (!free.length && choices.length) { sixMsg(DICT[choices[0][0]][0]); return false; } choices = free; }
   if (!choices.length) { if (side === 'me') toast('해당 속성의 소환 유닛이 없어요', '#b5432f'); return false; }
   const word = pick(pick(choices));
   if (!sourceTile && !useItem(side, k)) return false;
@@ -11536,6 +11584,7 @@ function bb3Build() {
     if (!new RegExp('^[가-힣]{' + n + '}$').test(w)) { msg.textContent = '완성된 한글 ' + n + '글자를 입력해 주세요'; return; }
     if (!DICT[w]) { msg.textContent = `'${w}' 은(는) 사전에 없는 단어예요`; SFX.play('fail'); return; }
     const empty = emptyCells('me'); if (!empty.length) { msg.textContent = '내 칸이 가득 찼어요 · 자리를 비운 뒤 다시 시도'; return; }
+    if (w.length === 6 && sixTaken(DICT[w][0])) { msg.textContent = `6글자 ${ROLES[DICT[w][0]]?.name || ''} 유닛은 한 판에 1마리만`; SFX.play('fail'); return; }
     if (!useItem('me', mode)) { bb3Close(); return; }
     const T = placeTower('me', w, pick(empty)); G.made++; SFX.play('success'); successBurst(T.x, T.y - 30);
     const title = mode.startsWith('merc') ? '용병 소환' : ITEM_DEF[mode].name;
@@ -11749,7 +11798,7 @@ function drawMsuck(f, t) {
 function drawScat(f, t, p) { const x = f.x + f.vx * t, y = f.y + f.vy * t + 1400 * t * t, w = 56, h = 50; ctx.save(); ctx.globalAlpha = p < 0.55 ? 1 : 1 - (p - 0.55) / 0.45; ctx.translate(x, y); ctx.rotate(f.vr * t); ctx.scale(1 - 0.3 * p, 1 - 0.3 * p);
   rr(-w / 2, -h / 2, w, h, 10); ctx.fillStyle = '#ffd9cf'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = COL.ink; ctx.stroke(); text(f.ch, 0, 2, 32, COL.ink); ctx.restore(); }
 const M_FUSE = M_OK; // the old 확인 slot now holds 융합 [x%]
-function mFuseOk(M) { return M && !window.WDRoyalPotential?.locked(M.A) && !window.WDRoyalPotential?.locked(M.B) && M.A.len === M.B.len && M.A.len < CFG.MAX_LEN && !M.A.fuse && !M.B.fuse && G.towers.includes(M.A) && G.towers.includes(M.B); }
+function mFuseOk(M) { return M && !window.WDRoyalPotential?.locked(M.A) && !window.WDRoyalPotential?.locked(M.B) && M.A.len === M.B.len && M.A.len < CFG.MAX_LEN && !M.A.fuse && !M.B.fuse && G.towers.includes(M.A) && G.towers.includes(M.B) && !(M.A.len === 5 && sixTaken(M.B.role, [M.A, M.B])); }
 function mergeTap(p) {
   const M = G.merge; if (!M || M.closeT > 0) return;
   for (const c of M.cards) if (c.state === 'row' && inR(p, rowRect(M.sel.indexOf(c.id), M.n + 1))) { M.sel.splice(M.sel.indexOf(c.id), 1); c.state = 'hand'; c.vq = -6; M.autoAt = 0; SFX.play('back'); return; }
@@ -11767,6 +11816,7 @@ function confirmMerge() {
   const M = G.merge, cards = M.sel.map(id => M.cards.find(c => c.id === id)); let w = mergeWord(); if (w.includes(WILD)) { const b = bestWild(wildMatch(w, w.length, w.length)); if (b) { resolveWild(cards, b); w = b; } }
   cards.forEach((c, k) => { c.rowIdx = k; c.t = 0; });
   const handOk = cards.every(c => !c.fromHand || (tileById(c.tileId) && tileById(c.tileId).state === 'hand'));
+  if (DICT[w] && w.length === 6 && sixTaken(DICT[w][0], [M.A, M.B])) { cards.forEach(c => { c.state = 'hand'; }); M.sel = []; sixMsg(DICT[w][0]); SFX.play('fail'); return; }
   if (DICT[w] && w.length === M.n + 1 && handOk) {
     cards.forEach(c => { c.state = 'pop'; c.vq = 9; });
     for (const c of cards) if (c.fromHand) { const t = tileById(c.tileId); t.state = 'gone'; }
@@ -11816,7 +11866,7 @@ function openBox(i) {
   const empty = emptyCells('me'); if (!empty.length) { toast('내 칸이 가득 찼어요!', '#b5432f'); return; }
   if (G.boxAnim) boxAnimEnd();
   G.stones -= b.cost; SFX.play('stone', 0.85);
-  const len = weighted(b.odds), w = pick(BYLEN[len]);
+  const len = weighted(b.odds), w = sixSwap(pick(BYLEN[len]));
   const n0 = G.fx.length; const T = placeTower('me', w, pick(empty)); G.fx.length = n0;
   T.hideUntil = Infinity; G.boxOpen = false;
   const shakes = len >= 5 ? 3 : len >= 4 ? 3 : 2, tOpen = 0.5 + shakes * 0.19;
@@ -14569,7 +14619,7 @@ html.wd-ios-compact-lobby #wdl .wdl-app[data-route="home"] #wdl-top.topbar{--wd-
 
 
 <link rel="stylesheet" href="combat/welcome-ai.css?v=1">
-<script src="combat/welcome-ai.js?v=20261208-pudding-lines3"></script>
+<script src="combat/welcome-ai.js?v=20261208-hermit-water1"></script>
 <script src="combat/shop-greeting.js?v=1"></script>
 <script src="network/invite-service.js?v=1"></script>
 </body>
@@ -15249,7 +15299,7 @@ if (typeof newGame !== 'function' || typeof PLOTS === 'undefined') return;
 const WBA = {"frame": "runtime-images/e641e28b4439f48fde280ac0.webp", "swirl": "runtime-images/a00bd66ae3abbb52e01e2caa.webp", "bg": "runtime-images/98bfa500a6e6c4d6398eb1e2.webp", "mob": "runtime-images/63a0caaab6f45d98d21ea1a9.webp", "mobE": "runtime-images/b285e093679dd94e59ea8aa1.webp", "boss": window.__WBA2, "gate": "runtime-images/115e8f64a89c28092716df1f.webp", "hudHp": "runtime-images/8c907103b9a72fe91fa59daa.webp", "hudPanel": "runtime-images/45353691f746f0692c2269e8.webp", "hudSmall": "runtime-images/b533eb91ece70e898c83462a.webp", "meta": {"w": 360, "h": 328, "cx": 180.0, "cy": 149.115, "R": 61.769, "yb": 277.962, "sw": 63.7, "sx": 180.0, "sy": 188.686}};
 const WBC = {
   TIME: 600, HP: 50, START_GOLD: 100000, START_CLOVER: 10, CLOVER_EVERY: 30, INTEREST_EVERY: 15,   /* 성 기본 체력 50 (+철벽 유물) */
-  MOB_EVERY: 60, MOB_COUNT: 20, MOB_SPEED_X: 0.5, SPAWN_GAP: 0.65, ELITE_EVERY: 2, ELITE_HP_X: 5, ELITE_LEAD: 0.35,   /* 월보 잡몹·정예 기본 이동속도 50% 감소. 일반전 속도는 유지. */
+  MOB_EVERY: 60, MOB_COUNT: 20, MOB_SPEED_X: 0.5, SPAWN_GAP: 1.05, MOB_ADD: 5, ELITE_EVERY: 2, ELITE_HP_X: 5, ELITE_LEAD: 0.35,   /* 12/08: 20마리가 약 20초에 걸쳐 나옴(간격 1.05초). 월보 잡몹·정예 기본 이동속도 50% 감소. 일반전 속도는 유지. */
   SUPPORT_GOLD: 50, SUPPORT_EVERY: 60, DEAL_EVERY: 45,   /* 11/10: 60초마다 20마리 · 11/10p: 카드 45초마다 */
   DANGER_HP: 10,       // 내 체력 이 값 이하 = 위험 연출 (HP 프레임 맥박 + 화면 가장자리 빨갛게)
   BOLT_MIN: 20/3, BOLT_MAX: 40/3, BOLT_STUN: 5, BOLT_R: 48,   /* 11/10: 기절 10초 */
@@ -15502,8 +15552,9 @@ function wbTick(dt) {
   while (B.nextMob <= mobClock && B.nextMob < WBC.TIME) {
     const w = 10 * (Math.floor(B.nextMob / 60) + 1);
     const wi = Math.floor(B.nextMob / WBC.MOB_EVERY) + 1, el = wi % WBC.ELITE_EVERY === 0;   /* 몇 번째 소환인지 (1부터). 짝수 번째 = 정예 선두 */
-    for (let i = 0; i < WBC.MOB_COUNT; i++) G.spawnQ.push({ t: 0.2 + i * WBC.SPAWN_GAP + (el && i > 0 ? WBC.ELITE_LEAD : 0), portal: 'wb', type: 'slime', boss: false, wave: w, wbMob: true, wbElite: el && i === 0, wbDropSlot: el && i === 0 ? 'wb:'+(wi/2) : null });
-    window.WDCastleGuard?.wave(wi,CFG.MOB_SPEED*MOBS.slime.spd*WBC.MOB_SPEED_X); B.mobsSent += WBC.MOB_COUNT; B.nextMob += WBC.MOB_EVERY;
+    const cnt = WBC.MOB_COUNT + (WBC.MOB_ADD || 0) * (wi - 1), gap = WBC.SPAWN_GAP;   /* 12/08: 무리마다 5마리씩 늘고(20, 25, 30…), 간격은 1.05초 그대로 (많을수록 오래 나옴) */
+    for (let i = 0; i < cnt; i++) G.spawnQ.push({ t: 0.2 + i * gap + (el && i > 0 ? WBC.ELITE_LEAD : 0), portal: 'wb', type: 'slime', boss: false, wave: w, wbMob: true, wbElite: el && i === 0, wbDropSlot: el && i === 0 ? 'wb:'+(wi/2) : null });
+    window.WDCastleGuard?.wave(wi,CFG.MOB_SPEED*MOBS.slime.spd*WBC.MOB_SPEED_X); B.mobsSent += cnt; B.nextMob += WBC.MOB_EVERY;
   }
   while (B.nextInt <= B.t && B.nextInt < WBC.TIME) { payInterest(); B.nextInt += WBC.INTEREST_EVERY; }
   while (B.nextClover <= B.t && B.nextClover < WBC.TIME) { wbClover(1); B.nextClover += WBC.CLOVER_EVERY; }
@@ -27166,7 +27217,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
         const a = Math.atan2((m.y - O.y) / ky, (m.x - O.x) * fs);
         const fr = Math.max(0, Math.min(1, (a - VA0) / VSP));
         const th = ts + sw * (1 - Math.sqrt(1 - fr));
-        Q(th, () => { if (!alive(T) || m.dead) return; pHit(T, m, v.p(L)*(1+v.finishBonus(L)*finishHealthProgress(m)), 1); SFX.approved('cutHit2',.7); });
+        Q(th, () => { if (!alive(T) || m.dead) return; pHit(T, m, v.p(L)*(1+v.finishBonus(L)*finishHealthProgress(m)), 1); SFX.approved('baldoHit',.7); });
       }
       Q(ts, () => { try { SFX.approved('shaang'); } catch (e) {} });
       return true;
@@ -28159,8 +28210,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/passive-atlas.js?v=20261128b"></script>
 <script src="skill-vfx-v4/miner-sandstone.js?v=20261129r88"></script>
 <script src="skill-vfx-v4/passive-runtime.js?v=20261207-magecrack"></script>
-<script src="skill-vfx-v4/element-fx.js?v=20261208-firevol85"></script>
-<script src="skill-vfx-v4/fx-1208.js?v=2"></script>
+<script src="skill-vfx-v4/element-fx.js?v=20261208-pfx22"></script>
 <script src="skill-vfx-v4/chain-options.js"></script>
 <script src="skill-vfx-v4/chain-b.js?v=20261129r56"></script>
 <link rel="stylesheet" href="bounty/bounty.css?v=20261129r70">
@@ -28178,6 +28228,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/unit-storage.js?v=20261205-alpha-bounds"></script>
 <script src="combat-hud/tiles.js?v=20261206-stable-glyph2"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
+<script src="skill-vfx-v4/hero-redraw-1208.js?v=20261208-draft11"></script><script src="skill-vfx-v4/hero-pfx-bundle.js?v=20261208-pfx36"></script><script src="skill-vfx-v4/hero-pfx-1208.js?v=20261208-pfx44-s2xbox3-ms1"></script>
 
 <script id="t73-perf">
 /* t73 (11/30) 1) 스타일 계산 줄이기: 선택자 맨 끝 칸이 :is(.a,.b,…) 인 규칙은 브라우저가 "모든 요소"에 대해 검사함(측정: 스타일 계산 시간의 69%).
@@ -28227,7 +28278,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     }
   }
   const done = new WeakSet();
-  function optimize() { for (const sh of document.styleSheets) { if (done.has(sh)) continue; done.add(sh); try { walk(sh.cssRules); } catch (e) {} } window.__wdT73Css = n; }
+  function optimize() { for (const sh of document.styleSheets) { if (done.has(sh)) continue; done.add(sh); try { const on = sh.ownerNode; if (on && on.nodeName === 'STYLE' && (on.textContent || '').indexOf(':is(') < 0) continue;   /* 12/08 perf: :is( 없는 <style> 은 규칙을 안 훑음 (결과 같음) */ walk(sh.cssRules); } catch (e) {} } window.__wdT73Css = n; }
   try { optimize(); } catch (e) {}
   try { let q = 0; new MutationObserver(ms => { for (const m of ms) for (const a of m.addedNodes) if (a.nodeName === 'STYLE' || a.nodeName === 'LINK') { if (!q) q = setTimeout(() => { q = 0; try { optimize(); } catch (e) {} }, 0); return; } }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   window.addEventListener('load', () => { try { optimize(); } catch (e) {} });
@@ -28293,7 +28344,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <!-- Lotto: approved artwork, authenticated server draws, daily verified-ad reward. Lazy UI load. -->
 <link rel="stylesheet" href="hero-ui/render-lifecycle.css?v=20261208-perf3">
 <script src="hero-ui/render-lifecycle.js?v=20261208-rv"></script>
-<script src="combat/render-cache.js?v=20261208-perf4"></script>
+<script src="combat/render-cache.js?v=20261208-perf6"></script>
 <link rel="stylesheet" href="combat/summon-selector.css?v=20261202-selector-dim2">
 <script src="combat/summon-frame.js?v=b186-frame1"></script>
 <script src="combat/summon-selector.js?v=20261205-loading-relic"></script>
@@ -28310,7 +28361,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="hero-ui/popup-illustrations.js?v=20261205-wave-v5"></script>
 <script src="network/online-gate.js?v=20261207-srvtime"></script>
 <script src="lotto-ui/game-service.js?v=20261205-wb-elite1"></script>
-<script src="lotto-ui/bootstrap.js?v=20261208-adpaid"></script>
+<script src="lotto-ui/bootstrap.js?v=20261208-focus1"></script>
 
 <style>
 /* Friend invite: native icon/title, without the unrelated quest illustration. */
@@ -28325,7 +28376,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/level-up-v1.js?v=20261204-level4-elastic"></script>
 <script src="combat/starter-cannon.js?v=20261206-contained-actions2"></script><script src="combat/unused-letter-gold.js?v=20261206-flight-min1"></script><script src="combat/fire-explosion-renderer.js?v=20261206-native1"></script>
 
-<script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261207-recovery-stun1"></script><script src="maryong/runtime.js?v=20261206-full-stun-wings"></script><script src="maryong/render-performance.js?v=20261205-perf1"></script>
+<script src="maryong/lightning.js?v=1"></script><script src="maryong/lightning-3.js?v=2"></script><script src="maryong/attacks.js?v=20261208-ult-kill2"></script><script src="maryong/runtime.js?v=20261208-pose-warm"></script><script src="maryong/render-performance.js?v=20261205-perf1"></script>
 
 
 
@@ -28349,7 +28400,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="maryong/fever.js?v=20261206-acq-minus3db"></script>
 <script src="maryong/danger-viewport.js?v=20261207-fullscreen1"></script>
 <script src="maryong/break-feedback.js?v=20261206-fever4-slowcastle3"></script>
-<script src="maryong/break.js?v=20261207-resume-roar1"></script><script src="maryong/lobby.js?v=2"></script>
+<script src="maryong/break.js?v=20261208-nostun1"></script><script src="maryong/ult-fx.js?v=20261208-ult3"></script><script src="maryong/pixelfx-bundle.js?v=20261208-pfx2"></script><script src="maryong/strike-fx.js?v=20261208-sfx6"></script><script src="maryong/lobby.js?v=2"></script>
 
 <style>html body .pfav.pfav-maryong>.pfav-window{background:#242236!important}</style>
 <script src="maryong/portrait.js?v=1"></script>

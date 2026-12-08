@@ -17,6 +17,8 @@
   }catch(e){reject(e);}};im.onerror=()=>reject(Error(src));im.src=src;
  }))).then(()=>{normalizeBig();api.ready=true;}).catch(e=>api.errors.push(String(e)));
  const poseURLs={};api.poseURL=name=>sprites[name]&&(poseURLs[name]??=sprites[name].c.toDataURL('image/png'));
+ // 12/08 perf: 첫 포효 때 toDataURL(PNG 인코딩)이 메인 스레드를 ~50ms(4x 200ms) 막음 → 준비되면 쉬는 틈에 toBlob(비동기)으로 같은 그림을 미리 만들어 둠
+ (function warmPose(){const go=()=>{if(!api.ready){setTimeout(go,1000);return;}for(const name of ['roar']){const c=sprites[name]?.c;if(!c||poseURLs[name]||!c.toBlob)continue;try{c.toBlob(b=>{if(b&&!poseURLs[name])poseURLs[name]=URL.createObjectURL(b);},'image/png');}catch(e){}}};(window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):setTimeout(go,2000));})();
  SFX.preloadSample('maryongLightning');SFX.preloadSample('maryongRoarBig');SFX.preloadSample('maryongRoarWeak');
  let context=null;
  function owner(src){return src&&G?.towers.find(T=>T.id===src.id&&T.side===src.side)||src;}

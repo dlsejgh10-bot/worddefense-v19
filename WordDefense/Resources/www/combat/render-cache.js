@@ -15,12 +15,15 @@ if(L===6){g.beginPath();g.moveTo(-7,1);g.lineTo(-4,-6);g.lineTo(0,-2);g.lineTo(4
 function border(g,x,w,h,r,outer,inner){round(g,x,0,w,h,r);g.lineWidth=2.5;g.strokeStyle=outer;g.stroke();round(g,x+2.4,2.4,w-4.8,h-4.8,r-2.2);g.lineWidth=1.3;g.strokeStyle=inner;g.stroke();}
 // A unit name is constant across frames. Cache device-pixel glyphs while
 // retaining the animated plate, sheen and sparkles on every frame.
-const labels=new Map();let labelPixels=0,labelHits=0,labelMisses=0;
+const labels=new Map(),labelLast=new Map();let labelPixels=0,labelHits=0,labelMisses=0;
 api.labels={enabled:true,stats:()=>({entries:labels.size,pixels:labelPixels,hits:labelHits,misses:labelMisses})};
 function label(word,y,fs,col){
   const m=ctx.getTransform();
   if(!api.labels.enabled||m.b||m.c||m.a<=0||m.d<=0||ctx.shadowBlur||ctx.filter!=='none')return text(word,0,y,fs,col);
-  const size=Math.max(1,Math.round(fs*m.a))/m.a,font=canvasFont(size),key=[word,font,col,m.a,m.d,document.fonts.status].join('|');let e=labels.get(key);
+  const size=Math.max(1,Math.round(fs*m.a))/m.a,fst=document.fonts.status;let e=null,key,font;
+  // 12/08 perf: remember the last entry per word and reuse it while size/colour/scale match (no per-frame font/key strings).
+  const last=labelLast.get(word);if(last&&last.size===size&&last.col===col&&last.a===m.a&&last.d===m.d&&last.fst===fst&&labels.get(last.key)===last.e)e=last.e;
+  if(!e){font=canvasFont(size);if(labelLast.size>512)labelLast.clear();key=[word,font,col,m.a,m.d,fst].join('|');e=labels.get(key);if(e)labelLast.set(word,{size,col,a:m.a,d:m.d,fst,key,e});}
   if(!e){
     const c=document.createElement('canvas'),g=c.getContext('2d');g.font=font;g.textAlign='center';g.textBaseline='middle';const t=g.measureText(word),pad=2;
     const x=Math.floor(-t.actualBoundingBoxLeft*m.a)-pad,top=Math.floor(-t.actualBoundingBoxAscent*m.d)-pad;
@@ -28,7 +31,7 @@ function label(word,y,fs,col){
     g.setTransform(m.a,0,0,m.d,-x,-top);g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(word,0,0);
     const area=c.width*c.height;
     while(labels.size&&(labels.size>=256||labelPixels+area>1024*1024)){const first=labels.keys().next().value;labelPixels-=labels.get(first).area;labels.delete(first);}
-    e={c,x,top,area};labels.set(key,e);labelPixels+=area;labelMisses++;
+    e={c,x,top,area};labels.set(key,e);labelPixels+=area;labelMisses++;labelLast.set(word,{size,col,a:m.a,d:m.d,fst,key,e});
   }else labelHits++;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(e.c,Math.round(m.e)+e.x,Math.round(y*m.d+m.f)+e.top);ctx.restore();
 }
@@ -62,7 +65,7 @@ ctx.restore();};window.__wd.drawTagBox=drawTagBox;
 // 12/08 perf: damage values change on almost every hit, so a whole-string cache missed and built two new
 // canvases per hit. Cache each glyph (digits, ., K, M, !) instead and lay them out with the font's own advances:
 // outlines first, then fills, exactly like the original two-layer draw.
-api.glyphs=true;const GLYPH_OK=/^[0-9.,KMBT!+\-]+$/,glyphs=new Map();let glyphPixels=0;
+api.glyphs=false;   /* 12/08 S23 4x 실측: 글자 조각 캐시 59~64ms·합치기 110ms > 숫자 통째 캐시 51ms/프레임 → 통째 캐시(원래 방식)로. 모양 같음 */const GLYPH_OK=/^[0-9.,KMBT!+\-]+$/,glyphs=new Map();let glyphPixels=0;
 function glyph(ch,fs,lw,n,m){const key=[ch,fs,lw,n.col,!!n.skill,m.a,m.d,document.fonts.status].join('|');let e=glyphs.get(key);if(e)return e;
   const fill=document.createElement('canvas'),g=fill.getContext('2d');g.font=canvasFont(fs);g.textAlign='left';g.textBaseline='middle';const t=g.measureText(ch),pad=lw/2+2;
   const x=Math.floor((-t.actualBoundingBoxLeft-pad)*m.a),y=Math.floor((-t.actualBoundingBoxAscent-pad)*m.d),w=Math.ceil((t.actualBoundingBoxRight+pad)*m.a)-x,h=Math.ceil((t.actualBoundingBoxDescent+pad)*m.d)-y;
@@ -78,8 +81,10 @@ const GLYPH_TMP=[];
 // 레이어 순서(외곽선 → 채우기)와 투명도 적용은 그대로. 다 쓴 판은 다시 씀(메모리 고정).
 const numPool=[],numLive=new Set();let numFrame=0;
 function numComposite(str,fs,lw,n,m){
-  const key=[str,fs,lw,n.col,!!n.skill,m.a,m.d,document.fonts.status].join('|');let c=n._wdGC;
-  if(c&&c.key===key){c.seen=numFrame;api.numHit=(api.numHit|0)+1;return c;}api.numMiss=(api.numMiss|0)+1;
+  let c=n._wdGC;const fst=document.fonts.status;
+  // 12/08 perf: compare the fields directly (no per-frame key string → less GC); same inputs as the key below.
+  if(c&&c.s===str&&c.fs===fs&&c.lw===lw&&c.col===n.col&&c.sk===!!n.skill&&c.ma===m.a&&c.md===m.d&&c.fst===fst){c.seen=numFrame;api.numHit=(api.numHit|0)+1;return c;}api.numMiss=(api.numMiss|0)+1;
+  const key=[str,fs,lw,n.col,!!n.skill,m.a,m.d,fst].join('|');
   let W=0;GLYPH_TMP.length=0;for(const ch of str){const e=glyph(ch,fs,lw,n,m);GLYPH_TMP.push(e);W+=e.adv;}
   let pen=-W/2,x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;const place=[];
   for(const e of GLYPH_TMP){const gx=Math.round(pen*m.a)+e.x;place.push(gx);x0=Math.min(x0,gx);x1=Math.max(x1,gx+e.fill.width);y0=Math.min(y0,e.y);y1=Math.max(y1,e.y+e.fill.height);pen+=e.adv;}
@@ -88,10 +93,10 @@ function numComposite(str,fs,lw,n,m){
   for(const cv of[c.stroke,c.fill]){if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}else cv.getContext('2d').clearRect(0,0,w,h);}
   const sg=c.stroke.getContext('2d'),fg=c.fill.getContext('2d');
   GLYPH_TMP.forEach((e,i)=>{sg.drawImage(e.stroke,place[i]-x0,e.y-y0);fg.drawImage(e.fill,place[i]-x0,e.y-y0);});
-  c.key=key;c.x0=x0;c.y0=y0;c.seen=numFrame;return c;}
+  c.key=key;c.s=str;c.fs=fs;c.lw=lw;c.col=n.col;c.sk=!!n.skill;c.ma=m.a;c.md=m.d;c.fst=fst;c.x0=x0;c.y0=y0;c.seen=numFrame;return c;}
 function numRecycle(){for(const n of numLive)if(n._wdGC&&n._wdGC.seen!==numFrame){const c=n._wdGC;n._wdGC=null;numLive.delete(n);if(numPool.length<96)numPool.push(c);}}
 function glyphNumber(str,fs,lw,n,m,x,y){
-  if(api.numComposite!==false){const c=numComposite(str,fs,lw,n,m),dx=(Math.round(x*m.a)+c.x0)/m.a,dy=y+c.y0/m.d;
+  if(api.numComposite===true){const c=numComposite(str,fs,lw,n,m),dx=(Math.round(x*m.a)+c.x0)/m.a,dy=y+c.y0/m.d;
     ctx.drawImage(c.stroke,dx,dy,c.stroke.width/m.a,c.stroke.height/m.d);ctx.drawImage(c.fill,dx,dy,c.fill.width/m.a,c.fill.height/m.d);return;}
   let W=0;GLYPH_TMP.length=0;for(const ch of str){const e=glyph(ch,fs,lw,n,m);GLYPH_TMP.push(e);W+=e.adv;}
   for(let pass=0;pass<2;pass++){let pen=-W/2;for(const e of GLYPH_TMP){const c=pass?e.fill:e.stroke,ox=Math.round((x+pen)*m.a)/m.a;ctx.drawImage(c,ox+e.x/m.a,y+e.y/m.d,c.width/m.a,c.height/m.d);pen+=e.adv;}}}

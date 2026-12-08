@@ -15,7 +15,7 @@
   const paused=Math.max(0,Math.min(dt,s.stunUntil-(B.t-dt)));
   B.maryongSpawnDt=Math.max(0,dt-paused);
   B.maryongMobTime=(B.maryongMobTime??B.t-dt)+B.maryongSpawnDt;
-  if(s.stunUntil&&B.t>=s.stunUntil){s.stunUntil=0;s.hits=0;window.WDMaryongEntry?.recover();window.MaryongAttackModel?.recoveryRoarStun();window.MaryongAttackModel?.recoverBurst();}
+  if(s.stunUntil&&B.t>=s.stunUntil){s.stunUntil=0;s.hits=0;window.WDMaryongEntry?.recover();/* 12/08: 깨어날 때 우리 팀 기절(recoveryRoarStun) 뺌 */window.MaryongAttackModel?.recoverBurst();}
   return B.maryongSpawnDt;
  }
  function motionDelta(m,dt){return m?.wbMob&&current()?spawnDelta(dt):dt;}

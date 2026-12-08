@@ -2,62 +2,53 @@
 (() => {
   'use strict';
   const P=window.P3,fx=window.WDElementFX={},list=()=>G?(G.elementBursts||(G.elementBursts=[])):[];
-  function push(k,x,y,R,dur){list().push({k,x,y,R,start:G.t,dur,seed:Math.random()*90});}
-  fx.waterHit=(T,m,strong)=>{if(!G||!m)return;push(strong?'water':'waterSoft',m.x,m.y-8,strong?58:15,strong?.52:.22);if(strong)SFX.approved('splash',.5202);};
+  function push(k,x,y,R,dur,m){list().push({k,x,y,R,start:G.t,dur,seed:Math.random()*90,m,dy:m?y-m.y:0});}
+  // 물·불 터짐은 맞은 몹을 따라간다 (몹이 살아 있는 동안만; 그리기 위치만 바뀜)
+  const at=b=>b.m&&b.m.hp>0&&Number.isFinite(b.m.x)?{x:b.m.x,y:b.m.y+b.dy}:b;
+  fx.waterHit=(T,m,strong)=>{if(!G||!m)return;push(strong?'water':'waterSoft',m.x,m.y-8,strong?58:15,strong?.9:.22,m);if(strong)SFX.approved('splash',.4682);};
   fx.fireBurst=m=>{const L=list();if(L.some(b=>b.k==='fire'&&G.t-b.start<.1&&Math.hypot(b.x-m.x,b.y-(m.y-8))<28))return;
     // 화면에 동시에 남는 화상 폭발은 최대 14개: 넘치면 그림만 생략하고 소리·피해는 그대로.
-    let n=0;for(const b of L)if(b.k==='fire')n++;if(n<14)push('fire',m.x,m.y-8,70,.62);SFX.approved('fireboom',.3366);};
+    let n=0;for(const b of L)if(b.k==='fire')n++;if(n<14)push('fire',m.x,m.y-8,70,.62,m);SFX.approved('fireboom',.3366);};
   fx.freezeStart=m=>{m._iceVisualAt=G.t;SFX.approved('iceCrack',.8);};
   fx.freezeEnd=m=>{push('ice',m.x,m.y-12,46,.48);SFX.approved('iceShatter',1.17);};
+  // 12/08 물 3타: 물방울 왕관이 튀고 얇은 물결 고리가 퍼진다 (고해상도 코드, 외곽선 없음)
+  const HH=n=>{const h=Math.sin(n*12.9898)*43758.5453;return h-Math.floor(h);};
   function water(x,y,R,t,D,seed){
-    const q=P.cl(t/D),open=P.E.out5(P.cl(t/.085)),fade=(1-q)**1.25;
-    const w=R*(.25+.43*open),h=R*.78*open*(1-q*.65);
-    ctx.save();ctx.translate(x,y+7);ctx.globalAlpha=fade;ctx.lineJoin='round';ctx.lineCap='round';
-    // A filled crown of water and detached droplets; no radial light rays.
-    const g=ctx.createLinearGradient(0,-h,0,8);g.addColorStop(0,'#b0f1ff');g.addColorStop(.5,'#54c8ef');g.addColorStop(1,'#248ccf');
-    ctx.fillStyle=g;ctx.strokeStyle='#227cab';ctx.lineWidth=1.4;
-    ctx.beginPath();ctx.moveTo(-w,3);
-    ctx.bezierCurveTo(-w*1.12,-h*.12,-w*1.24,-h*.67,-w*.91,-h*.63);
-    ctx.bezierCurveTo(-w*.62,-h*.57,-w*.66,-h*.18,-w*.39,-h*.28);
-    ctx.bezierCurveTo(-w*.19,-h*.36,-w*.24,-h*1.08,0,-h);
-    ctx.bezierCurveTo(w*.23,-h*.92,w*.08,-h*.28,w*.37,-h*.32);
-    ctx.bezierCurveTo(w*.56,-h*.35,w*.74,-h*.85,w*.94,-h*.72);
-    ctx.bezierCurveTo(w*1.19,-h*.55,w*.98,-h*.18,w,3);
-    ctx.quadraticCurveTo(0,17,-w,3);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.strokeStyle='#d5f8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-w*.76,-h*.12);ctx.quadraticCurveTo(-w*.43,-h*.08,-w*.27,-h*.21);ctx.moveTo(w*.12,-h*.17);ctx.quadraticCurveTo(w*.43,-h*.09,w*.72,-h*.2);ctx.stroke();
-    for(let i=0;i<7;i++){
-      const side=(i-3)/3,vx=side*R*(1.0+.35*P.H(seed+i)),vy=-R*(1.5+.8*P.H(seed+i+17));
-      const px=vx*t,py=vy*t+R*2.7*t*t,s=(2.3+2*P.H(seed+i+9))*(1-q*.5);
-      ctx.save();ctx.translate(px,py);ctx.rotate(side*.55);ctx.fillStyle='#83ddf7';ctx.strokeStyle='#2c8fbd';ctx.lineWidth=.8;
-      ctx.beginPath();ctx.moveTo(0,-s*1.7);ctx.bezierCurveTo(s*1.7,-s*.1,s, s,0,s);ctx.bezierCurveTo(-s,s,-s*1.6,-s*.1,0,-s*1.7);ctx.fill();ctx.stroke();ctx.restore();
-    }
-    ctx.strokeStyle='#d6f8ff';ctx.lineWidth=1.8*(1-q)+.5;ctx.beginPath();ctx.ellipse(0,5,R*(.27+.5*open),R*(.09+.10*open),0,.1,Math.PI*1.8);ctx.stroke();ctx.restore();
+    if(window.WDHeroPfx?.water?.(x,y,R,t,D,seed))return; // 12/08 pixelfx 도트 물 3타
+    const q=P.cl(t/D);if(q>=1)return;const open=1-(1-P.cl(t/.12))**4,fade=(1-q)**1.3,g0=y+6;
+    ctx.save();ctx.lineCap='round';
+    // 바닥 물결: 얇은 타원 두 겹
+    for(let k=0;k<2;k++){const u=P.cl((t-.03*k)/(D*.9));if(u<=0||u>=1)continue;const e=1-(1-u)**3;ctx.globalAlpha=(1-u)*(k?.45:.8);ctx.strokeStyle=k?'#e6fbff':'#7fd6f5';ctx.lineWidth=(k?1:1.8)*(1-u)+.4;ctx.beginPath();ctx.ellipse(x,g0,R*(.2+.75*e),R*(.07+.24*e),0,0,Math.PI*2);ctx.stroke();}
+    // 순간 물보라 빛 (작게)
+    if(t<.1){const k=1-t/.1,gr=ctx.createRadialGradient(x,y,0,x,y,R*.45);gr.addColorStop(0,`rgba(235,252,255,${.85*k})`);gr.addColorStop(.5,`rgba(120,210,245,${.35*k})`);gr.addColorStop(1,'rgba(80,180,235,0)');ctx.globalAlpha=1;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,R*.45,0,Math.PI*2);ctx.fill();}
+    // 왕관: 위로 솟는 가는 물줄기 (아래 두껍고 끝이 뾰족)
+    for(let i=0;i<9;i++){const sd=seed+i*3.1,side=(i-4)/4,a=-Math.PI/2+side*.95+(HH(sd)-.5)*.2,L=R*(.7+.6*HH(sd+1))*open*(1-q*.5),w=(3.6+2.4*HH(sd+2))*(1-q*.5),bx=x+side*R*.18,by=g0-2,tx=bx+Math.cos(a)*L,ty=by+Math.sin(a)*L+R*1.1*q*q,nx=-Math.sin(a),ny=Math.cos(a);
+      const gr=ctx.createLinearGradient(bx,by,tx,ty);gr.addColorStop(0,'rgba(40,140,215,.6)');gr.addColorStop(.3,'rgba(70,180,240,1)');gr.addColorStop(1,'rgba(235,252,255,1)');ctx.globalAlpha=fade;ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(bx+nx*w,by+ny*w);ctx.quadraticCurveTo((bx+tx)/2+nx*w*.6,(by+ty)/2+ny*w*.6,tx,ty);ctx.quadraticCurveTo((bx+tx)/2-nx*w*.6,(by+ty)/2-ny*w*.6,bx-nx*w,by-ny*w);ctx.closePath();ctx.fill();}
+    // 떨어지는 물방울: 둥근 방울 + 하이라이트
+    for(let i=0;i<12;i++){const sd=seed+40+i*2.3,a=-Math.PI*(.12+.76*HH(sd)),v=R*(1.6+1.6*HH(sd+1)),tt=Math.max(0,t-.02),px=x+Math.cos(a)*v*tt,py=y+Math.sin(a)*v*tt+R*5*tt*tt;if(py>g0+4)continue;const r=(2+2.2*HH(sd+2))*(1-q*.4);
+      ctx.globalAlpha=fade;ctx.fillStyle='#3fb4ea';ctx.beginPath();ctx.ellipse(px,py,r,r*1.25,Math.atan2(Math.sin(a)*v+R*10*tt,Math.cos(a)*v)-Math.PI/2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#effcff';ctx.beginPath();ctx.arc(px-r*.3,py-r*.35,r*.38,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
   }
-  // 화상 폭발: 미리 구운 불빛 스프라이트로 그림 (그라디언트를 매 프레임 만들지 않음).
+  // 12/08 화염 펑: 짧고 심플한 폭발 (흰 심 → 주황 불덩이, 작은 연기)
   let fireSpr=null;
   function fireSprites(){
     if(fireSpr)return fireSpr;const mk=(stops)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);for(const [o,col] of stops)r.addColorStop(o,col);g.fillStyle=r;g.fillRect(0,0,128,128);return c;};
     return fireSpr={
-      core:mk([[0,'rgba(255,226,150,.95)'],[.3,'rgba(255,160,52,.9)'],[.62,'rgba(236,74,20,.55)'],[1,'rgba(170,24,0,0)']]),
-      halo:mk([[0,'rgba(255,140,50,.35)'],[.5,'rgba(220,70,20,.15)'],[1,'rgba(140,20,0,0)']])
+      hot:mk([[0,'rgba(255,255,235,1)'],[.35,'rgba(255,220,120,.95)'],[.7,'rgba(255,140,40,.5)'],[1,'rgba(255,90,20,0)']]),
+      ball:mk([[0,'rgba(255,200,90,.95)'],[.45,'rgba(255,120,30,.9)'],[.8,'rgba(210,50,15,.55)'],[1,'rgba(150,25,10,0)']]),
+      smoke:mk([[0,'rgba(90,80,78,.55)'],[.6,'rgba(80,72,70,.3)'],[1,'rgba(70,64,62,0)']])
     };
   }
   function fire(x,y,R,t,D,seed){
-    const S=fireSprites(),q=t/D;if(q>=1)return;
-    const out=v=>1-(1-Math.min(1,Math.max(0,v)))**4;
-    ctx.save();ctx.globalCompositeOperation='source-over';
-    // 바닥 충격 링 (얇은 타원 하나)
-    const rq=out(t/.22),rf=(1-Math.min(1,t/.4));
-    if(rf>0){ctx.globalAlpha=rf*.55;ctx.strokeStyle='#e8742c';ctx.lineWidth=1.5+3*rf;ctx.beginPath();ctx.ellipse(x,y+10,R*(.2+.5*rq),R*(.08+.2*rq),0,0,Math.PI*2);ctx.stroke();}
-    // 본 폭발: 순간 확 커졌다 줄어드는 불덩이
-    const open=out(t/.1),fade=(1-q)**1.4,core=R*(.28+.5*open)*(1-.35*q);
-    ctx.globalAlpha=fade*.7;ctx.drawImage(S.halo,x-core*1.3,y-core*1.3-6,core*2.6,core*2.6);
-    ctx.globalAlpha=fade*.85;ctx.drawImage(S.core,x-core,y-core-6-q*14,core*2,core*2);
-    
-    // 불씨: 한 번의 stroke 로 묶어서 그림
-    const ef=(1-q)**1.2;if(ef>0){ctx.globalAlpha=ef*.8;ctx.strokeStyle='#ffb85a';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();
-      for(let i=0;i<11;i++){const h=Math.sin((seed+i)*12.9898)*43758.5453,rnd=h-Math.floor(h),a=-Math.PI*(.08+.84*((i+rnd)/11)),sp=R*(1.4+1*rnd),tt=Math.min(t,.55),ex=x+Math.cos(a)*sp*tt,ey=y-6+Math.sin(a)*sp*tt+R*2.2*tt*tt,vx=Math.cos(a)*sp,vy=Math.sin(a)*sp+R*4.4*tt,l=.035;ctx.moveTo(ex,ey);ctx.lineTo(ex-vx*l,ey-vy*l);}
-      ctx.stroke();}
+    if(window.WDHeroPfx?.fire?.(x,y,R,t,D,seed))return; // 12/08 pixelfx 도트 화염 펑
+    const S=fireSprites(),q=t/D;if(q>=1)return;const out=v=>1-(1-Math.min(1,Math.max(0,v)))**4;
+    ctx.save();
+    // 작은 연기 (뒤에, 늦게)
+    {const u=P.cl((t-.1)/(D-.1));if(u>0&&u<1){const r=R*(.25+.3*u);ctx.globalAlpha=(1-u)*.8;ctx.drawImage(S.smoke,x-r,y-r-8-u*18,r*2,r*2);}}
+    // 불덩이: 0.08초에 확 커지고 식으며 줄어듦
+    const open=out(t/.08),f=(1-q)**1.6,r=R*(.18+.38*open)*(1-.3*q);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=f;ctx.drawImage(S.ball,x-r,y-r-4,r*2,r*2);
+    if(t<.16){const k=1-t/.16,h=R*(.12+.25*open)*k+2;ctx.globalAlpha=k;ctx.drawImage(S.hot,x-h,y-h-4,h*2,h*2);}
     ctx.restore();
   }
   function ice(x,y,R,t,D,seed){
@@ -116,7 +107,7 @@
     ctx.strokeStyle='rgba(236,253,255,.82)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-w,-h*.63);ctx.lineTo(-w*.25,-h*.51);ctx.lineTo(-w*.18,-h*1.08);ctx.moveTo(-w*.25,-h*.51);ctx.lineTo(w*.45,-h*.30);ctx.lineTo(w*.8,-h*.66);ctx.moveTo(w*.45,-h*.30);ctx.lineTo(w*.68,2);ctx.stroke();
     ctx.strokeStyle='rgba(57,121,169,.65)';ctx.beginPath();ctx.moveTo(0,-h*.7);ctx.lineTo(-w*.12,-h*.43);ctx.lineTo(w*.17,-h*.25);ctx.lineTo(w*.05,-h*.05);ctx.stroke();ctx.restore();
   };
-  const drawOld=drawFx;drawFx=function(ui){drawOld(ui);if(ui||!G)return;G.elementBursts=list().filter(b=>G.t-b.start<b.dur);for(const b of list()){const t=G.t-b.start;if(t<0)continue;if(b.k==='contact')fx.drawContact(ctx,b.el,b.x,b.y,t,b.seed);if(b.k==='water')water(b.x,b.y,b.R,t,b.dur,b.seed);if(b.k==='waterSoft'){const q=P.cl(t/b.dur);P.ringGlow(b.x,b.y+4,4+b.R*P.E.out3(q),.45,.8,'#a6e5f1',(1-q)*.32);}if(b.k==='fire')fire(b.x,b.y,b.R,t,b.dur,b.seed);if(b.k==='ice')ice(b.x,b.y,b.R,t,b.dur,b.seed);}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';};
+  const drawOld=drawFx;drawFx=function(ui){drawOld(ui);if(ui||!G)return;G.elementBursts=list().filter(b=>G.t-b.start<b.dur);for(const b of list()){const t=G.t-b.start;if(t<0)continue;if(b.k==='contact')fx.drawContact(ctx,b.el,b.x,b.y,t,b.seed);if(b.k==='water'){const p=at(b);water(p.x,p.y,b.R,t,b.dur,b.seed);}if(b.k==='waterSoft'){const q=P.cl(t/b.dur);P.ringGlow(b.x,b.y+4,4+b.R*P.E.out3(q),.45,.8,'#a6e5f1',(1-q)*.32);}if(b.k==='fire'){const p=at(b);fire(p.x,p.y,b.R,t,b.dur,b.seed);}if(b.k==='ice')ice(b.x,b.y,b.R,t,b.dur,b.seed);}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';};
   window.WDSkillVFX.waterHit=fx.waterHit;
   // Thin angular electrical arcs. No brown outline, tubular body or rounded rope.
   drawCh13=function(){
