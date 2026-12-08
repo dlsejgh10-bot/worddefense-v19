@@ -36,7 +36,7 @@
   while(MS.k<=MS.N&&(dl?dl.timeRemaining()>4:cnt++<3)){if(MS.k>0)b.fx.update(1/FPS);clearFrame(f);b.fx.draw(f,'back');b.fx.draw(f,'front');MS.frames[MS.k]={c:msCrop(f.color,f.w,f.h),l:msCrop(f.light,f.w,f.h)};MS.k++;}
   if(MS.k>MS.N){MS.ready=true;MS.b=null;}else msSched(dl?0:120);}
  function msSched(ms=0){setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(msStep,{timeout:3000}):msStep(null);},ms);}
- setTimeout(()=>msSched(),6000);window.__WDMS={MS,msFill};
+ setTimeout(()=>msSched(),6000);
  function advance(e,t,force){
   if(t<e.t-1e-6){const n=make(e.id,e.opts,e.box);Object.assign(e,{fx:n.fx,t:0,shown:-1});}
   const ms=MS.ready&&e.id===MS.id&&!e.box&&e.opts&&e.opts.seed===MS.seed&&Object.keys(e.opts).length===1;

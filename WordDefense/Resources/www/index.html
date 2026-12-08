@@ -22,8 +22,8 @@
 <script src="hero-ui/vip-daily-mail.js?v=20261207-all-vip-paid"></script>
 <script src="hero-ui/paid-acquisition.js?v=20261208-vol80"></script>
 <link rel="stylesheet" href="hero-ui/paid-acquisition.css?v=20261207-gold-smooth-20261207-spring1">
-<script src="hero-ui/levelup-fx.js?v=20261208-lvfx4"></script>
-<link rel="stylesheet" href="hero-ui/levelup-fx.css?v=20261208-lvfx2">
+<script src="hero-ui/levelup-fx.js?v=20261208-lvfx7"></script>
+<link rel="stylesheet" href="hero-ui/levelup-fx.css?v=20261208-lvfx4">
 <script src="hero-ui/sword-reset-v1.js?v=20261206-issue-once"></script>
 <script src="hero-ui/sword-drawer.js?v=20261205-layout-stable"></script>
 <script src="worldboss/identity.js?v=2"></script>
@@ -4655,6 +4655,8 @@ function relicBody(i) {   /* 11/10p: 강화 창과 같은 틀. 머리줄 = 아�
 }
 function showRelicLevelUp(i, lv) {
   const relic = RELICS[i], rank = rlGrade(lv), raised = rank.n !== rlGrade(lv - 1).n;
+  /* 12/08: 영웅·스킬 레벨업과 같은 연출(띠 열림 + 빛 모으기)로 교체. 실패하면 아래 옛 결과 창 */
+  try { if (typeof heroAcqShow === 'function') { const A = rlTxt(relic, lv - 1), B = rlTxt(relic, lv); heroAcqShow({ kind: 'sk', rl: '#b46cff', title: '유물 레벨업!', img: IMG[relic.img], name: relic.name, sub: 'Lv.' + (lv - 1) + ' → Lv.' + lv, sub2: raised ? [rlGrade(lv - 1), rank] : null, lines: [relic.lab + ' ' + A + ' → ' + B] }); return; } } catch (e) {}
   modal(`<button class="relic-level-result" data-act="close" aria-label="레벨업 결과 닫기" style="--result-color:${rank.hex}">
     <span class="relic-level-hero">
       <span class="relic-level-kicker">레벨업 완료</span>
@@ -6850,7 +6852,7 @@ function heroAcqShow(opt) {   // 기존 #wd-acq 획득 연출(가운데 금줄�
   try { if (document.getElementById('wd-acq')) return; } catch (e) {}
   const title = opt.title || '', img = opt.img || '', kind = opt.kind || 'lv';
   const name = opt.name || '', sub = opt.sub || '', lines = opt.lines || [];
-  const el = document.createElement('div'); el.id = 'wd-acq'; el.className = 'acq pre hr-acq'; el.style.setProperty('--cw', kind === 'sk' ? '120' : '104');   /* 레벨업 그림 65% → 띠 높이도 같이 */
+  const el = document.createElement('div'); el.id = 'wd-acq'; el.className = 'acq pre hr-acq' + (opt.rl ? ' rl-acq' : ''); if (opt.rl) el.style.setProperty('--rc', opt.rl); el.style.setProperty('--cw', kind === 'sk' ? '120' : '104');   /* 레벨업 그림 65% → 띠 높이도 같이 */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const acqIco = s => { try { if (/공속/.test(s)) return HERO_ART.icAspd; if (/디버프/.test(s)) return HERO_ART.icDebuff; if (/스킬 공격력|버프/.test(s)) return HERO_ART.icBuff; if (/치명타/.test(s)) return HERO_ART.icCrit; if (/공격력/.test(s)) return HERO_ART.icAtk; } catch (e) {} return ''; };
   const acqLine = t => {
@@ -6860,7 +6862,7 @@ function heroAcqShow(opt) {   // 기존 #wd-acq 획득 연출(가운데 금줄�
     return left.map((a, n) => {
       const b = right[n] || '', ico = acqIco(a);
       const image = ico ? '<img class="hr-acq-ico" src="' + ico + '" alt="">' : '';
-      const match = a.match(/^(.*?)([+]?[\d.]+%?|Lv\.[\d.]+)$/);
+      const match = a.match(/^(.*?)([+−-]?[\d.]+(?:%|마리|초|글자)?|Lv\.[\d.]+)$/);
       const label = match ? match[1].trim() : a, value = match ? match[2] : '';
       return '<div class="hr-acq-row"><span class="hr-acq-cell hr-acq-label">' + image + esc(label) + '</span><span class="hr-acq-cell hr-acq-before">' + esc(value) + '</span><span class="hr-acq-arr">→</span><span class="hr-acq-cell hr-acq-after">' + heroHilite(esc(value || a), esc(b)) + '</span></div>';
     }).join('');
@@ -6871,6 +6873,7 @@ function heroAcqShow(opt) {   // 기존 #wd-acq 획득 연출(가운데 금줄�
     '<div class="hr-acq-fig ' + (kind === 'sk' ? 'sk' : 'lv') + '"><i class="hr-acq-aura" aria-hidden="true"></i><img src="' + esc(img) + '" alt=""></div>' +
     (name ? '<div class="hr-acq-nm"><b>' + esc(name) + '</b></div>' : '') +
     (sub ? '<div class="hr-acq-sub"><b>' + esc(sub) + '</b></div>' : '') +
+    (opt.sub2 ? '<div class="hr-acq-sub hr-acq-sub2"><b><span style="color:' + esc(opt.sub2[0].hex) + '">' + esc(opt.sub2[0].n) + '</span> → <span style="color:' + esc(opt.sub2[1].hex) + '">' + esc(opt.sub2[1].n) + '</span></b></div>' : '') +
     (lines.length ? '<div class="hr-acq-lines">' + lines.map(acqLine).join('') + '</div>' : '') +
     '<div class="acq-tap">화면을 눌러 닫기</div></div>';
   const go = () => {
@@ -6894,7 +6897,7 @@ function heroAcqShow(opt) {   // 기존 #wd-acq 획득 연출(가운데 금줄�
     };
     el._wdBack = close;
     window.addEventListener('pointerdown', close, { capture: true, passive: false });
-    let lvfxSnd = false; try { lvfxSnd = !!(SFX.levelUpFx && SFX.levelUpFx(kind)); } catch (e) {}   /* 12/08 레벨업·스킬강화 전용 효과음 (없으면 기존 소리) */
+    let lvfxSnd = false; try { lvfxSnd = !!(SFX.levelUpFx && SFX.levelUpFx(opt.rl ? 'rl' : kind)); } catch (e) {}   /* 12/08 레벨업·스킬강화 전용 효과음 (없으면 기존 소리) */
     if (!lvfxSnd) try { const a = window.WDLobby && WDLobby._att; a && a.sfx && a.sfx('boxpop'); setTimeout(() => { try { a.sfx('coin'); } catch (e) {} }, 170); } catch (e) {}
   };
   document.body.appendChild(el);
