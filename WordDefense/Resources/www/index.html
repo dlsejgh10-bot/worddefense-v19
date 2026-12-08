@@ -9931,14 +9931,14 @@ function drawUnitSrc(S, x, footY, sx, sy) {
 }
 /* 12/07 perf: 융합 반짝임·스나이퍼 장전·어둠 그림자처럼 "유닛 실루엣 + 번짐"을 매 프레임 ctx.filter/shadowBlur 로 그리던 것을
    스프라이트 프레임별로 한 번만 만들어 두고 같은 위치·크기로 그림 (모양·색·번짐 동일, 폰 부담만 줄어듦). 최대 400장, 넘으면 비우고 다시 */
-const SIL_C = new Map(); let SIL_N = 0;
+const SIL_C = new Map(); let SIL_N = 0, SIL_PX = 0;   /* 12/08 mem: 유닛 빛 실루엣 캐시 픽셀 상한 (폰 그래픽 메모리 누적 → 튕김 방지). 넘으면 비우고 다시 그림 → 모양 동일 */
 function unitScale(S) { if (S.v2) return (S.dw / S.sw) * S.v2.k * Math.abs(S.v2.mx || 1); const kx = S.dw / S.sw, ky = S.dh / S.sh; let k = 1; if (S.box) k = UNIT_H / ((S.box.b - S.box.t) * ky); if (S.shr) k *= S.shr; return kx * k; }
 function unitSilhouette(S, fill, halo, blurUnits) {
   const im = S && S.img; if (!im || !(im.naturalWidth || im.width)) return null;
   const sx = S.sx || 0, sy = S.v2 ? (S.sy || 0) : 0, sw = S.sw, sh = S.sh; if (!(sw > 0 && sh > 0)) return null;
   let per = SIL_C.get(im); const key = sx + ',' + sy + ',' + sw + ',' + sh + ',' + fill + ',' + halo + ',' + blurUnits; let e = per && per.get(key);
   if (!e) {
-    if (SIL_N > 400) { SIL_C.clear(); SIL_N = 0; per = null; }
+    if (SIL_N > 400 || SIL_PX > 12e6) { SIL_C.clear(); SIL_N = 0; SIL_PX = 0; per = null; }
     if (!per) { per = new Map(); SIL_C.set(im, per); }
     try {
       const blur = halo ? Math.min(Math.max(sw, sh) * 0.6, blurUnits / Math.max(0.01, unitScale(S))) : 0,   /* 화면 단위 번짐 → 원본 그림 픽셀 */ p = Math.ceil(blur * 1.5) + 2, t = document.createElement('canvas'); t.width = sw; t.height = sh; const tg = t.getContext('2d');
@@ -9947,7 +9947,7 @@ function unitSilhouette(S, fill, halo, blurUnits) {
       if (halo) { g.shadowColor = halo; g.shadowBlur = blur; } g.drawImage(t, p, p);
       e = { c, p };
     } catch (x) { e = { fail: 1 }; }
-    per.set(key, e); SIL_N++;
+    per.set(key, e); SIL_N++; if (e.c) SIL_PX += e.c.width * e.c.height;
   }
   return e.fail ? null : e;
 }
