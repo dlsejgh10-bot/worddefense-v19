@@ -17,8 +17,13 @@ function border(g,x,w,h,r,outer,inner){round(g,x,0,w,h,r);g.lineWidth=2.5;g.stro
 // retaining the animated plate, sheen and sparkles on every frame.
 const labels=new Map(),labelLast=new Map();let labelPixels=0,labelHits=0,labelMisses=0;
 api.labels={enabled:true,stats:()=>({entries:labels.size,pixels:labelPixels,hits:labelHits,misses:labelMisses})};
+// 12/09 perf: 화면 배율이 매 프레임 바뀌는 동안(마룡 포효 줌 등)은 저장 키가 매번 달라 전부 새 캔버스를 만들게 된다.
+// 지난 프레임에도 쓰인 배율일 때만 저장본을 쓰고, 처음 보는 배율이면 원래 그리기 그대로 그린다(해상도 그대로).
+let scNow=null,scSet=new Set(),scPrev=new Set();api.steadyOnly=true;
+function steady(m){if(!api.steadyOnly)return true;const f=document.timeline.currentTime;if(f!==scNow){scNow=f;scPrev=scSet;scSet=new Set();}const k=m.a+','+m.d;scSet.add(k);return scPrev.has(k);}
 function label(word,y,fs,col){
   const m=ctx.getTransform();
+  if(!steady(m))return text(word,0,y,fs,col);
   if(!api.labels.enabled||m.b||m.c||m.a<=0||m.d<=0||ctx.shadowBlur||ctx.filter!=='none')return text(word,0,y,fs,col);
   const size=Math.max(1,Math.round(fs*m.a))/m.a,fst=document.fonts.status;let e=null,key,font;
   // 12/08 perf: remember the last entry per word and reuse it while size/colour/scale match (no per-frame font/key strings).
@@ -49,8 +54,9 @@ function smallTag(word,L,cx,ty,tw,fs,m){
   ctx.save();ctx.translate(cx,ty);label(word,14,Math.round(fs||TAG_FS),'#261c16');ctx.restore();
 }
 drawTagBox=function(word,len,cx,ty,tw,ph,sc,fs){const L=clamp(len,2,6),m=ctx.getTransform();sc=sc||1;ph=ph||0;fs=fs||TAG_FS;
-if(L<4&&api.small&&api.labels.enabled&&api.enabled&&sc===1&&!m.b&&!m.c&&m.a>0&&m.d>0&&!ctx.shadowBlur&&ctx.filter==='none')return smallTag(word,L,cx,ty,tw,fs,m);
-if(!api.enabled||L<4||m.b||m.c||m.a<=0||m.d<=0)return original.apply(this,arguments);
+const st=steady(m);
+if(st&&L<4&&api.small&&api.labels.enabled&&api.enabled&&sc===1&&!m.b&&!m.c&&m.a>0&&m.d>0&&!ctx.shadowBlur&&ctx.filter==='none')return smallTag(word,L,cx,ty,tw,fs,m);
+if(!st||!api.enabled||L<4||m.b||m.c||m.a<=0||m.d<=0)return original.apply(this,arguments);
 const k=Math.max(m.a,m.d)*sc,key=[L,tw,k].join('|');let entry=cache.get(key);
 if(!entry){const c=document.createElement('canvas'),pad=20,w=tw+pad*2,h=23+pad*2;c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const g=c.getContext('2d');g.scale(k,k);g.translate(w/2,pad);paint(g,L,tw);entry={c,w,h,pad,area:c.width*c.height};while(cache.size&&(cache.size>=128||pixels+entry.area>2*1024*1024)){const first=cache.keys().next().value;pixels-=cache.get(first).area;cache.delete(first);}cache.set(key,entry);pixels+=entry.area;misses++;}else hits++;
 ctx.save();ctx.translate(cx,ty);ctx.scale(sc,sc);ctx.drawImage(entry.c,-entry.w/2,-entry.pad,entry.w,entry.h);
@@ -102,7 +108,7 @@ function glyphNumber(str,fs,lw,n,m,x,y){
   for(let pass=0;pass<2;pass++){let pen=-W/2;for(const e of GLYPH_TMP){const c=pass?e.fill:e.stroke,ox=Math.round((x+pen)*m.a)/m.a;ctx.drawImage(c,ox+e.x/m.a,y+e.y/m.d,c.width/m.a,c.height/m.d);pen+=e.adv;}}}
 const originalDamage=drawDamageNumbers,damage=new Map();let damagePixels=0;
 drawDamageNumbers=function(){
-  const m=ctx.getTransform();if(!api.enabled||m.b||m.c||m.a<=0||m.d<=0)return originalDamage();
+  const m=ctx.getTransform();if(!api.enabled||m.b||m.c||m.a<=0||m.d<=0||!steady(m))return originalDamage();
   ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';numFrame++;
   for(const n of damageNumberLayers()){
     const fs=damageFontSize(n.crit,n.skill,n.w3)*(n.breakScale||1),str=n.label||(fmt(n.v)+(n.crit===true?'!':'')),lw=Math.max(4,Math.round(fs*.24));

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>월보 탭 진입 연출 시안</title>
+<style>
+@font-face{font-family:GWTT;src:local('GWTT')}
+html,body{margin:0;height:100%;background:#0b0a14;color:#eee;font-family:GWTT,'Black Han Sans',sans-serif}
+.wrap{display:flex;gap:18px;justify-content:center;align-items:flex-start;padding:14px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.col h2{margin:0;font-size:18px;font-weight:400}
+.col p{margin:0;font-size:12px;color:#aaa;max-width:250px;text-align:center}
+button.play{font:inherit;font-size:16px;padding:6px 18px;border-radius:8px;border:2px solid #000;background:#b48cff;cursor:pointer}
+.phone{position:relative;width:250px;height:444px;border-radius:14px;overflow:hidden;background:#1d1b2e;border:2px solid #333;--u:calc(250px/360)}
+/* 가짜 월보 로비 (연출 끝나면 보이는 곳) */
+.lobby{position:absolute;inset:0;background:linear-gradient(#3a3355,#1c1830 60%,#2a2142);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.lobby .boss{width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#5b3f86,#251a3c 70%);box-shadow:0 0 0 3px #000}
+.lobby .go{padding:8px 34px;border:2px solid #000;border-radius:10px;background:#c9a2ff;color:#2a1846;font-size:18px}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.art{position:absolute;inset:0;background:url('maryong/assets/loading-selected.png') center/cover no-repeat}
+.title{position:absolute;left:0;right:0;top:40%;text-align:center;color:#fff;font-size:calc(40*var(--u));-webkit-text-stroke:calc(5*var(--u)) #000;paint-order:stroke fill;letter-spacing:2px}
+.title small{display:block;font-size:calc(17*var(--u));color:#e0c8ff;-webkit-text-stroke:calc(4*var(--u)) #000;margin-bottom:2px}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 40%,rgba(5,3,14,.85) 100%)}
+
+/* A: 어둠 속 줌인 → 타이틀 쿵 → 원형으로 열림 */
+.A .fx{background:#06050c;animation:A-out .55s 1.75s cubic-bezier(.6,0,.4,1) forwards;clip-path:circle(150% at 50% 55%)}
+.A .art{opacity:0;transform:scale(1.22);animation:A-art 1.6s .1s cubic-bezier(.2,.8,.2,1) forwards}
+.A .title{opacity:0;transform:scale(2.2);animation:A-title .32s .95s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes A-art{0%{opacity:0;transform:scale(1.22)}30%{opacity:1}100%{opacity:1;transform:scale(1.04)}}
+@keyframes A-title{to{opacity:1;transform:scale(1)}}
+@keyframes A-out{to{clip-path:circle(0% at 50% 55%)}}
+
+/* B: 날개 두 장이 덮었다가 → 그림이 위에서 아래로 훑고 → 양쪽으로 찢어지며 열림 */
+.B .art{transform:translateY(-6%) scale(1.12);animation:B-pan 1.7s cubic-bezier(.3,.6,.3,1) forwards}
+.B .wl,.B .wr{position:absolute;top:0;bottom:0;width:51%;background:#120d22;box-shadow:0 0 0 2px #000}
+.B .wl{left:0;transform:translateX(-102%);animation:B-in .28s cubic-bezier(.5,0,.8,.6) forwards,B-outL .45s 1.8s cubic-bezier(.5,0,.2,1) forwards;border-right:3px solid #6d4fa8}
+.B .wr{right:0;transform:translateX(102%);animation:B-in .28s cubic-bezier(.5,0,.8,.6) forwards,B-outR .45s 1.8s cubic-bezier(.5,0,.2,1) forwards;border-left:3px solid #6d4fa8}
+.B .cover{position:absolute;inset:0;animation:B-reveal .01s .3s forwards;clip-path:inset(0 50% 0 50%)}
+.B .cover{animation:B-open .35s .3s cubic-bezier(.2,.8,.2,1) forwards,B-hide .45s 1.8s forwards}
+.B .title{opacity:0;transform:translateY(20px);animation:B-title .3s .9s ease-out forwards}
+@keyframes B-in{to{transform:translateX(0)}}
+@keyframes B-outL{from{transform:translateX(0)}to{transform:translateX(-102%)}}
+@keyframes B-outR{from{transform:translateX(0)}to{transform:translateX(102%)}}
+@keyframes B-open{to{clip-path:inset(0 0 0 0)}}
+@keyframes B-hide{to{opacity:0}}
+@keyframes B-pan{to{transform:translateY(3%) scale(1.06)}}
+@keyframes B-title{to{opacity:1;transform:none}}
+
+/* C: 깜깜한 데 마룡 눈 두 개(찢어진 동공, 노란 홍채)가 번쩍 뜸 → 동공이 가늘어짐 → 눈꺼풀처럼 열리며 그림 → 타이틀 → 페이드 */
+.C .fx{background:#04030a;animation:C-out .5s 2.3s ease-in forwards}
+.C .eyes{position:absolute;left:50%;top:44%;width:86%;transform:translate(-50%,-50%);animation:C-eyesoff .25s 1.05s forwards}
+.C .eyes svg{width:100%;display:block;overflow:visible}
+.C .eyes .eye{transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(0);animation:C-open .28s .15s cubic-bezier(.2,1.5,.4,1) forwards}
+.C .eyes .pupil{transform-box:fill-box;transform-origin:50% 50%;animation:C-slit .35s .6s ease-in forwards}
+.C .eyes .glow{opacity:0;animation:C-glow .5s .15s ease-out forwards}
+.C .lid{position:absolute;inset:0;clip-path:ellipse(80% 0% at 50% 44%);animation:C-lid .6s 1.05s cubic-bezier(.3,.9,.3,1) forwards}
+.C .art{transform:scale(1.12);animation:C-zoom 1.6s 1.05s ease-out forwards}
+.C .title{opacity:0;animation:C-title .35s 1.45s ease-out forwards}
+@keyframes C-open{to{transform:scaleY(1)}}
+@keyframes C-slit{to{transform:scaleX(.45)}}
+@keyframes C-glow{to{opacity:1}}
+@keyframes C-eyesoff{to{opacity:0}}
+@keyframes C-lid{to{clip-path:ellipse(95% 80% at 50% 44%)}}
+@keyframes C-zoom{to{transform:scale(1.02)}}
+@keyframes C-title{from{opacity:0;letter-spacing:14px}to{opacity:1;letter-spacing:2px}}
+@keyframes C-out{to{opacity:0}}
+</style></head><body>
+<div class="wrap">
+ <div class="col"><h2>A. 어둠 줌인</h2><p>어두운 화면에서 그림이 다가옴 → 타이틀 쿵 → 원으로 닫히며 로비</p><div class="phone" id="pA"></div><button class="play" data-k="A">다시 보기</button></div>
+ <div class="col"><h2>B. 날개 덮기</h2><p>양쪽 문이 닫힘 → 그림이 위→아래로 훑음 → 양쪽으로 열리며 로비</p><div class="phone" id="pB"></div><button class="play" data-k="B">다시 보기</button></div>
+ <div class="col"><h2>C. 마룡 눈뜨기</h2><p>깜깜한 데 마룡 눈이 번쩍 뜨고 동공이 가늘어짐 → 눈꺼풀처럼 열리며 그림 → 타이틀 → 페이드</p><div class="phone" id="pC"></div><button class="play" data-k="C">다시 보기</button></div>
+</div>
+<div style="text-align:center;padding:6px"><label><input type="checkbox" id="snd" checked> 월보 로비 브금 같이 (타이틀 뜰 때 첫 박)</label></div>
+<script>
+const LOBBY='<div class="lobby"><div class="boss"></div><div class="go">전투 시작</div></div>';
+const FX={
+ A:'<div class="fx"><div class="art"></div><div class="vig"></div><div class="title"><small>월드 보스</small>마룡</div></div>',
+ B:'<div class="fx"><div class="cover"><div class="art"></div><div class="vig"></div><div class="title"><small>월드 보스</small>마룡</div></div><div class="wl"></div><div class="wr"></div></div>',
+ C:'<div class="fx"><div class="eyes"><svg viewBox="-150 -60 300 120"><defs><radialGradient id="iris" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffc23a"/><stop offset="1" stop-color="#c4501a"/></radialGradient><radialGradient id="gl"><stop offset="0" stop-color="#ff9a3a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient></defs><ellipse class="glow" cx="-62" cy="0" rx="80" ry="40" fill="url(#gl)"/><ellipse class="glow" cx="62" cy="0" rx="80" ry="40" fill="url(#gl)"/><g transform="translate(-62 0) scale(-1 1) rotate(-8)"><g class="eye"><path d="M-46 6 Q-8 -30 46 -6 Q8 26 -46 6Z" fill="url(#iris)" stroke="#000" stroke-width="3"/><ellipse class="pupil" cx="2" cy="0" rx="5.5" ry="17" fill="#0a0612"/><path d="M-30 -4 Q-6 -16 18 -12" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></g><g transform="translate(62 0) rotate(-8)"><g class="eye"><path d="M-46 6 Q-8 -30 46 -6 Q8 26 -46 6Z" fill="url(#iris)" stroke="#000" stroke-width="3"/><ellipse class="pupil" cx="2" cy="0" rx="5.5" ry="17" fill="#0a0612"/><path d="M-30 -4 Q-6 -16 18 -12" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></g></svg></div><div class="lid"><div class="art"></div><div class="vig"></div><div class="title"><small>월드 보스</small>마룡</div></div></div>'};
+const HIT={A:950,B:900,C:1450};
+const au=new Audio('runtime-audio/e116466ba57e38a2ea6c9271.mp3');au.volume=.5;
+function play(k){const p=document.getElementById('p'+k);p.className='phone '+k;p.innerHTML=LOBBY+FX[k];
+ if(document.getElementById('snd').checked){au.pause();au.currentTime=0;clearTimeout(play.t);play.t=setTimeout(()=>au.play().catch(()=>{}),HIT[k]);}}
+document.querySelectorAll('.play').forEach(b=>b.onclick=()=>play(b.dataset.k));
+['A','B','C'].forEach(k=>{const p=document.getElementById('p'+k);p.className='phone '+k;p.innerHTML=LOBBY+FX[k];});
+</script></body></html>

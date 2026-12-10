@@ -1,0 +1,8 @@
+{
+  "mode": "built-in image_gen",
+  "approved_source": "codex-clipboard-95db928e-ed3d-4460-b761-1538e8f5bd6f.png",
+  "transparent_source": "exec-a1574733-02d9-430b-ab6c-2c84ee312f6e.png",
+  "edit_prompt": "Precise background-extraction edit ONLY. Remove ivory background to genuine transparent alpha. Preserve all twelve objects, positions, design, proportions, colors and outlines. Preserve solid internal whites; make background and ring hole transparent.",
+  "processing": "3 x 4 sheet sliced into 12 PNG files, no redrawing after cutout",
+  "verification": "11 quest item mappings and guaranteed couple-underwear drop selection passed; 12 assets visually reviewed with actual WDDropPickups renderer. Live battle drop screenshot inconclusive because existing QA spawner bypasses item icon mapping; physical phone untested."
+}

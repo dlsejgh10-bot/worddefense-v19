@@ -46,6 +46,13 @@
     selected=!p.firstPlayed?'first':!p.secondPlayed?'second':!p.thirdPlayed?'third':null;
   }
 
+  function upcoming() {   /* 12/10: 다음 판에 만날 NPC (상태 안 바꿈) - 게임 시작 전 '입장하시겠습니까?' 팝업용. pre()와 같은 조건 */
+    if(window.__wdIntro || window.__wdFMrun || (window.__wdQA&&window.__wdCombatSimulation))return null;
+    const s=state(); if(!s?.nick || s.tut?.intro===1 || s.tut?.intro===2)return null;
+    const p=s.welcomeAI; if(!p)return 'first';
+    return !p.firstPlayed?'first':!p.secondPlayed?'second':!p.thirdPlayed?'third':null;
+  }
+
   function identity(profile) {
     if(!selected)return false;
     previousProfile={nick:profile.nick,avatar:profile.avatar,fi:profile.fi,lv:profile.lv};
@@ -194,7 +201,7 @@
     run.bosses++;
   }
 
-  window.WDWelcomeAI={restricted,allowedCell,cells,smith:T=>!!run&&T===run.smith,compact,refreshLobby,pre,identity,ready,begin,end,tick,allowedWord,keepElement,bossKill,
+  window.WDWelcomeAI={upcoming,restricted,allowedCell,cells,smith:T=>!!run&&T===run.smith,compact,refreshLobby,pre,identity,ready,begin,end,tick,allowedWord,keepElement,bossKill,
     get selected(){return selected;},get active(){return !!run;},
     portrait(side){return side==='partner'&&run?.kind==='first'&&merchant.complete&&merchant.naturalWidth?merchant:null;}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refreshLobby,{once:true});

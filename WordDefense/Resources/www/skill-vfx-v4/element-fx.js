@@ -2,7 +2,42 @@
 (() => {
   'use strict';
   const P=window.P3,fx=window.WDElementFX={},list=()=>G?(G.elementBursts||(G.elementBursts=[])):[];
-  function push(k,x,y,R,dur,m){list().push({k,x,y,R,start:G.t,dur,seed:Math.random()*90,m,dy:m?y-m.y:0});}
+  // Crowded battles retain mob hit reactions, damage numbers, main skill art
+  // and the lead, boss and elite impact in multi-target attacks.
+  function importantTarget(m) {
+    const target=m?._source||m;
+    return !!(target&&(target.boss||target.wbBoss||target.elite||target.wbElite||target.altarBoss));
+  }
+  const crowdHits=window.WDCrowdHits={
+    on:false, important:importantTarget,
+    secondary(m,index){return this.on&&index>0&&!importantTarget(m);}
+  };
+  let crowdEnabled=true;
+  try{crowdEnabled=localStorage.getItem('wd_crowd_hits')!=='0';}catch{}
+  if(crowdEnabled){
+    const renderScene=window.render;
+    let previousGame=null;
+    window.render=function(){
+      const game=typeof G==='undefined'?null:G;
+      if(game!==previousGame){previousGame=game;crowdHits.on=false;}
+      const mobs=game?.mobs;
+      if(!mobs||game.over||mobs.length<=90)crowdHits.on=false;
+      else if(crowdHits.on||mobs.length>=100){
+        const threshold=crowdHits.on?91:100;
+        let alive=0;
+        for(const mob of mobs){if(!mob.dead&&++alive===threshold)break;}
+        crowdHits.on=alive>=threshold;
+      }
+      return renderScene.apply(this,arguments);
+    };
+  }
+
+  function push(k,x,y,R,dur,m,owner=m){
+    const seed=Math.random()*90;
+    // Fire's active list also gates repeat sound. Keep its events until expiry.
+    if(k!=='fire'&&crowdHits.on&&!importantTarget(owner))return;
+    list().push({k,x,y,R,start:G.t,dur,seed,m,dy:m?y-m.y:0});
+  }
   // 물·불 터짐은 맞은 몹을 따라간다 (몹이 살아 있는 동안만; 그리기 위치만 바뀜)
   const at=b=>b.m&&b.m.hp>0&&Number.isFinite(b.m.x)?{x:b.m.x,y:b.m.y+b.dy}:b;
   fx.waterHit=(T,m,strong)=>{if(!G||!m)return;push(strong?'water':'waterSoft',m.x,m.y-8,strong?58:15,strong?.9:.22,m);if(strong)SFX.approved('splash',.4682);};
@@ -10,7 +45,7 @@
     // 화면에 동시에 남는 화상 폭발은 최대 14개: 넘치면 그림만 생략하고 소리·피해는 그대로.
     let n=0;for(const b of L)if(b.k==='fire')n++;if(n<14)push('fire',m.x,m.y-8,70,.62,m);SFX.approved('fireboom',.3366);};
   fx.freezeStart=m=>{m._iceVisualAt=G.t;SFX.approved('iceCrack',.8);};
-  fx.freezeEnd=m=>{push('ice',m.x,m.y-12,46,.48);SFX.approved('iceShatter',1.17);};
+  fx.freezeEnd=m=>{push('ice',m.x,m.y-12,46,.48,null,m);SFX.approved('iceShatter',1.17);};
   // 12/08 물 3타: 물방울 왕관이 튀고 얇은 물결 고리가 퍼진다 (고해상도 코드, 외곽선 없음)
   const HH=n=>{const h=Math.sin(n*12.9898)*43758.5453;return h-Math.floor(h);};
   function water(x,y,R,t,D,seed){
@@ -65,7 +100,7 @@
     if(!G||!T||!m)return;m._elementImpactAt=G.t;m._elementImpactEl=T.el;
     // Native per-attribute hit recipes, independent of class/skill voice suppression.
     const sound=contactSounds[T.el];if(sound)SFX.skillShot(sound,ROLES[T.role]?.key==='mage'&&!T._sk&&!T._mageShot?1.3:1);
-    list().push({k:'contact',el:T.el,x:m.x,y:mobCY13(m),start:G.t,dur:.13,seed:(m.id||1)*17+(T.id||0)});
+    if(crowdHits.on&&!importantTarget(m)){return;}list().push({k:'contact',el:T.el,x:m.x,y:mobCY13(m),start:G.t,dur:.13,seed:(m.id||1)*17+(T.id||0)});
   };
   fx.drawContact=(c,el,x,y,t,seed=1)=>{
     if(el===5||el===8)return; // Original native impact renderer restored for wind/light.
@@ -107,7 +142,7 @@
     ctx.strokeStyle='rgba(236,253,255,.82)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-w,-h*.63);ctx.lineTo(-w*.25,-h*.51);ctx.lineTo(-w*.18,-h*1.08);ctx.moveTo(-w*.25,-h*.51);ctx.lineTo(w*.45,-h*.30);ctx.lineTo(w*.8,-h*.66);ctx.moveTo(w*.45,-h*.30);ctx.lineTo(w*.68,2);ctx.stroke();
     ctx.strokeStyle='rgba(57,121,169,.65)';ctx.beginPath();ctx.moveTo(0,-h*.7);ctx.lineTo(-w*.12,-h*.43);ctx.lineTo(w*.17,-h*.25);ctx.lineTo(w*.05,-h*.05);ctx.stroke();ctx.restore();
   };
-  const drawOld=drawFx;drawFx=function(ui){drawOld(ui);if(ui||!G)return;G.elementBursts=list().filter(b=>G.t-b.start<b.dur);for(const b of list()){const t=G.t-b.start;if(t<0)continue;if(b.k==='contact')fx.drawContact(ctx,b.el,b.x,b.y,t,b.seed);if(b.k==='water'){const p=at(b);water(p.x,p.y,b.R,t,b.dur,b.seed);}if(b.k==='waterSoft'){const q=P.cl(t/b.dur);P.ringGlow(b.x,b.y+4,4+b.R*P.E.out3(q),.45,.8,'#a6e5f1',(1-q)*.32);}if(b.k==='fire'){const p=at(b);fire(p.x,p.y,b.R,t,b.dur,b.seed);}if(b.k==='ice')ice(b.x,b.y,b.R,t,b.dur,b.seed);}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';};
+  const drawOld=drawFx;drawFx=function(ui){drawOld(ui);if(ui||!G)return;G.elementBursts=list().filter(b=>G.t-b.start<b.dur);for(const b of list()){const t=G.t-b.start;if(t<0)continue;if(b.k==='contact')fx.drawContact(ctx,b.el,b.x,b.y,t,b.seed);if(b.k==='water'){const p=at(b);water(p.x,p.y,b.R,t,b.dur,b.seed);}if(b.k==='waterSoft'){const q=P.cl(t/b.dur);P.ringGlow(b.x,b.y+4,4+b.R*P.E.out3(q),.45,.8,'#a6e5f1',(1-q)*.32);}if(b.k==='fire'){if(crowdHits.on&&!importantTarget(b.m)){continue;}const p=at(b);fire(p.x,p.y,b.R,t,b.dur,b.seed);}if(b.k==='ice')ice(b.x,b.y,b.R,t,b.dur,b.seed);}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';};
   window.WDSkillVFX.waterHit=fx.waterHit;
   // Thin angular electrical arcs. No brown outline, tubular body or rounded rope.
   drawCh13=function(){

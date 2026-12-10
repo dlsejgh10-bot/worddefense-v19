@@ -25,7 +25,7 @@
  maryong.drawWarp=function(){
   if(!api.enabled)return reference();
   const B=window.WDWorldBoss.isMaryong(G?.wb)?G.wb:null;
-  if(!B||window.WDMaryongBreak?.stunned())return;
+  if(!B||(window.WDMaryongBreak?.stunned()&&!(B.t-(B.stunWarpAt??-999)<.75)))return;   /* 12/09: 기절 순간 일렁임은 허용 */
   const age=B.t-(B.maryongWarpAt??-999);if(age<0||age>.75)return;
   const canvas=ctx.canvas,M=ctx.getTransform(),x=M.a*360+M.c*430+M.e,y=M.b*360+M.d*430+M.f,k=Math.hypot(M.a,M.b);
   const p=Math.min(1,age/.45),r=(40+1160*(1-(1-p)**3))*k,w=55*k,amp=.035*(1-age/.75)**2;

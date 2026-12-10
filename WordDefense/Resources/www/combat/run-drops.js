@@ -10,12 +10,15 @@
  const weight=s=>{const w=Number(s.split(':')[0]);return w===75||(w%10===0&&w!==70)?2:1;};
  const WEIGHTED=SLOTS.flatMap(s=>Array(weight(s)).fill(s));
  const BOSS_SLOTS=Object.freeze(SLOTS.filter(s=>weight(s)===2));
+ // 12/10 사용자 지시 (드랍 규칙): 판당 최대 1개인 물품은 미리 넣어둠 → 보스(10~75웨) 중 하나가 들고 있음.
+ // 여러 번 나올 수 있는 물품(골드·보석 기본 보상)은 보스·정예 잡을 때마다 추첨.
+ const EARLY_BOSS=BOSS_SLOTS;   // 12/10 사용자 지시: 10~40 고정 아님 → 모든 보스(10~75웨) 중 하나
  // Basic monster rewards are independent of the unchanged per-run special rolls.
  // 34 elites, 12 bosses, 2 final bosses: E[gold]=2500, E[gems]=30.
  const BASIC=Object.freeze({eliteGold:74/187,bossGold:1,bossGem:2/7});
  function basicRoll(m,random=Math.random){
   if(!m||(!m.elite&&!m.boss))return[];
-  const boss=!!m.boss,mult=boss?(Number(m.wave)===75?4:2):1,out=[];
+  const boss=!!m.boss,hard=(typeof G!=='undefined'&&G&&G.hard&&!G.wb)?2:1,mult=(boss?(Number(m.wave)===75?4:2):1)*hard,out=[];   /* 12/09 하드 = 재화 골드 2배 (노말 평균 2500 → 하드 5000) */
   if(boss||random()<BASIC.eliteGold)out.push({k:'gold',n:(1+Math.floor(random()*10))*10*mult});
   if(boss&&random()<BASIC.bossGem)out.push({k:'gem',n:random()<.5?5:10});
   return out;
@@ -23,10 +26,10 @@
  function plan(random=Math.random,lotto=true,relicCount=(typeof window==='object'?window.WDLobby?.RELICS?.length:0)||0){const events=[];for(const k of Object.keys(RATES)){
   if(k==='lotto'&&!lotto)continue;
   if(k==='relic'){
-   if(Number.isSafeInteger(relicCount)&&relicCount>0&&random()<RATES.relic)events.push({slot:BOSS_SLOTS[Math.floor(random()*BOSS_SLOTS.length)],k,n:1,ri:Math.floor(random()*relicCount)});
+   if(Number.isSafeInteger(relicCount)&&relicCount>0&&random()<RATES.relic)events.push({slot:EARLY_BOSS[Math.floor(random()*EARLY_BOSS.length)],k,n:1,ri:Math.floor(random()*relicCount)});
    continue;
   }
-  if(random()<RATES[k])events.push({slot:WEIGHTED[Math.floor(random()*WEIGHTED.length)],k,n:k==='gem'?100:k==='sk'?1+Math.floor(random()*5):1});
+  if(random()<RATES[k])events.push({slot:EARLY_BOSS[Math.floor(random()*EARLY_BOSS.length)],k,n:k==='gem'?100:k==='sk'?1+Math.floor(random()*5):1});
  }return events;}
  function seeded(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
  function install({getGame,wrap,spawn,flush}){

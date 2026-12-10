@@ -1,14 +1,14 @@
-/* Each new slot: 1% summon card; conditional on a card, 1% hero (6 letters). */
+/* Each new slot: 2% summon card; conditional on a card, 1% hero (6 letters). */
 (() => {
   'use strict';
-  const CHANCE = .01;
+  const CHANCE = .02;   /* 12/09: 1% → 2% */
   const KINDS = Object.freeze(['sum2', 'sum3', 'sum4', 'sum5', 'sum6']);
   const art = new Map(KINDS.map(k => { const im = new Image(); im.src = 'combat/summon-tile-assets/' + (k === 'sum6' ? 'hero' : k) + '.png'; return [k, im]; }));
   const roll = (random = Math.random) => {
     const chance = random();
     if (chance >= CHANCE) return null;
     const kind = random();
-    return kind < .01 ? 'sum6' : kind < .2575 ? 'sum2' : kind < .505 ? 'sum3' : kind < .7525 ? 'sum4' : 'sum5';
+    return kind < .01 ? 'sum6' : kind < .41 ? 'sum2' : kind < .71 ? 'sum3' : kind < .91 ? 'sum4' : 'sum5';   /* 12/09: 등급 비율 차등 = 2글자 40 · 3글자 30 · 4글자 20 · 5글자 9 · 6글자 1% */
   };
   const deal = dealTiles;
   dealTiles = function () {

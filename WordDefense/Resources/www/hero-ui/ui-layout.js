@@ -3,6 +3,8 @@
   let queued = false;
   const observed = new WeakSet();
   const fittedValues = new WeakMap(), gemFootprints = new Map(), arrowFit = new WeakMap();
+  /* 12/08 perf: 화면 크기는 바뀔 때(resize)만 읽어 둠 — 매번 innerWidth/innerHeight 를 읽으면 강제 레이아웃 (값 동일) */
+  let vw = innerWidth, vh = innerHeight; addEventListener('resize', () => { vw = innerWidth; vh = innerHeight; }, { passive: true });
   const resize = new ResizeObserver(entries => {
     for (const entry of entries) { arrowFit.delete(entry.target); for (const value of entry.target.querySelectorAll('b')) fittedValues.delete(value); }
     schedule();
@@ -40,7 +42,7 @@
         if(inactive(host))return;
         if(!observed.has(host)){observed.add(host);resize.observe(host);}
         const icon=host.querySelector('img'),long=value.textContent.trim().length>=7;
-        const signature=[value.textContent,icon?.src||'',host.className,value.className,innerWidth,innerHeight,document.fonts?.status].join('|');
+        const signature=[value.textContent,icon?.src||'',host.className,value.className,vw,vh,document.fonts?.status].join('|');
         if(fittedValues.get(value)===signature)return;
         if(!host.offsetWidth)return;
         fittedValues.set(value,signature);
@@ -69,7 +71,7 @@
         const a = host.querySelector('.hr-rc'), b = host.querySelector('.hr-nx,.hr-nv'), arrow = host.querySelector('.hr-arw');
         if (!a || !b || !arrow) return;
         // 12/08 perf: 숫자·크기가 그대로면 다시 재지 않음 (매 DOM 변경·스크롤마다 강제 레이아웃 하던 것)
-        const sig = [a.textContent, b.textContent, a.className, b.className, host.className, innerWidth, innerHeight, document.fonts?.status].join('|');
+        const sig = [a.textContent, b.textContent, a.className, b.className, host.className, vw, vh, document.fonts?.status].join('|');
         if (arrowFit.get(host) === sig) return;
         if (!host.offsetWidth) return;
         arrowFit.set(host, sig);
@@ -100,7 +102,14 @@
   function start() {
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('load', schedule, true);
-    document.addEventListener('scroll', schedule, true);
+    /* 12/10 perf: 스크롤 위치에 따라 달라지는 건 속성검 탭의 제목 아래 자르기뿐. 예전엔 어떤 스크롤이든(창 안 목록, 다른 탭)
+       스크롤 프레임마다 문서 전체를 여러 번 훑었음 (S23 프레임당 약 0.9ms). 속성검 탭이 아니면 스크롤이 멈춘 뒤 한 번만 맞춤 */
+    let scrollIdle = 0;
+    document.addEventListener('scroll', () => {
+      const app = document.getElementById('wdl-app');
+      if (!app || app.dataset.route === 'sword') { schedule(); return; }
+      clearTimeout(scrollIdle); scrollIdle = setTimeout(schedule, 300);
+    }, true);
     addEventListener('resize', schedule);
     document.fonts?.ready.then(schedule);
     schedule();

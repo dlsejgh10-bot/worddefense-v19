@@ -20,3 +20,43 @@
 
 html body #wdl-ov .modal.wbt-trait-pop:not(#_wbt):not(#_wbt2) > .mbody{padding:0!important;margin:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
 #wdl-ov .modal.wbt-trait-pop .mbody::before,#wdl-ov .modal.wbt-trait-pop .mbody::after{content:none!important;display:none!important}
+/* 12/09 월보 보급품 버튼 (오른쪽 위) + 창 */
+#wdl .wbx-hin > .wbx-sup{position:absolute;top:calc(12*var(--u));right:calc(12*var(--u));z-index:6;display:grid;justify-items:center;gap:calc(1*var(--u));width:calc(60*var(--u));padding:calc(5*var(--u)) 0 calc(4*var(--u));background:rgba(15,15,24,.36);border:calc(1.5*var(--u)) solid rgba(237,224,255,.35);border-radius:calc(10*var(--u));box-shadow:0 calc(2*var(--u)) 0 #10101c80;cursor:pointer;color:#fff}
+#wdl .wbx-sup svg{width:calc(34*var(--u));height:calc(34*var(--u));pointer-events:none}
+#wdl .wbx-sup span{font-size:calc(14*var(--u));line-height:1;text-shadow:0 1px 0 #000,0 0 2px #000}
+#wdl .wbx-sup b{position:absolute;top:calc(-7*var(--u));right:calc(-7*var(--u));min-width:calc(20*var(--u));height:calc(20*var(--u));padding:0 calc(5*var(--u));border-radius:calc(10*var(--u));background:#e0523e;border:calc(1.5*var(--u)) solid #fff;font-size:calc(13*var(--u));line-height:calc(17*var(--u));text-align:center}
+#wdl .wbx-sup b[hidden]{display:none}
+#wdl .wbx-sup:active{transform:translateY(calc(1*var(--u)))}
+
+/* 12/10 사용자 지시: 보급품답게 - 나무 틀 + 종이(emd/wdp), 머리 = 국방색 띠 + 스텐실 글씨, 줄 = 나무 보급 상자(판자·못) + 카키 꼬리표, 품절/적재 완료 = 고무 도장 */
+#wdl-ov .mback .modal.emd.wbsup{width:min(calc(352*var(--u)),94vw)!important}
+.wbsup .wbsup-p{padding:calc(6*var(--u)) calc(6*var(--u)) calc(8*var(--u))!important;text-align:center}
+.wbsup .wbsup-h{position:relative;display:flex;align-items:center;justify-content:center;height:calc(46*var(--u));margin:0 0 calc(6*var(--u));background:repeating-linear-gradient(135deg,#5d6b34 0 calc(10*var(--u)),#56632f calc(10*var(--u)) calc(20*var(--u)));border:calc(2.5*var(--u)) solid #15110d;border-radius:calc(6*var(--u));box-shadow:inset 0 calc(2*var(--u)) 0 rgba(255,255,255,.18),0 calc(3*var(--u)) 0 #2b2a14}
+.wbsup .wbsup-h h3{margin:0!important;font-family:var(--fd);font-weight:400;font-size:calc(26*var(--u));letter-spacing:.18em;color:#f1e6b8;-webkit-text-stroke:calc(4*var(--u)) #1e2410;paint-order:stroke fill;line-height:1}
+.wbsup .wbsup-no{position:absolute;right:calc(-6*var(--u));top:calc(-10*var(--u));padding:calc(2*var(--u)) calc(7*var(--u));background:#c9b27a;border:calc(2*var(--u)) solid #15110d;border-radius:calc(3*var(--u));font-family:var(--fd);font-size:calc(11*var(--u));color:#3b2a1d;transform:rotate(6deg)}
+.wbsup .wbsup-hd{margin:0 0 calc(9*var(--u))!important;font-family:var(--fd);font-size:calc(13.5*var(--u));color:#6b4a2c}
+.wbsup .wbsup-list{display:grid;gap:calc(9*var(--u))}
+.wbsup .wbsup-row{position:relative;display:flex;align-items:center;gap:calc(8*var(--u));padding:calc(8*var(--u)) calc(9*var(--u));text-align:left;border:calc(2.5*var(--u)) solid #15110d;border-radius:calc(6*var(--u));
+  background:radial-gradient(circle at calc(7*var(--u)) calc(7*var(--u)),#3a2a1d calc(2*var(--u)),transparent calc(2.6*var(--u))),radial-gradient(circle at calc(100% - 7*var(--u)) calc(7*var(--u)),#3a2a1d calc(2*var(--u)),transparent calc(2.6*var(--u))),radial-gradient(circle at calc(7*var(--u)) calc(100% - 7*var(--u)),#3a2a1d calc(2*var(--u)),transparent calc(2.6*var(--u))),radial-gradient(circle at calc(100% - 7*var(--u)) calc(100% - 7*var(--u)),#3a2a1d calc(2*var(--u)),transparent calc(2.6*var(--u))),
+  repeating-linear-gradient(180deg,#c48a4f 0 calc(19*var(--u)),#a8703b calc(19*var(--u)) calc(21*var(--u))),#c48a4f;box-shadow:inset 0 calc(2*var(--u)) 0 rgba(255,255,255,.22),0 calc(3*var(--u)) 0 #5a3a1e}
+.wbsup .wbsup-ic{flex:none;display:grid;place-items:center;width:calc(52*var(--u));height:calc(52*var(--u));background:#8a5a2e;border:calc(2*var(--u)) solid #15110d;border-radius:calc(6*var(--u));box-shadow:inset 0 0 0 calc(2*var(--u)) rgba(255,255,255,.12)}
+.wbsup .wbsup-ic svg{width:calc(44*var(--u));height:calc(44*var(--u))}
+.wbsup .wbsup-tx{flex:1;display:grid;gap:calc(2*var(--u));min-width:0;padding:calc(5*var(--u)) calc(8*var(--u));background:#efe2bb;border:calc(2*var(--u)) solid #15110d;border-radius:calc(3*var(--u));box-shadow:0 calc(2*var(--u)) 0 rgba(0,0,0,.25);transform:rotate(-.6deg)}
+.wbsup .wbsup-tx b{font-family:var(--fd);font-weight:400;font-size:calc(17*var(--u));color:#2f3a16;line-height:1.1}
+.wbsup .wbsup-tx small{font-family:var(--fd);font-size:calc(12.5*var(--u));color:#4a3a28;line-height:1.25;word-break:keep-all}
+.wbsup .wbsup-row.sold .wbsup-ic,.wbsup .wbsup-row.sold .wbsup-tx{filter:saturate(.55) brightness(.92)}
+/* 보급품 창: 나무 틀(emd)은 X를 숨기는데 이 창만 X 보이게 */
+html body #wdl-ov .modal.emd.wbsup:not(#_x) > button.x{display:block!important;position:absolute!important;top:calc(-18*var(--u))!important;right:calc(-18*var(--u))!important;z-index:5}
+
+/* 보급품 버튼 = 게임 버튼(wd-btn 작은 판): 사기 파랑 / 적용중 초록 / 품절 회색 */
+#wdl-ov .wbsup .wbsup-b.wd-btn{flex:none;width:calc(80*var(--u));min-height:calc(36*var(--u));padding:0 calc(6*var(--u));font-size:calc(15*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(3*var(--u))}
+#wdl-ov .wbsup .wbsup-b.wd-btn.blue{--wd-plate:var(--wd-plate-sm-blue)}#wdl-ov .wbsup .wbsup-b.wd-btn.green{--wd-plate:var(--wd-plate-sm-green)}#wdl-ov .wbsup .wbsup-b.wd-btn.gray{--wd-plate:var(--wd-plate-sm-gray)}
+#wdl-ov .wbsup .wbsup-b.wd-btn[disabled]{opacity:1;filter:none;cursor:default}
+#wdl-ov .wbsup .wbsup-b img{width:calc(17*var(--u));height:calc(17*var(--u))}html body #wdl-ov .wbsup .wbsup-b.wd-btn.green:not(#_s){--wd-plate:var(--wd-plate-sm-green)!important;--bc-col:lime!important}
+html body #wdl-ov .wbsup .wbsup-b.wd-btn.gray:not(#_s){--wd-plate:var(--wd-plate-sm-gray)!important;--bc-col:gray!important}
+html body #wdl-ov .wbsup .wbsup-b.wd-btn.blue:not(#_s){--wd-plate:var(--wd-plate-sm-blue)!important;--bc-col:blue!important}
+/* 12/10 사용자 그림 아이콘 */
+.wbsup .wbsup-ic img{width:calc(46*var(--u));height:calc(46*var(--u));object-fit:contain;pointer-events:none}
+#wdl .wbx-sup img.wbx-sup-img{width:calc(38*var(--u));height:calc(38*var(--u));object-fit:contain;pointer-events:none}
+html body #wdl-ov .wbsup .wbsup-ic:not(#_i){width:calc(56*var(--u));height:calc(56*var(--u));background:none;border:0;box-shadow:none}
+html body #wdl-ov .wbsup .wbsup-ic:not(#_i) img{width:calc(56*var(--u));height:calc(56*var(--u));filter:drop-shadow(0 calc(2*var(--u)) 0 rgba(0,0,0,.3))}

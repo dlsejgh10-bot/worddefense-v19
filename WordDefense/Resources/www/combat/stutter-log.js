@@ -45,7 +45,10 @@
   /* 프레임 간격 검사는 항상 병행 (관측기가 못 잡는 기기 대비). 같은 순간 중복 기록은 건너뜀 */
   let last = 0;
   document.addEventListener('visibilitychange', () => { last = 0; lastRec = performance.now(); });   /* 백그라운드 복귀 시 쉬던 시간은 끊김이 아님 */
+  /* 12/10 perf: long-animation-frame 관측기가 있는 기기는 로비에서 이 검사를 매 프레임 돌리지 않음 (전투에 들어가면 다시 매 프레임) */
+  const lobbyIdle = () => { try { const w = document.getElementById('wdl'); return loaf && !!w && !w.hidden; } catch (e) { return false; } };
   (function tick(t) {
+    if (lobbyIdle()) { last = 0; setTimeout(function chk() { if (lobbyIdle()) setTimeout(chk, 300); else requestAnimationFrame(tick); }, 300); return; }
     if (last && !document.hidden && t - last > MIN_MS + 16 && t - last < 5000 && performance.now() - lastRec > 400) rec(t - last, { src: 'frame' });
     last = document.hidden ? 0 : t; requestAnimationFrame(tick);
   })(0);

@@ -264,14 +264,14 @@ top(t) { const { O, T, R, ky, A0, SP, ts, sw, HS, tsp } = this, hand = (() => { 
     }
     // ---- razor cut line through every target: draws at first contact, frozen bright during hit-stop, then SPLITS into two halves that slide apart and vanish
     // ---- per-target cut lines along the blade path (tangent to the 270deg arc): drawn as the tip passes, frozen bright through hit-stop, then each SPLITS into two halves that slide apart and vanish
-    { const fs = T.face < 0 ? -1 : 1; this.tg.forEach((m, i) => { const c = mid(m), a = Math.atan2((c.y - O.y) / ky, (c.x - O.x) * fs), tx0 = -Math.sin(a) * fs, ty0 = Math.cos(a) * ky, tn = Math.hypot(tx0, ty0), ux = tx0 / tn, uy = ty0 / tn, nx = -uy, ny = ux, L = 34;
+    { const fs = T.face < 0 ? -1 : 1; this.tg.forEach((m, i) => { if(window.WDCrowdHits?.secondary(m,i)){return;}const c = mid(m), a = Math.atan2((c.y - O.y) / ky, (c.x - O.x) * fs), tx0 = -Math.sin(a) * fs, ty0 = Math.cos(a) * ky, tn = Math.hypot(tx0, ty0), ux = tx0 / tn, uy = ty0 / tn, nx = -uy, ny = ux, L = 34;
       const A = { x: c.x - ux * L, y: c.y - uy * L }, B = { x: c.x + ux * L, y: c.y + uy * L }, dx = B.x - A.x, dy = B.y - A.y, dq = E.out5(seg(t, this.th[i], this.th[i] + 0.04)), sp = seg(t, tsp, tsp + 0.22);
       if (dq > 0 && sp < 1) add(() => { const ex = A.x + dx * dq, ey = A.y + dy * dq;
         if (sp <= 0) { for (const [lw, col, al] of [[7, EDGE, 0.5], [3, MIDC, 0.9], [1.6, '#ffffff', 1]]) { ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(ex, ey); ctx.stroke(); } }
         else { const off = 2 + 8 * E.out(sp), sh = 10 * E.out(sp), fa = 1 - E.in(sp);
           for (const sg of [-1, 1]) { const ox = nx * off * sg + ux * sh * sg, oy = ny * off * sg + uy * sh * sg; for (const [lw, col, al] of [[4, EDGE, 0.5], [1.4, '#ffffff', 1]]) { ctx.globalAlpha = al * fa; ctx.strokeStyle = col; ctx.lineWidth = lw * (1 - 0.6 * sp); ctx.beginPath(); ctx.moveTo(A.x + ox + ux * 2 * L * 0.4 * sp, A.y + oy + uy * 2 * L * 0.4 * sp); ctx.lineTo(B.x + ox - ux * 2 * L * 0.15 * sp, B.y + oy - uy * 2 * L * 0.15 * sp); ctx.stroke(); } } } }); }); }
     // ---- per target: contact pin-flash (during hit-stop) -> at split: cross slash flare + metallic sparks shooting out (radial, no gravity) + dmg
-    this.tg.forEach((m, i) => { const th = this.th[i], c = mid(m);
+    this.tg.forEach((m, i) => { if(window.WDCrowdHits?.secondary(m,i)){return;}const th = this.th[i], c = mid(m);
       if (t >= th && t < tsp) P.bloom(c.x, c.y, 18, '#ffffff', 0.85);
       const k = seg(t, tsp, tsp + 0.14); if (k > 0 && k < 1) { const L2 = 26 * E.out5(seg(k, 0, 0.3)) * (1 - 0.3 * k), an = -0.2 * (T.face < 0 ? -1 : 1) + 1.1 * (i % 2 ? 1 : -1); add(() => { for (const [lw, col, al] of [[5, EDGE, 0.6], [1.6, '#ffffff', 1]]) { ctx.globalAlpha = (1 - E.in(k)) * al; ctx.lineWidth = lw * (1 - 0.6 * k); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(c.x - Math.cos(an) * L2, c.y - Math.sin(an) * L2); ctx.lineTo(c.x + Math.cos(an) * L2, c.y + Math.sin(an) * L2); ctx.stroke(); } }); P.bloom(c.x, c.y, 26 * (1 - k), '#cfe8ff', 0.9 * (1 - k)); }
       if (t > tsp) P.sparks(c.x, c.y, 7, 900 + i * 13, seg(t, tsp, tsp + 0.24), { spread: null, v: 52, len: 12, w: 2.2, col: '#bfe2ff', core: '#ffffff', g: 0 });
@@ -488,7 +488,7 @@ top(t) { const { M, u, tf, L } = this, an = Math.atan2(u.y, u.x), h0 = head(this
     const mq = seg(t, tf, tf + 0.085); if (mq > 0 && mq < 1) { const s = 1 - mq * 0.5; P.bloom(M.x + u.x * 8, M.y + u.y * 8, 26 * s, '#ffb040', 0.9);
       ctx.save(); ctx.translate(M.x, M.y); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(0, -6 * s); ctx.lineTo(22 * s, 0); ctx.lineTo(0, 6 * s); ctx.closePath(); ctx.lineWidth = 2; ctx.strokeStyle = '#8a2a0a'; ctx.stroke(); ctx.fillStyle = '#ffd23a'; ctx.fill(); ctx.scale(0.6, 0.5); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore(); }
     // sharp hit sparks + headshot reticle on each pierced slime
-    this.tg.forEach((m, i) => { const th = this.hits[i], q = seg(t, th, th + 0.2), h = head(m); impact(h.x, h.y, q, '#ff5a2a', 0.6, 11 + i * 5, { a0: an, spread: 1.2, rc: '#ffb43a', sc: '#ffd27a', g: 100, ns: 4, n: 6 });
+    this.tg.forEach((m, i) => { if(window.WDCrowdHits?.secondary(m,i)){return;}const th = this.hits[i], q = seg(t, th, th + 0.2), h = head(m); impact(h.x, h.y, q, '#ff5a2a', 0.6, 11 + i * 5, { a0: an, spread: 1.2, rc: '#ffb43a', sc: '#ffd27a', g: 100, ns: 4, n: 6 });
       const c = seg(t, th, th + 0.08), cf = 1 - seg(t, th + 0.2, th + 0.32); if (t >= th && cf > 0) { const sc = 1.6 - 0.6 * E.back(c), R = 16 * sc; ctx.save(); ctx.translate(h.x, h.y); ctx.globalAlpha = cf;
         for (const [lw, col] of [[7, INK], [3.4, '#ff3b30']]) { ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.stroke(); for (let k = 0; k < 4; k++) { ctx.save(); ctx.rotate(k * Math.PI / 2); ctx.beginPath(); ctx.moveTo(R * 0.45, 0); ctx.lineTo(R * 1.5, 0); ctx.stroke(); ctx.restore(); } } ctx.restore(); } });
     this.tg.forEach((m, i) => { const h = head(m); void 0; });
@@ -670,7 +670,7 @@ const sniperColors=[["#cfc8b8","#f4f0e6","#6d675c"],["#ff7a2e","#ffd27a","#a8321
       const mq = seg(b, 0, 0.35); P.bloom(M.x, M.y, 120 * (1 - mq), C.m, 1 - mq); P.rays(M.x, M.y, 10, 30 * (1 - mq), 80 * (1 - mq * 0.5), 6 * (1 - mq), C.l, 1 - mq, an + 0.3, 5);
       P.ringGlow(M.x, M.y, 14 + 60 * E.out(mq), 1, 5 * (1 - mq) + 1, C.l, 1 - mq); }
     if (b > 0.1 && b < 1.4) for (let i = 0; i < 24; i++) { const d = L * H(i * 3.3), q2 = seg(b, 0.1 + H(i) * 0.15, 0.8 + H(i) * 0.5); if (q2 <= 0 || q2 >= 1) continue; const off = (H(i + 7) - 0.5) * 40 * E.out(q2); P.bloom(M.x + u.x * d - u.y * off, M.y + u.y * d + u.x * off - 16 * q2, 6 * (1 - q2) + 2, C.l, 1 - q2); }
-    this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
+    this.tg.forEach((m, i) => { if(window.WDCrowdHits?.secondary(m,i)){return;}const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
     this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); void 0; });
   }};}
 {const C={"m":"#ff5a1e","l":"#ff9a50","d":"#a8321a","n":"#ff7a2e"};S.sniper_ult_fire={dur:3.2,update(t) { const { T, tf } = this; P.atk(T, t, tf, 0.5); if (t >= tf) P.shake(tf, 9, 0.4);
@@ -686,7 +686,7 @@ const sniperColors=[["#cfc8b8","#f4f0e6","#6d675c"],["#ff7a2e","#ffd27a","#a8321
       const mq = seg(b, 0, 0.35); P.bloom(M.x, M.y, 120 * (1 - mq), C.m, 1 - mq); P.rays(M.x, M.y, 10, 30 * (1 - mq), 80 * (1 - mq * 0.5), 6 * (1 - mq), C.l, 1 - mq, an + 0.3, 5);
       P.ringGlow(M.x, M.y, 14 + 60 * E.out(mq), 1, 5 * (1 - mq) + 1, C.l, 1 - mq); }
     if (b > 0.1 && b < 1.4) for (let i = 0; i < 24; i++) { const d = L * H(i * 3.3), q2 = seg(b, 0.1 + H(i) * 0.15, 0.8 + H(i) * 0.5); if (q2 <= 0 || q2 >= 1) continue; const off = (H(i + 7) - 0.5) * 40 * E.out(q2); P.bloom(M.x + u.x * d - u.y * off, M.y + u.y * d + u.x * off - 16 * q2, 6 * (1 - q2) + 2, C.l, 1 - q2); }
-    this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
+    this.tg.forEach((m, i) => { if(window.WDCrowdHits?.secondary(m,i)){return;}const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
     this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); void 0; });
   }};}
 {const C={"m":"#3d8fe0","l":"#8cc4ff","d":"#1f5a9c","n":"#3d8fe0"};S.sniper_ult_water={dur:3.2,update(t) { const { T, tf } = this; P.atk(T, t, tf, 0.5); if (t >= tf) P.shake(tf, 9, 0.4);
@@ -702,7 +702,7 @@ const sniperColors=[["#cfc8b8","#f4f0e6","#6d675c"],["#ff7a2e","#ffd27a","#a8321
       const mq = seg(b, 0, 0.35); P.bloom(M.x, M.y, 120 * (1 - mq), C.m, 1 - mq); P.rays(M.x, M.y, 10, 30 * (1 - mq), 80 * (1 - mq * 0.5), 6 * (1 - mq), C.l, 1 - mq, an + 0.3, 5);
       P.ringGlow(M.x, M.y, 14 + 60 * E.out(mq), 1, 5 * (1 - mq) + 1, C.l, 1 - mq); }
     if (b > 0.1 && b < 1.4) for (let i = 0; i < 24; i++) { const d = L * H(i * 3.3), q2 = seg(b, 0.1 + H(i) * 0.15, 0.8 + H(i) * 0.5); if (q2 <= 0 || q2 >= 1) continue; const off = (H(i + 7) - 0.5) * 40 * E.out(q2); P.bloom(M.x + u.x * d - u.y * off, M.y + u.y * d + u.x * off - 16 * q2, 6 * (1 - q2) + 2, C.l, 1 - q2); }
-    this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
+    this.tg.forEach((m, i) => { if(window.WDCrowdHits?.secondary(m,i)){return;}const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
     this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); void 0; });
   }};}
 {const C={"m":"#8fdcff","l":"#eafaff","d":"#4f9ec0","n":"#8fdcff"};S.sniper_ult_ice={dur:3.2,update(t) { const { T, tf } = this; P.atk(T, t, tf, 0.5); if (t >= tf) P.shake(tf, 9, 0.4);
@@ -718,7 +718,7 @@ const sniperColors=[["#cfc8b8","#f4f0e6","#6d675c"],["#ff7a2e","#ffd27a","#a8321
       const mq = seg(b, 0, 0.35); P.bloom(M.x, M.y, 120 * (1 - mq), C.m, 1 - mq); P.rays(M.x, M.y, 10, 30 * (1 - mq), 80 * (1 - mq * 0.5), 6 * (1 - mq), C.l, 1 - mq, an + 0.3, 5);
       P.ringGlow(M.x, M.y, 14 + 60 * E.out(mq), 1, 5 * (1 - mq) + 1, C.l, 1 - mq); }
     if (b > 0.1 && b < 1.4) for (let i = 0; i < 24; i++) { const d = L * H(i * 3.3), q2 = seg(b, 0.1 + H(i) * 0.15, 0.8 + H(i) * 0.5); if (q2 <= 0 || q2 >= 1) continue; const off = (H(i + 7) - 0.5) * 40 * E.out(q2); P.bloom(M.x + u.x * d - u.y * off, M.y + u.y * d + u.x * off - 16 * q2, 6 * (1 - q2) + 2, C.l, 1 - q2); }
-    this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
+    this.tg.forEach((m, i) => { if(window.WDCrowdHits?.secondary(m,i)){return;}const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
     this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); void 0; });
   }};}
 {const C={"m":"#ffe03a","l":"#fff7c2","d":"#b08a10","n":"#ffe03a"};S.sniper_ult_lightning={dur:3.2,update(t) { const { T, tf } = this; P.atk(T, t, tf, 0.5); if (t >= tf) P.shake(tf, 9, 0.4);
@@ -734,7 +734,7 @@ const sniperColors=[["#cfc8b8","#f4f0e6","#6d675c"],["#ff7a2e","#ffd27a","#a8321
       const mq = seg(b, 0, 0.35); P.bloom(M.x, M.y, 120 * (1 - mq), C.m, 1 - mq); P.rays(M.x, M.y, 10, 30 * (1 - mq), 80 * (1 - mq * 0.5), 6 * (1 - mq), C.l, 1 - mq, an + 0.3, 5);
       P.ringGlow(M.x, M.y, 14 + 60 * E.out(mq), 1, 5 * (1 - mq) + 1, C.l, 1 - mq); }
     if (b > 0.1 && b < 1.4) for (let i = 0; i < 24; i++) { const d = L * H(i * 3.3), q2 = seg(b, 0.1 + H(i) * 0.15, 0.8 + H(i) * 0.5); if (q2 <= 0 || q2 >= 1) continue; const off = (H(i + 7) - 0.5) * 40 * E.out(q2); P.bloom(M.x + u.x * d - u.y * off, M.y + u.y * d + u.x * off - 16 * q2, 6 * (1 - q2) + 2, C.l, 1 - q2); }
-    this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
+    this.tg.forEach((m, i) => { if(window.WDCrowdHits?.secondary(m,i)){return;}const th = tf + 0.02 + i * 0.025, c = mid(m); impact(c.x, c.y, seg(t, th, th + 0.55), C.m, 1.0, 40 + i * 5, { a0: an, spread: 1.8, rc: C.l, sc: C.l, g: 60, fy: 0.85 }); });
     this.tg.forEach((m, i) => { const th = tf + 0.02 + i * 0.025, c = mid(m); void 0; });
   }};}
 })();

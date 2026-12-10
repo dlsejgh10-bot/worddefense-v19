@@ -20,6 +20,7 @@ if(typeof window==='object')(()=>{
  const locked=T=>!!T&&!!G?.royalPotential&&G.royalPotential.T===T&&!G.royalPotential.settled;
  function settle(g,s,quiet=false){
   if(!g||!s||s.settled)return false;s.settled=true;s.finishedAt=nowMs();
+  if(s.om){if(s.award>0&&g.omAI)g.omAI.gold+=s.award;return true;}   /* 12/10 하드 동네주민 배팅: 동네주민 골드로 */
   if(s.award>0){if(g===G){addGold(s.award);if(!quiet){SFX.play('coinJ',.75);if(typeof COIN9!=='undefined'){GPEND9+=s.award;s.flight=Array.from({length:8},(_,i)=>({g:i===7?s.award-7*Math.floor(s.award/8):Math.floor(s.award/8),at:nowMs()+i*45}));}}}else{g.goldFrac=(g.goldFrac||0)+s.award;const n=Math.floor(g.goldFrac);g.gold+=n;g.goldFrac-=n;}}
   return true;
  }
@@ -37,6 +38,19 @@ if(typeof window==='object')(()=>{
   G.royalPotential={T,stake,rate:model.rate(level(T)),successes:outcome.successes,multiplier:outcome.multiplier,award,stage:0,last:0,cycle:0,phase:'up',nextAt:t+1250,phaseAt:t,stageAt:t,settled:false,x:T.x,y:T.y,headDx:h.x-T.x,headDy:h.y-T.y,particles:[],rings:[],flashAt:-1e9};
   G.royalPotential.spentAt=t;G.selTower=null;sound('toss');return true;
  }
+ /* 12/10 사용자 지시: 하드 동네주민 판 = 동네주민 상인이 왕의 자질 배팅 3번을 50웨이브 안에 다 씀 (동네주민 골드, 클로버 없음) */
+ function startPartner(T){
+  if(!G||G.over||!G.omHard||!G.omAI||!T||T.side!=='partner'||ROLES[T.role]?.key!=='merchant'||!G.towers.includes(T)||T.walk||T.fuse||G.merge||G.choice||busy())return false;
+  if((G.omRoyal|0)>=model.maxWagers)return false;const lv=level(T);if(!(lv>0))return false;
+  const a=G.omAI,stake=Math.max(1,Math.floor(Math.max(0,a.gold)*model.rate(lv)));if(a.gold<stake)return false;
+  const outcome=model.roll(),award=stake*outcome.multiplier;if(!Number.isFinite(award))return false;
+  if(G.royalPotential?.flight?.length)launchFlight(G,G.royalPotential,true);
+  const t=nowMs();a.gold-=stake;G.omRoyal=(G.omRoyal|0)+1;
+  const h=T.royalHead||{x:T.x,y:T.y+(typeof FOOT_DY==='number'?FOOT_DY:26)-(typeof UNIT_H==='number'?UNIT_H:68)};
+  G.royalPotential={T,om:1,stake,rate:model.rate(lv),successes:outcome.successes,multiplier:outcome.multiplier,award,stage:0,last:0,cycle:0,phase:'up',nextAt:t+1250,phaseAt:t,stageAt:t,settled:false,x:T.x,y:T.y,headDx:h.x-T.x,headDy:h.y-T.y,particles:[],rings:[],flashAt:-1e9};
+  G.royalPotential.spentAt=t;sound('toss');return true;
+ }
+ api.startPartner=startPartner;
  function phase(s,name,at,duration){s.phase=name;s.phaseAt=at;s.nextAt=at+duration;}
  function impact(s,at,i){
   s.T.royalLandingAt=at;s.T.royalLandingPower=Math.max(.1,.28-i*.045);
@@ -58,7 +72,7 @@ if(typeof window==='object')(()=>{
   while(!s.settled&&now>=s.nextAt){
    const at=s.nextAt,first=s.cycle===0,win=s.cycle<s.successes;
    if(s.phase==='up'){
-    if(win){s.stage++;s.last=2**s.stage;burst(s,at);}else{s.failedAt=at;if(now-at<100)sound('fail');}
+    if(win){s.stage++;s.last=2**s.stage;burst(s,at);}else{s.failedAt=at;if(now-at<100)sound('fail');if(!s.award){settle(g,s,true);break;}}   /* 12/09 사용자 지시: 꽝(보상 0)이면 연출 끝까지 안 기다리고 바로 배팅 버튼 다시 활성화 */
     phase(s,'hang',at,first?600:300);
    }else if(s.phase==='hang'){if(now-at<100)sound('down');phase(s,'down',at,first?420:200);}
    else if(s.phase==='down'){if(win){s.hop=0;impact(s,at,0);phase(s,'bounce',at,hops[0][1]);}else{s.coinGoneAt=at;phase(s,'confirm',at,model.confirmMs);}}

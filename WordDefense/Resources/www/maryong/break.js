@@ -24,7 +24,7 @@
  function reduceStamina(n){
   const s=state();if(!s||G.over||G.wb.boss?.dead||stunned()||G.wb.t<s.readyAt||!(n>0))return false;const now=G.wb.t;
    s.hits=Math.min(s.required,s.hits+Math.floor(n));
-   if(s.hits>=s.required){s.round++;s.required=200;s.hits=0;s.stunUntil=now+10;s.readyAt=s.stunUntil+30;s.bannerAt=now;focus();SFX.sample('maryongRoarWeak',.5);G.wb.strikes=[];G.wb.castT=-999;G.wb.punchT=-999;G.shake7=null;G.wb.flash=0;window.WDMaryongBreakFeedback?.trigger();}
+   if(s.hits>=s.required){s.round++;s.required=200;s.hits=0;s.stunUntil=now+10;s.readyAt=s.stunUntil+30;s.bannerAt=now;focus();SFX.sample('maryongRoarWeak',.5);G.wb.strikes=[];G.wb.castT=-999;G.wb.punchT=-999;G.shake7=null;G.wb.flash=0;G.wb.maryongWarpAt=now;G.wb.stunWarpAt=now;G.wbSlowAt=performance.now();window.WDMaryongBreakFeedback?.trigger();}/* 12/09: 기절 순간 = 포효 일렁임 + 잠깐 슬로우 */
   return true;
  }
  function damage(m,src,amount,kind){

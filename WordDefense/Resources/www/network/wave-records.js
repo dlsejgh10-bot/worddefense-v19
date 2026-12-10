@@ -18,7 +18,7 @@
  function persist(){try{globalThis.localStorage?.setItem(KEY,JSON.stringify(queue));}catch(e){}}
  const better=(a,b)=>!b||a.bestWave>b.bestWave||a.bestWave===b.bestWave&&a.cleared&&!b.cleared;
  async function enqueue(g,cleared){
-  const N=globalThis.WDNet,r=g._wdWaveRecord;if(!r||!N?._)return;const s=globalThis.WDLobby?.state||{},record={uid:'',nick:String(s.nick||'').slice(0,40),build:String(N.build||'').slice(0,60),week:r.week,mode:r.mode,runId:r.runId,bestWave:Math.max(1,Math.min(75,n(g.wave))),cleared,gold75:r.gold75,snapshot75:r.snapshot75};
+  const N=globalThis.WDNet,r=g._wdWaveRecord;if(!r||!N?._)return;const s=globalThis.WDLobby?.state||{},record={uid:'',nick:String(s.nick||'').slice(0,40),build:String(N.build||'').slice(0,60),week:r.week,mode:r.mode,runId:r.runId,bestWave:Math.max(1,Math.min(75,n(g.wave))),cleared,gold75:r.gold75,snapshot75:r.snapshot75||snapshot(g)};/* 12/09: 75 전에 끝난 판도 마지막 배치를 남김 (관리 페이지 최고 웨이브 배치) */
   try{record.uid=(await N._.token()).uid;if(!record.uid)return;}catch(e){return;}
   record.score=record.bestWave*2+(record.cleared?1:0);const key=record.uid+':'+r.week+':'+r.mode,old=queue.find(x=>x.key===key),start=r.snapshot75?{...record,bestWave:75,cleared:false,score:150,capturedAt:r.capturedAt}:null;
   const item={key,record:better(record,old?.record)?record:old.record,start:!old?.start||start&&start.capturedAt>=old.start.capturedAt?start:old.start};queue=queue.filter(x=>x.key!==key);queue.push(item);queue=queue.slice(-8);persist();return flush();

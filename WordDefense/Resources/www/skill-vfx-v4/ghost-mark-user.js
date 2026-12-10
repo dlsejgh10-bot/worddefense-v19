@@ -9,7 +9,57 @@ const seal=new Image();seal.src=new URL('assets/ghost-curse-eye-v1.png',document
 const sealReady=seal.decode().catch(e=>console.warn('Curse seal image',e));
 const colors=['#b9b6b2','#d95d3b','#428ed0','#8acde2','#d0ac4b','#6fb59e','#9f7951','#8ca94c','#eadcaf','#794b8e'];
 const sealCache=new Map();
-function sealFor(el){el=el|0;if(el===9)return seal;if(sealCache.has(el))return sealCache.get(el);if(!seal.naturalWidth)return seal;const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*seal.height/seal.width);const g=c.getContext('2d');g.drawImage(seal,0,0,c.width,c.height);const pixels=g.getImageData(0,0,c.width,c.height),d=pixels.data,h=colors[el]||colors[0],rgb=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const light=(d[i]+d[i+1]+d[i+2])/765;if(el===0){d[i]=d[i+1]=d[i+2]=Math.round(light*255);continue;}for(let j=0;j<3;j++){const t=clamp((light-.68)/.32);d[i+j]=light>.68?rgb[j]*(1-t)+255*t:rgb[j]*(.28+.72*light/.68);}}g.putImageData(pixels,0,0);sealCache.set(el,c);return c;}
+// Prepare the reference image's pixel data outside the game's rendering thread.
+// Keep the browser's own 256px downsample so every platform uses its original edges.
+const preparedSeals=new Map();
+function buildSealColors({data:{image,colors}}) {
+  try {
+    const w=256,h=Math.round(256*image.height/image.width),canvas=new OffscreenCanvas(w,h);
+    const g=canvas.getContext('2d');
+    g.drawImage(image,0,0,w,h);image.close();
+    const base=g.getImageData(0,0,w,h).data,buffers=[];
+    for(let el=0;el<9;el++){
+      const rgb=[1,3,5].map(i=>parseInt(colors[el].slice(i,i+2),16));
+      const table=new Uint8ClampedArray(766*3);
+      for(let sum=0;sum<=765;sum++){
+        const light=sum/765,t=Math.max(0,Math.min(1,(light-.68)/.32));
+        for(let j=0;j<3;j++)table[sum*3+j]=el===0?Math.round(light*255):light>.68?rgb[j]*(1-t)+255*t:rgb[j]*(.28+.72*light/.68);
+      }
+      const data=new Uint8ClampedArray(base);
+      for(let i=0;i<data.length;i+=4)if(data[i+3]){
+        const k=(data[i]+data[i+1]+data[i+2])*3;
+        data[i]=table[k];data[i+1]=table[k+1];data[i+2]=table[k+2];
+      }
+      buffers.push(data.buffer);
+    }
+    self.postMessage({w,h,buffers},buffers);
+  }catch{self.postMessage(null)}
+}
+async function prepareSealColors() {
+  if(!seal.naturalWidth||typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function')return;
+  let worker,url,bitmap;
+  try{
+    const h=Math.round(256*seal.height/seal.width);
+    bitmap=await createImageBitmap(seal);
+    const source='self.onmessage='+buildSealColors.toString()+';';
+    url=URL.createObjectURL(new Blob([source],{type:'application/javascript'}));worker=new Worker(url);
+    const done=()=>{worker.terminate();URL.revokeObjectURL(url);};
+    worker.onerror=done;
+    worker.onmessage=({data})=>{
+      try{
+        if(data?.w!==256||data.h!==h||data.buffers?.length!==9)return;
+        for(let el=0;el<9;el++)if(!sealCache.has(el))preparedSeals.set(el,new ImageData(new Uint8ClampedArray(data.buffers[el]),data.w,data.h));
+      }finally{done();}
+    };
+    worker.postMessage({image:bitmap,colors},[bitmap]);bitmap=null;
+  }catch{bitmap?.close();worker?.terminate();if(url)URL.revokeObjectURL(url);}
+}
+sealReady.then(prepareSealColors);
+
+function sealFor(el){el=el|0;if(el===9)return seal;if(sealCache.has(el))return sealCache.get(el);if(!seal.naturalWidth)return seal;const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*seal.height/seal.width);const g=c.getContext('2d');
+ const prepared=preparedSeals.get(el);
+ if(prepared){g.putImageData(prepared,0,0);preparedSeals.delete(el);sealCache.set(el,c);return c;}
+ g.drawImage(seal,0,0,c.width,c.height);const pixels=g.getImageData(0,0,c.width,c.height),d=pixels.data,h=colors[el]||colors[0],rgb=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const light=(d[i]+d[i+1]+d[i+2])/765;if(el===0){d[i]=d[i+1]=d[i+2]=Math.round(light*255);continue;}for(let j=0;j<3;j++){const t=clamp((light-.68)/.32);d[i+j]=light>.68?rgb[j]*(1-t)+255*t:rgb[j]*(.28+.72*light/.68);}}g.putImageData(pixels,0,0);sealCache.set(el,c);return c;}
 
 function drawMark(m,age){
  if(!seal.complete||!seal.naturalWidth)return;

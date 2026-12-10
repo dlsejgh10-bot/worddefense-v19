@@ -7,10 +7,30 @@
   const palette={1:['#ffb52d','#fff0b5','#ff6928'],2:['#3fb9ff','#d0f5ff','#5d92ff'],3:['#8ceaff','#f1ffff','#b0d3ff'],4:['#ffe842','#fffac2','#ffb329'],5:['#62e2b5','#d6ffdd','#44c9bc'],6:['#d3a365','#f9e3b0','#b58149'],7:['#b6ef48','#eaffb0','#6eac32'],8:['#ffe187','#fff9df','#ffc652'],9:['#be8cff','#eee0ff','#7855c9']}[o.el]||['#d4d8e1','#ffffff','#99a1b2'];
   const confetti=Array.from({length:18},(_,i)=>{const angle=random()*Math.PI*2,distance=55+random()*85;return `<i class="swu-confetti" style="--dx:${Math.cos(angle)*distance}px;--dy:${Math.sin(angle)*distance}px;--turn:${i*137}deg;--delay:${i%4*42}ms;--col:${palette[i%3]}"></i>`;}).join('');
   const artFX=failed?'<i class="swu-failure-mist"></i>':`<i class="swu-success-rays"></i>${stars}`;
+  if(!failed){sparkUntil=performance.now()+6000;if(!sparkTimer)sparkTimer=setTimeout(sparkWatch,120);}
   return `<img class="swu-success-frame" src="${root}success-frame-v1.webp" alt="">${failed?'':`<div class="swu-fanfare" style="--burst:${palette[0]};--bright:${palette[1]}" aria-hidden="true">${confetti}</div>`}<b class="swu-success-title">${failed?'강화 실패':'강화 성공!'}</b><div class="swu-success-name"><span class="swu-element-badge"><img src="${escape(o.elementImage)}" alt=""></span><b>${escape(o.name)} +${o.to}</b>${o.equipped?'<span class="swu-success-equipped">주무기</span>':''}</div><div class="swu-success-art" style="--burst:${palette[0]};--bright:${palette[1]}">${artFX}<img src="${escape(o.image)}" alt="${escape(o.name)}"></div><div class="swu-success-row level"><span>강화 단계</span><b>+${o.from}</b><i>➜</i><b class="next">+${o.to}</b></div><div class="swu-success-row damage"><span>속성 공격력</span><b>${escape(o.before)}%</b><i>➜</i><b class="next">${escape(o.after)}%</b></div>${o.mile?`<small class="swu-success-milestone">+${o.mile[0]} 보너스 +${Math.round((o.mile[1]-1)*100)}%</small>`:''}<button type="button" class="swu-success-ok" aria-label="강화 결과 확인"><img src="${root}orange-button-v1.webp" alt=""><b>확인</b></button>`;
  }};
  function cosmeticRandom(){let seed=(Date.now()^(performance.now()*1000))>>>0;return()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
- document.addEventListener('animationiteration',event=>{const star=event.target;if(!star.classList?.contains('swu-spark'))return;const r=cosmeticRandom();star.style.setProperty('--x',(7+r()*86)+'%');star.style.setProperty('--y',(4+r()*92)+'%');star.style.setProperty('--size',(5+r()*8)+'px');});
+ /* 12/10 perf: 예전엔 document 에 animationiteration 리스너를 달아 별 자리를 바꿨음.
+    그 리스너가 문서에 하나라도 있으면 브라우저가 화면의 '모든' 반복 애니(유물 카드 50개 등)의 한 바퀴가 끝날 때마다
+    메인 스레드를 깨워 스타일을 다시 계산함 (유물 탭 S23 가만히: 3초에 약 60번).
+    별이 화면에 있을 때만, 같은 순간(한 바퀴 끝 = 별이 안 보이는 때)에 타이머로 자리를 바꿈. 바꾸는 값·범위는 예전과 같음 */
+ let sparkTimer=0,sparkUntil=0;const sparkSeen=new WeakMap();
+ function sparkWatch(){
+  sparkTimer=0;let next=Infinity,any=false;
+  try{
+   document.querySelectorAll('.swu-spark').forEach(star=>{
+    any=true;const animation=(star.getAnimations?star.getAnimations():[])[0];if(!animation||!animation.effect)return;
+    const timing=animation.effect.getComputedTiming(),iteration=timing.currentIteration,duration=+timing.duration||1800;
+    if(iteration==null||timing.progress==null)return;
+    const seen=sparkSeen.get(star);
+    if(seen==null)sparkSeen.set(star,iteration);
+    else if(iteration!==seen){sparkSeen.set(star,iteration);const r=cosmeticRandom();star.style.setProperty('--x',(7+r()*86)+'%');star.style.setProperty('--y',(4+r()*92)+'%');star.style.setProperty('--size',(5+r()*8)+'px');}
+    if(animation.playState==='running')next=Math.min(next,(1-timing.progress)*duration+6);
+   });
+  }catch(error){}
+  if(any||performance.now()<sparkUntil)sparkTimer=setTimeout(sparkWatch,any?Math.max(16,Math.min(400,next)):250);
+ }
  let paper,wood;
  window.WDSwordUI={async forge(m,image,hit,element=0){
   const app=document.getElementById('wdl-app');if(!app||!m.isConnected)return()=>{};

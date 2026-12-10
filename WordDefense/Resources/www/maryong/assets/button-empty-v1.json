@@ -1,0 +1,6 @@
+{
+  "mode": "built-in image_gen edit",
+  "source": "exec-2977e39c-b90c-4012-b1ea-f27c79912377.png",
+  "reference": "button-2.png",
+  "prompt": "Remove embedded lettering and arrow only; preserve dark plate, turquoise pointed border, purple claws and transparent exterior. Overlay actual GWTT font via code."
+}

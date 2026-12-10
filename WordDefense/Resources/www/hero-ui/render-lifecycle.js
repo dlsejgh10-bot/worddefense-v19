@@ -2,6 +2,8 @@
 (() => {
   let queued = false;
   const suspended = new Set();
+  // 12/10 perf: the view being scrolled right now (its looping effects rest until the scroll stops).
+  let scrollView = null, scrollTimer = 0;
   let backdrop = null, backdropSource = '', backdropOutput = '', backdropKey = '', backdropGeneration = 0;
   const loadImage = src => new Promise((resolve, reject) => {
     const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src;
@@ -68,11 +70,22 @@
       const state = animation.playState;
       if (!target?.isConnected || state === 'idle') { suspended.delete(animation); continue; }
       if (!target?.closest) continue;
-      if (target.closest('.view') && !target.hasAttribute('data-view-motion')) mark.add(target);
-      const inactive = target.closest('.wd-parked') ||
-        (covered && target.closest('#wdl-app') && !target.closest('.hr-ov, .swu-forge-stage:not(.finished)'));
+      // 12/10 perf: the modal-covered CSS rule now pauses only marked elements, so mark every
+      // CSS-animated element in the lobby (not just the ones inside a view).
+      const parked = target.closest('.wd-parked'), inApp = target.closest('#wdl-app'), cssAnim = animation.animationName !== undefined;
+      if (!target.hasAttribute('data-view-motion') && (target.closest('.view') || (inApp && cssAnim))) mark.add(target);
+      // While a view scrolls, rest its looping CSS effects (one-shot animations and transitions keep going).
+      // 21 relic cards x 2 looping effects made every scroll frame a heavy main frame:
+      // S23 relic list 56-59fps with 3-7 gaps of 33-51ms per round trip -> 61fps, 0-1 gaps.
+      const scrolling = !!scrollView && !parked && cssAnim && scrollView.contains(target) &&
+        animation.effect.getComputedTiming().iterations === Infinity;
+      const inactive = parked || scrolling ||
+        (covered && inApp && !target.closest('.hr-ov, .swu-forge-stage:not(.finished)'));
       if (inactive) {
-        if (state === 'running') toPause.push(animation);
+        // An element marked in this pass gets paused by the CSS rule on the next style pass.
+        // Do not pause() it from script: Chrome then ignores animation-play-state for that
+        // animation for good (checked on Chrome 158), which would break .wd-io-off / .wd-parked.
+        if (state === 'running' && (parked || scrolling || !cssAnim || !mark.has(target))) toPause.push(animation);
       } else if (suspended.has(animation)) toPlay.push(animation);
     }
     // Reading CSSAnimation.playState can resolve pending styles. Finish every
@@ -97,6 +110,28 @@
   }
   function boot() {
     window.addEventListener('wd-connectivity-change',schedule);
+    // 12/10 perf: an animation that starts under a modal (e.g. the gold chip pop after a claim)
+    // is marked right away, so the CSS rule holds it until the modal closes, as before.
+    // Only finger/wheel scrolling counts: a scrollTop reset on tab entry must not add work to the tab switch.
+    // Off switch for testing: localStorage wd_scroll_rest = '0'.
+    let scrollRest = true, lastScrollInput = 0;
+    try { scrollRest = localStorage.getItem('wd_scroll_rest') !== '0'; } catch (_) {}
+    for (const type of ['touchmove', 'wheel'])
+      document.addEventListener(type, () => { lastScrollInput = performance.now(); }, {capture: true, passive: true});
+    document.addEventListener('scroll', event => {
+      if (!scrollRest || (!scrollView && performance.now() - lastScrollInput > 400)) return;
+      const target = event.target;
+      const view = target && target.nodeType === 1 && target.closest ? target.closest('#wdl-app .view') : null;
+      if (!view) return;
+      if (scrollView !== view) { scrollView = view; schedule(); }
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { scrollView = null; schedule(); }, 160);
+    }, {capture: true, passive: true});
+    document.addEventListener('animationstart', event => {
+      const target = event.target, app = document.getElementById('wdl-app');
+      if (!app || !app.classList.contains('wd-modal-covered') || !target || target.nodeType !== 1) return;
+      if (!target.hasAttribute('data-view-motion') && app.contains(target)) target.setAttribute('data-view-motion', '');
+    }, true);
     new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     new MutationObserver(records => {
       if (records.some(r => (r.type === 'attributes' &&

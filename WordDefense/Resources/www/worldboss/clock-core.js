@@ -5,7 +5,7 @@
  // 12/08 v2 rules, active only from season `cut` (set on the server doc after the forced update):
  // 7-day seasons, kill -> next HP x1.5, fail -> next HP x2/3 (no floor; 12/08 user decision), bosses rotate by `order`.
  // Without `cut` the schedule is identical to the original 14-day, fixed 5억 rules (old apps stay compatible).
- const LIVE2=7*DAY,BASE_HP=500000000,HP_CAP=1e13,ID=/^[a-z][a-z0-9-]{1,31}$/;
+ const LIVE2=10*DAY,   /* 12/10 사용자 지시: 새 규칙 기간 7일 → 10일 (서버·앱 같은 값) */ BASE_HP=500000000,HP_CAP=1e13,ID=/^[a-z][a-z0-9-]{1,31}$/;
  const midnight=t=>(Math.floor((t+KST)/DAY)+1)*DAY-KST;
  const optInt=(v,lo,hi)=>v==null||(Number.isSafeInteger(v)&&v>=lo&&v<=hi);
  const validOrder=o=>o==null||(Array.isArray(o)&&o.length>=1&&o.length<=16&&o.every(x=>typeof x==='string'&&ID.test(x)));

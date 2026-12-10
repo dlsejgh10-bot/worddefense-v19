@@ -148,7 +148,7 @@
     el.classList.add('lvfx-hold'); setTimeout(() => el.classList.remove('lvfx-hold'), HOLD[kind]);
     const back = document.createElement('canvas'), front = document.createElement('canvas'); back.className = 'lvfx-cv lvfx-b'; front.className = 'lvfx-cv lvfx-f';
     const body = el.querySelector('.acq-body'); el.insertBefore(back, body); el.appendChild(front);
-    const w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight, d = Math.min(2, devicePixelRatio || 1);
+    let w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight; const d = Math.min(2, devicePixelRatio || 1);
     for (const cv of [back, front]) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     const geo = () => { const er = el.getBoundingClientRect(), fg = el.querySelector('.hr-acq-fig'), fr = fg.getBoundingClientRect(), br = el.querySelector('.acq-band').getBoundingClientRect(), W = Math.min(w, h * .6);
       return { W, H: h, u: W / 100, cx: fr.left - er.left + fr.width / 2, cy: fr.top - er.top + fr.height / 2, fr: Math.min(fr.width, fr.height) / 2, bt: br.top - er.top, bb: br.bottom - er.top }; };
@@ -157,7 +157,8 @@
     const tick = now => {
       if (!el.isConnected) return;
       const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
-      if (!c) { c = geo(); if (kind === 'lv') { hero = new HeroFX(front, c); heroScene(hero, c); } }
+      if (!c) { const r = el.getBoundingClientRect(); if (r.width && r.height) { w = r.width; h = r.height; for (const cv of [back, front]) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } }   /* 12/09: 붙는 순간엔 레이아웃 전이라 폭이 틀림 → 첫 프레임에 다시 재서 빛이 왼쪽으로 쏠리던 것 고침 */
+        c = geo(); if (kind === 'lv') { hero = new HeroFX(front, c); heroScene(hero, c); } }
       for (const g of [fg, bg]) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, front.width, front.height); g.setTransform(d, 0, 0, d, 0, 0); g.globalCompositeOperation = 'lighter'; }
       if (kind === 'lv') hero.frame(t * 1000, dt); else { if (kind === 'rl') relicScene(fg, bg, t, dt, c, st, rcol); else skillScene(fg, bg, t, dt, c, st); st.P.step(fg, dt); }
       if (t < 12) requestAnimationFrame(tick);

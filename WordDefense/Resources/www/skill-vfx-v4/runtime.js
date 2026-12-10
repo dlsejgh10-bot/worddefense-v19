@@ -39,6 +39,7 @@
   ctx.drawImage=function(...args){if(!inkShadow)return sourceDrawImage.apply(this,args);const img=args[0],iw=img&&(img.naturalWidth||img.width),ih=img&&(img.naturalHeight||img.height);
     let s=null,d=null;if(args.length===9){s=args.slice(1,5);d=args.slice(5,9);}else if(args.length===5){s=[0,0,iw,ih];d=args.slice(1,5);}else if(args.length===3){s=[0,0,iw,ih];d=[args[1],args[2],iw,ih];}
     const c=s&&inkOf(img,s[0],s[1],s[2],s[3]);if(c){this.save();try{this.globalAlpha*=.84;return sourceDrawImage.call(this,c,0,0,c.width,c.height,d[0],d[1],d[2],d[3]);}finally{this.restore();}}
+    /* 12/10 perf: 캔버스 그림(스킬 효과 등)도 필터 대신 그때그때 검게 만든 사본으로 (필터는 그림 한 장마다 매우 느림). 결과 같음: 색 0, 알파 × .84 */const c2=s&&window.__wdInkOf?window.__wdInkOf(img,s[0],s[1],s[2],s[3]):null;if(c2){this.save();try{this.filter='none';this.globalAlpha*=.84;return sourceDrawImage.call(this,c2,0,0,c2.width,c2.height,d[0],d[1],d[2],d[3]);}finally{this.restore();}}
     this.save();try{this.filter='brightness(0) opacity(.84)';return sourceDrawImage.apply(this,args);}finally{this.restore();}};
   const root=new URL('.',document.currentScript.src);
   const api=window.WDSkillVFX={ready:false,errors,missingPoses,chargeLead:key=>lead[key]||0,prepare,castEcho,renderElement:palette,ghostAttack,dusk,markBurst,shadowHit,rhythm,snapshot:()=>({ready:api.ready,scenes:list().map(s=>({key:s.key,t:G.t-s.start,dur:s.dur,prepared:s.prepared,shadow:!!s.shadow})),bursts:bursts().length,errors:errors.slice()})};
@@ -87,7 +88,7 @@
       for(let i=0;i<8;i++){const a=i*.785+(P.H(i)-.5)*.5,length=(38+20*P.H(i+3))*(.8/.45),pts=[[0,0]];let x=0,y=0;for(let k=1;k<=4;k++){const aa=a+(P.H(i*9+k)-.5)*.7;x+=Math.cos(aa)*length/4;y+=Math.sin(aa)*length/4*.42;pts.push([x,y]);}s.cr.push({pts,w:(2.2+P.H(i+7))*(.8/.45)});}
     }
     if(key==='artillery')Object.assign(s,{Bp:{x:tg.x,y:tg.y},mz:{x:T.x+30,y:T.y-10},tf:.1,tl:.1+V.artillery.fly,tb:.1+V.artillery.fly+V.artillery.delay,tfire:.08,tret:.48,HA:300,R:V.artillery.R*V.rangeMul(L),vic:nearby(tg.x,tg.y,V.artillery.R*V.rangeMul(L)).map(cp)});
-    if(key==='mage')Object.assign(s,{C:{x:tg.x,y:tg.y},R:V.mage.R*V.mage.rangeMul(L),t0:.25,fall:V.mage.fall,tb:.25+V.mage.fall,S0:{x:tg.x+150,y:tg.y-420},vic:nearby(tg.x,tg.y,V.mage.R*V.mage.rangeMul(L)).map(cp)});
+    if(key==='mage')Object.assign(s,{C:{x:tg.x,y:tg.y},R:V.mage.R*V.mage.rangeMul(L),t0:.25,fall:V.mage.fall,tb:.25+V.mage.fall,S0:{x:tg.x+(tg.x>T.x?-150:150),y:tg.y-420},vic:nearby(tg.x,tg.y,V.mage.R*V.mage.rangeMul(L)).map(cp)});
     if(key==='zone'){const D=V.zone.dur(L);Object.assign(s,{tg:cp(tg),o:{x:tg.x,y:tg.y},R:V.zone.R,t0:.35,D,TK:V.zone.tick,ticks:Array.from({length:V.zone.n(L)},(_,i)=>.35+i*V.zone.tick),vic:nearby(tg.x,tg.y,V.zone.R).map(cp),dur:.35+D+.4});}
     if(key==='buffer'){
       const al=SK.blessTargets(T).map(cp),dur=V.buffer.blessDur(L)*(1+V.buffer.psDur(SK.psLv(T)));
@@ -96,7 +97,7 @@
     return s;
   }
   function prepare(T,L){
-    if(!api.ready||!G||T._dk2)return;const key=ROLES[T.role].key,pre=lead[key];if(key==='buffer'&&!SK.skCanCast(T,L)){G.skillVfxV4=list().filter(s=>!(s.prepared&&s.source===T));T._skillCommit=null;T._skillCharging=false;return;}if(!(pre>0)||T.skCd>pre)return;
+    if(!api.ready||!G||T._dk2)return;const key=ROLES[T.role].key,pre=lead[key];if(key==='buffer'&&window.WDBlessShield)return;if(key==='buffer'&&!SK.skCanCast(T,L)){G.skillVfxV4=list().filter(s=>!(s.prepared&&s.source===T));T._skillCommit=null;T._skillCharging=false;return;}if(!(pre>0)||T.skCd>pre)return;
     if(T.skCd<=0){/* 12/08: 적을 기다리다 쏠 때도 차징부터 */if(key==='buffer')return;const old=list().find(s=>s.prepared&&s.source===T);if(old&&G.t-old.start<=pre+.05)return;if(!SK.skCanCast(T,L))return;if(old)G.skillVfxV4=list().filter(s=>s!==old);T.skCd=pre;}
     if(list().some(s=>s.prepared&&s.source===T))return;
     if(!SK.skCanCast(T,L))return;const s=create(key,T,L,G.t-(pre-T.skCd));if(s){s.prepared=true;T._skillCommit={anchor:s.anchor};T._skillCharging=true;T.pend=null;list().push(s);}
@@ -105,7 +106,7 @@
     const original=SK.CAST[key];if(!original)continue;
     SK.CAST[key]=function(T,L){
       if(!api.ready)return original(T,L);
-      const previous=list().find(s=>s.prepared&&s.source===T),start=previous?previous.start:G.t-(lead[key]||0),s=create(key,T,L,start,previous);
+      const previous=list().find(s=>s.prepared&&s.source===T),start=previous?previous.start:G.t-(lead[key]||0),s=key==='buffer'&&window.WDBlessShield?null:create(key,T,L,start,previous);/* 12/10 사용자 지시: 축복은 새 이펙트(combat/bless-shield.js)만, 예전 파란 쉴드 연출 끔 */
       if(s){if(previous?.soundFired)s.soundFired=new Set(previous.soundFired);G.skillVfxV4=list().filter(q=>q!==previous);list().push(s);}
       let result;try{result=original(T,L);}finally{T._skillCommit=null;T._skillCharging=false;}if(result&&s){s.actorDur=Math.max(0,G.t-s.start)+(T.skPause||.3);soundStart(s);if(['miner','artillery','mage'].includes(key))s.quakeAt=key==='miner'?s.ti:s.tb;}else if(s)G.skillVfxV4=list().filter(q=>q!==s&&q.original!==s);return result;
     };
@@ -171,11 +172,73 @@
 
     soundFrame(s,t);if(s.quakeAt!=null&&!s.quaked&&t>=s.quakeAt){s.quaked=true;G.shake7={t0:nowMs(),a:1.6};}return s.T;}
   const muzzlePoints=new WeakMap();
+  // [width, height, x, y] from the same alpha scan below, keyed by the artwork's
+  // content hash. New or replaced artwork automatically uses the normal scan.
+  const sniperTips = new Map([
+    ["02a13236184f6989b5cb059c.webp",[268,212,260,76.0]],
+    ["0b4813a69bb8df0dd397b069.webp",[232,214,225,89.5]],
+    ["0c3983fea090fb4323bcbcf0.webp",[224,214,217,96.0]],
+    ["12be4da844303a6eb5b2f75a.webp",[216,216,209,99.5]],
+    ["145198718e75927ff339e018.webp",[262,212,255,67.0]],
+    ["1cb86c4d5e2e361e2a23287b.webp",[269,224,262,94.5]],
+    ["219cc0818c4b4ed156cb5061.webp",[259,212,251,85.0]],
+    ["2b9d41c11eea90746344f936.webp",[244,214,237,80.5]],
+    ["2be2ac0bb05e6e2d79e2e990.webp",[266,229,259,86.5]],
+    ["2d49c32bf6d1f28dcdd76c40.webp",[246,216,239,96.0]],
+    ["2f02644d50f16f7ec96038e6.webp",[248,214,241,88.0]],
+    ["30e58ad64cfca54e3030d83a.webp",[212,216,205,98.0]],
+    ["3c11bf2cc3e0b1901501ffe0.webp",[224,214,217,89.5]],
+    ["4238f02251c709a881dff0b4.webp",[234,216,227,95.0]],
+    ["45ab204523aeb65d737ad673.webp",[265,215,258,89.5]],
+    ["4cca0053c5d354335aba639e.webp",[268,215,262,83.0]],
+    ["4e08f29a02a00cf96b9aed84.webp",[212,215,205,96.0]],
+    ["4ec18cc0520112df5081678f.webp",[244,215,237,92.5]],
+    ["5080ff0d687504deb990d2c4.webp",[261,215,254,85.5]],
+    ["549ee39b0dc38ad5c84ddf65.webp",[219,215,212,87.0]],
+    ["580dc471b092f1abae620d08.webp",[234,215,227,84.0]],
+    ["625ae04c6ebcf69473b45867.webp",[228,215,221,103.0]],
+    ["63191f1aae501815ac75fe00.webp",[227,215,220,90.0]],
+    ["635418e868b594a59c71e895.webp",[255,206,248,91.5]],
+    ["638c7d960c58864e983bb0e1.webp",[234,215,227,92.0]],
+    ["65f17df74d6bc08c1f204ee3.webp",[264,226,257,92.5]],
+    ["683f56864f7691f4155d4bf0.webp",[207,216,200,100.0]],
+    ["7289b737388843107ec6f42f.webp",[269,234,262,102.5]],
+    ["7b28587f8081e763c8f66d8c.webp",[263,209,256,83.0]],
+    ["7f3bce0e0fd4ba5a2ad02b51.webp",[215,216,208,93.5]],
+    ["7fb0f1bf2267f4bad828410a.webp",[210,216,203,90.5]],
+    ["8050e4ea201820b4ce85c718.webp",[245,214,238,89.0]],
+    ["87b3415eb0aeb706665cdfe4.webp",[234,216,226,101.0]],
+    ["8f496a704f85094b4f076fbb.webp",[216,216,209,93.0]],
+    ["9135338295f7fce8a83dbe7b.webp",[238,216,231,95.0]],
+    ["954ccfbbda0448f5bbd4b78c.webp",[237,215,230,93.0]],
+    ["9849f9a2c45d363d5ed0b5cb.webp",[211,215,204,83.5]],
+    ["a8cc3f3a468e76f690972239.webp",[213,215,206,93.0]],
+    ["acfdc9fcc757ed45b7ec3ca4.webp",[225,216,217,95.0]],
+    ["ad1a4db0f7c9cbf17c167a0c.webp",[258,215,251,88.0]],
+    ["ad4b88eea70ae65f57c8cba8.webp",[247,215,241,87.5]],
+    ["b55bda54920e19e159ca0c9f.webp",[263,215,257,78.5]],
+    ["c0779f0fa5e655040d4ab070.webp",[233,214,226,93.0]],
+    ["c26c9aeeeaf81b12a992701d.webp",[248,215,241,80.5]],
+    ["c706608de3f64720efc65d2d.webp",[229,216,222,96.5]],
+    ["c78f14bcaf88e6f6474b52ed.webp",[253,214,246,74.0]],
+    ["d5a739c9e5c3e7504dcb312f.webp",[225,216,218,106.0]],
+    ["d9f0a0cbdd58716c1692c629.webp",[231,215,224,90.0]],
+    ["ec08cd8343c1cc848b74a697.webp",[271,217,263,85.5]],
+    ["fa6fc3f63a225cd854f56fcc.webp",[238,215,231,92.5]],
+  ]);
   api.sniperMuzzle=function(T,target){
     const source=unitSrc({...T,_skillPose:null,_skillFrame:'a'}),im=source?.img;
     const face=target&&target.x<T.x?-1:1;
     if(!im?.width||!source?.v2)return{x:T.x+face*30,y:T.y-40};
+    if(source.v2.k===0)return{x:T.x,y:T.y+FOOT_DY};
     let point=muzzlePoints.get(im);
+    if(!point && im instanceof HTMLImageElement){
+      const url=im.currentSrc||im.src, pos=url.lastIndexOf('/runtime-images/');
+      const tip=pos<0?null:sniperTips.get(url.slice(pos+'/runtime-images/'.length));
+      if(tip && tip[0]===im.width && tip[1]===im.height){
+        point={x:tip[2],y:tip[3]};muzzlePoints.set(im,point);
+      }
+    }
     if(!point){
       try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const a=g.getImageData(0,0,c.width,c.height).data;let right=0,ys=[];
         for(let x=c.width-1;x>c.width*.55;x--){const rows=[];for(let y=Math.floor(c.height*.18);y<c.height*.66;y++)if(a[(y*c.width+x)*4+3]>180)rows.push(y);if(rows.length>=2){right=x;ys=rows;break;}}
@@ -218,7 +281,7 @@
   // The native basic attack pulse exists even when the hero's Fear passive is locked.
   const originalGhost=dbBurst10;dbBurst10=function(D,el,R){if(api.ready){D._ghostPulse={el,R,at:G.t};return api.ghostAttack(D,el,R);}return originalGhost(D,el,R);};
   const originalDbHit=dbHitFx;dbHitFx=function(m,el){if(api.ready&&m._ghostVisualAt===G.t)return;return originalDbHit(m,el);};
-  const originalHit=hit;hit=function(T,m,base){const stored=m?.nakinPool||0,result=originalHit(T,m,base);if(api.ready&&m?.nakinT>0&&(m.nakinPool||0)>stored)bursts().push({key:'markhit',el:m._markElement||0,x:m.x,y:m.y-12,start:G.t,dur:.18});return result;};
+  const originalHit=hit;hit=function(T,m,base){const stored=m?.nakinPool||0,result=originalHit(T,m,base);if(api.ready&&m?.nakinT>0&&(m.nakinPool||0)>stored&&!(window.WDCrowdHits?.on&&!WDCrowdHits.important(m)))bursts().push({key:'markhit',el:m._markElement||0,x:m.x,y:m.y-12,start:G.t,dur:.18});return result;};
   function castEcho(T,event){
     if(event.copy&&event.key!=='rapid'&&list().some(s=>!s.shadow&&s.source===T&&s.key===event.key)){event.visual=true;shadowHit(T,event);}
   }

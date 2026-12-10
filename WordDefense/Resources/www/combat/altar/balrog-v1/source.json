@@ -1,0 +1,13 @@
+{
+  "mode": "built-in image_gen",
+  "reference": "codex-clipboard-a47f1d9c-026c-451a-a6cd-da9bf2795821.png, bottom-right #9",
+  "idle": "exec-9b14da5c-d5f4-4588-bdab-6f0269a15809.png",
+  "skills": "exec-c2c67d39-2c7a-45ce-9c57-4aae99bc6b2b.png",
+  "prompt": "Preserve reference bottom-right #9; extract isolated transparent idle. Nine transparent skill preparation/casting poses of same character in a 3x3 sheet: overhead, crouch charge, one-arm slam windup, cupped palms, roar, forward claw, side sweep windup, fists by helmet, two-palm release. Preserve horns, skull helmet and asymmetric shoulder skulls, brown wings and thick-outline flat shading.",
+  "runtime_mapping": {
+    "slam_charge": 3,
+    "meteor_charge": 1,
+    "energy_charge": 4
+  },
+  "other_poses": "saved for later pose selection; not sequential animation frames"
+}

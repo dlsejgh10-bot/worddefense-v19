@@ -1,5 +1,5 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.WDDropPickups=api;})(typeof window==='object'?window:globalThis,function(){'use strict';
- const AUTO_MS=10000,KEYS=['gold','gem','stone','key','sk','lotto','relic'];
+ const AUTO_MS=10000,KEYS=['gold','gem','stone','key','sk','lotto','relic','kreq','pud'];   /* kreq = 기사 의뢰 물품 (보상 합계엔 안 넣음) */
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const reflect=(v,a,b)=>{const w=b-a;if(!(w>0))return a;const t=((v-a)%(2*w)+2*w)%(2*w);return a+(t>w?2*w-t:t);};
  function pose(f,now){
@@ -33,8 +33,8 @@
     rawX+=best[0];rawY+=best[1];
    }
    const f={id:++serial,k,n,...bounds,minX,maxX,minY,maxY,x0,y0,rawX,rawY,x:reflect(rawX,minX,maxX),y:reflect(rawY,minY,maxY),t0:now(),picked:false};
-   items(B).push(f);B.drops=B.drops||{};B.drops[k]=(B.drops[k]||0)+n;
-   const group=f.special?'specialDropsTotal':'basicDropsTotal';B[group]=B[group]||{};B[group][k]=(B[group][k]||0)+n;
+   items(B).push(f);if(k!=='kreq'){B.drops=B.drops||{};B.drops[k]=(B.drops[k]||0)+n;
+   const group=f.special?'specialDropsTotal':'basicDropsTotal';B[group]=B[group]||{};B[group][k]=(B[group][k]||0)+n;}
    if(k==='relic'){B.relicDrops=B.relicDrops||{};B.relicDrops[f.ri]=(B.relicDrops[f.ri]||0)+n;}
    grant(B,f);try{onDrop(f);}catch(e){}return f;
   }
@@ -42,7 +42,7 @@
   function grant(B,f){
    if(f.credited)return true;if(f.crediting)return f.crediting;
    const done=ok=>{f.crediting=null;if(ok===false)return false;f.credited=true;
-    B.dropPaid=B.dropPaid||{};B.dropPaid[f.k]=(B.dropPaid[f.k]||0)+f.n;return true;};
+    if(f.k!=='kreq'){B.dropPaid=B.dropPaid||{};B.dropPaid[f.k]=(B.dropPaid[f.k]||0)+f.n;}return true;};
    let result;try{result=credit(f.k,f.n,f);}catch(e){return false;}
    if(result?.then){f.crediting=Promise.resolve(result).then(done,()=>{f.crediting=null;return false;});return f.crediting;}
    return done(result);

@@ -16,8 +16,18 @@
  }
  function sound(){SFX.play('levelUp4',.9);}
  function trigger(T,audible=true){if(!G||!T)return;T.levelUpAt=G.t;T.squash=0;if(audible)sound();}
+ /* 12/09: '레벨업!' 글자 (시안1: 툭 튀어나와 위로 뜨며 사라짐, 화면 기준 20px) */
+ const TXT_DUR=1.1,back=x=>{x=clamp(x);const c=2.2;return 1+(c+1)*(x-1)**3+c*(x-1)**2;};
+ /* 최적화: '레벨업!'을 한 번 구워 두고 크기만 바꿔 그림 (보이는 모습 동일, 유닛 여럿이어도 글자 다시 안 그림) */
+ const LK=3;let LB=null;
+ function lbl(){const f="20px 'GWTT','Malgun Gothic',sans-serif";if(LB&&LB.ok)return LB;const c=document.createElement('canvas'),g=c.getContext('2d');g.font=f;const tw=Math.ceil(g.measureText('레벨업!').width)+8,th=32;c.width=tw*LK;c.height=th*LK;g.scale(LK,LK);g.font=f;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#2a1a10';g.strokeText('레벨업!',tw/2,th/2);g.fillStyle='#ffd23f';g.fillText('레벨업!',tw/2,th/2);c.tw=tw;c.th=th;c.ok=!document.fonts||document.fonts.check(f);return LB=c;}
+ function label(t,x,y){
+  if(t<0||t>=TXT_DUR)return;const z=(typeof FZ!=='undefined'&&FZ.z)||1,s=back(t/.22),a=1-clamp((t-.75)/.35);
+  ctx.save();ctx.globalAlpha=a;ctx.translate(x,y-62-18*out(t/TXT_DUR)/z);ctx.scale(s/z,s/z);ctx.textAlign='center';ctx.textBaseline='middle';
+  const L=lbl();ctx.drawImage(L,-L.tw/2,-L.th/2,L.tw,L.th);ctx.restore();
+ }
  function draw(T,x,y,sc=1){
-  const t=age(T);if(t<0||t>=duration)return;
+  const t=age(T);label(t,x,y);if(t<0||t>=duration)return;
   const env=out(t/.055)*(1-out((t-.19)/.47)),w=50*out(t/.1)*(1-.28*out(t/.35));
   ctx.save();ctx.translate(x,y+FOOT_DY);ctx.scale(sc,sc);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=env*.75;ctx.drawImage(beam,-w/2,-142,w,142);
   for(const p of particles){const a=(t-p.d)/.5;if(a<0||a>1)continue;const yy=-6-a*p.v,alpha=Math.sin(Math.PI*a)*(1-a*.45);ctx.globalAlpha=alpha*.9;ctx.fillStyle='#fff0b5';ctx.beginPath();ctx.arc(p.x,yy,p.size*(1-a*.35),0,Math.PI*2);ctx.fill();}

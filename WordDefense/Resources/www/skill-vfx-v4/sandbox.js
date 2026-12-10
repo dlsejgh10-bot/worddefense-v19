@@ -12,7 +12,7 @@
     try{if(parent!==window&&parent.location.origin===location.origin){const outer=new URL(u.href);outer.searchParams.delete('wdframe');parent.history.replaceState(null,'',outer.href);}}catch(e){}
     location.replace(u.href);
   }
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-resident-test]');if(!b)return;e.preventDefault();window.WDOM?.startEncounter(b.dataset.residentTest==='again');});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-resident-test]');if(!b)return;e.preventDefault();if(b.dataset.residentTest==='hard'||b.dataset.residentTest==='hard2'){window.WDOM?.qaHard(b.dataset.residentTest==='hard2');return;}window.WDOM?.startEncounter(b.dataset.residentTest==='again');});
   const query=new URLSearchParams(location.search);
   if(query.has('wdresident')){
     const again=query.get('wdresident')==='again',u=new URL(location.href);u.searchParams.delete('wdcombat');u.searchParams.delete('wdresident');history.replaceState(null,'',u.href);
@@ -78,7 +78,9 @@
     }
   };
   const resident=again=>{if(!G?.skillSandbox)return;for(const T of G.towers)T.skCd=9999;window.WDOM?.qaEncounter(again);};
-  function recast(){if(!G?.skillSandbox)return;G.skq=[];G.sko=[];G.skillVfxV4=[];G.skillBurstsV4=[];for(const T of G.towers){const key=ROLES[T.role].key;T._skillCharging=false;T.skPause=0;T.pend=null;T.skCd=tier>=5&&mode!=='passive'&&(selected==='all'||key===selected)?Math.max(.001,window.WDSkillVFX.chargeLead(key)):9999;}}
+  function recast(){if(!G?.skillSandbox)return;G.skq=[];G.sko=[];G.skillVfxV4=[];G.skillBurstsV4=[];for(const T of G.towers){const key=ROLES[T.role].key;T._skillCharging=false;T.skPause=0;T.pend=null;T.skCd=tier>=5&&mode!=='passive'&&(selected==='all'||key===selected)?Math.max(.001,window.WDSkillVFX.chargeLead(key)):9999;}
+  /* 12/10 사용자 지시: 스킬 다시 보기 = 버퍼도 축복(쉴드) 연출. 샌드박스엔 기절이 없어 실제 축복은 안 걸리니 그림만 보여 줌 */
+  if(tier>=5&&mode!=='passive'&&(selected==='all'||selected==='buffer')&&window.WDBlessShield){const SK=window.__wd&&window.__wd.WD_SKILL,g0=G;setTimeout(()=>{if(G!==g0||!G.skillSandbox)return;for(const T of G.towers){if(ROLES[T.role].key!=='buffer')continue;const mates=(SK&&SK.blessTargets?SK.blessTargets(T):G.towers.filter(U=>U.side===T.side&&Math.abs(U.r-T.r)<=1&&Math.abs(U.c-T.c)<=1));for(const U of mates)U._bsUntil=0;try{supMotion(T);}catch(e){}WDBlessShield.cast(T,mates);}},500);}}
   panel.querySelector('[data-recast]').onclick=recast;
   panel.querySelector('[data-pause]').onclick=e=>{paused=!paused;e.target.textContent=paused?'재생':'일시정지';};
   panel.querySelector('[data-exit]').onclick=()=>{paused=true;if(G)G.skillSandbox=false;panel.remove();const u=new URL(location.href);u.searchParams.delete('wdcombat');u.searchParams.delete('wdresident');u.searchParams.delete('wdlen');navigateQA(u);};

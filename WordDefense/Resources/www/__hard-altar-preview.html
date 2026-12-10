@@ -1,0 +1,66 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>하드 제단 시안</title>
+<style>
+@font-face{font-family:GWTT;src:url('__gwtt.woff2') format('woff2')}
+body{margin:0;background:#15121c;color:#eee;font-family:GWTT,'Malgun Gothic',sans-serif}
+.wrap{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;padding:14px}
+.col{text-align:center;width:300px}.col h2{margin:4px 0;font-weight:400}.col p{font-size:13px;color:#bbb;margin:2px 0 8px;min-height:34px}
+.phone{position:relative;width:300px;height:420px;border-radius:14px;overflow:hidden;background:linear-gradient(#6fae55,#5f9c48);border:2px solid #333}
+.path{position:absolute;left:30px;right:30px;top:60px;height:220px;border:22px solid #d9b77c;border-radius:16px}
+.plot{position:absolute;left:58px;right:58px;top:88px;height:164px;background:repeating-linear-gradient(90deg,#7cbd5e 0 36px,#74b457 36px 37px)}
+.unit{position:absolute;width:26px;height:26px;border-radius:50%;background:#e8e8e8;border:2px solid #222}
+.bar{position:absolute;left:0;right:0;bottom:0;height:96px;background:#3a2c22;border-top:3px solid #1c140e}
+.altar{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);cursor:pointer}
+/* A 돌 제단 + 불꽃 */
+.A .altar{width:92px;height:62px}
+.A .altar .stone{position:absolute;left:6px;right:6px;bottom:0;height:34px;background:#8d8a96;border:3px solid #1d1b22;border-radius:6px 6px 3px 3px}
+.A .altar .top{position:absolute;left:0;right:0;bottom:30px;height:12px;background:#a9a6b3;border:3px solid #1d1b22;border-radius:4px}
+.A .altar .fire{position:absolute;left:50%;bottom:42px;width:22px;height:30px;margin-left:-11px;background:radial-gradient(ellipse at 50% 80%,#fff3a0,#ff9a2a 45%,#d9361b 75%,transparent 78%);border-radius:50% 50% 45% 45%;animation:fl .5s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scaleY(1.18) translateY(-2px)}}
+/* B 마법진 */
+.B .altar{width:120px;height:44px}
+.B .altar .ring{position:absolute;inset:0;border-radius:50%;border:3px solid #b07cff;box-shadow:0 0 12px #8a4dff,inset 0 0 12px #8a4dff;background:radial-gradient(ellipse,rgba(138,77,255,.35),transparent 70%);animation:rot 6s linear infinite}
+.B .altar .ring:after{content:'';position:absolute;inset:8px 18px;border-radius:50%;border:2px dashed #d8bfff}
+@keyframes rot{to{filter:hue-rotate(40deg)}}
+/* C 검은 오벨리스크 */
+.C .altar{width:44px;height:84px}
+.C .altar .ob{position:absolute;left:8px;right:8px;bottom:0;top:6px;background:linear-gradient(90deg,#2a2234,#3d3150);border:3px solid #0d0a12;clip-path:polygon(50% 0,100% 12%,100% 100%,0 100%,0 12%)}
+.C .altar .eye{position:absolute;left:50%;top:30px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 10px #ff2a2a;animation:pu 1.2s ease-in-out infinite}
+@keyframes pu{50%{opacity:.4}}
+.badge{position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;white-space:nowrap;font-size:12px;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+/* 진행도 창 */
+.pop{position:absolute;left:14px;right:14px;bottom:110px;background:#f3e6c8;border:3px solid #1d140c;border-radius:12px;padding:10px 12px 8px;color:#2b1e14;display:none}
+.pop.on{display:block;animation:pi .18s ease-out}
+@keyframes pi{from{transform:scale(.9);opacity:0}}
+.pop h3{margin:0 0 2px;font-weight:400;font-size:20px;text-align:center}
+.pop small{display:block;text-align:center;font-size:12px;color:#7a5a3a;margin-bottom:6px}
+.row{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:14px}
+.row b{font-weight:400;width:48px}
+.row .bx{flex:1;height:16px;background:#3a2a1c;border:2px solid #1a120a;border-radius:5px;overflow:hidden;position:relative}
+.row .bx i{position:absolute;left:0;top:0;bottom:0;background:#6fb84a}
+.row .bx.done i{background:#e0b23a}
+.row span{width:34px;text-align:right}
+.total{margin-top:6px;text-align:center;font-size:13px;color:#a03224}
+.bh{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.bh .pt{width:64px;height:64px;flex:none;border-radius:10px;background:#2a2234 url('runtime-images/6d56b4101afc89b40fa1a09f.webp') center/86% no-repeat;border:3px solid #1d140c;filter:brightness(.25) sepia(1) hue-rotate(-50deg) saturate(4);position:relative}
+.bh .nm{font-size:18px;line-height:1.1}.bh .st{font-size:11.5px;color:#5c4a3a;line-height:1.35;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 6px}.tags i{font-style:normal;font-size:11px;background:#2b2833;color:#fff;border-radius:5px;padding:1px 6px}
+.pop{bottom:100px!important;top:8px}
+</style></head><body>
+<div class="wrap">
+ <div class="col"><h2>A. 돌 제단</h2><p>필드 아래 돌 제단에 불꽃. 다 채울수록 불이 커짐</p><div class="phone A"></div></div>
+ <div class="col"><h2>B. 마법진</h2><p>바닥에 보라 마법진. 채울수록 진이 밝아짐</p><div class="phone B"></div></div>
+ <div class="col"><h2>C. 검은 오벨리스크</h2><p>붉은 눈 박힌 비석. 못 채우면 50웨이브에 보스가 깨어남</p><div class="phone C"></div></div>
+</div>
+<p style="text-align:center;color:#aaa;font-size:13px">제단을 누르면 진행도 창이 열려요 (다시 누르면 닫힘)</p>
+<script>
+const NEED=[[2,4,2],[3,3,3],[4,2,0],[5,1,0]];  /* [글자, 필요, 바친 수(예시)] */
+const ALT={A:'<div class="stone"></div><div class="top"></div><div class="fire"></div>',B:'<div class="ring"></div>',C:'<div class="ob"></div><div class="eye"></div>'};
+for(const k of 'ABC'){const p=document.querySelector('.phone.'+k);
+ const got=NEED.reduce((a,r)=>a+r[2],0),all=NEED.reduce((a,r)=>a+r[1],0);
+ p.innerHTML='<div class="path"></div><div class="plot"></div>'+[[80,110],[150,150],[200,120],[120,200]].map(([x,y])=>`<div class="unit" style="left:${x}px;top:${y}px"></div>`).join('')+
+ `<div class="altar">${ALT[k]}<div class="badge">제단 ${got}/${all}</div></div>`+
+ `<div class="pop"><div class="bh"><div class="pt"></div><div><div class="nm">굶주린 제단의 군주</div><div class="st">오래전 봉인된 군주. 제물이 모자라면<br>50웨이브에 깨어나 진영 한쪽을 덮친다.</div></div></div><div class="tags"><i>체력 75웨이브 보스 ×10</i><i>퍼센트 피해 80% 면역</i><i>군중 제어 80% 면역</i><i>차징 공격</i></div><small>유닛을 제단에 끌어다 놓으세요 · 50웨이브까지</small>${NEED.map(([l,n,g])=>`<div class="row"><b>${l}글자</b><div class="bx ${g>=n?'done':''}"><i style="width:${g/n*100}%"></i></div><span>${g}/${n}</span></div>`).join('')}<div class="total">못 채우면 50웨이브에 제물 보스 등장!</div></div>`+
+ '<div class="bar"></div>';
+ p.querySelector('.altar').onclick=()=>p.querySelector('.pop').classList.toggle('on');
+}
+</script></body></html>

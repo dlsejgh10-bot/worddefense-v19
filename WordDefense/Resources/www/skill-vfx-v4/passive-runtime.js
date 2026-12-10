@@ -138,7 +138,7 @@
     if(key==='rapid'&&!wasReady&&T.hsReady){const owner=T._skillOwner||T;owner._headshotAim=m;owner._headshotReadyAt=G.t;}
     if(key==='rapid'&&T._headshotShot){const round=T._headshotVolley?.shots[T._headshotIndex];if(round&&round.impactAt==null){round.impactAt=G.t;round.impactPoint={x:m.x,y:m.y-10};round.impactAngle=Math.atan2(m.y-10-round.ray.y1,m.x-round.ray.x1);api.headshotReference?.hit(round,T);}}
     if(key==='archer'&&was&&m.dead)T._rhythmVictim=cp(m);
-    if(key==='mage'&&T._mageShot){const owner=T._skillOwner||T,s=mageScenes.get(T)||list().filter(s=>s.source===owner&&s.key==='mage'&&!s.impacted).at(-1);if(s){if(!s.impacted){s.impacted=true;s.tb=G.t-s.start;s.C={x:s.projectile?.tx??m.x,y:s.projectile?.ty??(m.y-10)};s.tg=[];s.st=[];s.dur=s.tb+.65;}if(!s.tg.some(v=>v.id===m.id))s.tg.push(cp(m));if(m.stunT>0&&s.st.length<2&&!s.st.some(v=>v.id===m.id))s.st.push(cp(m));if(!s.sounded){s.sounded=true;SFX.approved('mageCrack',.83065) /* 12/07 메이지 패시브 타격음 +10% (.755136 → .83065) */;}}}
+    if(key==='mage'&&T._mageShot){const owner=T._skillOwner||T,s=mageScenes.get(T)||list().filter(s=>s.source===owner&&s.key==='mage'&&!s.impacted).at(-1);if(s){if(!s.impacted){s.impacted=true;s.tb=G.t-s.start;s.C={x:s.projectile?.tx??m.x,y:s.projectile?.ty??(m.y-10)};s.tg=[];s.st=[];s.dur=s.tb+.65;}if(!s.tg.some(v=>v.id===m.id))s.tg.push(cp(m));if(m.stunT>0&&s.st.length<2&&!s.st.some(v=>v.id===m.id))s.st.push(cp(m));if(!s.sounded){s.sounded=true;SFX.approved('mageCrack',.95525) /* 12/09 메이지 충격포 타격음 +15% (.83065 → .95525) */;}}}
     return result;
   };
   const oldDusk=api.dusk;api.dusk=function(a,b,col,el,T){const result=oldDusk.apply(this,arguments);if(result&&T&&SK.psLv(T)>0)passive(T,'warrior',findTarget(T,trange(T))||T);return result;};

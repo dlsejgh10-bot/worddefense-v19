@@ -15,8 +15,23 @@
  const SOFT=(()=>{try{const c=document.createElement('canvas').getContext('2d');c.filter='blur(1px)';return '';/* 블러는 흐려 보여서 끔 */}catch(_){return '';}})();
  /* 12/08 perf: 빈(투명) 영역은 Scale2x 결과도 그대로 투명이라, 그림이 있는 사각형(+1칸)만 계산 (나머지는 0 으로 비움). 결과 픽셀 동일 */
  function s2x(src,w,h,dst,bx0=0,by0=0,bx1=w-1,by1=h-1){const W=w*2;const xa=Math.max(0,bx0-1),xb=Math.min(w-1,bx1+1),ya=Math.max(0,by0-1),yb=Math.min(h-1,by1+1);
-  for(let y=ya;y<=yb;y++){const r=y*w,u=y>0?r-w:r,d=y<h-1?r+w:r;for(let x=xa;x<=xb;x++){const P=src[r+x],A=src[u+x],D=src[d+x],C=src[r+(x>0?x-1:x)],B=src[r+(x<w-1?x+1:x)],o=(y*2)*W+x*2;
-   dst[o]=C===A&&C!==D&&A!==B?A:P;dst[o+1]=A===B&&A!==C&&B!==D?B:P;dst[o+W]=D===C&&D!==B&&C!==A?C:P;dst[o+W+1]=B===D&&B!==A&&D!==C?D:P;}}
+  for (let y = ya; y <= yb; y++) {
+    const row = y * w, up = y > 0 ? row - w : row, down = y < h - 1 ? row + w : row;
+    let o = y * 2 * W + xa * 2;
+    for (let x = xa; x <= xb; x++, o += 2) {
+      const p = src[row+x], a = src[up+x], d = src[down+x];
+      // Equal vertical neighbours force all four output pixels to the center value.
+      if (a !== d) {
+        const c = src[row+(x > 0 ? x-1 : x)], b = src[row+(x < w-1 ? x+1 : x)];
+        if (c !== b) {
+          dst[o] = c === a ? a : p; dst[o+1] = a === b ? b : p;
+          dst[o+W] = d === c ? c : p; dst[o+W+1] = b === d ? d : p;
+          continue;
+        }
+      }
+      if (p) dst[o] = dst[o+1] = dst[o+W] = dst[o+W+1] = p;
+    }
+  }
   return [xa*2,ya*2,xb*2+1,yb*2+1];}
  /* 지난번에 쓴 사각형만 0 으로 (나머지는 이미 0) */
  function zr(a,W,r){if(!r)return;for(let y=r[1];y<=r[3];y++)a.fill(0,y*W+r[0],y*W+r[2]+1);}
@@ -33,10 +48,15 @@
  function msStep(dl){const mod=FX[MS.id];if(!mod){setTimeout(()=>msSched(),3000);return;}
   if(!MS.b){MS.b={fx:createFx(mod,{seed:MS.seed,x:mod.meta.origin[0],y:mod.meta.origin[1]}),f:createFrame(mod.meta.size[0],mod.meta.size[1])};MS.N=Math.ceil(mod.meta.duration*FPS)+8;}
   const b=MS.b,f=b.f;let cnt=0;
-  while(MS.k<=MS.N&&(dl?dl.timeRemaining()>4:cnt++<3)){if(MS.k>0)b.fx.update(1/FPS);clearFrame(f);b.fx.draw(f,'back');b.fx.draw(f,'front');MS.frames[MS.k]={c:msCrop(f.color,f.w,f.h),l:msCrop(f.light,f.w,f.h)};MS.k++;}
-  if(MS.k>MS.N){MS.ready=true;MS.b=null;}else msSched(dl?0:120);}
- function msSched(ms=0){setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(msStep,{timeout:3000}):msStep(null);},ms);}
+  while(MS.k<=MS.N&&(dl&&!dl.didTimeout?dl.timeRemaining()>4:cnt++<(dl?1:3)))/* 12/09: 전투 중엔 쉬는 틈이 없어 시간초과로만 불림 → 그때도 1장씩은 만듦 (전에는 0장이라 메테오를 매번 통째로 다시 그렸음) */{if(MS.k>0)b.fx.update(1/FPS);clearFrame(f);b.fx.draw(f,'back');b.fx.draw(f,'front');MS.frames[MS.k]={c:msCrop(f.color,f.w,f.h),l:msCrop(f.light,f.w,f.h)};MS.k++;}
+  if(MS.k>MS.N){MS.ready=true;MS.b=null;}else msSched(dl?0:120,dl&&dl.didTimeout?250:3000);}
+ function msSched(ms=0,to=3000){setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(msStep,{timeout:to}):msStep(null);},ms);}
  setTimeout(()=>msSched(),6000);
+ // Uint8ClampedArray uses the same rounding as writes into the light ImageData.
+ const lightChannel = new Uint8ClampedArray(256 * 256);
+ for (let a = 1; a < 256; a++) {
+   for (let v = 0; v <= a; v++) lightChannel[(a << 8) + v] = v * 255 / a;
+ }
  function advance(e,t,force){
   if(t<e.t-1e-6){const n=make(e.id,e.opts,e.box);Object.assign(e,{fx:n.fx,t:0,shown:-1});}
   const ms=MS.ready&&e.id===MS.id&&!e.box&&e.opts&&e.opts.seed===MS.seed&&Object.keys(e.opts).length===1;
@@ -46,7 +66,19 @@
   if(ms){const fr=MS.frames[idx];if(fr)msFill(f,fr);else{const n=make(e.id,e.opts);let tt=0;while(tt+1/FPS<=e.t+1e-6){n.fx.update(1/FPS);tt+=1/FPS;}n.fx.draw(f,'back');n.fx.draw(f,'front');}}
   else{e.fx.draw(f,'back');e.fx.draw(f,'front');}
   const n=e.w*e.h,C=f.color,L=f.light,d=e.img.data;let any=false;
-  let x0=e.w,x1=-1,y0=e.h,y1=-1;for(let y=0,i=0;y<e.h;y++)for(let x=0;x<e.w;x++,i++)if(C[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}any=x1>=0;
+  /* 12/09 perf: 메테오 저장 프레임은 그림 사각형을 이미 알고 있어 전체를 다시 훑지 않음 (같은 사각형) */
+  const fr=ms?MS.frames[idx]:null;
+  let x0=e.w,x1=-1,y0=e.h,y1=-1;if(fr){if(fr.c){x0=fr.c.x0;y0=fr.c.y0;x1=x0+fr.c.cw-1;y1=y0+fr.c.ch-1;}}else {
+    for (let y=0, row=0; y<e.h; y++, row+=e.w) {
+      let left=0, right=e.w-1;
+      while(left<=right && !C[row+left]) left++;
+      if(left>right) continue;
+      while(right>left && !C[row+right]) right--;
+      if(left<x0)x0=left; if(right>x1)x1=right;
+      if(y<y0)y0=y; y1=y;
+    }
+  }
+  any=x1>=0;
   if(any){zr(e.mid,e.w*2,e.mr);const m=s2x(C,e.w,e.h,e.mid,x0,y0,x1,y1);e.mr=m;const B32=e.b32||(e.b32=new Uint32Array(e.big.data.buffer));zr(B32,e.w*4,e.br);const b=s2x(e.mid,e.w*2,e.h*2,B32,m[0],m[1],m[2],m[3]);e.br=b;
    /* 바뀐 부분만 캔버스에 올림: 이번 그림 사각형 ∪ 지난번 사각형 (나머지는 원래도 투명) */
    const p=e.box4,bx0=Math.max(0,b[0]-1),by0=Math.max(0,b[1]-1),bx1=Math.min(e.w*UP-1,b[2]+1),by1=Math.min(e.h*UP-1,b[3]+1);
@@ -54,12 +86,95 @@
    e.cv.getContext('2d').putImageData(e.big,0,0,ux0,uy0,ux1-ux0+1,uy1-uy0+1);e.box4=[bx0,by0,bx1,by1];}
   else if(e.hasC&&e.box4){const p=e.box4;e.cv.getContext('2d').clearRect(p[0],p[1],p[2]-p[0]+1,p[3]-p[1]+1);e.box4=null;}
   e.hasC=any;any=false;
-  for(let i=0,j=0;i<n;i++,j+=4){const l=L[i],r=l&255,g=(l>>>8)&255,b=(l>>>16)&255,a=r>g?(r>b?r:b):(g>b?g:b);if(!a){d[j+3]=0;continue;}any=true;d[j]=r*255/a;d[j+1]=g*255/a;d[j+2]=b*255/a;d[j+3]=a;}
-  e.hasL=any;if(any)e.lv.getContext('2d').putImageData(e.img,0,0);}
+  const lp=(r,c)=>{const w=e.w;for(let y=r[1];y<=r[3];y++)for(let x=r[0],i=y*w+x,j=i*4;x<=r[2];x++,i++,j+=4){const l=c?L[i]:0,R=l&255,g=(l>>>8)&255,b=(l>>>16)&255,a=R>g?(R>b?R:b):(g>b?g:b);if(!a){d[j+3]=0;continue;}any=true;d[j]=R*255/a;d[j+1]=g*255/a;d[j+2]=b*255/a;d[j+3]=a;}};
+  if(fr){/* 12/09 perf: 메테오 저장 프레임은 빛이 있는 사각형만 계산하고, 지난번 사각형은 비움. 캔버스에는 두 사각형만 올림 (나머지는 원래도 투명) → 결과 같음 */
+   const lc=fr.l?[fr.l.x0,fr.l.y0,fr.l.x0+fr.l.cw-1,fr.l.y0+fr.l.ch-1]:null;if(e.ld)lp(e.ld,false);if(lc)lp(lc,true);e.ld=lc;
+   e.hasL=any;if(any){const q=e.lp,u=lc;const ux0=q?Math.min(q[0],u[0]):u[0],uy0=q?Math.min(q[1],u[1]):u[1],ux1=q?Math.max(q[2],u[2]):u[2],uy1=q?Math.max(q[3],u[3]):u[3];
+    e.lv.getContext('2d').putImageData(e.img,0,0,ux0,uy0,ux1-ux0+1,uy1-uy0+1);e.lp=lc;}return;}
+  for(let i=0,j=0;i<n;i++,j+=4){
+    const l=L[i];
+    if(!(l & 0xffffff)){d[j+3]=0;continue;}
+    const r=l&255,g=(l>>>8)&255,b=(l>>>16)&255,a=Math.max(r,g,b), base=a<<8;
+    any=true; d[j]=lightChannel[base+r]; d[j+1]=lightChannel[base+g]; d[j+2]=lightChannel[base+b]; d[j+3]=a;
+  }
+  e.ld=[0,0,e.w-1,e.h-1];e.hasL=any;if(any){e.lv.getContext('2d').putImageData(e.img,0,0);e.lp=e.ld;}}
  // 색은 4배로 매끈하게 다듬은 그림을 부드럽게 줄여서, 빛은 부드럽게 더하기
- function paint(e,x,y,{k=K,rot=0,flip=1,alpha=1,dx=0,dy=0,sharp=false,glow=true}={}){if(!e||(!e.hasC&&!e.hasL)||alpha<=0)return;const g=ctx;g.save();g.globalAlpha=Math.min(1,alpha);
-  g.translate(x,y);g.rotate(rot);g.scale(k*flip,k);if(e.hasC){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const sf=sharp?'':SOFT;if(sf)g.filter=sf;g.drawImage(e.cv,-e.ox-dx,-e.oy-dy,e.w,e.h);if(sf)g.filter='none';}
-  if(e.hasL&&glow){if(glow!==true)g.globalAlpha=Math.min(1,alpha)*glow;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalCompositeOperation='lighter';g.drawImage(e.lv,-e.ox-dx,-e.oy-dy);}g.restore();}
+  /* 12/10 사용자 지시: 메테오 속성별 색. 필터 없이 'color' 합성으로 색만 바꾼 사본을 프레임이 바뀔 때만 만든다 */
+ function tinted(e,src,key,col){if(!col)return src;const c=e[key]||(e[key]=document.createElement('canvas'));if(c.width!==src.width||c.height!==src.height){c.width=src.width;c.height=src.height;}
+  if(e[key+'F']===e.shown&&e[key+'C']===col)return c;const q=c.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(src,0,0);q.globalCompositeOperation='color';q.fillStyle=col;q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation='destination-in';q.drawImage(src,0,0);q.globalCompositeOperation='source-over';e[key+'F']=e.shown;e[key+'C']=col;return c;}
+ function paint(e,x,y,{k=K,rot=0,flip=1,alpha=1,dx=0,dy=0,sharp=false,glow=true,tint=null}={}){if(!e||(!e.hasC&&!e.hasL)||alpha<=0)return;const g=ctx;g.save();g.globalAlpha=Math.min(1,alpha);
+  g.translate(x,y);g.rotate(rot);g.scale(k*flip,k);if(e.hasC){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const sf=sharp?'':SOFT;if(sf)g.filter=sf;g.drawImage(tinted(e,e.cv,'_tc',tint),-e.ox-dx,-e.oy-dy,e.w,e.h);if(sf)g.filter='none';}
+  if(e.hasL&&glow){if(glow!==true)g.globalAlpha=Math.min(1,alpha)*glow;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalCompositeOperation='lighter';g.drawImage(tinted(e,e.lv,'_tl',tint),-e.ox-dx,-e.oy-dy);}g.restore();}
+ // Stored sprites reproduce the original fixed-timestep color and light layers.
+ const frameScript = document.currentScript?.src;
+ const decoded = new Map(), waiting = new Set(), failed = new Set();
+ const spriteBudget = 48 * 1024 * 1024;
+ let library = null, sheetBytes = 0, decoding = 0;
+ const frameStats = location.search.includes('wdcombat=1') ? {hits:0,misses:0,loaded:0,failed:0} : null;
+ if(frameStats)window.__wdFrameStoreStats=frameStats;
+ async function loadFrameLibrary() {
+   if(!frameScript || typeof createImageBitmap!=='function')return;
+   try {
+     const response=await fetch(new URL('contact-frames-d6aad1fb023e.bin',frameScript));
+     if(!response.ok)return;
+     const buffer=await response.arrayBuffer(), length=new DataView(buffer).getUint32(0,true);
+     if(length>buffer.byteLength-4)return;
+     const index=new Uint8Array(buffer,4,length);
+     library={entries:JSON.parse(new TextDecoder().decode(index)), data:new Uint8Array(buffer,4+length)};
+   } catch { if(frameStats)frameStats.failed++; }
+ }
+ function decodeNext() {
+   while(decoding<2 && waiting.size){
+     const key=waiting.values().next().value, entry=library.entries[key];
+     waiting.delete(key);entry.pending=true;decoding++;
+     const bytes=library.data.subarray(entry.offset,entry.offset+entry.size);
+     createImageBitmap(new Blob([bytes],{type:'image/png'})).then(image=>{
+       if(image.width!==entry.w || image.height!==entry.h){image.close();throw Error('Skill sheet size mismatch');}
+       const size=image.width*image.height*4;
+       while(sheetBytes+size>spriteBudget && decoded.size){
+         const oldest=decoded.keys().next().value, previous=decoded.get(oldest);
+         decoded.delete(oldest);sheetBytes-=previous.width*previous.height*4;previous.close();
+       }
+       decoded.set(key,image);sheetBytes+=size;if(frameStats)frameStats.loaded++;
+     }).catch(()=>{failed.add(key);if(frameStats)frameStats.failed++;}).finally(()=>{
+       entry.pending=false;decoding--;decodeNext();
+     });
+   }
+ }
+ function requestSheet(key) {
+   const entry=library?.entries[key];
+   if(entry&&!entry.pending&&!decoded.has(key)&&!failed.has(key)){waiting.add(key);decodeNext();}
+ }
+ function paintStored(id,seed,time,x,y,options) {
+   if(!library||time<0||options?.tint||options?.dx||options?.dy||SOFT)return false;
+   const key=id+'|'+seed,entry=library.entries[key];
+   const elemental=id==='wd/water-hit'||id==='wd/fire-pop';
+   const n=Math.floor(time*FPS+(elemental?1e-6:FPS*1e-6)), frame=entry?.frames[n];
+   if(!frame)return false;
+   const {k=K,rot=0,flip=1,alpha=1,glow=true}=options||{};
+   if(alpha<=0||(!frame[0]&&!frame[1]))return true;
+   // Keep the procedural canvas sampler for deep minification and sheared coordinate systems.
+   const m=ctx.getTransform();
+   if(m.b!==0||m.c!==0||Math.min(Math.abs(m.a),Math.abs(m.d))*k<1.875)return false;
+   const image=decoded.get(key);
+   if(!image){requestSheet(key);if(frameStats)frameStats.misses++;return false;}
+   decoded.delete(key);decoded.set(key,image);if(frameStats)frameStats.hits++;
+   const g=ctx;g.save();g.globalAlpha=Math.min(1,alpha);
+   g.translate(x,y);if(rot)g.rotate(rot);g.scale(k*flip,k);
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   const [color,light]=frame;
+   if(color){
+     const [sx,sy,w,h,l,t]=color;
+     g.drawImage(image,sx,sy,w,h,-entry.ox+l/UP,-entry.oy+t/UP,w/UP,h/UP);
+   }
+   if(light&&glow){
+     const [sx,sy,w,h,l,t]=light;
+     if(glow!==true)g.globalAlpha=Math.min(1,alpha)*glow;
+     g.globalCompositeOperation='lighter';g.drawImage(image,sx,sy,w,h,-entry.ox+l,-entry.oy+t,w,h);
+   }
+   g.restore();return true;
+ }
+ loadFrameLibrary();
  const play=(e,t,x,y,o,force)=>{if(!e||t<0)return;advance(e,t,force);paint(e,x,y,o);};
  const mid=m=>({x:m.x,y:m.y-14});
 
@@ -70,7 +185,8 @@
   if(t>=this.ts&&ORIG.warrior&&ORIG.warrior.top)ORIG.warrior.top.call(this,t);/* 12/08 롤백: 칼 뽑은 뒤 회전은 원래 게임 그림 */
   else if(ORIG.warrior&&ORIG.warrior.top){const v=Object.create(this);v.VR=0;v.tg=[];const rg=P3.ringGlow;P3.ringGlow=()=>{};try{ORIG.warrior.top.call(v,t);}finally{P3.ringGlow=rg;}}
   /* 타격: 맞은 적마다 칼 방향으로 '챡' 작은 십자 번쩍 + 파란 불티 (impacts/hit-spark) */
-  if(this.tg&&this.th){this._pfxH=this._pfxH||[];this.tg.forEach((m,i)=>{const dt=t-this.th[i];if(dt<0||dt>.5)return;
+  if(this.tg&&this.th){this._pfxH=this._pfxH||[];this.tg.forEach((m,i)=>{const dt=t-this.th[i];if(dt<0||dt>.5)return;if(window.WDCrowdHits?.secondary(m,i)){return;}
+   if(paintStored('impacts/hit-spark',i+4,dt,m.x,m.y-14,{flip:fl,alpha:.8}))return;
    const h=this._pfxH[i]||(this._pfxH[i]=make('impacts/hit-spark',{palette:['#16224a','#1f4a86','#2a7fc0','#48b8ec','#9fe2ff','#e2f7ff','#ffffff'],height:0,aim:.1,seed:i+4}));play(h,dt,m.x,m.y-14,{flip:fl,alpha:.8});});}
 }
 
@@ -92,16 +208,21 @@
   g.restore();}
 
  /* 메테오: 효과의 착탄(0.62초)을 게임 착탄 tb 에 맞춘다 */
- function mageTop(t){const s=this;const e=s._pfx||(s._pfx=make('wd/meteor',{seed:9}));play(e,t-(s.tb-.62),s.C.x,s.C.y+2);}
+ const MCOL=[null,null,'#3d8fe0','#8fdcff','#efcb3c','#7dffd0','#b07c3c','#9b5ad6','#f4dc98','#6a4aa8'];   /* 0 물리·1 불 = 원래 불색 */
+ function mageTop(t){const s=this;const e=s._pfx||(s._pfx=make('wd/meteor',{seed:9}));const fl=s.source&&s.C.x>s.source.x?-1:1;/* 12/10 사용자 지시: 적이 메이지 왼쪽이면 오른쪽에서, 오른쪽이면 왼쪽에서 떨어짐 */play(e,t-(s.tb-.62),s.C.x,s.C.y+2,{tint:MCOL[s.source&&s.source.el|0]||null,flip:fl});}
 
  /* 에너지구: 구슬은 바닥(o) 위 112 에 떠 있고, 틱마다 바닥으로 번개 + 맞은 적에 접촉 번개 */
- function zoneTop(t){const s=this,lf=s.life(t);if(lf<=0)return;const u=t-s.t0,last=s.last(t);
+ function zoneTop(t){const s=this,lf=s.life(t);
+  if(lf<=0){
+    if(library && t<s.t0 && !s._pfxPrimed){s._pfxPrimed=true;for(let i=0;i<Math.min(6,s.vic?.length||0);i++)requestSheet('wd/energy-hit|'+(i+1));}
+    return;
+  }const u=t-s.t0,last=s.last(t);
   const b=s._pfx||(s._pfx=make('wd/energy-orb',{height:112/KB,size:8*K/KB,seed:9,zap:-1,tick:0},{size:[Math.ceil(96/KB+40),Math.ceil(112/KB+60)],origin:[Math.ceil(48/KB+20),Math.ceil(112/KB+40)]})/* 구슬이 잘리지 않게 그림 영역을 높이에 맞춤 */);
   b.fx.options.zap=-1;/* 바닥으로 내리치는 번개는 뺀다 (맞은 적의 접촉 번개만 남김) */b.fx.options.tick=last<0?0:Math.round((last-s.t0)/s.TK);
-  play(b,u,s.o.x,s.o.y,{k:KB,alpha:lf},true);
+  const tick=b.fx.options.tick;play(b,u,s.o.x,s.o.y,{k:KB,alpha:lf},b.lastDrawTick!==tick);b.lastDrawTick=tick;
   /* 틱마다 맞은 적 몸통에 에너지 타격: 위(구슬 쪽)에서 내리꽂는 번개, 바닥 무늬 없음 (wd/energy-hit) */
-  if(last>=0){const key=b.fx.options.tick;s._pfxZ=s._pfxZ||new Map();(s.vic||[]).forEach((m,i)=>{const id=key*64+i;if(!s._pfxZ.has(id))s._pfxZ.set(id,{e:make('wd/energy-hit',{seed:(id%97)+1}),s:last,m});});}
-  if(s._pfxZ)for(const [id,z] of s._pfxZ){const dt=t-z.s;if(dt>.9){s._pfxZ.delete(id);continue;}if(dt<0)continue;const c=mid(z.m),ox=s.o.x,oy=s.o.y-112;play(z.e,dt,c.x,c.y,{k:1.5,rot:Math.atan2(c.y-oy,c.x-ox)});}}
+  if(last>=0){const key=b.fx.options.tick;s._pfxZ=s._pfxZ||new Map();(s.vic||[]).forEach((m,i)=>{if(window.WDCrowdHits?.secondary(m,i)){return;}const id=key*64+i;if(!s._pfxZ.has(id))s._pfxZ.set(id,{seed:(id%97)+1,e:null,s:last,m});});}
+  if(s._pfxZ)for(const [id,z] of s._pfxZ){const dt=t-z.s;if(dt>.9){s._pfxZ.delete(id);continue;}if(dt<0)continue;const c=mid(z.m),ox=s.o.x,oy=s.o.y-112;const options={k:1.5,rot:Math.atan2(c.y-oy,c.x-ox)};if(!paintStored('wd/energy-hit',z.seed,dt,c.x,c.y,options)){if(!z.e)z.e=make('wd/energy-hit',{seed:z.seed});play(z.e,dt,c.x,c.y,options);}}}
 
  /* 가을비: runtime 이 칼선마다 UserSkillFX.draw(ctx,0,...) 를 칼선 방향으로 돌린 좌표계에서 부른다.
     효과의 손(9,-20)을 칼선 시작점에, 칼끝을 마지막 대상에 맞춘다. 0.27 까지가 차징, 그 뒤 0.07 에 칼끝 도착 */
@@ -119,11 +240,6 @@
 
  /* 물 3타 / 화염 펑: element-fx.js 의 water()/fire() 가 먼저 여기에 묻는다 (seed 는 폭발마다 다름) */
  const EL=new Map();
- /* 12/08 perf: 끝난 물/불 폭발의 캔버스·버퍼(물 1개당 약 2.5MB)를 다음 폭발에 다시 씀 (새 효과 상태로 처음부터, 캔버스는 비움) → 메모리 정리(GC)·캔버스 생성 끊김 감소. 그림 동일 */
- const POOL=new Map();
- function reuse(id,opts){const q=POOL.get(id),p=q&&q.pop();if(!p)return make(id,opts);const mod=FX[id];if(!mod)return null;
-  p.fx=createFx(mod,{...opts,x:p.ox,y:p.oy});p.opts=opts;p.t=0;p.shown=-1;p.hasC=false;p.hasL=false;p.box4=null;
-  p.cv.getContext('2d').clearRect(0,0,p.cv.width,p.cv.height);p.lv.getContext('2d').clearRect(0,0,p.lv.width,p.lv.height);return p;}
  /* 12/08 perf: 물/불 폭발 프레임 저장 — (효과, 모양, 프레임번호)마다 한 번만 계산해서 그림 있는 부분만 잘라 보관하고, 그리는 건 원래 paint 와 같은 위치·크기·필터 */
  const FC=new Map(),BK=new Map();let FCB=0;const FC_MAX=48e6;
  function cropOf(src,x0,y0,x1,y1){const w=x1-x0,h=y1-y0;if(w<=0||h<=0)return null;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(src,x0,y0,w,h,0,0,w,h);return c;}
@@ -135,25 +251,42 @@
   return f;}
  function frameOf(id,seed,n){return frameK(id+'|'+seed,id,{seed},undefined,n);}
  function frameK(ck,id,opts,box,n){const key=ck+'|'+n;let f=FC.get(key);if(f){FC.delete(key);FC.set(key,f);return f;}
-  let b=BK.get(ck);if(!b||b.n>=n){b=make(id,opts,box);if(!b)return null;b.n=-1;BK.set(ck,b);if(BK.size>64)BK.delete(BK.keys().next().value);}
-  for(let k=b.n+1;k<=n;k++){advance(b,k/FPS,true);b.n=k;const kk=ck+'|'+k;if(FC.has(kk))continue;const g=bakeOne(b);FC.set(kk,g);FCB+=g.bytes;f=g;}
+  let b=BK.get(ck);
+  if(!b){b=make(id,opts,box);if(!b)return null;b.n=-1;BK.set(ck,b);if(BK.size>64)BK.delete(BK.keys().next().value);}
+  else if(b.n>=n){
+    // Restart the deterministic effect in the existing canvases for an earlier cache miss.
+    b.fx=createFx(FX[id],{...opts,x:b.ox,y:b.oy});b.t=0;b.shown=-1;
+  }
+  // advance simulates every fixed update. Only the frame requested by the renderer needs pixels.
+  advance(b,n/FPS,true);b.n=n;f=bakeOne(b);FC.set(key,f);FCB+=f.bytes;
   while(FCB>FC_MAX&&FC.size){const k0=FC.keys().next().value;FCB-=FC.get(k0).bytes;FC.delete(k0);}
-  return FC.get(key)||f;}
+  return f;}
  function paintC(f,x,y,{k=K,rot=0,flip=1,alpha=1,dx=0,dy=0,sharp=false,glow=true}={}){if(!f||(!f.hasC&&!f.hasL)||alpha<=0)return;const g=ctx;g.save();g.globalAlpha=Math.min(1,alpha);
   g.translate(x,y);g.rotate(rot);g.scale(k*flip,k);if(f.hasC){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const sf=sharp?'':SOFT;if(sf)g.filter=sf;g.drawImage(f.c,-f.ox-dx+f.cx,-f.oy-dy+f.cy,f.cw,f.ch);if(sf)g.filter='none';}
   if(f.hasL&&glow){if(glow!==true)g.globalAlpha=Math.min(1,alpha)*glow;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalCompositeOperation='lighter';g.drawImage(f.l,-f.ox-dx+f.lx,-f.oy-dy+f.ly);}g.restore();}
  /* 처음 나오는 물/불 폭발 때 계산이 몰리지 않게, 쉬는 틈(requestIdleCallback)에 12가지 모양 프레임을 미리 만들어 둠 (그림 변화 없음) */
- const WARM=[];for(const id of ['wd/water-hit','wd/fire-pop'])for(let i=0;i<12;i++)WARM.push([id,i*8+1]);let warmI=0;
- function warmStep(dl){if(!enabled||!FX['wd/water-hit']){schedWarm(3000);return;}
-  let cnt=0;while(warmI<WARM.length&&(dl?dl.timeRemaining()>4:cnt++<1)){const [id,seed]=WARM[warmI],N=Math.ceil(FX[id].meta.duration*FPS);const bk=id+'|'+seed,b=BK.get(bk);const at=b?b.n:-1;
-   if(at>=N-1){warmI++;continue;}frameOf(id,seed,Math.min(N-1,at+4));}
-  if(warmI<WARM.length)schedWarm(dl?0:120);}/* iOS(쉬는 틈 API 없음): 한 번에 4프레임씩만 */
- function schedWarm(ms){setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(warmStep,{timeout:2000}):warmStep(null);},ms);}
+ const WARM=[];for(const id of ['wd/water-hit','wd/fire-pop'])for(let i=0;i<12;i++)WARM.push([id,i*8+1]);let warmI=0,warmFrame=0;
+ function warmStep(dl){
+   if(!enabled||!FX['wd/water-hit']){schedWarm(3000);return;}
+   if(decoded.size&&!failed.size)return;
+   const busy=window.WDLITE && typeof G!=='undefined' && G && !G.over && !window.WDLobby?.open;
+   if(busy && (!dl || dl.didTimeout)){schedWarm(500);return;}
+   let made=0;
+   while(warmI<WARM.length && (dl && !dl.didTimeout ? dl.timeRemaining()>4 : made<1)){
+     const [id,seed]=WARM[warmI], end=Math.ceil(FX[id].meta.duration*FPS);
+     if(warmFrame>=end){warmI++;warmFrame=0;continue;}
+     const frame=warmFrame++;
+     if(FC.has(id+'|'+seed+'|'+frame))continue;
+     frameOf(id,seed,frame);made++;
+   }
+   if(warmI<WARM.length)schedWarm(dl?0:120,dl&&dl.didTimeout?250:2000);
+ }
+ function schedWarm(ms,to=2000){setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(warmStep,{timeout:to}):warmStep(null);},ms);}
  schedWarm(4000);
- function playC(id,e,t,x,y,o){if(!e||t<0)return;const n=Math.floor(t*FPS+1e-6),f=frameOf(id,e.opts.seed,n);paintC(f,x,y,o);}
- window.WDElemFrameCache={stats:()=>({frames:FC.size,MB:+(FCB/1e6).toFixed(1)})};
- function el(id,x,y,t,seed){if(t<0)return false;let e=EL.get(seed);if(!e){if(EL.size>40)for(const [k,v] of EL)if(G.t-v.at>2)EL.delete(k);e=reuse(id,{seed:(Math.floor(seed*1000)%12)*8+1});/* 12/08 perf: 모양 12가지(원래 97 중 12개) → 프레임 저장해 재사용 */if(!e)return false;e.at=G.t;EL.set(seed,e);}
-  if(t>=e.fx.meta.duration){EL.delete(seed);const q=POOL.get(id)||(POOL.set(id,[]),POOL.get(id));if(q.length<8&&!q.includes(e))q.push(e);return true;}playC(id,e,t,x,y+8,id==='wd/water-hit'?{k:1.8,alpha:1,glow:.35}:id==='wd/fire-pop'?{alpha:t<.08?1:.5+.5*Math.cos(Math.PI*Math.min(1,(t-.08)/.32))}:undefined);/* 불은 0.08초부터 0.4초까지 천천히 부드럽게 사라지게 */return true;}/* 물은 낮고 넓게 퍼지는 물보라라 조금 크게 */
+ function playC(id,e,t,x,y,o){if(!e||t<0)return;if(paintStored(id,e.opts.seed,t,x,y,o))return;const n=Math.floor(t*FPS+1e-6),f=frameOf(id,e.opts.seed,n);paintC(f,x,y,o);}
+ window.WDElemFrameCache={stats:()=>({frames:FC.size,MB:+(FCB/1e6).toFixed(1),meteor:MS.ready?'ready':MS.k+'/'+(MS.N||'?'),warm:warmI+'/'+WARM.length})};
+ function el(id,x,y,t,seed){if(t<0)return false;let e=EL.get(seed);if(!e){if(EL.size>40)for(const [k,v] of EL)if(G.t-v.at>2)EL.delete(k);const mod=FX[id];if(!mod)return false;e={opts:{seed:(Math.floor(seed*1000)%12)*8+1},fx:{meta:mod.meta}};/* 12/08 perf: 모양 12가지(원래 97 중 12개) → 프레임 저장해 재사용. 12/09 perf: 그림은 프레임 저장(playC)에서만 그리므로 폭발마다 캔버스·버퍼(약 2.5MB)를 만들지 않음 — 10초에 130개씩 만들어 메모리 정리 멈춤의 원인이었음 */e.at=G.t;EL.set(seed,e);}
+  if(t>=e.fx.meta.duration){EL.delete(seed);return true;}playC(id,e,t,x,y+8,id==='wd/water-hit'?{k:1.8,alpha:1,glow:.35}:id==='wd/fire-pop'?{alpha:t<.08?1:.5+.5*Math.cos(Math.PI*Math.min(1,(t-.08)/.32))}:undefined);/* 불은 0.08초부터 0.4초까지 천천히 부드럽게 사라지게 */return true;}/* 물은 낮고 넓게 퍼지는 물보라라 조금 크게 */
  const api={on,off,version:'20261208-pfx44',water:(x,y,R,t,D,seed)=>enabled&&el('wd/water-hit',x,y,t,seed),fire:(x,y,R,t,D,seed)=>enabled&&el('wd/fire-pop',x,y,t,seed)};
 
  const ORIG={};const keep=(k,f)=>{ORIG[k]=ORIG[k]||{};ORIG[k][f]=S[k][f];};let enabled=false;

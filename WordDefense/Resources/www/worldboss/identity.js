@@ -4,10 +4,25 @@
  const traits={element:9,ccImmune:true,percentImmune:true,resistElement:9,resistMultiplier:.5,weakElement:8,weakMultiplier:2};
  const rewards=Object.freeze([['1등',10000,12],['2등',7500,10],['3등',6000,8],['4–10등',4000,6],['11–100등',2500,4],['상위 10%',1600,3],['상위 20%',1200,2],['상위 30%',900,2],['상위 50%',600,1],['상위 100%',300,1]].map(Object.freeze));
  const balance={maxHp:500000000,armor:200,rewards};
+ /* 12/10 사용자 지시: 월보 속성별 보상. 보석은 지금 그대로, 열쇠 몫(열쇠 1 = 보석 300)을 속성별 물건으로 바꿈.
+    보석 가치: 열쇠 300 · 강화석 500 · 스킬석 500 · 로또 40 · 골드 1,000 ≈ 38. 스킬석은 4–10등까지만 1–2개.
+    칸 = [이름, 보석, 열쇠, 강화석, 스킬석, 골드, 로또] */
+ const L=rewards.map(r=>r[0]),G=rewards.map(r=>r[1]);
+ const mk=t=>Object.freeze(t.map((r,i)=>Object.freeze([L[i],G[i],...r])));
+ const REW_TYPE=Object.freeze({
+  key:rewards,
+  stone:mk([[5,4],[5,3],[3,3],[3,2],[2,1],[1,1],[0,1],[0,1],[1,0],[1,0]]),
+  lotto:mk([[6,0,0,0,45],[5,0,0,0,40],[4,0,0,0,30],[3,0,0,0,25],[2,0,0,0,15],[2,0,0,0,8],[1,0,0,0,8],[1,0,0,0,8],[0,0,0,0,8],[0,0,0,0,8]]),
+  gold:mk([[6,0,0,45000],[5,0,0,40000],[4,0,0,30000],[3,0,0,25000],[2,0,0,15000],[1,0,0,15000],[1,0,0,8000],[1,0,0,8000],[0,0,0,8000],[0,0,0,8000]]),
+  sk:mk([[9,0,2],[8,0,1],[6,0,1],[4,0,1],[4],[3],[2],[2],[1],[1]])
+ });
+ /* 속성 번호(ELN): 0물리 1화염 2물 3얼음 4번개 5바람 6대지 7독 8빛 9어둠 */
+ const EL_REW=Object.freeze(['gold','stone','lotto','sk','sk','lotto','stone','gold','key','key']);
+ const rewardsFor=el=>REW_TYPE[EL_REW[el]]||rewards;
  const catalog=Object.freeze({
   'void-gaze':Object.freeze({...balance,armor:50,id:'void-gaze',name:'공허의 시선',retired:true,traits:Object.freeze({...traits,id:'void-gaze',name:'공허의 시선'})}),
   'legacy-worldboss':Object.freeze({...balance,id:'legacy-worldboss',name:'월드 보스',retired:true}),
-  maryong:Object.freeze({...balance,id:'maryong',name:'마룡',retired:false,traits:Object.freeze({...traits,id:'maryong',name:'마룡'})})
+  maryong:Object.freeze({...balance,rewards:rewardsFor(traits.element),id:'maryong',name:'마룡',story:'어둠 속에서 깨어난 고대의 마룡.<br>모두의 힘을 모아야<br>쓰러뜨릴 수 있다.',retired:false,traits:Object.freeze({...traits,id:'maryong',name:'마룡'})})
  });
  const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
  function get(id=ACTIVE){const c=catalog[id];if(!c)throw Error('Unknown world boss: '+id);return c;}
@@ -79,5 +94,5 @@
  function mailId(p,id=ACTIVE,failed=false){return(failed?'wbf_':'wb_')+serverSeason(p,id);}
  function isMaryong(B){return !!B&&B.bossId===ACTIVE;}
  function prepareRun(run){if(!run)return null;const bossId=run.bossId||ACTIVE,c=get(bossId);if(c.retired||bossId!==ACTIVE)throw Error('World boss is unavailable: '+bossId);return{...run,bossId,recordBossId:recordBossId(run.period,bossId)};}
- window.WDWorldBoss=Object.freeze({activeId:ACTIVE,catalog,get,migrate,state,archive,recordBossId,ownsLegacyPortrait,bestRank,ownsMaryongPortrait,recount,applyRank,serverSeason,mailId,isMaryong,prepareRun});
+ window.WDWorldBoss=Object.freeze({rewardsFor,rewardTypes:REW_TYPE,elementRewards:EL_REW,activeId:ACTIVE,catalog,get,migrate,state,archive,recordBossId,ownsLegacyPortrait,bestRank,ownsMaryongPortrait,recount,applyRank,serverSeason,mailId,isMaryong,prepareRun});
 })();

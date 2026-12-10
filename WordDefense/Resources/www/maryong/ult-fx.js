@@ -34,7 +34,7 @@
    const P=M.poseMotion?.()||null,X=x+(P?.dx||0),Y=y+(P?.dy||0),SX=P?.keepAspect?P.sx:(sx||1)*(P?.sx||1),SY=P?.keepAspect?P.sy:(sy||1)*(P?.sy||1);
    ctx.save();ctx.translate(X,Y);ctx.scale((flip?-1:1)*SX,SY);
    ctx.globalAlpha=a*DARK_A;ctx.drawImage(dark(c),-w/2,-h,w,h);ctx.globalAlpha=1;
-   eyes(ctx,-w/2+EYE.u*w,-h+EYE.v*h,age,w/630);
+   if(!M.rageEyes?.on(B))eyes(ctx,-w/2+EYE.u*w,-h+EYE.v*h,age,w/630);   /* 12/09: 광폭화면 rage-eyes.js 가 붉은 눈 */
    ctx.restore();M.ultFxFrames=(M.ultFxFrames||0)+1;
   }catch(e){}
   return r;
