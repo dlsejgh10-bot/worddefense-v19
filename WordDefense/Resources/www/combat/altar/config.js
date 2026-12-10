@@ -7,5 +7,5 @@ window.WD_ALTAR_BOSS = {
   name: '심연의 발록',
   boss: 'combat/altar/balrog-v1/idle.png',
   portrait: 'combat/altar/altar-boss-portrait.png',
-  altar: 'combat/altar/altar.png'
+  altar: 'combat/altar/altar.png?v=3'
 };

@@ -69,7 +69,7 @@
   /* 12/10 맵 제단 그림 (임시 그림, combat/altar/altar.png 파일만 바꾸면 됨). 하드 50웨 전까지 오른쪽 길 가운데에 바닥 장식으로 */
   try { SFX.preloadSample('maryongRoarWeak'); } catch (e) {}
   const AIMG = new Image(); AIMG.src = (window.WD_ALTAR_BOSS||{}).altar || 'combat/altar/altar.png';
-  const ALT = { x: 360, y: 292, s: 88 };   /* 12/10 사용자 지시: 위쪽 웨이브 바 바로 아래 가운데 */
+  const ALT = { x: 360, y: 306, s: 104 };   /* 12/11 사용자 지시: 살짝 크게 (88→104) */   /* 12/11 사용자 지시: 살짝 내림 (292→306) */   /* 12/10 사용자 지시: 위쪽 웨이브 바 바로 아래 가운데 */
   const BAR = { v: 0, vel: 0, tg: 0, pop: 0, t: 0 };   /* 12/10 사용자 지시: 가운데 아래 (아래 길 한가운데) */
   if (typeof drawGround10 === 'function') {
     const oldGround = drawGround10;
