@@ -5249,6 +5249,7 @@ function giveRw(rw, x, y, o) {
     if (x != null && !AQ1) floatText('+' + num(n), IMG[rwIcons[k]], x, y - 24 - dy); dy += 26;
   }
   if(rw && rw.en > 0){enTick();S.en.v += Math.floor(rw.en);if(x!=null&&!AQ1)floatText('+'+num(rw.en),IMG.ebolt,x,y-24-dy);dy+=26;}
+  if (rw && rw.bpx > 0) { try { window.WDBP.addExp(rw.bpx | 0); window.WDBP.refresh && window.WDBP.refresh(); } catch (e) {} if (x != null && !AQ1) floatText('+' + num(rw.bpx), RW_PASS.bpp[0](), x, y - 24 - dy); dy += 26; }   /* 12/12 사용자 지시: 우편 보상 '패스 경험치' (rw.bpx) */
   if (rw && rw.sk > 0) { S.skStone = (S.skStone | 0) + (rw.sk | 0); if (x != null && !AQ1) floatText('+' + num(rw.sk), IMG.skst, x, y - 24 - dy); dy += 26; }   /* b184 스킬석 */
   save(true); renderTop(); const sn = $('#wdl-stn'); if (sn) sn.textContent = num(S.enhStone);
   acqRw(rw, o);   /* Acquisition metadata does not change grants. */
@@ -5259,7 +5260,7 @@ function acqMerge(L) { const m = new Map(); for (const x of L || []) { if (!x) c
 function acqBegin() { ACQB = []; ACQ_OPTIONS = null; }
 function acqEnd() { const L = ACQB, o=ACQ_OPTIONS; ACQB = null; ACQ_OPTIONS=null; acqShow(acqMerge(L),o); }
 const ACQ_K = { gold: ['coin', '골드'], gem: ['gem', '보석'], gems: ['gem', '보석'], stone: ['stone', '강화석'], key: ['key', '열쇠'], keys: ['key', '열쇠'], en:['ebolt','에너지'] };
-function acqRw(rw, o) { if (rw) acqShow(['gold', 'gem', 'stone', 'key', 'en'].filter(k => rw[k] > 0).map(k => ({ img: IMG[ACQ_K[k][0]], name: ACQ_K[k][1], n: rw[k] })).concat(rw.sk > 0 ? [{ img: IMG.skst, name: SKST_NAME, n: rw.sk }] : []).concat(rw.lotto>0?[{img:'lotto-ui/assets/lotto-icon.webp',name:'로또',n:rw.lotto}]:[]).concat(rw.aff>0?[{img:"hero-ui/assets/affinity-heart.svg",name:'호감도',n:rw.aff}]:[]).concat(['bpp', 'vip'].filter(k => rw[k] > 0).map(k => ({ img: RW_PASS[k][0](), name: RW_PASS[k][1] }))).concat(rw.vipd > 0 ? [{ img: RW_PASS.vip[0](), name: 'VIP ' + (rw.vipd | 0) + '일' }] : []),o); }
+function acqRw(rw, o) { if (rw) acqShow(['gold', 'gem', 'stone', 'key', 'en'].filter(k => rw[k] > 0).map(k => ({ img: IMG[ACQ_K[k][0]], name: ACQ_K[k][1], n: rw[k] })).concat(rw.sk > 0 ? [{ img: IMG.skst, name: SKST_NAME, n: rw.sk }] : []).concat(rw.lotto>0?[{img:'lotto-ui/assets/lotto-icon.webp',name:'로또',n:rw.lotto}]:[]).concat(rw.aff>0?[{img:"hero-ui/assets/affinity-heart.svg",name:'호감도',n:rw.aff}]:[]).concat(rw.bpx>0?[{img:RW_PASS.bpp[0](),name:'패스 경험치',n:rw.bpx}]:[]).concat(['bpp', 'vip'].filter(k => rw[k] > 0).map(k => ({ img: RW_PASS[k][0](), name: RW_PASS[k][1] }))).concat(rw.vipd > 0 ? [{ img: RW_PASS.vip[0](), name: 'VIP ' + (rw.vipd | 0) + '일' }] : []),o); }
 function acqKind(kind, n) { if(kind==='lotto'){acqShow([{img:'lotto-ui/assets/lotto-icon.webp',name:'로또',n}]);return;} if (kind === 'relic') { const it = RELICS[n]; if (it) acqShow([{ img: IMG[it.img], name: it.name }]); return; } if (kind === 'sk') { acqShow([{ img: IMG.skst, name: (typeof SKST_NAME !== 'undefined' ? SKST_NAME : '스킬석'), n }]); return; } const d = ACQ_K[kind]; if (d) acqShow([{ img: IMG[d[0]], name: d[1], n }]); }
 const rwHTML = rw => ['gold', 'gem', 'stone', 'key', 'sk', 'en', 'lotto'].filter(k => rw[k]).map(k => `<span class="rwc"><img src="${k === 'lotto' ? 'lotto-ui/assets/lotto-icon.webp' : IMG[rwIcons[k]]}" alt="${k === 'lotto' ? '로또' : rwNames[k]}"><b>${num(rw[k])}</b></span>`).join('');
 let qTab = 'd', qTimer = 0;
@@ -5791,8 +5792,8 @@ function mbPush(m) {   /* 같은 id 가 있으면 다시 안 넣음 */
 const mbLeft = m => { const d = Math.ceil(((m.t || 0) + mbKeep(m) - Date.now()) / MAIL_DAY); return d <= 1 ? '오늘 만료' : `${d}일 남음`; };
 const mbAgo = t => { const s = Math.max(0, (Date.now() - (t || Date.now())) / 1000); if (s < 60) return '방금 전'; if (s < 3600) return Math.floor(s / 60) + '분 전'; if (s < 86400) return Math.floor(s / 3600) + '시간 전'; return Math.floor(s / 86400) + '일 전'; };
 const mbRwRows = rw => (rw?.swordReset===1 ? '<span class="mb-r"><b>빛 속성검 초기화권 1개</b></span>' : '') + ['gem', 'gold', 'stone', 'key', 'en', 'sk'].filter(k => rw && rw[k] > 0).map(k => `<span class="mb-r"><img src="${IMG[rwIcons[k]]}" alt="${rwNames[k]}"><b>${num(rw[k])}</b></span>`).join('')
-  + (rw && rw.bpp > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.bpp[0]()}" alt="${RW_PASS.bpp[1]}"><b>${num(rw.bpp)}</b></span>` : '') + (rw && rw.vip > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.vip[0]()}" alt="${RW_PASS.vip[1]}"><b>${num(rw.vip)}</b></span>` : '') + (rw && rw.vipp > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.vip[0]()}" alt="VIP"><b>${num(rw.vipp)}일</b></span>` : '') + (rw && rw.vipd > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.vip[0]()}" alt="VIP ${rw.vipd | 0}일"><b>${rw.vipd | 0}일</b></span>` : '');   /* 11/17 패스도 다른 보상처럼 수량(1) */
-const mbRowIcon = m => { if (m && m.rw && m.rw.bpp > 0 && window.__V19A && window.__V19A['bp_ticket_ic.webp']) return window.__V19A['bp_ticket_ic.webp']; const rwm = mbHasRw(m), first = rwm && ['gem', 'gold', 'stone', 'key', 'en'].find(k => m.rw[k] > 0); return IMG[first ? rwIcons[first] : 'sd_mail'] || (typeof L6 !== 'undefined' && L6.sd_mail) || IMG.gem; };
+  + (rw && rw.bpx > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.bpp[0]()}" alt="패스 경험치"><b>${num(rw.bpx)}</b></span>` : '') + (rw && rw.bpp > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.bpp[0]()}" alt="${RW_PASS.bpp[1]}"><b>${num(rw.bpp)}</b></span>` : '') + (rw && rw.vip > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.vip[0]()}" alt="${RW_PASS.vip[1]}"><b>${num(rw.vip)}</b></span>` : '') + (rw && rw.vipp > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.vip[0]()}" alt="VIP"><b>${num(rw.vipp)}일</b></span>` : '') + (rw && rw.vipd > 0 ? `<span class="mb-r mb-rp"><img src="${RW_PASS.vip[0]()}" alt="VIP ${rw.vipd | 0}일"><b>${rw.vipd | 0}일</b></span>` : '');   /* 11/17 패스도 다른 보상처럼 수량(1) */
+const mbRowIcon = m => { if (m && m.rw && (m.rw.bpp > 0 || m.rw.bpx > 0) && window.__V19A && window.__V19A['bp_ticket_ic.webp']) return window.__V19A['bp_ticket_ic.webp']; const rwm = mbHasRw(m), first = rwm && ['gem', 'gold', 'stone', 'key', 'en'].find(k => m.rw[k] > 0); return IMG[first ? rwIcons[first] : 'sd_mail'] || (typeof L6 !== 'undefined' && L6.sd_mail) || IMG.gem; };
 function mbRow(m) {
   const rwm = mbHasRw(m), done = rwm ? !!m.got : !!m.read;
   const btn = mbIapLock(m) ? `<button class="wd-btn green mb-b mb-bph" type="button" tabindex="-1" aria-hidden="true" disabled>받기</button>` : (rwm ? !!m.got : !!m.read)
@@ -6497,7 +6498,7 @@ const SKST_NAME = '스킬석';                 // 스킬석 표시 이름 (이�
 const HERO_SK_UNIT = '5글자 이상 유닛', HERO_PS_UNIT = '4글자 이상 유닛';   // WD_SKILL: 액티브 T.len>=5, 패시브 T.len>=4
 const HERO_MAX = 30, HERO_SK_MAX = 15, HERO_PS_MAX = 10;   // 영웅 Lv30 · 액티브 Lv15 · 패시브 Lv10
 const heroSkCost = lv => [10, 10, 10, 15, 15, 15, 20, 20, 20, 25, 25, 25, 30, 30, 30][Math.max(0, Math.min(14, lv | 0))];   // 12/11 사용자 지시: 3레벨마다 10→15→20→25→30, 0→15 총 300개
-const HERO_ATK = 0.05, HERO_CRITD = 0.03, HERO_ASPD = 0.05, HERO_BRK = [10, 20, 30], HERO_DB_RAD = 0.35 * 20 / 29, HERO_DB_RESIST = 0.5;   // 레벨마다 공격력 +5% · 치명타 피해 +3% / 돌파 Lv10·20·30 공속 +5%
+const HERO_ATK = 0.05, HERO_CRITD = 0.03, HERO_ASPD = 0, HERO_BRK = [10, 20, 30], HERO_DB_RAD = 0.35 * 20 / 29, HERO_DB_RESIST = 0.5;   // 레벨마다 공격력 +5% · 치명타 피해 +3% / 12/12 사용자 지시: 돌파 공속 삭제 (HERO_ASPD 0)
 /* 영웅 레벨업 골드: [i] = Lv(i+1) → Lv(i+2). 총 1,995,000골드. 기존 구간별 비용을 약 2/3로 낮추고 5,000골드 단위로 반올림. */
 const HERO_GOLD = [5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 40000, 45000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 80000, 85000, 90000, 95000, 100000, 105000, 110000, 115000, 120000, 120000, 125000, 130000];
 const HERO_LOCK_TXT = '모든 유물 1레벨 달성 시 해금', HERO_ACT_LOCK_TXT = '모든 유물 3레벨 달성 시 해금';
@@ -22231,6 +22232,8 @@ html body #wdl #wdl-top .t1-pf .t1-vip:not(#_m):not(#_v){width:calc(19px*323/366
 /* 11/16c 프사 숨쉬기: 아래 가운데 기준 세로 1→1.03, 2.8초, 칸마다 다른 시작점(JS animation-delay). 윗변은 clip 으로 고정 (위로 삐져나오지 않음) */
 @keyframes pfbr{0%,100%{scale:1 1}50%{scale:1 1.03}}
 html body .pfav img.pfav-pt:not(#_b){transform-origin:50% 100%!important;animation:pfbr 2.8s ease-in-out infinite;clip-path:inset(2.9126% 0 0 0 round 6%)}
+/* 12/11 사용자 지시 "숨쉬기 꺼": 프사 탭 목록(.pgrid)의 작은 프사들은 숨쉬기 끔. 25장이 동시에 숨쉬어 탭이 무거웠음(1초 중 334ms → 79ms, PC 4배 느리게). 닉네임 옆·위쪽 큰 프사는 그대로 숨쉼 */
+html body .pgrid .pfav img.pfav-pt:not(#_b){animation:none!important}
 /* 큰 목록: 장착 중 · 고른 칸만 숨쉬기 */
 html body :is(.pp-grid .pp-it:not(.eq):not(.sel), .grid .pc:not(.sel)) .pfav img.pfav-pt:not(#_b){animation:none}
 @media (prefers-reduced-motion:reduce){html body .pfav img.pfav-pt:not(#_b){animation:none}}
@@ -26702,7 +26705,7 @@ ${s.ul || (tab === 'p' && s.i === 35) ? '' : `<div class="pp-bar"><i style="widt
         const claimIt = pre => call(':commit', { writes: [{ update: { name: dn(row.collectionName || 'mail_grants', id), fields: encF({ claimed: true }) }, updateMask: { fieldPaths: ['claimed'] }, updateTransforms: [REQ('claimedAt')], currentDocument: pre }] });
         if (!s.srvGot[id]) {   /* b174e: 서버 '받음'(claimed false→true)이 먼저 성공한 기기만 우편함에 넣음. 읽은 뒤 바뀌었으면(updateTime) 실패 → 같은 계정 두 기기가 동시에 받아도 1번만 */
           try { await claimIt(ut ? { updateTime: ut } : { exists: true }); } catch (e) { continue; }
-          const rw = {}; for (const k of ['gem', 'gold', 'key', 'stone', 'en', 'sk']) if (d.rw && d.rw[k] > 0) rw[k] = d.rw[k] | 0;
+          const rw = {}; for (const k of ['gem', 'gold', 'key', 'stone', 'en', 'sk', 'bpx']) if (d.rw && d.rw[k] > 0) rw[k] = d.rw[k] | 0;
           window.WDMail.push({ id: 'srv_' + id, from: cut(d.from || '운영진',40), title: cut(d.title || '보상', 40), body: cut(d.body || '', 1000), rw, kind: 'srv' });   /* 12/11 사용자 지시: 우편 본문 200 → 1000자 (창은 스크롤) */
           s.srvGot[id] = now(); L()._att.save(true); got++;
           continue;
