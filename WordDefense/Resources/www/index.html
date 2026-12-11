@@ -4012,7 +4012,7 @@ const WB_SUP = [
   { k: 'rage', n: '프로틴', d: '마룡 그로기 동안 공격 속도 2배', c: '#e0523e', g: '<path d="M22 6 L12 22 h7 L16 34 L28 16 h-7 Z" fill="#fff"/>' },
   { k: 'hero', n: '영웅서', d: '시작하자마자 5글자 전투 유닛 소환', c: '#e3a332', g: '<text x="20" y="27.5" text-anchor="middle" font-size="19" fill="#fff">5</text>' },
   { k: 'myth', n: '신화서', d: '5분에 6글자 전투 유닛 소환', c: '#9257ee', g: '<text x="20" y="27.5" text-anchor="middle" font-size="19" fill="#fff">6</text>' },
-], WB_SUP_COST = 200;   /* 12/10 사용자 지시: 보급품 보석 100 → 200 */
+], WB_SUP_COST = 150;   /* 12/10 사용자 지시: 보급품 보석 100 → 200. 12/11 → 150 */
 const WB_SUP_TALK = ['어이 신병! 빨리빨리 움직여!', '모두 목숨을 걸어라!', '젠장! 모두 살아서 보자!', '어이 신병! / 보급품도 안 챙기고 어딜 가나!', '월드 보스가 깨어났다! / 전원 전투 준비!', '신병! 손 떨리나? / 떨려도 활은 쏴라!', '오늘 살아 돌아오면 / 휴가 하루 준다! 아마도!', '뒤돌아보지 마라! / 앞만 보고 싸워라!', '보급품은 공짜가 아니다! / 아껴 쓰되 아끼다 죽지는 마라!', '어이 신병! / 군장 다 챙겼나? 다시 확인해!', '월드 보스 전리품 하나면 / 훈련장 일 년 예산이다! 챙겨 와!', '겁먹지 마라! / 보스도 결국 덩치만 큰 몬스터다!', '이번에도 살아 돌아오면 / 내가 국밥 산다!', '모두 정렬! / 보스는 기다려 주지 않는다!', '훈련은 실전처럼! / 실전은... 훈련보다 더 세게!', '어이 신병! 졸지 마라! / 보스 앞에서 졸면 영원히 잔다!', '방패 들어! / 아니 그건 냄비 뚜껑이잖아!', '오늘 쓰러지는 놈은 / 내일 아침 구보 열 바퀴다!', '보스의 공격은 매섭다! / 대신 우리의 열정은 더 뜨겁다!', '신병! 보급품 챙겼으면 / 이제 이름표도 챙겨라!', '전원 돌격 준비! / 단, 내가 먼저 가는 건 아니다!', '월드 보스를 잡는 날 / 이 훈련장의 전설이 된다!', '어이 신병! / 그 눈빛 좋다! 그대로 가라!', '무섭나? 나도 무섭다! / 그래도 간다!', '살아서 돌아와라! / 이건 명령이다!', '오늘의 구호! / 한 글자도 물러서지 않는다!', '신병! 장비 점검! / 칼, 활, 그리고 용기!', '보스 앞에선 계급 없다! / 다 같이 싸운다!', '우는 건 이기고 나서 울어라! / 지금은 싸울 시간이다!', '어이 신병! 빨리빨리! / 보스가 하품하는 지금이 기회다!'];   /* 12/10 사용자 지시: 보급품 누를 때 하루 1번 훈련교관 대사 (30개 중 랜덤) */
 function wbSup() { const o = S.wbSupply || (S.wbSupply = {}), b = S.wbSupBuy || (S.wbSupBuy = {}), d = kstDay(); if (b.d !== d) { S.wbSupBuy = { d }; } return o; }
 const wbSupIco = r => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.5 L36 11.5 V28.5 L20 37.5 L4 28.5 V11.5 Z" fill="${r.c}" stroke="#17121f" stroke-width="2.5" stroke-linejoin="round"/>${r.g}</svg>`;
@@ -11602,7 +11602,7 @@ function mobDim(m) { const sp = SPR.mobs && SPR.mobs[m.vis || m.type], sz = (MOB
 function mobAt(q) { let best = null, bd = 1e9; for (const m of G.mobs) { if (m.dead || m.hp <= 0) continue; const d0 = mobDim(m), cy = m.y + 6 - d0.h * 0.5, rx = Math.max(34, d0.w * 0.5), ry = Math.max(34, d0.h * 0.5), dx = (q.x - m.x) / rx, dy = (q.y - cy) / ry, d = dx * dx + dy * dy; if (d <= 1 && d < bd) { bd = d; best = m; } } return best; }
 function mobName(m) {   /* 11/11: 이름 = 실제로 그려지는 그림(m.vis) 기준. 일반: v_슬라임/고블린/골렘/해골, _e = 정예, _b = 왕관 보스 */
   if (m.wbBoss) return window.WDWorldBoss.get(m.wbBossId).name; // 전투는 로비 클로저의 WBC_NAME을 참조하지 않음.
-  if (m.wbMob) return m.wbElite ? '정예 공허 망령' : '공허 망령';
+  if (m.wbMob) return m.voidLord ? '공허의 군주' : m.wbElite ? '정예 공허 망령' : '공허 망령';
   if ((m.altarBoss || m.altarHide) && (window.WD_ALTAR_BOSS||{}).name) return window.WD_ALTAR_BOSS.name;   /* 12/10 제물보스 이름 = combat/altar/config.js */
   const VK = { slime: '슬라임', goblin: '고블린', golem: '골렘', skeleton: '해골' }, mm = /^v_([a-z]+?)(_e|_b)?$/.exec(m.vis || '');
   if (mm && VK[mm[1]]) return mm[2] === '_b' ? '킹' + VK[mm[1]] : (mm[2] === '_e' || m.elite ? '정예 ' : '') + VK[mm[1]];
@@ -15821,7 +15821,7 @@ const WBC = {
   BOLT_FILL: 1,      // 미확정(임시): 경고 원이 꽉 차기까지 초
   /* 한 번에 노리는 칸 수 = 무작위 1 ~ 지금 필드 위 내 유닛 전부 (고정 8 아님) */
   LEAK_DMG: 1,         // 미확정(임시): 성문까지 간 잡몹 1마리당 내 체력 감소
-  ELITE_LEAK_DMG: 3,   // 11/10: 정예 잡몹이 성문까지 가면 내 체력 -3 (일반은 -1 그대로)
+  ELITE_LEAK_DMG: 3, VOID_LEAK_DMG: 5,   /* 12/11 사용자 지시: 공허의 군주 성 피해 = 딱 5 (분 배수 없음) */   // 11/10: 정예 잡몹이 성문까지 가면 내 체력 -3 (일반은 -1 그대로)
   /* 11/10: 정예 처치 드랍 (따로따로 굴림). p = 확률, n = 개수. 여기 숫자만 바꾸면 됨 */
   ELITE_N: 2,   /* 12/09: 정예 무리마다 정예 2마리 */
   ELITE_DROPS: { gem: { p: 0.01, n: 100 }, stone: { p: 0.002, n: 1 }, key: { p: 0.002, n: 1 }, sk: { p: 0.001, min: 1, max: 5 } },   /* 12/09: 정예 2마리 → 확률 1/10 (보석 10%→1%, 강화석·열쇠 2%→0.2%, 스킬북 1%→0.1%) */   /* 11/10 확정: 보석100 10%, 강화석1 2%, 열쇠1 2% */
@@ -15889,7 +15889,7 @@ let WBBG = null, WBBGD = null; window.__wdWBBGD = () => WBBGD;
 /* 잡몹: 유저 시트(4열x2줄) 3열 보라 유령 누끼 (일반 = 위 칸, 정예 = 아래 칸). 다시 그리기/색 바꾸기 없음, 배경만 투명·딱 맞게 자름. 유령은 왼쪽을 봄. 코드로 그린 몹 안 씀.
    크기: 일반 키 46px(일반 몹과 같은 급), 정예 키 = 일반 x1.8 (가로세로 비율 그대로 = 안 찌그러짐). 그림만 바뀜 — 체력/속도/보상 규칙은 그대로 */
 const WB_MOB_H = 46, WB_MOB_EH = Math.round(46 * 1.8);
-for (const [k, key, h] of [['mob', 'wb_mob', WB_MOB_H], ['mobE', 'wb_mob_e', WB_MOB_EH]]) { const im = new Image(); im.onload = () => { try { SPR.mobs[key] = prepSprite(im, 200, h); } catch (e) { console.warn('wb mob', e); } }; im.src = WBA[k]; }
+for (const [k, key, h] of [['mob', 'wb_mob', WB_MOB_H], ['mobE', 'wb_mob_e', WB_MOB_EH], ['voidL', 'wb_void_L', Math.round(WB_MOB_EH * 1.2)], ['voidR', 'wb_void_R', Math.round(WB_MOB_EH * 1.2)]]) { const im = new Image(); im.onload = () => { try { SPR.mobs[key] = prepSprite(im, 200, h); } catch (e) { console.warn('wb mob', e); } }; im.src = WBA[k] || { voidL: 'worldboss/void-lord/void-lord-5.webp?v=20261211b', voidR: 'worldboss/void-lord/void-lord-6.webp?v=20261211b' }[k]; }   /* 12/11 사용자 지시: 광폭화(5분) 뒤 정예 = 공허의 군주 (왼쪽 길 5번, 오른쪽 길 6번 그림) */
 WBA.boss = window.__WBTA;   /* 11/10p: 전투 보스 = 4팔 그림자 악마 (wbboss_4arm/boss_4arm.webp). 후드 망령 그림 안 씀 */
 { const im = new Image(); im.onload = () => { try { SPR.mobs.wb_boss = prepSprite(im, 352, 272); } catch (e) {} }; im.src = WBA.boss; }   /* 11/11: 보스 그림 1.6배 (220x170 → 352x272). 체력바·누르기 범위는 그림 크기(sp.w/sp.h)를 따라감 */   /* 11/10: 새 보스 = 유저 확정 후드 망령 누끼 (boss_hood.webp 485x408, 손대지 않음). 화면 키 170 (예전 160보다 조금 크게) */
 const HUDF = {}; for (const k of ['hudHp', 'hudPanel', 'hudSmall', 'gate']) { const im = new Image(); im.src = WBA[k]; HUDF[k] = im; }   /* 월보 UI 에셋(프레임) + 성문 그림 */
@@ -16040,7 +16040,7 @@ spawnMob = function (q) {
   const n0 = G.mobs.length; _spawnMob(q); if (G.mobs.length === n0) return;
   const m = G.mobs[G.mobs.length - 1];
   if (q.wbBoss) { m.wbBoss = true; m.wbBossId=G.wb.bossId; m.wbTraitId=G.wb.bossId; m.vis = SPR.mobs.wb_boss ? 'wb_boss' : 'boss'; m.hp = m.maxHp = G.wb.bossHp; m.speed = 0; m.ox = m.oy = 0; m.path=openPath({x:360,y:610},[{x:360,y:610},{x:360,y:611}]);m.d=0;pathPos(m.path,0,m);m.spawnT=1; G.wb.boss = m; }
-  else { m.wbMob = true; m.wbMin = q.wbMin | 0; m.hp = m.maxHp = WBC.MOB_HP[Math.min(m.wbMin, WBC.MOB_HP.length - 1)]; m.speed *= WBC.MOB_SPEED_X * (1 + WBC.RAGE_SPD * Math.max(0, m.wbMin - 4)) * (1 + WBC.HELL_SPD * Math.max(0, m.wbMin - WBC.HELL_MIN + 1)) * (m.wbMin >= 5 ? 1.5 : 1); /* 12/10 사용자 지시: 5분 이후 몹 이동속도 1.5배 */ G.wb.mobN = (G.wb.mobN | 0) + 1; const el = !!q.wbElite; m.wbElite = el; if(el)m.wbDropSlot=q.wbDropSlot; m.vis = el ? (SPR.mobs.wb_mob_e ? 'wb_mob_e' : 'wb_mob') : 'wb_mob';
+  else { m.wbMob = true; m.wbMin = q.wbMin | 0; m.hp = m.maxHp = WBC.MOB_HP[Math.min(m.wbMin, WBC.MOB_HP.length - 1)]; m.speed *= WBC.MOB_SPEED_X * (1 + WBC.RAGE_SPD * Math.max(0, m.wbMin - 4)) * (1 + WBC.HELL_SPD * Math.max(0, m.wbMin - WBC.HELL_MIN + 1)) * (m.wbMin >= 5 ? 1.5 : 1); /* 12/10 사용자 지시: 5분 이후 몹 이동속도 1.5배 */ G.wb.mobN = (G.wb.mobN | 0) + 1; const el = !!q.wbElite; m.wbElite = el; if(el)m.wbDropSlot=q.wbDropSlot; m.vis = el ? (SPR.mobs.wb_mob_e ? 'wb_mob_e' : 'wb_mob') : 'wb_mob'; if (el && m.wbMin >= 5) { m.voidLord = true; const vk = q.wbSide === 'R' ? 'wb_void_R' : 'wb_void_L'; if (SPR.mobs[vk]) m.vis = vk; }
     if (el) { m.hp = m.maxHp = m.maxHp * WBC.ELITE_HP_X; m.r *= 1.5; G.wb.elites = (G.wb.elites | 0) + 1; } }   /* 정예: 같은 웨이브 일반몹 체력 x5, 머리 위 체력바 항상 */
   m.armor = q.wbBoss ? window.WDWorldBoss.get(G.wb.bossId).armor : 50;   /* 월보 기본 방어력: 잡몹·정예 50, 마룡 200. 방어력 감소 효과는 별도 적용 */
 };
@@ -16075,9 +16075,10 @@ function wbTick(dt) {
   while (B.nextMob <= mobClock && B.nextMob < WBC.TIME) {
     const mi = Math.floor(Math.min(B.t, WBC.TIME - 0.001) / 60), w = WBC.WAVES[Math.min(mi, WBC.WAVES.length - 1)];   /* 12/09: 분마다 몹 체력 기준 웨이브 — 실제 경과 시간 기준(마룡 그로기로 몹 시간이 멈춰도 벽은 안 밀림) (필요 DPS 약: 5분 5천 · 6분 1.5만 · 7분 8만 · 8분 30만 · 9분 250만) */
     const hell = mi >= WBC.HELL_MIN;   /* 12/09: 7분부터 마릿수 2배, 이동속도 7분 x1.5 · 8분 x2 · 9분 x2.5 */
-    const wi = Math.floor(B.nextMob / WBC.MOB_EVERY) + 1, el = wi % WBC.ELITE_EVERY === 0;   /* 몇 번째 소환인지 (1부터). 짝수 번째 = 정예 선두 */
+    const wi = Math.floor(B.nextMob / WBC.MOB_EVERY) + 1, el = wi % WBC.ELITE_EVERY === 0;   /* 12/11 사용자 지시: 정예 주기는 예전대로 (1·3·5·7·9분 2마리). 5분부터 정예 = 공허의 군주 */   /* 몇 번째 소환인지 (1부터). 짝수 번째 = 정예 선두 */
     const cnt = Math.min(WBC.MOB_MAX, (WBC.MOB_COUNT + (WBC.MOB_ADD || 0) * (wi - 1)) * (hell ? WBC.HELL_CNT : 1)), gap = WBC.SPAWN_GAP / (hell ? WBC.HELL_CNT : 1);   /* 12/08: 무리마다 5마리씩 늘고(20, 25, 30…), 간격은 1.05초 그대로 (많을수록 오래 나옴) */
-    for (let i = 0; i < cnt; i++) G.spawnQ.push({ t: 0.2 + i * gap + (el && i > 0 ? WBC.ELITE_LEAD : 0), portal: 'wb', type: 'slime', boss: false, wave: w, wbMin: mi, wbMob: true, wbElite: el && i < WBC.ELITE_N, wbSide: el && i < WBC.ELITE_N ? (i % 2 ? 'R' : 'L') : null, wbDropSlot: el && i === 0 ? 'wb:'+(wi/2) : null });   /* 12/09: 정예 2마리 (로또 칸은 첫 정예만) */
+    const eN = WBC.ELITE_N;
+    for (let i = 0; i < cnt; i++) G.spawnQ.push({ t: 0.2 + i * gap + (el && i > 0 ? WBC.ELITE_LEAD : 0), portal: 'wb', type: 'slime', boss: false, wave: w, wbMin: mi, wbMob: true, wbElite: el && i < eN, wbSide: el && i < eN ? (i % 2 ? 'R' : 'L') : null, wbDropSlot: el && i === 0 ? 'wb:'+(wi/2) : null });   /* 12/09: 정예 2마리 (로또 칸은 첫 정예만) */
     window.WDCastleGuard?.wave(wi,CFG.MOB_SPEED*MOBS.slime.spd*WBC.MOB_SPEED_X); B.mobsSent += cnt; B.nextMob += WBC.MOB_EVERY;
   }
   while (B.nextInt <= B.t && B.nextInt < WBC.TIME) { payInterest(); B.nextInt += WBC.INTEREST_EVERY; }
@@ -16105,7 +16106,7 @@ function wbPost(dt) {
       if (m.vis !== 'wb_boss' && SPR.mobs.wb_boss) m.vis = 'wb_boss';
       m.d=0;pathPos(m.path,0,m);m.phase=0;m.spawnT=Math.max(1,m.spawnT);
     } else if (m.wbMob && m.d >= wbGateLeakD(m)) {
-      const big = !!m.wbElite, ld = (big ? WBC.ELITE_LEAK_DMG : WBC.LEAK_DMG) * (WBC.LEAK_X[Math.min(m.wbMin | 0, WBC.LEAK_X.length - 1)] || 1);
+      const big = !!m.wbElite, ld = m.voidLord ? (WBC.VOID_LEAK_DMG || 5) : (big ? WBC.ELITE_LEAK_DMG : WBC.LEAK_DMG) * (WBC.LEAK_X[Math.min(m.wbMin | 0, WBC.LEAK_X.length - 1)] || 1);   /* 12/11 사용자 지시: 공허의 군주는 배수 없이 딱 5 */
       m.dead = true; B.hp = Math.max(0, B.hp - ld); B.leaks++;
       B.gateHit = WB_HIT_T * (big ? 1.8 : 1); B.gateBig = big; SFX.play('zone',.3);   /* 11/11: 성문 들어갈 때 '품' (warp_I) + 성문 빨갛게 팍 */
       if (big) { G.shake7 = { t0: nowMs(), a: 4 }; const Q = gateGeo(); floatText(Q.cx, Q.by - Q.h - 76, '-' + ld, '#ff4a3d', 34, 0.9); }   /* 11/10: 정예 = 더 큰 피격 (길게/세게 빨갛게 + 흔들 + -3) */
