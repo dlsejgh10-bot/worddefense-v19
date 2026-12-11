@@ -8,6 +8,7 @@
   const sac = () => G.sac || (G.sac = { pts: 0 });
   const pts = () => { try { return (G && G.sac && G.sac.pts) | 0; } catch (e) { return 0; } };
   const done = () => pts() >= GOAL;
+  const recalc = s => { s.pts = Math.min(GOAL, (s.mine | 0) + (s.part | 0) + (s.ai | 0)); };   /* 12/11: 점수 = 내 것 + 짝(실시간) 것 + 로컬 AI 짝 것 */
   const open = () => !!(typeof G !== 'undefined' && G && G.hard && !G.wb && !G.over && (G.wave | 0) < 50 && !G.mobs.some(m => m.boss && (m.wave | 0) >= 50));
   const lenOf = T => T.len || [...(T.word || '')].length;
   function visible(T) { return !!(T && open() && G.selTower === T && T.side === 'me' && !T.starterCannon && NEED[lenOf(T)] && !T.stored && !T.walk && !T._adios && G.towers.includes(T)); }
@@ -33,7 +34,7 @@
     if (!ok(T)) { SFX.play('click'); return true; }
     if (window.WDOM && window.WDOM.sacrifice && window.WDOM.sacrifice() === false) { G.selTower = null; return true; }   /* 동네주민: 제물 금지 */
     const L = lenOf(T), s = sac(), x = T.x, y = T.y, add = PTS[L];
-    removeTower(T); s.pts = Math.min(GOAL, (s.pts | 0) + add); G.selTower = null;
+    removeTower(T); s.mine = (s.mine | 0) + add; recalc(s); G.selTower = null; try { window.WDCoop && WDCoop.altar && WDCoop.altar(s.mine); } catch (e) {}   /* 12/11 사용자 지시: 친구·온라인 판 = 내 제물 점수를 짝 폰에도 보냄 (양쪽 점수 합이 같아야 50웨 보스가 같음) */
     FLY.push({ T, x0: x, y0: y, t0: performance.now() });   /* 12/10 바치면 제단으로 쫀득하게 빨려 들어감 + '으아아~~' */
     try { SFX.play('sacFly'); } catch (e) {}
     if (done() && !G.sacDone) { G.sacDone = 1; try { const nm = (window.WD_ALTAR_BOSS || {}).name || '심연의 발록', lc = nm.charCodeAt(nm.length - 1); floatText(360, 640, '제물 완료! ' + nm + ((lc >= 0xAC00 && lc <= 0xD7A3 && (lc - 0xAC00) % 28) ? '이' : '가') + ' 잠들었어요', '#e8d2ff'); } catch (e) {} }
@@ -204,11 +205,15 @@ function aiSacStep() {
   cand.sort((a, b) => PTS[lenOf(b)] - PTS[lenOf(a)]);
   const T = cand.find(T => PTS[lenOf(T)] <= left) || cand[cand.length - 1];
   const add = Math.min(left, PTS[lenOf(T)]), x = T.x, y = T.y;
-  removeTower(T); s.ai = (s.ai | 0) + add; s.pts = Math.min(GOAL, (s.pts | 0) + add);
+  removeTower(T); s.ai = (s.ai | 0) + add; recalc(s);
   FLY.push({ T, x0: x, y0: y, t0: performance.now() });
   try { SFX.play('sacFly'); } catch (e) {}
   if (done() && !G.sacDone) { G.sacDone = 1; try { const nm = (window.WD_ALTAR_BOSS || {}).name || '심연의 발록', lc = nm.charCodeAt(nm.length - 1); floatText(360, 640, '제물 완료! ' + nm + ((lc >= 0xAC00 && lc <= 0xD7A3 && (lc - 0xAC00) % 28) ? '이' : '가') + ' 잠들었어요', '#e8d2ff'); } catch (e) {} }
 }
 { const _u = update; update = function () { const r = _u.apply(this, arguments); try { aiSacStep(); } catch (e) {} return r; }; }
-window.WDAltarSac = { NEED, PTS, GOAL, pop: altarPop, bossCard, tap, done, visible, progress: () => (G && G.sac) || null };
+function remote(n) {   /* 12/11: 짝이 보낸 '짝이 지금까지 바친 점수' (누적값이라 늦게·두 번 와도 같음) */
+  try { if (!G || !G.hard || G.wb || G.over) return; const s = sac(); n = Math.max(0, Math.min(GOAL, n | 0)); if (n <= (s.part | 0)) return; s.part = n; recalc(s);
+    if (done() && !G.sacDone) { G.sacDone = 1; const nm = (window.WD_ALTAR_BOSS || {}).name || '심연의 발록', lc = nm.charCodeAt(nm.length - 1); floatText(360, 640, '제물 완료! ' + nm + ((lc >= 0xAC00 && lc <= 0xD7A3 && (lc - 0xAC00) % 28) ? '이' : '가') + ' 잠들었어요', '#e8d2ff'); } } catch (e) {}
+}
+window.WDAltarSac = { NEED, PTS, GOAL, pop: altarPop, bossCard, tap, done, visible, remote, progress: () => (G && G.sac) || null };
 })();

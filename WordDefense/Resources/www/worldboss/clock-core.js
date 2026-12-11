@@ -3,6 +3,7 @@
  'use strict';
  const DAY=86400000,KST=32400000,SETTLE=43200000,LIVE=14*DAY,FAIL_SETTLE=600000;
  // 12/08 v2 rules, active only from season `cut` (set on the server doc after the forced update):
+ // 12/11 user decision: kill finished by 동네주민 (doc vk === that season p) -> next HP unchanged.
  // 7-day seasons, kill -> next HP x1.5, fail -> next HP x2/3 (no floor; 12/08 user decision), bosses rotate by `order`.
  // Without `cut` the schedule is identical to the original 14-day, fixed 5억 rules (old apps stay compatible).
  const LIVE2=10*DAY,   /* 12/10 사용자 지시: 새 규칙 기간 7일 → 10일 (서버·앱 같은 값) */ BASE_HP=500000000,HP_CAP=1e13,ID=/^[a-z][a-z0-9-]{1,31}$/;
@@ -13,7 +14,7 @@
  const isNew=(c,p)=>c.cut!=null&&p>=c.cut;
  const liveOf=(c,p)=>isNew(c,p)?LIVE2:LIVE;
  const bossOf=(c,p)=>{if(!isNew(c,p))return p===c.p?c.bossId:'maryong';const o=c.order||['maryong'];return o[(p-c.cut)%o.length];};
- const nextHp=(c,p,hp,killed)=>!isNew(c,p+1)||p+1===c.cut?BASE_HP:killed?Math.min(HP_CAP,Math.round(hp*1.5)):Math.max(1,Math.round(hp*2/3));
+ const nextHp=(c,p,hp,killed)=>!isNew(c,p+1)||p+1===c.cut?BASE_HP:killed&&c.vk===p?hp:killed?Math.min(HP_CAP,Math.round(hp*1.5)):Math.max(1,Math.round(hp*2/3));
  function phase(c,now){
   if(!valid(c)||!Number.isFinite(now))throw Error('Invalid world boss server clock');
   let p=c.p,start=c.ps,killAt=c.killAt,hp=isNew(c,c.p)&&c.hp?c.hp:BASE_HP;const transitions=[];

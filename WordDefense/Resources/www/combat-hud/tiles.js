@@ -88,7 +88,8 @@
   api.faceCenter=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
   api.drawEmptySlot=function(r,color='#c9a26b',card=false){
     if(!api.ready)return false;ctx.save();ctx.translate(r.x,r.y);ctx.scale(r.w/256,r.h/259);
-    ctx.setLineDash([20,16]);ctx.lineDashOffset=-G.t*28;ctx.lineWidth=5;ctx.strokeStyle=color;
+    /* 12/11 사용자 지시 "가운데 점선을 애니 끄고 이어": 가운데 단어 줄(card=true)은 움직이는 점선 대신 이어진 실선. 다른 빈칸은 그대로 */
+    if(card)ctx.setLineDash([]);else{ctx.setLineDash([20,16]);/* 12/11 사용자 지시 "애니 좀더 줄여": 점선 흐르는 움직임 끔(멈춘 점선) */}ctx.lineWidth=5;ctx.strokeStyle=color;
     // card=true (center word row): trace the letter card's own silhouette (tile.webp 256x259, corner ~60) so the empty slot has the placed card's exact aspect and corner radius.
     if(card)rr(2.5,2.5,251,254,28);else rr(2.5,2.5,251,254,28);ctx.stroke();ctx.restore();return true;
   };

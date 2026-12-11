@@ -8837,11 +8837,12 @@ function springTile(t, tg, dt) {
   if (Math.abs(t.rot) < 0.0005 && Math.abs(t.vr) < 0.01) { t.rot = 0; t.vr = 0; }
 }
 function updateTiles(dt) {
+  const ud = dt / Math.max(1, G.speed || 1);   /* 12/11 사용자 컨펌 "이대로": 글자 카드가 움직이는 빠르기는 2배속에서도 1배속과 같게 (카드 움직임·뒤집기만. 게임 시간·타이머는 그대로) */
   for (const t of G.tiles) {
     if (t.state === 'deal') { t.delay -= dt; if (t.delay > 0) continue; t.state = 'hand'; t.flip = 0.001; SFX.play('deal'); }
-    if (t.flip > 0 && t.flip < 1) t.flip = Math.min(1, t.flip + dt / CFG.FLIP_TIME);
+    if (t.flip > 0 && t.flip < 1) t.flip = Math.min(1, t.flip + ud / CFG.FLIP_TIME);
     const tg = t.state === 'row' ? rowRect(G.sel.indexOf(t.id), CFG.MAX_ROW) : (t.state === 'fail' || t.state === 'pop') ? rowRect(t.rowIdx, CFG.MAX_ROW) : homeRect(t.i);
-    springTile(t, tg, dt);
+    springTile(t, tg, ud);
     t.red = Math.max(0, t.red - dt);
     if (t.state === 'fail') { t.t += dt; if (t.t >= CFG.FAIL_SHOW) { if (G.tileT <= 0 || G.wipeT > 0) vanishTile(t); else { t.state = 'hand'; t.vq = -5; } } }
     else if (t.state === 'fade' || t.state === 'vanish') { t.t += dt; t.a = 1 - t.t / 0.35; if (t.a <= 0) t.state = 'gone'; }
@@ -9013,6 +9014,8 @@ function startMerge(A, B) {
   hand.forEach((t, j) => cards.push(mkCard(t.ch, t.x, t.y, t.w * 0.6, t.h * 0.6, { k: cards.length, row: 1, tileId: t.id, fromHand: true, delay: 0.1 + j * 0.04, state: 'deal', flip: 0.5, rot: 0 })));
   G.merge = { A, B, n, sel: [], t: 0, closeT: 0, cards };
   layoutMergePanel(G.merge);
+  /* 12/11 사용자 컨펌 "이대로": 합성 창 글자 카드는 날아오기·뒤집기 없이 처음부터 제자리에 펼쳐 놓음. 카드마다 나던 소리도 없음(여는 소리 1번만) */
+  for (const c of cards) { const r = poolRect(c.k); c.x = r.x; c.y = r.y; c.w = r.w; c.h = r.h; c.state = 'hand'; c.delay = 0; c.flip = 1; c.rot = 0; }
   G.selTower = null; G.boxOpen = false;
   SFX.play('click');
 }
@@ -9025,9 +9028,10 @@ function updateMerge(dt) {
   const total = M.cards.length;
   for (const c of M.cards) {
     if (c.state === 'deal') { c.delay -= dt; if (c.delay > 0) continue; c.state = 'hand'; c.flip = 0.001; SFX.play('deal'); }
-    if (c.flip > 0 && c.flip < 1) c.flip = Math.min(1, c.flip + dt / CFG.FLIP_TIME);
+    const ud = dt / Math.max(1, G.speed || 1);   /* 12/11: 합성 창 카드 움직임도 2배속에서 1배속과 같은 빠르기 */
+    if (c.flip > 0 && c.flip < 1) c.flip = Math.min(1, c.flip + ud / CFG.FLIP_TIME);
     const tg = c.state === 'row' ? rowRect(M.sel.indexOf(c.id), M.n + 1) : (c.state === 'fail' || c.state === 'pop') ? rowRect(c.rowIdx, M.n + 1) : poolRect(c.k);
-    springTile(c, tg, dt);
+    springTile(c, tg, ud);
     c.red = Math.max(0, c.red - dt);
     if (c.state === 'fail' || c.state === 'pop') { c.t += dt; if (c.state === 'pop') c.a = Math.max(0, 1 - c.t / 0.32); }
   }
@@ -11395,7 +11399,7 @@ function drawHud() {
   ctx.fillStyle = '#00000035'; rr(tr.x + 3, tr.y + 3, tr.w - 6, 10, 8); ctx.fill();
   for (let i = 0; i < CFG.TILE_COUNT; i++) { const h = homeRect(i); rr(h.x, h.y + 3, h.w, h.h, 13); ctx.fillStyle = '#2c1b0f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#6e4a2c'; ctx.stroke(); }
   }
-  for (const t of G.tiles) if (t.state === 'row' || t.state === 'fail') { const h=homeRect(t.i); if(!window.WDWoodHUD?.drawEmptySlot?.(h)){ctx.save();ctx.setLineDash([8,6]);ctx.lineDashOffset=-G.t*12;ctx.lineWidth=2.5;ctx.strokeStyle='#c9a26b';rr(h.x+4,h.y+4,h.w-8,h.h-8,13);ctx.stroke();ctx.restore();} }
+  for (const t of G.tiles) if (t.state === 'row' || t.state === 'fail') { const h=homeRect(t.i); if(!window.WDWoodHUD?.drawEmptySlot?.(h)){ctx.save();ctx.setLineDash([8,6]);ctx.lineWidth=2.5;ctx.strokeStyle='#c9a26b';rr(h.x+4,h.y+4,h.w-8,h.h-8,13);ctx.stroke();ctx.restore();} }
   if (G.tileT <= 0 && !G.tiles.some(t => t.state === 'hand' || t.state === 'deal')) text(`다음 카드까지 ${Math.ceil(G.waveT + (CFG.DEAL_EVERY - 1 - (G.wave - 1) % CFG.DEAL_EVERY) * CFG.WAVE_TIME)}초`, W / 2, tr.y + tr.h / 2, 28, '#e8cf9c', { stroke: COL.ink, lw: 5 });
   timerBar();
   // deal fail pips (2 fails in one deal wipes the hand)
@@ -11489,14 +11493,14 @@ function drawTile(t) {
   }
   ctx.restore();
 }
-function dashedSlot(r) { if(window.WDWoodHUD?.drawEmptySlot?.(r))return;ctx.save(); ctx.setLineDash([9, 7]); ctx.lineDashOffset = -G.t * 12; ctx.lineWidth = 3; ctx.strokeStyle = '#8a6a45'; rr(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 12); ctx.stroke(); ctx.restore(); }
+function dashedSlot(r) { if(window.WDWoodHUD?.drawEmptySlot?.(r))return;ctx.save(); ctx.setLineDash([9, 7]); /* 12/11: 흐르는 움직임 끔 */ ctx.lineWidth = 3; ctx.strokeStyle = '#8a6a45'; rr(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 12); ctx.stroke(); ctx.restore(); }
 // center word row (normal cards and merge picks) with a soft dark backdrop strip
 function drawCenter() {
   const a = G.rowA || 0;
   if (a > 0.01) {
     ctx.globalAlpha = a;
     const cr = rowRect(0), cy = cr.y + cr.h / 2; ctx.fillStyle = 'rgba(30,20,14,0.18)'; ctx.fillRect(0, cy - 78, W, 156); ctx.fillStyle = 'rgba(30,20,14,0.22)'; ctx.fillRect(0, cy - 64, W, 128);
-    const n = rowCap(); ctx.setLineDash([9, 7]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,246,226,0.55)';
+    const n = rowCap(); ctx.setLineDash([]); /* 12/11 사용자 지시: 가운데 줄 = 실선 */ ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,246,226,0.55)';
     for(let i=0;i<n;i++){const r=rowRect(i,n);if(!window.WDWoodHUD?.drawEmptySlot?.(r,'rgba(255,246,226,0.55)',true)){rr(r.x+4,r.y+4,r.w-8,r.h-8,12);ctx.stroke();}}
     ctx.setLineDash([]); ctx.globalAlpha = 1;
   }
@@ -11728,10 +11732,20 @@ function catchUp(ts) {   /* b154: 숨김·백그라운드에서도 실제 시계
 const PACE = { on: true, vs: 0, d: [], prev: 0, lastDraw: 0, n: 1 };
 function paceSkip(ts) {
   const P = PACE, d = ts - P.prev; P.prev = ts;
-  if (d > 2 && d < 25) { P.d.push(d); if (P.d.length >= 60) { const s = P.d.sort((a, b) => a - b); P.vs = s[Math.floor(s.length * 0.2)]; P.d = []; P.n = P.vs > 0 && P.vs < 7.5 ? Math.ceil(11 / P.vs) : 1; } }
+  if (d > 2 && d < 25) { P.d.push(d); if (P.d.length >= 60) { const s = P.d.sort((a, b) => a - b); P.vs = s[Math.floor(s.length * 0.2)]; P.d = []; P.n = P.vs > 0 && P.vs < 7.5 ? Math.ceil(11 / P.vs) : P.vs >= 7.5 && P.vs < 10 ? 2 : 1; /* 12/11 사용자 지시 "60제한이 낫지 않음?": 120Hz 폰(한 칸 8.3ms)은 전투 한 장 그리기가 9~13ms라 1칸·2칸이 섞여 덜컥거림 → 2칸마다 한 번(고른 60) */ } }
   if (!P.on || P.n <= 1 || !G || G.over) { P.lastDraw = ts; return false; }
   if (ts - P.lastDraw < P.n * P.vs - P.vs / 2) return true;
   P.lastDraw = ts; return false;
+}
+/* 12/11 perf (갤럭시 S23 실측): 시작 그림(#wd-hdintro)이 화면을 완전히 덮고 있는 동안에도 그 밑에서 전투 화면을 매 프레임 다 그려서(약 5초에 1.4초어치) 그림 움직임이 끊김.
+   그림이 덮고 있는 동안은 0.25초에 한 번만 그리고, 사라지기(페이드 .go 의 1.1초 지연) 0.2초 전부터는 원래대로 매 프레임 그림. 보이는 모습·게임 진행은 그대로 */
+const SAH = { last: 0, go: 0 };
+function startArtHold(ts) {
+  if (!window.__wdStartArt) { SAH.go = 0; return false; }
+  const el = document.getElementById('wd-hdintro'); if (!el) return false;
+  if (el.classList.contains('go')) { if (!SAH.go) SAH.go = ts; if (ts - SAH.go > 900) return false; } else SAH.go = 0;
+  if (ts - SAH.last < 250) return true;
+  SAH.last = ts; return false;
 }
 function frame(ts) {
   requestAnimationFrame(frame); // schedule first: one exception in update/render must not freeze the game forever
@@ -11740,7 +11754,7 @@ function frame(ts) {
   try {
     // The skill viewer renders immediately after its own simulation step.
     const viewerDraws = G?.skillSandbox && window.WDSkillSandbox;
-    if (!viewerDraws && !window.WDConnection?.blocked && (!(LOBBY_EL || (LOBBY_EL = document.getElementById('wdl'))) || LOBBY_EL.hidden)) render();
+    if (!viewerDraws && !window.WDConnection?.blocked && (!(LOBBY_EL || (LOBBY_EL = document.getElementById('wdl'))) || LOBBY_EL.hidden) && !startArtHold(ts)) render();
   } catch (e) { if ((window.__frameErr = (window.__frameErr | 0) + 1) <= 3) console.error('frame error', e); }
   fpsAcc += Math.min(0.05, dt || 0); fpsN++; if (fpsAcc >= 1) { window.__fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
 }
@@ -11748,11 +11762,16 @@ setInterval(() => { if (!G || G.over || gameFrozen()) return; const ts = perform
 document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(performance.now()); });
 window.addEventListener('pageshow', () => { try { catchUp(performance.now()); } catch (e) {} });
 window.__wdCatchUp = () => catchUp(performance.now()); window.__wdSetLast = t => { last = t; };
+/* 12/11 perf (갤럭시 S23): 합성 창의 취소·융합 버튼 그림(btn_w_red/green.webp)은 창을 처음 그리는 순간에야 만들어지고 풀려서 첫 열기가 끊김 → 로딩 때 미리 만들고 풀어 둠 (그림·동작 변화 없음) */
+function warmMergeArt() {
+  const WP16 = window.__wdWP16 || (window.__wdWP16 = {}), c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d');
+  for (const col of ['red', 'green']) { const k = 'btn_w_' + col + '.webp'; if (WP16[k] || !(window.__V19A && __V19A[k])) continue; const im = WP16[k] = new Image(); im.src = __V19A[k]; if (im.decode) im.decode().then(() => { try { x.drawImage(im, 0, 0, 8, 8); } catch (e) {} }).catch(() => {}); }
+}
 async function boot() {
   const capT = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]); // a font that never resolves must not block boot
   try { await capT(document.fonts.load(`40px GWTT`, '가'), 4000); } catch (e) {}
   await Promise.all([loadAll(), wordIndexesReady]);
-  window.__wdLoaded = true; await window.__wdGate; /* lobby gate: opened by the 게임 시작 button */
+  window.__wdLoaded = true; try { warmMergeArt(); } catch (e) {} await window.__wdGate; /* lobby gate: opened by the 게임 시작 button */
   newGame();
   requestAnimationFrame(t => { last = t; frame(t); });
 }
@@ -26680,7 +26699,7 @@ ${s.ul || (tab === 'p' && s.i === 35) ? '' : `<div class="pp-bar"><i style="widt
         if (!s.srvGot[id]) {   /* b174e: 서버 '받음'(claimed false→true)이 먼저 성공한 기기만 우편함에 넣음. 읽은 뒤 바뀌었으면(updateTime) 실패 → 같은 계정 두 기기가 동시에 받아도 1번만 */
           try { await claimIt(ut ? { updateTime: ut } : { exists: true }); } catch (e) { continue; }
           const rw = {}; for (const k of ['gem', 'gold', 'key', 'stone', 'en', 'sk']) if (d.rw && d.rw[k] > 0) rw[k] = d.rw[k] | 0;
-          window.WDMail.push({ id: 'srv_' + id, from: cut(d.from || '운영진',40), title: cut(d.title || '보상', 40), body: cut(d.body || '', 200), rw, kind: 'srv' });
+          window.WDMail.push({ id: 'srv_' + id, from: cut(d.from || '운영진',40), title: cut(d.title || '보상', 40), body: cut(d.body || '', 1000), rw, kind: 'srv' });   /* 12/11 사용자 지시: 우편 본문 200 → 1000자 (창은 스크롤) */
           s.srvGot[id] = now(); L()._att.save(true); got++;
           continue;
         }
@@ -28102,6 +28121,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (!G || G.over || T.len < 5 || T.wbStun > 0) return;
     if (T.side === 'partner' && G.omHoldUntil && G.t * 1000 < G.omHoldUntil) return;   /* 12/10 하드 동네주민 50웨 대기 */
     if (window.WDRangerUlt?.busy?.(T)) return;   /* 12/10: 안개꽃 중엔 스킬도 안 씀 */
+    if (window.WDSniperUlt?.active?.()) return;   /* 12/11 사용자 지시: 갤럭시포 쏘는 동안엔 모든 유닛 스킬 안 씀 */
     const key = ROLES[T.role].key, fn = CAST[key]; if (!fn || key === 'merchant') return;
     if (skLv(T)<=0 || (T.side === 'me' && !actOn())) return;   /* 액티브: 유물 Lv3 게이트 + 스킬 Lv0(미습득)은 효과 없음 */
     if (T.skCd === undefined) T.skCd = FIRST;
@@ -28695,7 +28715,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (NET.inflight || !NET.rid) return; const t = now();   /* b154: 숨김 중에도 동기화 */
     const urgent = NET.sendFull || NET.needFull || NET.kills.length && NET.bigKill || NET.evQ.length || Object.keys(NET.q).length;
     const inp = NET.ops.length && t - NET.opAt >= 40 && t - NET.lastTx >= 150;   /* b148: 내 입력 = 40ms만 묶고 150ms 간격까지 (최대 약 6.7번/초, 실제 조작할 때만). 전엔 300~500ms 기다린 뒤에 보냄 → 서버 왕복 더해 1초 늦어 보임 */
-    const ctl = NET.evQ.length || (NET.q.pk && (NET.q.pk.sp || NET.q.pk.hs));
+    const ctl = NET.evQ.length || (NET.q.pk && (NET.q.pk.sp || NET.q.pk.hs || NET.q.pk.ac != null));
     if (!(force || inp || (ctl && t - NET.lastTx >= 150) || (urgent && t - NET.lastTx >= MINGAP))) return;
     NET.opAt = 0;
     const pk = { s: ++NET.s };
@@ -28823,6 +28843,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (P.z) deliver({ t: 'end' });
     if (P.sp) { try { if (G && G.spd && G.spd.host === 'partner') { G.speed = P.sp > 1 ? 2 : 1; document.querySelectorAll('.x2b').forEach(b => b.classList.toggle('on', G.speed > 1)); } } catch (e) {} }
     if (P.e) for (const k2 of P.e) { try { window.WD_EMOTE.receive(k2); } catch (e) {} }
+    if (P.ac != null) { try { window.WDAltarSac && WDAltarSac.remote(P.ac); } catch (e) {} }   /* 12/11: 짝 제물 점수 */
     if (Array.isArray(P.hs)) { try { window.WDHardSpear && WDHardSpear.remote(u36(P.hs[0]), P.hs[1]); } catch (e) {} }   /* 12/11: 짝 창 */
     if (!NET.auth && P.h) {
       if (P.K) for (const s of P.K.split(',')) killKey(u36(s));
@@ -29025,6 +29046,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 
   window.WDCoop = {
     search, cancel, friendHost, friendJoin, friendCode, channel, runEnd, claim, pump,
+    altar: n => { if (!NET.on || !NET.rid) return; (NET.q.pk = NET.q.pk || {}).ac = n | 0; flushQ(); },   /* 12/11: 내 제물 점수(누적) → 짝 */
     spear: (id, ei) => { if (!NET.on || !NET.rid || id == null) return; (NET.q.pk = NET.q.pk || {}).hs = [b36(id), ei | 0]; flushQ(); },   /* 12/11: 어려움 창 맞은 내 유닛 → 짝 화면 */
     /* 12/09 이어하기: resumeInfo = 55초 안의 저장본, resumeCheck = 방이 아직 살아 있나, resumeArm = 매칭된 것처럼 준비 → startGame, resumeDrop = 아니오(나감 처리) */
     resumeInfo: () => (NET.on || M.st !== 'idle') ? null : rsRead(),
@@ -29076,7 +29098,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="skill-vfx-v4/archer-comet-art.js?v=20261203-proportion1"></script>
 <script src="skill-vfx-v4/archer-comet-reference.js?v=20261203-proportion1"></script>
 <script src="combat/unit-storage.js?v=20261205-alpha-bounds"></script>
-<script src="combat-hud/tiles.js?v=20261206-stable-glyph2"></script>
+<script src="combat-hud/tiles.js?v=20261211-solid2"></script>
 <script src="skill-vfx-v4/zone-user-v3.js?v=20261130-r1"></script>
 <script src="skill-vfx-v4/hero-redraw-1208.js?v=20261208-draft11"></script><script src="skill-vfx-v4/hero-pfx-bundle.js?v=20261208-pfx36"></script><script src="skill-vfx-v4/hero-pfx-1208.js?v=20261210-crowd1"></script>
 
@@ -29210,10 +29232,10 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/partner-formation.js?v=20261210-aiprof26"></script>
 <script src="combat/ranger-ult.js?v=20261211one"></script><script src="combat/sniper-ult.js?v=20261211z5"></script>
 <script src="combat/altar-boss.js?v=20261211warn"></script>
-<script src="combat/hard-spear.js?v=20261211net2"></script><script src="combat/rare-balrog.js?v=20261211art2"></script><script src="combat/wb-death.js?v=20261211b"></script><script src="combat/hard-slime.js?v=20261211kk2"></script><script src="combat/hard-intro.js?v=20261211hold"></script><script src="combat/hard-map.js?v=20261211a"></script>
+<script src="combat/hard-spear.js?v=20261211net2"></script><script src="combat/rare-balrog.js?v=20261211w60"></script><script src="combat/wb-death.js?v=20261211b"></script><script src="combat/hard-slime.js?v=20261211kk2"></script><script src="combat/hard-intro.js?v=20261211hold"></script><script src="combat/hard-map.js?v=20261211a"></script>
 <script src="combat/bless-shield.js?v=20261210e"></script>
 <script src="combat/wb-enter-zap.js?v=20261210a3"></script>
-<script src="combat/altar-sacrifice.js?v=20261211gd"></script>
+<script src="combat/altar-sacrifice.js?v=20261211net"></script>
 <link rel="stylesheet" href="hero-ui/popup-illustrations.css?v=b186-popup4">
 <script src="hero-ui/popup-illustrations.js?v=20261205-wave-v5"></script>
 <script src="network/online-gate.js?v=20261207-srvtime"></script>
