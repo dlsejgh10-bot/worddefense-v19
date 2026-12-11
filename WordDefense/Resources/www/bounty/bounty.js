@@ -21,7 +21,7 @@
   const b=s.bounty;b.goal=Math.max(1,Math.min(3,b.goal|0||1));b.kills=Math.max(0,Math.min(b.goal,b.kills|0||(b.done?b.goal:0)));
   // Same KST date, same target for every account. Preserve existing progress/claim on migration.
   if(b.target!==sharedTarget){b.target=sharedTarget;L()._pf.save(true);}
-  if(!Number.isInteger(b.skBonus)){b.skBonus=b.claimed?0:hash(uid+'|skill-bonus|'+d)%10===0?1+hash(uid+'|skill-count|'+d)%3:0;L()._pf.save(true);}
+  if(!Number.isInteger(b.skBonus)){b.skBonus=b.claimed?0:hash(uid+'|skill-bonus|'+d)%20===0/* 12/11 사용자 지시: 스킬석 보너스 10% → 5% */?1+hash(uid+'|skill-count|'+d)%3:0;L()._pf.save(true);}
   if(typeof b.talkEligible!=='boolean'){b.talkEligible=hash(uid+'|bounty-talk|'+d)%100<50;b.talkId='BQ'+d+'_'+hash(uid).toString(16).padStart(8,'0');L()._pf.save(true);}
   return s.bounty;
  }
@@ -40,7 +40,7 @@
   const b=state(now);if(!b||!b.done||b.claimed)return false;
   b.claimed=true;b.claimedAt=now;const p=target(now);
   // Persist credit and claim together before the acquisition animation can defer saving.
-  const gold=reward(p,b),sk=b.skBonus||0;L().state.gold+=gold;L().state.skStone=(L().state.skStone||0)+sk;L()._pf.save(true);L()._att.renderTop();
+  const gold=reward(p,b),sk=b.skBonus||0;try{window.WDAcqTrack?.add({gold,sk},'bounty')}catch(e){}L().state.gold+=gold;L().state.skStone=(L().state.skStone||0)+sk;L()._pf.save(true);L()._att.renderTop();
   L()._acq.acqRw(sk?{gold,sk}:{gold});refresh();return true;
  }
  function portrait(p){

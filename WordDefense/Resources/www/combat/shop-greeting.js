@@ -14,7 +14,7 @@
     const L=lobby(),S=L?.state,p=progress();if(!p)return false;
     if(p.rewarded||S.tut?.[id]===3)return true;
     const oldGold=S.gems,oldNext=p.next,oldDone=S.tut?.[id],oldRewarded=p.rewarded;
-    S.tut=S.tut||{};S.tut[id]=3;S.gems=(S.gems||0)+reward.gem;p.next=2;p.rewarded=true;
+    S.tut=S.tut||{};S.tut[id]=3;S.gems=(S.gems||0)+reward.gem;try{window.WDAcqTrack?.add({gem:reward.gem},'tut')}catch(e){}p.next=2;p.rewarded=true;
     if(!save()){
       S.gems=oldGold;p.next=oldNext;p.rewarded=oldRewarded;
       if(oldDone===undefined)delete S.tut[id];else S.tut[id]=oldDone;return false;

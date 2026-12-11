@@ -34,7 +34,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const effects={bpm:124,playing:query.get('capture')!=='1',time:0,glow:0,beamStrength:0,lampMotion:0,floorStrength:.45,speakerStrength:reducedMotion ? .35 : 1,speakerAir:true,frames:0};
 window.discoEffects=effects;
 let hostMusic=null;try{hostMusic=window.parent.parent.WDWeekendHost?.homeMusic?.()||null}catch{}
-const music=hostMusic||new Audio('../audio/music.mp3');music.preload='auto';music.loop=true;if(!hostMusic)music.volume=.65;
+const music=hostMusic||new Audio('../audio/music.mp3');music.preload='auto';music.loop=true;if(!hostMusic)music.volume=.33;/* 12/11 사용자 지시: 불타는 주말 소리 큼 → -6dB */
 window.danceMusic=music;
 window.musicState={bpm:124,ready:false,playing:false,error:null};
 music.addEventListener('canplay',()=>{window.musicState.ready=true});

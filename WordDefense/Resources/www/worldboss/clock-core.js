@@ -21,7 +21,7 @@
    const end=start+liveOf(c,p),bossId=bossOf(c,p);
    if(killAt){const next=killAt+SETTLE;if(now<next)return{idx:p,start,end:killAt,settle:1,settleEnd:next,next,killAt,hp,bossId,transitions};transitions.push({p,start,killed:true,next,hp,bossId});hp=nextHp(c,p,hp,true);p++;start=next;killAt=0;continue;}
    if(now<end)return{idx:p,start,end,hp,bossId,transitions};
-   const settleEnd=end+FAIL_SETTLE,next=midnight(settleEnd);
+   const settleEnd=end+(isNew(c,p)?SETTLE:FAIL_SETTLE),next=midnight(settleEnd);   /* 12/11 사용자 지시: 새 규칙 기수는 못 잡아도 정산 12시간 (잡았을 때와 같음) */
    if(now<settleEnd)return{idx:p,start,end,settle:1,settleEnd,next,hp,bossId,transitions};
    if(now<next)return{idx:p,start,end,done:1,wait:1,settleEnd,next,hp,bossId,transitions};
    transitions.push({p,start,killed:false,next,hp,bossId});hp=nextHp(c,p,hp,false);p++;start=next;

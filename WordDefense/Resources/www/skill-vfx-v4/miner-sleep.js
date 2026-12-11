@@ -117,7 +117,20 @@
   };
   window.__wd.doMerge=doMerge;
   const drawFxBeforeDream=drawFx;drawFx=function(ui){const result=drawFxBeforeDream.apply(this,arguments);if(!ui&&G)for(const T of G.towers)if(T.sleepUpgradeAt!=null)window.WDMinerDreamLevel3?.draw(ctx,T,G.t-T.sleepUpgradeAt);return result;};
-  const drawFieldBeforeSleep=drawField;drawField=function(){const result=drawFieldBeforeSleep.apply(this,arguments);if(G)for(const T of G.towers)if(isMiner(T)&&levelOf(T)>0)text('+'+levelOf(T),T.x,T.y-(T.sleeping?50:48),22,'#fff1c6',{stroke:'#211b18',lw:5});
+  /* 12/11 사용자 지시: 꿀잠 강화 숫자 색 = 우리 등급(검 강화 등급표 SW_GR 와 같은 구간·색). +1~4 일반 · +5~8 희귀 · +9~12 레어 · +13~16 카오스 · +17~19 전설 · +20부터 신화 */
+  const LV_TIER=[[20,'#ff4f6d','#fff0b0'],[17,'#f6b82e',null],[13,'#a460e6',null],[9,'#4a93ea',null],[5,'#4fbf78',null],[1,'#d6dbe2',null]];
+  function drawLevel(T){
+    const lv=levelOf(T),tier=LV_TIER.find(v=>lv>=v[0]),x=T.x,y=T.y-(T.sleeping?50:48);
+    if(lv<13){text('+'+lv,x,y,22,tier[1],{stroke:'#211b18',lw:5});return;}
+    const top=lv>=20;
+    ctx.save();
+    softDot(x,y,top?30:22,tier[1],top?.5+.15*Math.sin(G.t*5):.35);   /* 뒤 은은한 빛 (카오스부터) */
+    ctx.translate(x,y);
+    text('+'+lv,0,0,top?25:23,tier[1],{stroke:'#211b18',lw:5});
+    if(top){const s=(G.t*.7%1.6)-.3;if(s>=0&&s<=1){ctx.globalAlpha=Math.sin(s*Math.PI)*.9;star4(-14+28*s,-9,5,tier[2],1);}}   /* 신화: 반짝 별이 숫자 위를 지나감 */
+    ctx.restore();ctx.globalAlpha=1;
+  }
+  const drawFieldBeforeSleep=drawField;drawField=function(){const result=drawFieldBeforeSleep.apply(this,arguments);if(G)for(const T of G.towers)if(isMiner(T)&&levelOf(T)>0)drawLevel(T);
     // 12/07: button drawn after the whole field (units, mobs, effects) so nothing covers it; same field zoom as taps (fzS).
     const T=G?.selTower;if(T&&visible(T)){ctx.save();if(typeof FZ!=='undefined'&&FZ){ctx.translate(FZ.tx,FZ.ty);ctx.scale(FZ.z,FZ.z);}drawFieldButton(T,fieldRect(T));ctx.restore();}
     return result;};

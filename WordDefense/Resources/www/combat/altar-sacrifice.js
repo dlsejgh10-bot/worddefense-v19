@@ -42,11 +42,16 @@
   /* 12/10 제물 날아가기: 0~0.14초 움찔(납작) → 0.14~0.62초 포물선으로 제단까지 쭉 늘어나며 날아가 작아짐 → 제단이 쫀득하게 출렁 */
   const FLY = []; let altarBoing = -9;
   const ease = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const SAC_LINE = { 1: '하찮은 제물이군..', 2: '하찮은 제물이군..', 3: '조금 낫군..', 4: '제법이다..', 5: '훌륭한 제물이다!', 6: '최고의 제물이다!!' };   /* 12/11 사용자 지시: 제물 받을 때 제단 대사 = 글자수마다 다름 */
+  let altSay = null;
+  /* 12/11 사용자 지시: 제물 하나 바칠 때마다 골드 500 드랍 (판 평균 약 5천), 대신 하드 골드 수입 전체 10% 감소 */
+  const SAC_GOLD = 500, HARD_GOLD_MUL = .9; let sacPay = false;
+  if (typeof addGold === 'function') { const _ag = addGold; addGold = function (g, x, y, size) { if (!sacPay && g > 0 && typeof G !== 'undefined' && G && G.hard && !G.wb) g *= HARD_GOLD_MUL; return _ag.call(this, g, x, y, size); }; }
   function drawFly() {
     const now = performance.now();
     for (let i = FLY.length - 1; i >= 0; i--) {
       const f = FLY[i], t = (now - f.t0) / 1000;
-      if (t > .62) { FLY.splice(i, 1); altarBoing = now; try { SFX.play('sacGulp'); } catch (e) {} continue; }
+      if (t > .62) { FLY.splice(i, 1); altarBoing = now; { const n = Math.max(1, Math.min(6, (f.T && (f.T.len || (f.T.word || '').length)) | 0)); altSay = { msg: SAC_LINE[n] || SAC_LINE[2], t0: now }; } try { sacPay = true; addGold(SAC_GOLD, ALT.x, ALT.y - 20, 26); } catch (e) {} sacPay = false; try { SFX.play('sacGulp'); } catch (e) {} continue; }
       let x = f.x0, y = f.y0, sx = 1, sy = 1, sc = 1;
       if (t < .14) { const k = Math.sin(t / .14 * Math.PI); sx = 1 + .22 * k; sy = 1 - .2 * k; }
       else {
@@ -69,7 +74,7 @@
   /* 12/10 맵 제단 그림 (임시 그림, combat/altar/altar.png 파일만 바꾸면 됨). 하드 50웨 전까지 오른쪽 길 가운데에 바닥 장식으로 */
   try { SFX.preloadSample('maryongRoarWeak'); } catch (e) {}
   const AIMG = new Image(); AIMG.src = (window.WD_ALTAR_BOSS||{}).altar || 'combat/altar/altar.png';
-  const ALT = { x: 360, y: 306, s: 104 };   /* 12/11 사용자 지시: 살짝 크게 (88→104) */   /* 12/11 사용자 지시: 살짝 내림 (292→306) */   /* 12/10 사용자 지시: 위쪽 웨이브 바 바로 아래 가운데 */
+  const ALT = { s: 104, x: 360, get y() { try { return ROAD.top - 12; } catch (e) { return 354; } }   /* 12/11 사용자 지시: 상대 진영 길목(맨 위 길 가운데) */ };   /* 12/11 사용자 지시: 맨 아래 길 가운데 (길 기준이라 화면 비율 바뀌어도 같은 자리). 보스 소환 위치는 따로(altar-boss.js) 그대로 */   /* 12/11 사용자 지시: 오른쪽 가운데 세 갈래 길목 (길 위치 기준이라 화면 비율 바뀌어도 같은 자리) */   /* 12/11: 새벽에 정한 자리(폰 화면 기준 306 = 위 길보다 60 위)를 판 기준으로. 짧은 화면은 판이 위로 올라가 제단이 상대 판을 덮던 문제. 너무 짧으면 웨이브 바에 안 가리는 204에서 멈춤 */   /* 12/11 사용자 지시: 살짝 크게 (88→104) */   /* 12/11 사용자 지시: 살짝 내림 (292→306) */   /* 12/10 사용자 지시: 위쪽 웨이브 바 바로 아래 가운데 */
   const BAR = { v: 0, vel: 0, tg: 0, pop: 0, t: 0 };   /* 12/10 사용자 지시: 가운데 아래 (아래 길 한가운데) */
   if (typeof drawGround10 === 'function') {
     const oldGround = drawGround10;
@@ -78,14 +83,33 @@
       try {
         if (G && G.hard && !G.wb && (G.wave | 0) < 50 && AIMG.complete && AIMG.naturalWidth) {
           const s = ALT.s, d = done();
-          ctx.save(); if (d) { ctx.shadowColor = '#c98bff'; ctx.shadowBlur = 18; }
-          const t = performance.now() / 1000, br = Math.sin(t * 2 * Math.PI / 2.4), bt = (performance.now() - altarBoing) / 1000, bo = bt < .5 ? Math.exp(-bt * 7) * Math.sin(bt * 30) : 0, sy = 1 + .035 * br - .16 * bo, sx = 1 - .015 * br + .14 * bo;   /* + 제물 들어오면 쫀득 출렁 */   /* 12/10 숨쉬기: 2.4초 주기, 발(아래) 기준으로 살짝 부풀었다 줄었다 */
-          ctx.translate(ALT.x, ALT.y + s / 2); ctx.scale(sx, sy); ctx.drawImage(AIMG, -s / 2, -s, s, s); ctx.restore();
+          if (d && !G.__altFullAt) G.__altFullAt = performance.now(); if (!d) G.__altFullAt = 0;
+          const ft = d ? (performance.now() - G.__altFullAt) / 1000 : 0, gk = d ? Math.min(1, ft / 1.2) : 0;   /* 12/11 사용자 지시: 다 줬을 때 연출 = 1.2초 동안 색이 빠지며 마지막 숨 내쉬고 굳음 + '봉인' 도장 */
+          if (gk > 0 && !AIMG.__gray) { try { const c = document.createElement('canvas'); c.width = AIMG.naturalWidth; c.height = AIMG.naturalHeight; const g2 = c.getContext('2d'); g2.filter = 'grayscale(1) brightness(.85)'; g2.drawImage(AIMG, 0, 0); AIMG.__gray = c; } catch (e) { AIMG.__gray = AIMG; } }   /* 12/11 렉: 매 프레임 필터 대신 흑백 그림 한 번만 만들어 둠 */
+          ctx.save();   /* 12/11 사용자 지시: 제물 다 주면 흑백 + 숨쉬기 멈춤 (예전 보라 빛 대신) */
+          const t = performance.now() / 1000, br = d ? (ft < 1.2 ? -Math.sin(Math.min(1, ft / 1.2) * Math.PI) * 1.6 : 0) : Math.sin(t * 2 * Math.PI / 2.4), bt = (performance.now() - altarBoing) / 1000, bo = bt < .5 ? Math.exp(-bt * 7) * Math.sin(bt * 30) : 0, sy = 1 + .035 * br - .16 * bo, sx = 1 - .015 * br + .14 * bo;   /* + 제물 들어오면 쫀득 출렁 */   /* 12/10 숨쉬기: 2.4초 주기, 발(아래) 기준으로 살짝 부풀었다 줄었다 */
+          ctx.translate(ALT.x, ALT.y + s / 2); ctx.scale(sx, sy); if (gk < 1) ctx.drawImage(AIMG, -s / 2, -s, s, s); if (gk > 0 && AIMG.__gray) { ctx.globalAlpha = gk; ctx.drawImage(AIMG.__gray, -s / 2, -s, s, s); } ctx.restore();
+          if (d && ft > .9 && ft < 4.5 && typeof text === 'function') { const k = ft - .9, sc2 = k < .18 ? 1.7 - .7 * (k / .18) : 1, al = Math.min(1, k / .12, (4.5 - ft) / .5);
+            ctx.save(); ctx.globalAlpha = al; ctx.translate(ALT.x, ALT.y - s * .45); ctx.rotate(-.18); ctx.scale(sc2, sc2); ctx.lineWidth = 4; ctx.strokeStyle = '#c0392b'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-46, -20, 92, 40, 6); else ctx.rect(-46, -20, 92, 40); ctx.stroke();
+            text('봉인', 0, 1, 26, '#c0392b', { stroke: null, lw: 0 }); ctx.restore(); }
           { const tg = pts() / GOAL, nw = performance.now(), dt = Math.min(.05, (nw - (BAR.t || nw)) / 1000); BAR.t = nw;   /* 12/10 쫀득하게 차오름: 스프링으로 살짝 넘쳤다 돌아옴 + 바가 통통 */
             if (tg > BAR.tg + 1e-6) BAR.pop = 1; BAR.tg = tg; BAR.vel += (tg - BAR.v) * 120 * dt; BAR.vel *= Math.pow(.0009, dt); BAR.v += BAR.vel * dt; if (Math.abs(tg - BAR.v) < .0005 && Math.abs(BAR.vel) < .001) { BAR.v = tg; BAR.vel = 0; } BAR.pop = Math.max(0, BAR.pop - dt * 2.5);
-            const g = Math.max(0, Math.min(1.08, BAR.v)) * GOAL, pp = Math.sin((1 - BAR.pop) * Math.PI * 3) * BAR.pop, bw = 84 * (1 + .1 * pp), bh = 14 * (1 - .18 * pp), bx = ALT.x - bw / 2, by = ALT.y + s / 2 + 4 + (14 - bh) / 2;   /* 12/10 제단 밑 진행도 바 (점수 / 100) */
+            const g = Math.max(0, Math.min(1.08, BAR.v)) * GOAL, pp = Math.sin((1 - BAR.pop) * Math.PI * 3) * BAR.pop, bw = 84 * (1 + .1 * pp), bh = 14 * (1 - .18 * pp), bx = ALT.x - bw / 2, by = ALT.y + s / 2 - 6 + (14 - bh) / 2;   /* 12/11 사용자 지시: 제단과 바 간격 줄임 (+4 → -6) */   /* 12/10 제단 밑 진행도 바 (점수 / 100) */
             ctx.save(); ctx.fillStyle = '#0b111b'; ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4); ctx.fillStyle = '#25303f'; ctx.fillRect(bx, by, bw, bh);
             ctx.fillStyle = g >= GOAL ? '#ffd23f' : '#9ad64b'; ctx.fillRect(bx, by, bw * Math.min(1, g / GOAL), bh); ctx.restore(); }
+          /* 12/11 사용자 지시: 가끔 말풍선 '제물을 바쳐라..' (1분마다 3.2초, 제물 다 모으면 안 뜸) */
+          const sayBub = (msg, al) => { ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.font = typeof canvasFont === 'function' ? canvasFont(18) : '700 18px sans-serif'; const w2 = Math.min(330, ctx.measureText(msg).width + 26), x2 = Math.max(8, Math.min(W - w2 - 8, ALT.x - w2 / 2)), y2 = ALT.y - s / 2 - 44;
+            ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x2, y2, w2, 34, 10); else ctx.rect(x2, y2, w2, 34); ctx.fillStyle = '#33353c'; ctx.fill();
+            const tl = Math.max(x2 + 15, Math.min(x2 + w2 - 15, ALT.x)); ctx.beginPath(); ctx.moveTo(tl - 5, y2 + 33); ctx.lineTo(tl, y2 + 41); ctx.lineTo(tl + 5, y2 + 33); ctx.fill();
+            text(msg, x2 + w2 / 2, y2 + 17, 18, '#fff', { stroke: null, lw: 0 }); ctx.restore(); };
+          const fullOn = d;   /* 12/11 사용자 지시: 다 줬으면 말풍선 안 띄움 */
+          if (!fullOn && altSay && typeof text === 'function') { const c = (performance.now() - altSay.t0) / 1000; if (c < 2.6) sayBub(altSay.msg, Math.min(1, c / .15, (2.6 - c) / .3)); else altSay = null; }
+          if (!d && !altSay) { const c = (performance.now() / 1000) % 60, on = c < 3.2;   /* 12/11 사용자 지시: 1분 간격 */
+            if (on && typeof text === 'function') { const al = Math.min(1, c / .2, (3.2 - c) / .2);   /* 12/11 사용자 지시: 흰 말풍선 말고 병사 말풍선 모양 (짙은 회색 + 흰 글씨, maryong/castle-guards.js) */
+              ctx.save(); ctx.font = typeof canvasFont === 'function' ? canvasFont(18) : '700 18px sans-serif'; const msg = '제물을 바쳐라..', w2 = Math.min(310, ctx.measureText(msg).width + 26), tx2 = ALT.x, x2 = Math.max(8, Math.min(W - w2 - 8, tx2 - w2 / 2)), y2 = ALT.y - s / 2 - 44;
+              ctx.globalAlpha = Math.max(0, al); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x2, y2, w2, 34, 10); else ctx.rect(x2, y2, w2, 34); ctx.fillStyle = '#33353c'; ctx.fill();
+              const tl = Math.max(x2 + 15, Math.min(x2 + w2 - 15, tx2)); ctx.beginPath(); ctx.moveTo(tl - 5, y2 + 33); ctx.lineTo(tl, y2 + 41); ctx.lineTo(tl + 5, y2 + 33); ctx.fill();
+              text(msg, x2 + w2 / 2, y2 + 17, 18, '#fff', { stroke: null, lw: 0 }); ctx.restore(); } }
         }
       } catch (e) {}
       return r;
@@ -94,7 +118,8 @@
   /* 12/10 제단 누르면 제단 창 (사용자와 만든 시안: 영웅 상세 창 틀 + 보스 그림 + 뱃지 + 스토리 + 글자별 진행 막대) */
   const ALT_CSS = `
  .alt .hr-range{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 60%,#5a1f2a,#1a0f1c 75%)!important}
- .alt .hr-range img{height:88%;width:auto;position:static!important;transform:none!important}
+ .alt .hr-range{overflow:hidden}
+ .alt .hr-range img{height:100%;max-width:100%;width:auto;object-fit:contain;position:static!important;transform:scale(1.1) translateY(4%)!important}   /* 12/11 사용자 지시: 일러 확대하되 옆은 안 잘리게 */
  .alt .hr-range{position:relative}
  .alt .alt-bdg{display:flex;justify-content:center;gap:calc(6*var(--u));margin:calc(6*var(--u)) 0 0}
  .alt .alt-bdg .wbx-traits{display:flex;gap:calc(6*var(--u))}
@@ -137,10 +162,10 @@
     document.getElementById('alt-ov')?.remove();
     const g = pts(), rows = `<div class="hr-row alt-row alt-big ${g >= GOAL ? 'alt-done' : ''}"><span class="hr-rl">제물 점수</span><div class="alt-bar"><i style="width:${g / GOAL * 100}%"></i><span>${g} / ${GOAL}</span></div></div><div class="alt-pts">${Object.keys(PTS).map(l => `<span><b>${l}글자</b>${PTS[l]}점</span>`).join('')}</div>`;
     const ov = document.createElement('div'); ov.id = 'alt-ov';
-    ov.innerHTML = `<div class="modal panel ppm hr-pan hr-in alt"><div class="mbody"><div class="hr-top"><b class="hr-title">봉인된 제단</b><button class="wd-x" aria-label="닫기"><svg class="ic"><use href="#i-close"></use></svg></button></div><div class="hr-range"><img src="${(window.WD_ALTAR_BOSS||{}).boss || 'combat/altar/altar-boss.png'}" alt=""></div>
+    ov.innerHTML = `<div class="modal panel ppm hr-pan hr-in alt"><div class="mbody"><div class="hr-top"><b class="hr-title">봉인된 제단</b><button class="wd-x" aria-label="닫기"><svg class="ic"><use href="#i-close"></use></svg></button></div><div class="hr-range"><img src="${(window.WD_ALTAR_BOSS||{}).boss || 'combat/altar/altar-boss.png'}" alt=""${done() ? ' style="filter:grayscale(1)"' : ''}></div>
       <div class="hr-sheet"><div class="alt-nm">${(window.WD_ALTAR_BOSS||{}).name || ''}</div><div class="alt-bdg"><span class="alt-el">무속성</span><span class="alt-el" style="background:#8a5a2e">CC 면역</span><span class="alt-el" style="background:#7a3d5c">체퍼뎀 면역</span></div>
-      <div class="alt-st">왕국을 무너뜨리고 봉인된 고대의 발록.<br>제물이 부족하면 봉인을 깨고<br>모든 것을 짓밟는다.</div>
-      <div class="hr-stats hr-stats-extra">${rows}</div><div class="alt-warn">${done() ? '제물 완료! 발록이 잠들었어요' : '유닛을 눌러 제물을 바치세요'}</div></div></div></div>`;
+      <div class="alt-st">왕국을 무너뜨리고 봉인된 고대의 군주.<br>제물이 부족하면 봉인을 깨고<br>모든 것을 짓밟는다.</div>
+      <div class="hr-stats hr-stats-extra">${rows}</div><div class="alt-warn">${done() ? '제물 완료! ' + ((window.WD_ALTAR_BOSS || {}).name || '군주') + '가 잠들었다…' : (() => { const L = Math.max(0, 50 - ((typeof G !== 'undefined' && G && G.wave) | 0)); return L > 0 ? '⏳ ' + ((window.WD_ALTAR_BOSS || {}).name || '군주') + ' 강림까지 ' + L + '웨이브!' : '⚠ 이번 웨이브에 ' + ((window.WD_ALTAR_BOSS || {}).name || '군주') + '가 온다!'; })()}</div></div></div></div>`;
     host.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.wd-x')) { ov.remove(); host.classList.remove('alt-only'); } });
     try { SFX.sample('maryongRoarWeak', .5); } catch (e) {}   /* 12/10 제단 누르면 발록 포효 (제물보스와 같은 소리, 작게) */
   }

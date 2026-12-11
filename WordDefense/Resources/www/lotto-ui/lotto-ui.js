@@ -126,6 +126,7 @@ function createLottoPopup({service,container=document.body,onAcquire=()=>{},soun
  }
  async function watchAd(){
   if(!visible||adBusy||!adAvailable||['loading','opening','claiming','requesting'].includes(phase))return;
+  if(window.WDTut?.adFirst?.(()=>watchAd()))return;   /* 12/11 사용자 지시: 광고 첫 대사 = 어느 광고 버튼이든 처음 한 번 */
   adDayRead=null;adBusy=true;setPhase(phase);status.textContent='';const epoch=generation;
   try{const id=requestId(),s=await service.watchAd({requestId:id});if(s.rewarded!==true)throw Error(s.message||'광고 시청이 완료되지 않았어요.');if(epoch===generation&&visible){updateCount(s.tickets);adAvailable=s.adAvailable!==false;status.textContent='광고보상 오늘 1/1';setAdDay(s.nextAdAt);if(phase==='empty')phase='idle';const key='ad:'+id;if(!presented.has(key)){presented.add(key);emit('acquire',{requestId:id,lotto:1});await onAcquire({lotto:1},{requestId:id,alreadyCredited:true});}}}
   catch(e){if(e.code==='daily-limit')adAvailable=false;if(epoch===generation&&visible)fail(e);}

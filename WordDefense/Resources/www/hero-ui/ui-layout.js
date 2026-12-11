@@ -88,7 +88,7 @@
           const g = c.getContext('2d'); g.drawImage(im, 0, 0);
           const rgba = g.getImageData(0, 0, c.width, c.height).data; let bottom = 0;
           for (let i = 3; i < rgba.length; i += 4) if (rgba[i] > 160) bottom = Math.max(bottom, Math.floor((i - 3) / 4 / c.width) + 1);
-          const inset=((1-bottom/c.height)*100)+'%';gemFootprints.set(source,inset);im.style.setProperty('--gem-foot-inset',inset);im.dataset.footAligned='1';
+          if (bottom < c.height * 0.7) return; /* 12/11: 아이폰에서 덜 디코딩된 그림을 재면 투명으로 읽혀 그림이 아래로 밀려 고정되던 문제: 이상한 값은 쓰지도 저장하지도 않고 다음에 다시 잰 */ const inset=((1-bottom/c.height)*100)+'%';gemFootprints.set(source,inset);im.style.setProperty('--gem-foot-inset',inset);im.dataset.footAligned='1';
         } catch (_) {}
       });
       }

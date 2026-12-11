@@ -22,7 +22,7 @@
    let css=document.getElementById('wd-lotto-css');
    if(!css){css=document.createElement('link');css.id='wd-lotto-css';css.rel='stylesheet';css.href='lotto-ui/lotto.css?v=20261205-sword-unlock';document.head.append(css);}
    if(!window.WDLottoRules)await script('lotto-ui/lotto-rules.js');
-   if(!window.WDLottoUI)await script('lotto-ui/lotto-ui.js?v=20261208-focus1');
+   if(!window.WDLottoUI)await script('lotto-ui/lotto-ui.js?v=20261211adf');
    if(!window.WDLottoService)await script('lotto-ui/game-service.js?v=20261205-wb-elite1');
   })().catch(e=>{loading=null;throw e;});
   await loading;

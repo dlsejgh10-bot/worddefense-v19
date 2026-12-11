@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상자 열기 연출 시안</title>
+<style>
+html,body{margin:0;height:100%;background:#2b3a22;font-family:sans-serif;color:#fff;overflow:hidden}
+#c{display:block;width:100%;height:100%}
+#ui{position:fixed;left:0;right:0;bottom:14px;display:flex;gap:8px;justify-content:center}
+#ui button{font:bold 15px sans-serif;padding:10px 14px;border-radius:10px;border:3px solid #241a10;color:#241a10;cursor:pointer}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui"><button data-t="0" style="background:#e0a060">일반</button><button data-t="1" style="background:#6aa0ff">레어</button><button data-t="2" style="background:#ff7a6a">레전드</button><button data-t="loop" style="background:#ddd">자동 반복</button></div>
+<script>
+/* 12/11 상자 열기 연출 시안 (게임 미적용). 닫힌 상자 들썩 → 틈새 빛 → 뻥 열림(탄성) → 빛줄기·고리·불꽃·보석 분수 → 유닛 솟음. 흔들림은 상자만, 화면 흔들림 없음 */
+const R='../runtime-images/';
+const CL=['41d335ed10e0459e89c8bb1d','9cf667004b6e67ed9b551726','df052e5e5764e4fab6b831dc'].map(n=>{const i=new Image();i.src=R+n+'.webp';return i});
+const OP=['879cf61fb02531b6156618d8','c33e2a8ffbe04425ebaabd1c','edba56b301a6fa9e54af253d'].map(n=>{const i=new Image();i.src=R+n+'.webp';return i});
+const RIM=[0.609,0.612,0.614];
+const TIER=[
+ {c1:'255,214,120',c2:'255,160,60',rays:10,parts:26,ring:1,gem:['#ffd34a','#ffb020'],name:'나무',word:'사과',col:'#ffe7a8'},
+ {c1:'140,210,255',c2:'70,130,255',rays:14,parts:40,ring:2,gem:['#7fe8ff','#4aa8ff','#ffffff'],name:'레어',word:'바다',col:'#bfe6ff'},
+ {c1:'255,235,140',c2:'255,80,60',rays:18,parts:64,ring:3,gem:['#ff5a4a','#ffd34a','#ffffff','#ff9a3a'],name:'레전드',word:'번개',col:'#ffd6a0'}];
+const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,dpr;
+function rs(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}rs();addEventListener('resize',rs);
+let tier=2,t0=performance.now(),loop=true,parts=[];
+document.querySelectorAll('#ui button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='loop'){loop=!loop;b.textContent=loop?'자동 반복':'반복 끔';return}tier=+b.dataset.t;start()});
+function start(){t0=performance.now();parts=[];spawned=false}
+let spawned=false;
+const ease=v=>1-Math.pow(1-v,3), back=v=>{const s=2.2;v-=1;return v*v*((s+1)*v+s)+1}, el=v=>1-Math.exp(-6*v)*Math.cos(14*v);
+function spawn(T,cx,ry,S){const n=T.parts;for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.1,sp=(380+Math.random()*520)*S/150;
+ parts.push({x:cx+(Math.random()-.5)*60*S/150,y:ry,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:900*S/150,life:0,max:.9+Math.random()*.7,s:(5+Math.random()*7)*S/150,c:T.gem[i%T.gem.length],k:Math.random()<.55?'gem':'star',r:Math.random()*6,vr:(Math.random()-.5)*14})}}
+function star(px,py,r,rot){x.beginPath();for(let i=0;i<8;i++){const a=rot+i*Math.PI/4,rr=i%2?r*.38:r;x.lineTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr)}x.closePath();x.fill()}
+function frame(now){requestAnimationFrame(frame);let t=(now-t0)/1000;if(loop&&t>3.2){start();t=0}
+ const T=TIER[tier],S=Math.min(W,H)*0.42,cx=W/2,by=H*0.64;
+ x.clearRect(0,0,W,H);
+ /* 바닥 그림자 */
+ x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(cx,by+4,S*.5,S*.09,0,0,7);x.fill();
+ const cl=CL[tier],op=OP[tier];if(!cl.naturalWidth||!op.naturalWidth)return;
+ const OPEN=0.62;
+ if(t<OPEN){ /* 1) 들썩: 점점 빨라지는 꿈틀 + 찌그러짐, 틈새에서 빛 새어 나옴 */
+  const p=t/OPEN, f=6+p*22, amp=p*p;
+  const sq=1+Math.sin(t*f*2)*0.05*amp, hop=Math.max(0,Math.sin(t*f))*10*amp*S/150, rot=Math.sin(t*f*1.3)*0.05*amp;
+  const pre=p>.8?1-(p-.8)/.2*0.12:1; /* 열리기 직전 움츠림 */
+  const w=S,h=w*cl.naturalHeight/cl.naturalWidth;
+  x.save();x.translate(cx,by-hop);x.rotate(rot);x.scale(1/sq*(2-pre),sq*pre);
+  x.drawImage(cl,-w/2,-h+8,w,h);
+  /* 틈새 빛 */
+  x.globalCompositeOperation='lighter';const gy=-h*0.52,gw=w*.42*(0.4+amp);
+  const g=x.createRadialGradient(0,gy,0,0,gy,gw);g.addColorStop(0,`rgba(${T.c1},${.75*amp})`);g.addColorStop(1,`rgba(${T.c2},0)`);
+  x.fillStyle=g;x.fillRect(-gw,gy-gw*.35,gw*2,gw*.7);x.restore();
+ } else { /* 2) 뻥 */
+  const u=t-OPEN;const w=S*op.naturalWidth/cl.naturalWidth,h=w*op.naturalHeight/op.naturalWidth;
+  const pop=u<.45?1+0.22*(1-el(u/.45)):1; const sy=u<.12?0.82+u/.12*0.18:1;
+  const ry=by-h*pop+8+h*pop*RIM[tier];
+  if(!spawned){spawned=true;spawn(T,cx,ry,S)}
+  /* 빛줄기 (상자 뒤) */
+  const ra=Math.min(1,u/.15)*Math.max(0,1-Math.max(0,u-1.6)/0.8);
+  if(ra>0){x.save();x.translate(cx,ry-S*.05);x.rotate(u*0.6);x.globalCompositeOperation='lighter';
+   const L=S*(1.0+0.35*tier)*ease(Math.min(1,u/.35));
+   for(let i=0;i<T.rays;i++){const a=i/T.rays*Math.PI*2,wd=(i%2?0.06:0.11);
+    const g=x.createLinearGradient(0,0,Math.cos(a)*L,Math.sin(a)*L);g.addColorStop(0,`rgba(${T.c1},${.55*ra})`);g.addColorStop(1,`rgba(${T.c2},0)`);
+    x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a-wd)*L,Math.sin(a-wd)*L);x.lineTo(Math.cos(a+wd)*L,Math.sin(a+wd)*L);x.fill()}
+   const gl=x.createRadialGradient(0,0,0,0,0,S*.7);gl.addColorStop(0,`rgba(${T.c1},${.6*ra})`);gl.addColorStop(1,`rgba(${T.c2},0)`);x.fillStyle=gl;x.beginPath();x.arc(0,0,S*.7,0,7);x.fill();x.restore()}
+  /* 상자 뒤판 */
+  x.save();x.translate(cx,by);x.scale(pop*(2-sy),pop*sy);x.drawImage(op,-w/2,-h+8,w,h);x.restore();
+  /* 유닛(시안용 글자 카드) 솟음 */
+  const ru=Math.min(1,Math.max(0,(u-.08)/.5)),lift=back(ru)*S*.62;
+  x.save();x.beginPath();x.rect(0,0,W,ry);x.clip();
+  const cs=S*.42,cy=ry+cs*.6-lift;x.translate(cx,cy);x.rotate(Math.sin(u*3)*0.04);
+  x.fillStyle='#fff6e0';x.strokeStyle='#2a1c10';x.lineWidth=5;x.beginPath();x.roundRect(-cs/2,-cs/2,cs,cs,14);x.fill();x.stroke();
+  x.fillStyle='#2a1c10';x.font=`900 ${cs*.42}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(T.word,0,4);x.restore();
+  /* 상자 앞판 (림 아래만 다시 그려 유닛이 안에서 나오게) */
+  x.save();x.beginPath();x.rect(0,ry,W,H);x.clip();x.translate(cx,by);x.scale(pop*(2-sy),pop*sy);x.drawImage(op,-w/2,-h+8,w,h);x.restore();
+  /* 고리 파동 */
+  x.save();x.globalCompositeOperation='lighter';for(let k=0;k<T.ring;k++){const v=(u-k*.12)/.55;if(v<0||v>1)continue;x.strokeStyle=`rgba(${T.c1},${(1-v)*.9})`;x.lineWidth=(10-8*v)*S/150;x.beginPath();x.ellipse(cx,ry,S*(.2+v*1.1),S*(.2+v*1.1)*.55,0,0,7);x.stroke()}x.restore();
+  /* 입구 섬광 (상자 입구만, 짧게) */
+  if(u<.25){x.save();x.globalCompositeOperation='lighter';const a=1-u/.25,g=x.createRadialGradient(cx,ry,0,cx,ry,S*.55);g.addColorStop(0,`rgba(255,255,255,${.85*a})`);g.addColorStop(.4,`rgba(${T.c1},${.5*a})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(cx,ry,S*.55,0,7);x.fill();x.restore()}
+  /* 등급 글자 */
+  if(u>.35){const v=Math.min(1,(u-.35)/.3),sc=back(v);x.save();x.translate(cx,ry-S*1.02);x.scale(sc,sc);x.globalAlpha=Math.min(1,v*2)*Math.max(0,1-Math.max(0,u-2.2)/.4);
+   x.font=`900 ${S*.2}px sans-serif`;x.textAlign='center';x.lineWidth=8;x.strokeStyle='#2a1c10';x.strokeText(T.name+'!',0,0);x.fillStyle=T.col;x.fillText(T.name+'!',0,0);x.restore()}
+ }
+ /* 파편: 보석·별 분수 */
+ const dt=1/60;x.save();for(const p of parts){p.life+=dt;if(p.life>p.max)continue;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.99;p.r+=p.vr*dt;
+  const a=Math.min(1,(p.max-p.life)/.3);x.globalAlpha=a;x.fillStyle=p.c;
+  if(p.k==='gem'){x.save();x.translate(p.x,p.y);x.rotate(p.r);x.strokeStyle='#2a1c10';x.lineWidth=2;x.beginPath();x.moveTo(0,-p.s);x.lineTo(p.s*.7,0);x.lineTo(0,p.s);x.lineTo(-p.s*.7,0);x.closePath();x.fill();x.stroke();x.restore()}
+  else{x.globalCompositeOperation='lighter';star(p.x,p.y,p.s,p.r);x.globalCompositeOperation='source-over'}}
+ x.restore();
+}
+requestAnimationFrame(frame);
+</script></body></html>

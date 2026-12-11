@@ -79,7 +79,7 @@
   }
 
   function allowedWord(word) {
-    if(!run)return word;
+    if(!run||(typeof G!=='undefined'&&run.game!==G))return word;
     const original=DICT[word];
     if(!original || original[1]===run.element)return word;
     const key=run.element+':'+word.length+':'+original[0];
@@ -89,7 +89,7 @@
       words.set(key,pool);
     }
     const pool=words.get(key);
-    if(!pool.length)throw Error('Welcome AI element pool is empty');
+    if(!pool.length)return word;   /* 12/11: 그 속성·글자수 단어가 없으면 원래 단어 그대로 (예전엔 throw → 매 프레임 오류로 전투 화면이 안 그려짐) */
     return pool[Math.floor(Math.random()*pool.length)];
   }
 

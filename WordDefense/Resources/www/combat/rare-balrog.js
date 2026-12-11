@@ -14,7 +14,7 @@
   const on = () => typeof G !== 'undefined' && G && !G.over && !G.wb && !G.hard && !G.omHard && !G.skillSandbox;   /* 노말 + 노말 동네주민판 */
   const live = () => (typeof G !== 'undefined' && G ? G.mobs.filter(m => m.rareBalrog && !m.dead && m.hp > 0) : []);
   const nm = () => (typeof G !== 'undefined' && G && G.hard) ? '고대 발록' : NAME;   /* 12/11 사용자 지시: 하드 발록 = 고대 발록 */
-  const API = window.WDRareBalrog = { force: false, name: NAME, nm };
+  const API = window.WDRareBalrog = { force: false, name: NAME, nm, warn: name => { try { if (typeof G === 'undefined' || !G || G.wb) return; G.__rbWarn = { at: G.t, name }; alarm(); } catch (e) {} } };   /* 12/11 사용자 지시: 고대의 군주 등장도 같은 워닝 + 경고음 */
   let casts = [], lastG = null, bgm = 0, shake = null, nextBreath = 0;
   const roar = (k, g) => { try { SFX.sample(k, g * .55); } catch (e) {} };   /* 군주(제물보스)와 같은 소리 */
   try { SFX.preloadSample('maryongRoarWeak'); SFX.preloadSample('maryongRoarBig'); } catch (e) {}
@@ -36,7 +36,8 @@
   function welcome() { try { const s = window.WDLobby && WDLobby.state; return s && s.welcomeAI && typeof s.welcomeAI === 'object' ? s.welcomeAI : null; } catch (e) { return null; } }
   function mustSee() { const w = welcome(); return !!(w && w.firstPlayed && w.secondPlayed && w.thirdPlayed && !w.balrogSeen && !G.welcomeAI); }   /* NPC 튜토리얼 3판 끝 + 아직 못 봄 + 이번 판이 튜토리얼 판이 아님 */
   function markSeen() { try { const w = welcome(); if (!w || w.balrogSeen) return; w.balrogSeen = true; if (WDLobby._att && WDLobby._att.save(true) !== true) w.balrogSeen = false; } catch (e) {} }   /* 저장 실패하면 다음 판에 다시 보여 줌 */
-  function decide(w) { return API.force || (!G.__rbDone && (G.om ? w === 60 : (w === 20 && mustSee()) || Math.random() < CHANCE)); }
+  /* 12/11 사용자 지시: 60웨 발록 확정 = 동네주민 첫 만남·업데이트 재회 판만 (G.omBalrog). 그 뒤 자연 만남은 일반 판처럼 랜덤 */
+  function decide(w) { return API.force || (!G.__rbDone && (G.om && G.omBalrog ? w === 60 : (w === 20 && mustSee()) || Math.random() < CHANCE)); }
   /* 12/10 사용자 지시: 발록 웨이브 시작 제목에 '킹골렘 ×2' 가 같이 뜨던 것 → 웨이브 시작 때 미리 정하고 제목도 발록으로 */
   try { const _sw = startWave; startWave = function (n) { try { if (typeof G !== 'undefined' && G && on() && n < 70 && isBossWave(n)) { const R = G.__rb || (G.__rb = {}); if (R[n] == null) { R[n] = decide(n); if (R[n] && !API.force) G.__rbReal = 1; API.force = false; if (R[n]) G.__rbDone = 1; } } } catch (e) {} return _sw.apply(this, arguments); }; } catch (e) {}
   try { const _wt = waveEnemyTitle; waveEnemyTitle = function (n, queue) { try { if (typeof G !== 'undefined' && G && G.__rb && G.__rb[n]) { const c = (queue || G.spawnQ || []).filter(q => q.wave === n && q.boss).length || 1; return nm() + ' ×' + c; } } catch (e) {} return _wt.apply(this, arguments); }; } catch (e) {}
@@ -180,20 +181,27 @@
     const sp = 1000 / 1.6 / Math.max(1, (typeof G !== 'undefined' && G && +G.speed) || 1), g0 = typeof G !== 'undefined' ? G : null;
     for (let i = 0; i < 3; i++) setTimeout(() => { try { if (typeof G !== 'undefined' && G === g0 && !G.over) SFX.play('alarm'); } catch (e) {} }, 60 + i * sp);
   }
+  const RBART = new Image(); RBART.src = 'combat/rb-intro-v1.webp?v=1';
   function drawWarn() {   /* 경고: 화면 가장자리 붉은 맥동 + 가운데 띠 (빗금 흐름) + WARNING 글자. 하얀 번쩍임 없음 */
     if (typeof G === 'undefined' || !G || !G.__rbWarn || G.wb) return; const a = G.t - G.__rbWarn.at; if (a < 0 || a > WARN) return;
     const fo = Math.min(cl(a / .25), cl((WARN - a) / .35)), pu = .5 + .5 * Math.sin(a * Math.PI * 2 * 1.6 - Math.PI / 2);
     ctx.save();
     const g = ctx.createRadialGradient(W / 2, H / 2, H * .28, W / 2, H / 2, H * .62); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, `rgba(190,10,10,${(.25 + .35 * pu) * fo})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const cy = H * .42, bh = 132, sl = eo(cl(a / .3)), bw = W * sl;
+    const art = !!G.__rbWarn.name && RBART.complete && RBART.naturalWidth;   /* 12/11 사용자 지시: 이 그림은 고대의 군주 → 군주 등장 워닝에만, 위아래로 쫀득하게 늘어나며 열림. 해골 발록은 기존 띠 그대로 */
+    const el = v => v <= 0 ? 0 : v >= 1.6 ? 1 : 1 - Math.exp(-7 * v) * Math.cos(13 * v);   /* 0 → 1.2 넘쳤다가 → 0.93 → 1 (고무줄) */
+    const cy = H * .42, bh = art ? Math.max(14, 330 * el(a * 2.9)) : 132, sl = art ? 1 : eo(cl(a / .3)), bw = W * sl;
     ctx.globalAlpha = fo; ctx.fillStyle = 'rgba(18,2,2,.82)'; ctx.fillRect(W / 2 - bw / 2, cy - bh / 2, bw, bh);
+    if (art) { ctx.save(); ctx.beginPath(); ctx.rect(0, cy - bh / 2, W, bh); ctx.clip(); const iw = W * 1.04, ih = iw * RBART.naturalHeight / RBART.naturalWidth, sy = bh / 330, zoom = 1.06 - .06 * cl(a / WARN);
+      ctx.translate(W / 2, cy); ctx.scale(zoom, zoom * (.82 + .18 * sy)); ctx.drawImage(RBART, -iw / 2, -ih / 2, iw, ih); ctx.restore();
+      ctx.save(); const gg = ctx.createLinearGradient(0, cy - 30, 0, cy + 70); gg.addColorStop(0, 'rgba(18,2,2,0)'); gg.addColorStop(.5, 'rgba(18,2,2,.55)'); gg.addColorStop(1, 'rgba(18,2,2,0)'); ctx.fillStyle = gg; ctx.fillRect(0, cy - 30, W, 100); ctx.restore(); }
     ctx.save(); ctx.beginPath(); ctx.rect(W / 2 - bw / 2, cy - bh / 2, bw, 14); ctx.rect(W / 2 - bw / 2, cy + bh / 2 - 14, bw, 14); ctx.clip();
     ctx.fillStyle = '#c8191a'; ctx.fillRect(0, cy - bh / 2, W, bh); ctx.fillStyle = '#1a0404'; const off = (a * 90) % 36;
     for (let x = -60 + off; x < W + 60; x += 36) { ctx.beginPath(); ctx.moveTo(x, cy - bh / 2); ctx.lineTo(x + 18, cy - bh / 2); ctx.lineTo(x + 4, cy + bh / 2); ctx.lineTo(x - 14, cy + bh / 2); ctx.closePath(); ctx.fill(); }
     ctx.restore();
     if (sl > .6) { const k = cl((sl - .6) / .4), sc = 1 + .25 * (1 - eo(k)); ctx.globalAlpha = fo * k; ctx.save(); ctx.translate(W / 2, cy - 12); ctx.scale(sc, sc);
+      if (art) ctx.translate(0, 70 * (bh / 330));
       text('WARNING', 0, 0, 62, pu > .5 ? '#ff3b2f' : '#d81e1e', { stroke: '#1a0404', lw: 8 }); ctx.restore();
-      text(nm() + ' 출현!', W / 2, cy + 38, 26, '#ffd9cf', { stroke: '#1a0404', lw: 6 }); }
+      text((G.__rbWarn.name || nm()) + ' 출현!', W / 2, cy + 38 + (art ? 70 * (bh / 330) : 0), 26, '#ffd9cf', { stroke: '#1a0404', lw: 6 }); }
     ctx.restore();
   }
   /* 12/11 사용자 지시: 발록은 나는 애 → 맨 위 레이어 (필드·유닛·이펙트 위, 데미지 숫자만 그 위). 바닥 차징원은 그대로 필드에 */

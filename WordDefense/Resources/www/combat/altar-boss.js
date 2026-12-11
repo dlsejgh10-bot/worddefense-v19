@@ -22,7 +22,7 @@
   const WARN = 1.5, TENT = WARN + .1, POP = TENT + 1.1, CH0 = POP + .45, SLAM = POP + 1.55, WALK = SLAM + 1.0;
   // Approved pose art: preload/copy once, no per-frame filtering or decoding.
   const skillArt = [];
-  await Promise.all([1,3,4].map(async n => { const a = new Image(); a.src = 'combat/altar/balrog-v1/skill-' + n + '.png'; try { await a.decode(); const copy = filter => { const c = document.createElement('canvas'); c.width = a.width; c.height = a.height; const g = c.getContext('2d'); g.filter = filter; g.drawImage(a,0,0); return c; }; skillArt[n] = { normal:copy('none'), dark:copy('brightness(.35)'), white:copy('brightness(0) invert(1)') }; } catch(e) {} }));
+  await Promise.all([1,3,4].map(async n => { const a = new Image(); a.src = (window.WD_ALTAR_BOSS||{}).skill || ('combat/altar/balrog-v1/skill-' + n + '.png'); try { await a.decode(); const copy = filter => { const c = document.createElement('canvas'); c.width = a.width; c.height = a.height; const g = c.getContext('2d'); g.filter = filter; g.drawImage(a,0,0); return c; }; skillArt[n] = { normal:copy('none'), dark:copy('brightness(.35)'), white:copy('brightness(0) invert(1)') }; } catch(e) {} }));
   function poseArt(t) {
     if (!run) return null;
     if (t >= run.K1 - (run.c1 || C1) && t < run.K1) return skillArt[3];
@@ -88,7 +88,7 @@
     x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(bx, by, 60 * s, 16 * s, 0, 0, 7); x.fill(); x.drawImage(normal, X, Y, w, h);
     let dk = t < (run.K1 - (run.c1 || C1)) ? 0 : t < (run.K1 - (run.c1 || C1)) + .2 ? (t - (run.K1 - (run.c1 || C1))) / .2 : st < .6 ? 1 : cl(1 - (st - .6) / .3); const s2 = Math.max(t - run.S2 > 0 && t - run.S2 < C2 + 2 ? t - run.S2 : -1, run.S3 != null && t - run.S3 > 0 ? t - run.S3 : -1); if (s2 > 0) { const v = s2 < .2 ? s2 / .2 : s2 < C2 + .6 ? 1 : cl(1 - (s2 - C2 - .6) / .4); dk = Math.max(dk, v);} if (dk > 0) { x.save(); x.globalAlpha = dk; x.drawImage(darkArt, X, Y, w, h); x.restore(); }
     if (tt < .22) { x.save(); x.globalAlpha = 1 - tt / .22; x.drawImage(whiteArt, X, Y, w, h); x.restore(); }
-    if (dk > 0) { x.save(); x.globalCompositeOperation = 'lighter'; for (const sg of [-1, 1]) { const ex = bx + jit + sg * w * .11, ey = Y + h * .34, g = x.createRadialGradient(ex, ey, 0, ex, ey, 22); g.addColorStop(0, `rgba(255,240,220,${dk})`); g.addColorStop(.3, `rgba(255,40,30,${dk})`); g.addColorStop(1, 'rgba(255,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(ex, ey, 22, 0, 7); x.fill(); } x.restore(); } }
+    if (dk > 0) { x.save(); x.globalCompositeOperation = 'lighter'; for (const sg of [-1, 1]) { const E = (art ? (window.WD_ALTAR_BOSS || {}).skillEye : (window.WD_ALTAR_BOSS || {}).eye), ex = E ? X + w * E[sg < 0 ? 0 : 2] : bx + jit + sg * w * .11, ey = E ? Y + h * E[sg < 0 ? 1 : 3] : Y + h * .34, g = x.createRadialGradient(ex, ey, 0, ex, ey, E ? 14 : 22);   /* 12/11 사용자 지시: 눈 붉게 하는 위치 = 새 그림 눈 위치 */ g.addColorStop(0, `rgba(255,240,220,${dk})`); g.addColorStop(.3, `rgba(255,40,30,${dk})`); g.addColorStop(1, 'rgba(255,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(ex, ey, E ? 14 : 22, 0, 7); x.fill(); } x.restore(); } }
   function rangeFlash(t) { const st = t - run.K1; if (st < 0 || st >= .55) return; const sc = .55 + .45 * back(st / .16), al = st < .3 ? 1 : 1 - (st - .3) / .25; pixCircle(run.sp.x, run.sp.y, RR * sc, 1, al, .4 * cl(1 - st / .2)); }
   const PLOT = { top: PLOTS.partner, bot: PLOTS.me }, SIDE = { top: 'partner', bot: 'me' };
   const rowY = (k, r) => PLOT[k].y + (r + .5) * PLOT[k].h / ROWS;
@@ -175,7 +175,7 @@
       pixel(TF, run.tf, run.p.x - 75 * PX, run.p.y - 118 * PX, 'front');
       pixel(SF, run.sf, run.sp.x - 150 * PX, run.sp.y - 220 * PX, 'front');
       meteorDeco(t); chainDraw('top'); chainDraw('bot'); s3draw('top'); s3draw('bot'); zapFlash(t);   /* 12/10: 기절 별은 게임의 유닛 기절 연출(drawUnitStun) 사용 */
-      x.setTransform(DPR * S, 0, 0, DPR * S, 0, 0); banner(t); mk();
+      x.setTransform(DPR * S, 0, 0, DPR * S, 0, 0); if (!run.rbw) banner(t); mk();   /* 12/11: 발록식 워닝을 쓰면 옛 띠 배너는 안 그림 */
       if (_m[_m.length - 1] - _m[0] > 8) (window.__altSeg || (window.__altSeg = [])).push(_m.slice(1).map((v, i) => +(v - _m[i]).toFixed(1)));
     }
   }
@@ -190,7 +190,7 @@
     try { for (const T of G.towers) if (T.altStun > 0) { T.altStun = 0; T.wbStun = 0; } } catch (e) {} }
   cv.style.visibility = 'hidden';   /* 12/10 사용자 지시: 유닛 공격·이펙트가 보스 위로 → 제물보스 그림은 게임 화면의 몹 순서에 끼워 그림 (blit) */
   function blit(c) { try { if (!run || !cv.width) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(cv, 0, 0, c.canvas.width, c.canvas.height); c.restore(); } catch (e) {} }
-  window.WDAltarBoss = { blit, start(m) { if (!m || run) return false; if (!cv.isConnected) { fit(); gc.after(cv); } window.__altarGo(); run.m = m; run.g = G; m.altarHide = 1; m.altarBoss = 1; m.speed = 0;
+  window.WDAltarBoss = { blit, start(m) { if (!m || run) return false; if (!cv.isConnected) { fit(); gc.after(cv); } window.__altarGo(); run.m = m; try { const W = window.WDRareBalrog; if (W && W.warn) { W.warn((window.WD_ALTAR_BOSS || {}).name || '고대의 군주'); run.rbw = 1; } } catch (e) {}   /* 12/11 사용자 지시: 등장 때 WARNING + 위험 경고음 (노말 발록과 같은 연출) */ run.g = G; m.altarHide = 1; m.altarBoss = 1; m.speed = 0;
     try { const fin = bossHpOf(75) * hardBossMult(75) * 2, hp = Math.round(fin);   /* 12/10 사용자 지시: 75웨 보스와 같은 체력 (2.88억) */ m.hp = m.maxHp = hp; m.armor = 200; } catch (e) {}   /* 12/10 사용자 지시: 발록 방어력 200 */   /* 12/10 사용자 지시: 발록 체력 = 하드 75웨 최종 보스(480만 × 30 × 속성 2 = 2.88억)의 2배 = 5.76억 */
     if (G.omHard) { G.omShieldAll = 1; for (const T of G.towers) if (T.side === 'partner') { T.altStun = 0; T.wbStun = 0; T.shieldAt = G.t; } }
     return true; }, stop, killed, active: () => !!run, breath: () => breath() };   /* 12/10: 발록(rare-balrog.js) 등장 숨소리로도 씀 */

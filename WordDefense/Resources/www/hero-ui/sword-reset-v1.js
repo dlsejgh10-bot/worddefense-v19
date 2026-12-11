@@ -30,7 +30,7 @@
       const at=now();
       s.swords={...s.swords};
       if(s.swords[lightSwordKey])s.swords[lightSwordKey]={...s.swords[lightSwordKey],lv:0};
-      s.gold+=rw.gold;s.enhStone+=rw.stone;
+      s.gold+=rw.gold;s.enhStone+=rw.stone;try{window.WDAcqTrack?.add({gold:rw.gold,stone:rw.stone},'swreset')}catch(e){}
       s.swordResetClaims={...old.claims,[campaign]:{at,gold:rw.gold,stone:rw.stone,levels:rw.levels}};
       m.got=at;m.read=m.read||at;
       let ok=false;try{ok=save(true)===true;}catch(e){}

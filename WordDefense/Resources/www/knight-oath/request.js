@@ -137,7 +137,7 @@
     const give = () => {
       talking = false; const w2 = win(); if (!w2 || w2.r.got || w2.r.id !== w.r.id || (w2.r.n | 0) < w2.ms.goal) return;
       w2.r.got = true;
-      try { L()._att.giveRw(Object.assign({}, RW)); } catch (e) { w2.r.got = false; return; }   /* giveRw 가 보상과 완료 표시를 같이 저장 */
+      try { L()._att.giveRw(Object.assign({}, RW), null, null, { src: 'oath' }); } catch (e) { w2.r.got = false; return; }   /* giveRw 가 보상과 완료 표시를 같이 저장 */
       tick();
     };
     /* 물품 전달 → 대장장이 대사 후 보상 */

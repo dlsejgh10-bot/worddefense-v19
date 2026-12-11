@@ -40,7 +40,7 @@
   const sfx = (k, v) => { try { SFX.sample(k, v * .5); } catch (e) {} }, shot = v => { try { SFX.sample('pistol', v * .45); } catch (e) {} };   /* 12/10 사용자 지시: 안개꽃 소리 너무 큼 → 절반쯤 */
   try { for (const k of ['pistol', 'refMarkSlash', 'sniperCharge', 'refHeadshotShot', 'refHeadshotHit', 'dusk']) SFX.preloadSample(k); } catch (e) {}
   const beforeDraw = drawTower;
-  drawTower = function (T, x, y, sc, ghost, noTag) { if (s && T === s.T && !ghost && !s.inTop) { s.sx = x - T.x; s.sy = y - T.y; s.sc = sc; return; } return beforeDraw.apply(this, arguments); };
+  drawTower = function (T, x, y, sc, ghost, noTag) { if (s && T === s.T && !s.inTop) { if (!ghost) { s.sx = x - T.x; s.sy = y - T.y; s.sc = sc; } return; }   /* 12/11 사용자 지시: 궁 쓸 때 레인저 두 마리(그림자 분신) 안 그림 */ return beforeDraw.apply(this, arguments); };
   function visual(t, face, P) { const v = { ...s.T, el: 9, elLv: 3, face, _passivePose: null, __spr: P ? { nm: P.nm, flip: face < 0, H: 422 } : null }; try { if (P) window.WDSkillVFX.applyOwnPose(v, { key: 'rapid', t: 0 }); v._showtimePulse = P ? P.pulse : 0; } catch (e) {} return v; }
   function put(v, gx, gy, alpha, filter) { const T = s.T; ctx.save(); if (alpha != null) ctx.globalAlpha *= alpha; if (filter) ctx.filter = filter; s.inTop = 1; try { beforeDraw(v, gx + (s.sx || 0), gy + (s.sy || 0), (s.sc || 1) * 1.25, false, true); } finally { s.inTop = 0; ctx.restore(); } }
   function drawRanger(t) {
@@ -103,10 +103,10 @@
   // 월보 '딜량 2배찬스!' 띠(maryong/fever.js) 그대로, 글자만 '안개꽃'. 띠 위에 6글자 레인저(암속성) 그림이 왼쪽에서 들어옴
   let FEV = null;
   (async () => { try { let src = await (await fetch('maryong/fever.js?rult')).text();
-    src = src.replace("const T='딜량 2배찬스!'", "const T='안개꽃'").replace('window.WDFever=', 'window.__WDFeverRanger=').replace('draw(g,k,t,p);raf=', 'draw(g,k,t,p);if(opt.extra){g.save();opt.extra(g,t);g.restore();}raf=');
+    src = src.replace("const T='딜량 2배찬스!'", "const T='안개꽃'").replace('window.WDFever=', 'window.__WDFeverRanger=').replace('draw(g,k,t,p);raf=', 'draw(g,k,t,p);if(opt.extra){g.save();opt.extra(g,t);g.restore();}raf=').replace('const t=(n-t0)/1000;', 'const t=(n-t0)/1000*(opt.speed||1);');   /* 12/11 사용자 지시: 안개꽃 띠도 배속 따라감 */
     (0, eval)(src); FEV = window.__WDFeverRanger; } catch (e) { console.warn('ranger band', e); } })();
   function band(T) { if (!FEV) return; let A = null; try { A = unitSrc({ ...T, el: 9, _skillPose: null, _skillFrame: null, __spr: null }); } catch (e) {}
-    FEV.play(0, { sound: false, color: '#4fc3ff', y: .43, extra: (g, t) => { if (!A || !A.img) return; const open = cl((t - .14) / .18), fade = 1 - cl((t - 1.85) / .2); if (open <= 0) return;
+    FEV.play(0, { sound: false, speed: (typeof G !== 'undefined' && G && !G.wb) ? Math.max(1, +G.speed || 1) : 1, color: '#4fc3ff', y: .43, extra: (g, t) => { if (!A || !A.img) return; const open = cl((t - .14) / .18), fade = 1 - cl((t - 1.85) / .2); if (open <= 0) return;
       const h = 120, w = h * A.sw / A.sh, sl = 1 - Math.pow(1 - cl((t - .12) / .3), 3), cx = -w / 2 + (70 + w / 2) * sl, foot = 80 + 39;
       g.globalAlpha = fade; g.beginPath(); g.rect(-20, 0, 400, foot); g.clip(); g.drawImage(A.img, A.sx || 0, A.sy || 0, A.sw, A.sh, cx - w / 2, foot - h, w, h); } }); }
   // 총 데미지 = 보스 최대 체력 → 한 번에 처치 (실제 피해: damage(), 숫자도 게임 숫자)

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>저격수 궁 '갤럭시포' 미리보기</title>
+<style>
+html,body{margin:0;background:#111;color:#eee;font:14px sans-serif;display:flex;flex-direction:column;align-items:center}
+canvas{background:#1b2a17;max-height:88vh;max-width:100vw;margin-top:6px}
+.bar{display:flex;gap:8px;margin:8px}button{font:15px sans-serif;padding:8px 14px;border-radius:8px;border:0;background:#4a7cf0;color:#fff}
+</style></head><body>
+<div class="bar"><button id="go">다시 보기</button><button id="slow">느리게: 끔</button><button id="snd">소리: 켜기</button></div>
+<div class="bar" id="db"></div>
+<canvas id="c" width="720" height="1080"></canvas>
+<script>
+/* 동네주민 저격수 궁극기 '갤럭시포' (12/11 사용자 지시 이름) 미리보기: 차징 → 날카로운 한 발(맵 끝까지) → 1초 뒤 후속 굵은 레이저. 화면 흔들림·화면 전체 번쩍임 없음 */
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const CH=1.1, S1=CH, S2=S1+1.0, S2D=1.35, END=S2+S2D+0.8;
+const gun={x:150,y:860}, A0=-Math.atan2(860-170,690-150);let ang=A0,dir={x:Math.cos(A0),y:Math.sin(A0)},far=0;
+function setAng(a){ang=a;dir={x:Math.cos(a),y:Math.sin(a)};let t=0;while(true){t+=4;const px=gun.x+dir.x*t,py=gun.y+dir.y*t;if(px<-20||px>W+20||py<-20||py>H+20){far=t;break;}}}
+setAng(A0);
+/* 12/11: 1타 뒤 적들이 걸어감. 후속타는 타겟(가장 큰 적)을 따라 돌아감 */
+const mobs=[];for(let i=0;i<7;i++){const d=170+i*95+Math.random()*30,o=(Math.random()-.5)*60;mobs.push({bx:gun.x+dir.x*d-dir.y*o,by:gun.y+dir.y*d+dir.x*o,x:0,y:0,d,hp:1,hit:0,hit2:0,vx:-70-Math.random()*30,vy:20+Math.random()*30,tgt:i===4});}
+function moveMobs(t){const a=Math.max(0,t-S1);for(const m of mobs){if(m.tgt){m.x=m.bx-150*Math.sin(a*1.3);m.y=m.by+a*70;}else{m.x=m.bx+m.vx*a;m.y=m.by+m.vy*a;}}}
+/* 12/11 사용자 지시: 후속타 타겟 = 게임의 저격수 고립 판정과 같은 기준 (반경 150 안에 다른 적 2마리 이하 = 고립, index.html sniperIsolated).
+   고립된 적 중 보스 먼저 → 체력 많은 적. 고립된 적이 없으면 보스 → 체력 많은 적. 타겟이 죽으면 다음 타겟으로 넘어감 */
+const ISO_R=150,ISO_N=2;
+function isolated(t){let n=0;for(const m of mobs)if(m!==t&&m.hp>0&&(m.x-t.x)**2+(m.y-t.y)**2<=ISO_R*ISO_R&&++n>ISO_N)return false;return true;}
+function tgtMob(){const live=mobs.filter(m=>m.hp>0),iso=live.filter(isolated),pick=L=>L.find(m=>m.tgt)||L.sort((a,b)=>b.hp-a.hp)[0];return (iso.length?pick(iso):null)||pick(live);}
+let t0=performance.now(),slow=1,parts=[],nums=[];
+document.getElementById('go').onclick=()=>{t0=performance.now();parts=[];nums=[];mobs.forEach(m=>{m.hit=m.hit2=0;m.hp=1;});};
+document.getElementById('slow').onclick=e=>{slow=slow===1?.35:1;e.target.textContent='느리게: '+(slow===1?'끔':'켬');};
+let AC=null,BUF={},sndOn=false;const SRC={charge:'../skill-vfx-v4/audio/sniper-charge-01-low.wav',shot1:'../skill-vfx-v4/audio/sniper-fourth-pierce-v1.wav',shot2:'../skill-vfx-v4/audio/laser-01.wav'};
+async function sndInit(){AC=AC||new AudioContext();await AC.resume();for(const k in SRC)if(!BUF[k])BUF[k]=await AC.decodeAudioData(await (await fetch(SRC[k])).arrayBuffer());}
+/* 12/11 사용자 지시: 소리별 dB 조절. 첫타(관통음)는 원래 피크 -3dB 로 너무 커서 -12dB 부터 */
+const DB={charge:-8,shot1:-15,shot2:-10},LAB={charge:'차징',shot1:'1타',shot2:'2타'};
+(()=>{const box=document.getElementById('db');for(const k in DB){const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:4px';l.innerHTML=`${LAB[k]} <input type=range min=-30 max=10 step=1 value=${DB[k]} style="width:90px"> <b>${DB[k]}dB</b>`;const r=l.querySelector('input'),b=l.querySelector('b');r.oninput=()=>{DB[k]=+r.value;b.textContent=r.value+'dB';};box.appendChild(l);}})();
+function play(k,g=1,rate=1){if(!sndOn||!AC||!BUF[k])return;g*=Math.pow(10,(DB[k]||0)/20);const s=AC.createBufferSource(),v=AC.createGain();s.buffer=BUF[k];s.playbackRate.value=rate*slow;v.gain.value=g;s.connect(v);v.connect(AC.destination);s.start();}
+document.getElementById('snd').onclick=async e=>{sndOn=!sndOn;e.target.textContent='소리: '+(sndOn?'끄기':'켜기');if(sndOn)await sndInit();};
+const cl=v=>v<0?0:v>1?1:v, eo=v=>1-Math.pow(1-cl(v),3), ei=v=>cl(v)*cl(v);
+function bg(){x.fillStyle='#22361d';x.fillRect(0,0,W,H);x.fillStyle='#c9a46a';x.fillRect(60,120,600,70);x.fillRect(60,120,70,840);x.fillRect(60,890,600,70);x.fillRect(590,120,70,840);
+ x.fillStyle='#2f4a27';for(let r=0;r<3;r++)for(let c=0;c<5;c++){x.fillRect(150+c*86,230+r*86,78,78);x.fillRect(150+c*86,560+r*86,78,78);}}
+function sniper(t){x.save();x.translate(gun.x,gun.y);x.fillStyle='#3b4a5c';x.beginPath();x.arc(0,18,26,0,7);x.fill();x.rotate(ang);x.fillStyle='#202833';x.fillRect(-10,-6,62,12);x.fillStyle='#55e0ff';x.fillRect(46,-3,10,6);x.restore();}
+function mob(m,t){if(m.hp<=0&&t-m.dead>0.5)return;const a=m.hp<=0?1-cl((t-m.dead)/.5):1;x.save();x.globalAlpha=a;x.translate(m.x,m.y);if(m.tgt)x.scale(1.8,1.8);const fl=(m.hit&&t-m.hit<.12)||(m.hit2&&t-m.hit2<.12);x.fillStyle=fl?'#fff':m.tgt?'#9b4fd0':'#6fbf4a';x.beginPath();x.ellipse(0,0,24,20,0,0,7);x.fill();x.fillStyle='#183010';x.fillRect(-8,-6,4,5);x.fillRect(5,-6,4,5);
+ if(m.tgt){x.font='900 11px sans-serif';x.textAlign='center';x.fillStyle='#ffd24a';x.fillText('보스',0,-36);}x.fillStyle='#000a';x.fillRect(-24,-32,48,6);x.fillStyle='#e33';x.fillRect(-24,-32,48*Math.max(0,m.hp),6);x.restore();}
+function num(v,px,py,big,t){nums.push({v,x:px,y:py,t,big});}
+function beamPath(w){const ex=gun.x+dir.x*far,ey=gun.y+dir.y*far,nx=-dir.y,ny=dir.x;return [gun.x+nx*w,gun.y+ny*w,ex+nx*w,ey+ny*w,ex-nx*w,ey-ny*w,gun.x-nx*w,gun.y-ny*w];}
+function quad(p){x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.lineTo(p[6],p[7]);x.closePath();}
+function cap(w){const m=MZ(),ex=gun.x+dir.x*far,ey=gun.y+dir.y*far;x.beginPath();x.arc(m.x,m.y,w,ang+Math.PI/2,ang+Math.PI*1.5);x.lineTo(ex-dir.y*w*0+dir.y*w,ey-dir.x*w);x.lineTo(ex-dir.y*w,ey+dir.x*w);x.closePath();}   /* 12/11: 시작점 둥글게 (총구에서 반원) */
+const MZ=()=>({x:gun.x+dir.x*56,y:gun.y+dir.y*56});
+function charge(t){if(t>S1+.05)return;const k=cl(t/CH),m=MZ();
+ // 조준선: 가늘게 깜빡이며 점점 진해짐
+ x.save();x.globalCompositeOperation='lighter';x.strokeStyle=`rgba(255,60,80,${.15+.45*k*(.6+.4*Math.sin(t*40))})`;x.lineWidth=1.2;x.setLineDash([14,10]);x.lineDashOffset=-t*200;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(gun.x+dir.x*far,gun.y+dir.y*far);x.stroke();x.setLineDash([]);
+ // 빨려드는 입자
+ if(Math.random()<.9)for(let i=0;i<3;i++){const a=Math.random()*7,r=60+Math.random()*50;parts.push({kind:'in',x:m.x+Math.cos(a)*r,y:m.y+Math.sin(a)*r,tx:m.x,ty:m.y,t,life:.35+Math.random()*.2});}
+ // 줄어드는 고리 + 커지는 코어
+ for(let i=0;i<2;i++){const ph=(t*2.2+i*.5)%1;x.strokeStyle=`rgba(120,230,255,${.7*(1-ph)})`;x.lineWidth=2;x.beginPath();x.arc(m.x,m.y,44*(1-ph)+4,0,7);x.stroke();}
+ const g=x.createRadialGradient(m.x,m.y,0,m.x,m.y,10+18*k);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,`rgba(120,230,255,${.8*k})`);g.addColorStop(1,'rgba(60,120,255,0)');x.fillStyle=g;x.beginPath();x.arc(m.x,m.y,10+18*k,0,7);x.fill();x.restore();}
+function shot1(t){const a=t-S1;if(a<0||a>.45)return;const m=MZ(),f=1-cl(a/.45),ex=gun.x+dir.x*far,ey=gun.y+dir.y*far;
+ x.save();x.globalCompositeOperation='lighter';
+ x.strokeStyle=`rgba(80,200,255,${.35*f})`;x.lineWidth=10*f+2;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(ex,ey);x.stroke();
+ x.strokeStyle=`rgba(200,245,255,${.9*f})`;x.lineWidth=3.2*f+.6;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(ex,ey);x.stroke();
+ x.strokeStyle=`rgba(255,255,255,${f})`;x.lineWidth=1.2;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(ex,ey);x.stroke();
+ // 총구 날카로운 십자 섬광 (작게)
+ const s=26*(1-cl(a/.18));if(s>0){x.translate(m.x,m.y);x.rotate(ang);x.fillStyle='rgba(220,250,255,.95)';x.beginPath();x.moveTo(-s*.3,0);x.lineTo(0,-3);x.lineTo(s*1.8,0);x.lineTo(0,3);x.closePath();x.fill();x.beginPath();x.moveTo(0,-s*.6);x.lineTo(2,0);x.lineTo(0,s*.6);x.lineTo(-2,0);x.closePath();x.fill();}
+ x.restore();
+ if(a<.05&&!shot1.done){shot1.done=1;for(const mb of mobs){mb.hit=t;mb.hp-=.2;num(Math.round(180000+Math.random()*20000),mb.x,mb.y-30,0,t);for(let i=0;i<5;i++)parts.push({kind:'sp',x:mb.x,y:mb.y,vx:(Math.random()-.5)*300+dir.x*200,vy:(Math.random()-.5)*300+dir.y*200,t,life:.3,c:'200,245,255'});}}}
+function shot2(t){const a=t-S2;if(a<-.25||a>S2D+.35)return;const m=MZ();
+ // 발사 직전 0.25초: 총구에 에너지가 모임 (작은 차징)
+ if(a<0){const k=1-(-a/.25);x.save();x.globalCompositeOperation='lighter';const g=x.createRadialGradient(m.x,m.y,0,m.x,m.y,14+30*k);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.4,`rgba(170,120,255,${.7*k})`);g.addColorStop(1,'rgba(90,60,255,0)');x.fillStyle=g;x.beginPath();x.arc(m.x,m.y,14+30*k,0,7);x.fill();x.restore();return;}
+ const open=eo(a/.12), close=a>S2D?1-eo((a-S2D)/.35):1, w=46*open*(a>S2D?close:1)*(1+.06*Math.sin(a*55)), alpha=close;
+ x.save();x.globalCompositeOperation='lighter';
+ // 바깥 빛 (보라→파랑)
+ for(const [mul,col] of [[2.3,'rgba(110,60,255,'],[1.6,'rgba(80,150,255,'],[1.15,'rgba(120,220,255,']]){cap(w*mul);x.fillStyle=col+(.18*alpha)+')';x.fill();}
+ // 본체 (가로 그라데이션)
+ const nx=-dir.y,ny=dir.x,g=x.createLinearGradient(gun.x+nx*w,gun.y+ny*w,gun.x-nx*w,gun.y-ny*w);
+ g.addColorStop(0,'rgba(120,80,255,0)');g.addColorStop(.25,`rgba(110,190,255,${.75*alpha})`);g.addColorStop(.5,`rgba(255,255,255,${alpha})`);g.addColorStop(.75,`rgba(110,190,255,${.75*alpha})`);g.addColorStop(1,'rgba(120,80,255,0)');
+ x.save();cap(w);x.clip();quad(beamPath(w));x.fillStyle=g;x.fill();x.restore();
+ // 흐르는 에너지 줄무늬 + 감기는 나선 두 줄
+ x.save();cap(w*1.2);x.clip();x.translate(gun.x,gun.y);x.rotate(ang);
+ for(let s=-((a*1400)%90);s<far;s+=90){x.fillStyle=`rgba(255,255,255,${.22*alpha})`;x.beginPath();x.moveTo(s,-w*.55);x.lineTo(s+40,-w*.55);x.lineTo(s+60,w*.55);x.lineTo(s+20,w*.55);x.closePath();x.fill();}
+ for(const ph of [0,Math.PI]){x.strokeStyle=`rgba(210,170,255,${.8*alpha})`;x.lineWidth=3;x.beginPath();for(let s=0;s<far;s+=8){const yy=Math.sin(s*.035-a*28+ph)*w*.85;s?x.lineTo(s,yy):x.moveTo(s,yy);}x.stroke();}
+ x.restore();
+ // 총구 쪽 고리 (작게, 번쩍임 아님)
+ for(let i=0;i<3;i++){const ph=((a*3)+i/3)%1;x.strokeStyle=`rgba(170,150,255,${.6*(1-ph)*alpha})`;x.lineWidth=3;x.save();x.translate(m.x+dir.x*ph*120,m.y+dir.y*ph*120);x.rotate(ang);x.beginPath();x.ellipse(0,0,10+8*ph,w*(.9+.5*ph),0,0,7);x.stroke();x.restore();}
+ // 맵 끝 충돌 지점 불꽃
+ const ex=gun.x+dir.x*(far-30),ey=gun.y+dir.y*(far-30),hg=x.createRadialGradient(ex,ey,0,ex,ey,w*1.6);hg.addColorStop(0,`rgba(255,255,255,${.8*alpha})`);hg.addColorStop(.4,`rgba(140,160,255,${.4*alpha})`);hg.addColorStop(1,'rgba(90,60,255,0)');x.fillStyle=hg;x.beginPath();x.arc(ex,ey,w*1.6,0,7);x.fill();
+ x.restore();
+ // 빔 따라 날아가는 입자
+ if(a<S2D)for(let i=0;i<4;i++){const d=Math.random()*far*.9,o=(Math.random()-.5)*w*1.6;parts.push({kind:'sp',x:gun.x+dir.x*d-dir.y*o,y:gun.y+dir.y*d+dir.x*o,vx:dir.x*900,vy:dir.y*900,t,life:.25,c:Math.random()<.5?'200,170,255':'170,230,255'});}
+ // 다단 히트 (0.15초마다)
+ if(a<S2D){const tick=Math.floor(a/.15);if(tick!==shot2.tick){shot2.tick=tick;for(const mb of mobs)if(mb.hp>0){const rx=mb.x-gun.x,ry=mb.y-gun.y,along=rx*dir.x+ry*dir.y,perp=Math.abs(-rx*dir.y+ry*dir.x);if(along<0||perp>w*1.1+20)continue;mb.hit2=t;mb.hp-=mb.tgt?.06:.12;num(Math.round(95000+Math.random()*15000),mb.x+(Math.random()-.5)*20,mb.y-30,1,t);if(mb.hp<=0)mb.dead=t;}}}}
+function drawParts(t){x.save();x.globalCompositeOperation='lighter';parts=parts.filter(p=>t-p.t<p.life);for(const p of parts){const k=(t-p.t)/p.life;if(p.kind==='in'){const px=p.x+(p.tx-p.x)*ei(k),py=p.y+(p.ty-p.y)*ei(k);x.fillStyle=`rgba(140,230,255,${1-k*.5})`;x.fillRect(px-1.5,py-1.5,3,3);}else{const px=p.x+p.vx*(t-p.t),py=p.y+p.vy*(t-p.t);x.strokeStyle=`rgba(${p.c},${1-k})`;x.lineWidth=2;x.beginPath();x.moveTo(px,py);x.lineTo(px-p.vx*.02,py-p.vy*.02);x.stroke();}}x.restore();
+ nums=nums.filter(n=>t-n.t<.9);for(const n of nums){const k=(t-n.t)/.9;x.save();x.globalAlpha=1-k*k;x.font=`900 ${n.big?20:24}px sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';const yy=n.y-40*eo(k);x.strokeText(n.v.toLocaleString(),n.x,yy);x.fillStyle=n.big?'#d9c2ff':'#bff3ff';x.fillText(n.v.toLocaleString(),n.x,yy);x.restore();}}
+let last=performance.now(),T=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000)*slow;last=now;T+=dt;if(now-t0<30){T=0;shot1.done=0;shot2.tick=-1;}const t=T;
+ if(t>END+.6){t0=performance.now();T=0;shot1.done=0;shot2.tick=-1;frame.c=frame.a=frame.b=frame.b0=0;frame.picked=0;frame.lock=null;frame.lp=null;setAng(A0);parts=[];nums=[];mobs.forEach(m=>{m.hit=m.hit2=0;m.hp=1;m.dead=0;});}
+ if(t>=0&&!frame.c){frame.c=1;play('charge',.9);}if(t>=S1&&!frame.a){frame.a=1;play('shot1',1);}if(t>=S2-.25&&!frame.b0){frame.b0=1;play('charge',.5,1.6);}if(t>=S2&&!frame.b){frame.b=1;play('shot2',1,.8);play('shot2',.6,.55);}
+ moveMobs(t);{if(!frame.picked){frame.picked=1;frame.lock=tgtMob();}const tm=frame.lock&&frame.lock.hp>0?frame.lock:null;   /* 12/11 사용자 지시: 타겟 고정 - 시작할 때 한 번 고르고 그 적만 따라감, 죽으면 레이저 가만히 */
+  if(tm&&t<S2+S2D){const ta=Math.atan2(tm.y-gun.y,tm.x-gun.x);let d=ta-ang;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;setAng(t<S1?ta:ang+d*Math.min(1,dt*7));}}
+ bg();for(const m of mobs)mob(m,t);{const tm=frame.lock;if(tm&&tm.hp>0)frame.lp={x:tm.x,y:tm.y};const tg=frame.lp,endA=t-(S1+.45);   /* 저격수 고립 조준 표시와 같은 그림 */
+ if(tg&&endA<.32){const INK='#15110d',col='#ffe27a',o2=v=>1-Math.pow(1-cl(v),2),o3=v=>1-Math.pow(1-cl(v),3);x.save();x.translate(tg.x,tg.y-22);x.scale(.8,.8);x.lineCap='round';
+  if(endA<0){const aq=cl(t/.15),k=o2(aq),R=40-18*o3(aq);x.rotate((1-k)*1.6);x.globalAlpha=k;for(const [lw,cc] of [[7,INK],[3.4,col]]){x.lineWidth=lw;x.strokeStyle=cc;for(let q=0;q<4;q++){x.beginPath();x.arc(0,0,R,q*1.571+.3,q*1.571+1.27);x.stroke();x.save();x.rotate(q*1.571);x.beginPath();x.moveTo(R*.55,0);x.lineTo(R*1.25,0);x.stroke();x.restore();}}}
+  else{const c0=cl(endA/.08),fade=1-cl((endA-.2)/.12),R=16*(1.6-.6*c0);x.globalAlpha=fade;for(const [lw,cc] of [[7,INK],[3.4,col]]){x.lineWidth=lw;x.strokeStyle=cc;x.beginPath();x.arc(0,0,R,0,6.283);x.stroke();for(let q=0;q<4;q++){x.save();x.rotate(q*Math.PI/2);x.beginPath();x.moveTo(R*.45,0);x.lineTo(R*1.5,0);x.stroke();x.restore();}}}
+  x.restore();}}sniper(t);charge(t);shot1(t);shot2(t);drawParts(t);
+ x.fillStyle='#fff';x.font='16px sans-serif';x.fillText('갤럭시포 · '+(t<S1?'차징':t<S2-.25?'1타: 날카로운 레이저':t<S2+S2D?'2타: 후속 레이저':''),20,30);
+ requestAnimationFrame(frame);}
+document.getElementById('go').onclick=()=>{T=0;shot1.done=0;shot2.tick=-1;frame.c=frame.a=frame.b=frame.b0=0;frame.picked=0;frame.lock=null;frame.lp=null;setAng(A0);parts=[];nums=[];mobs.forEach(m=>{m.hit=m.hit2=0;m.hp=1;m.dead=0;});};
+requestAnimationFrame(frame);
+</script></body></html>

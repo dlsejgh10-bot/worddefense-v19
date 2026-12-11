@@ -67,6 +67,7 @@
    return best?collect(B,best):false;
   }
   function flush(B){if(!B)return;for(const f of items(B))grant(B,f);}
+  function collectAll(B){if(!B)return 0;let n=0;for(const f of items(B))if(!f.picked&&!f.busy){collect(B,f);n++;}return n;}   /* 12/11 사용자 지시: 판 끝나면 결과창 전에 남은 드랍 한꺼번에 획득 */
   function draw(B,ctx,image,font){
    if(!B||!B.dropItems?.length)return;const t=now();
    // All fanfare rays are behind all item art, including adjacent drops.
@@ -93,7 +94,7 @@
     ctx.restore();
    }
   }
-  return {spawn,update,tap,flush,draw,collect,pose};
+  return {spawn,update,tap,flush,collectAll,draw,collect,pose};
  }
  return {create,pose,AUTO_MS};
 });
