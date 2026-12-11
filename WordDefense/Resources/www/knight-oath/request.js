@@ -1,9 +1,10 @@
 /* 12/09 기사임무: 서약한 기사는 기수 마감 바로 첫 임무를 받고, 그 뒤로 계속 반복:
-   임무 72시간(3일치 분량, 8~9판) → 2일 쉼 → 한국시간 00시에 다음 임무 (기수 마감이 모두 같은 시각이라 모두 같은 시각에 열리고 닫힘).
+   (12/12 변경: 모든 기사단원 공통 달력, 임무 4일 · 쉼 1일, 14일마다 기수 마감과 맞음 — win() 참고)
+   예전: 임무 72시간(3일치 분량, 8~9판) → 2일 쉼 → 한국시간 00시에 다음 임무 (기수 마감이 모두 같은 시각이라 모두 같은 시각에 열리고 닫힘).
    임무 = 물품 찾기 / 월보 물품 모으기 / 보스 처치. 물품은 전투 중 특별 드랍처럼 떨어짐 → 의뢰인에게 완료하기. 기한이 지나면 진행 기록 삭제. */
 (() => {
   'use strict';
-  const LIMIT = 72 * 3600e3, REST = 2 * 864e5, DAY = 864e5, KST = 9 * 3600e3, DROP = 0.1, RW = { gold: 10000, gem: 100, key: 1 };
+  const LIMIT = 96 * 3600e3,   /* 12/12 사용자 지시: 임무 4일 */ REST = 2 * 864e5, DAY = 864e5, KST = 9 * 3600e3, DROP = 0.1, RW = { gold: 10000, gem: 100, key: 1 };
   /* 임무 목록 (차례대로 돌아감). 새 임무는 여기에 추가 */
   /* type: find = 모험 판마다 10% 확률(9판째 반드시)로 전투 중 물품 드랍 / runs = 아무 판 N판 / wave = 모험에서 웨이브 N 도달 / wb = 월드보스 N번 도전 / wbdrop = 월드보스 한 판마다 item 2~3개 랜덤 드랍, goal개 모으기 / boss = 모험에서 vis 보스 goal마리 처치 / clear = 일반 모드 클리어 */
   const MISSIONS = [
@@ -33,7 +34,9 @@
   /* 12/10: 폰 시계를 바꿔서 다음 임무를 미리 여는 것 막기 → 월보와 같은 서버 시각 (WD_SRV_OFF, 오프라인이면 마지막으로 잰 값) */
   const srvNow = () => { let o = +window.WD_SRV_OFF; if (window.WD_SRV_OFF == null || !isFinite(o)) { try { const v = JSON.parse(localStorage.getItem('wd_srvoff') || 'null'); o = v && isFinite(+v.off) ? +v.off : 0; } catch (e) { o = 0; } } return Date.now() + (Math.abs(o) < 400 * DAY ? o : 0); };
   const asset = n => 'knight-oath/assets/' + n + '.png';
-  const mid = t => Math.ceil((t + KST) / DAY) * DAY - KST;   /* t 이후 첫 한국시간 00시 */
+  const mid = t => Math.ceil((t + KST) / DAY) * DAY - KST;
+  /* 12/12 사용자 지시: 임무 시간은 모든 기사단원 공통 (1기 마감 = 전체 임무 달력 시작). 2기·3기도 같은 날 같은 임무, 기수 마감 다음부터 진행 중인 임무에 합류 */
+  const ANCHOR = Date.parse('2026-12-14T00:00:00+09:00'); const BLOCK = 14 * DAY;   /* 기수 주기와 같음 (oath.js PERIOD) */   /* t 이후 첫 한국시간 00시 */
   /* 기수 마감부터 임무 회차 계산: i번째 임무 시작 시각 */
   const lim = i => MISSIONS[i % MISSIONS.length].limit || LIMIT;   /* 12/10 임무마다 기간 (첫 임무 2배) */
   function slot(end, now) {
@@ -43,12 +46,15 @@
   }
   function win() {
     const s = S(), m = s && s.knightMembership; if (!m || !(m.end > 0)) return null;
-    const now = srvNow(); if (now < m.end) return null;
-    const { i, st } = slot(m.end, now), id = m.cohort + ':' + i;
+    const now = srvNow(); if (now < m.end || now < ANCHOR) return null;
+    /* 12/12 사용자 지시: 임무 시간은 모든 기사단원 공통. 기수 14일 = [임무 4일 · 쉼 1일] [임무 4일 · 쉼 1일] [임무 4일]
+       → 기수 마감(14일마다) = 그 기수의 첫 임무 시작 시각과 딱 맞음. 새 기수의 첫 임무 = 커플팬티 찾기(0번) */
+    const k = Math.floor((now - ANCHOR) / BLOCK), off = now - ANCHOR - k * BLOCK, j = Math.min(2, Math.floor(off / (5 * DAY)));
+    const st = ANCHOR + k * BLOCK + j * 5 * DAY, endAt = st + LIMIT; if (now >= endAt) return null;   /* 쉬는 날 */
+    const i = k * 3 + j, isFirst = Math.abs(st - m.end) < 3600e3, ms = isFirst ? MISSIONS[0] : MISSIONS[i % MISSIONS.length], id = 'g:' + i + (isFirst ? ':f' : '');
     if (s.kreq && s.kreq.id !== id) { delete s.kreq; try { L()._att.save(true); } catch (e) {} }   /* 지난 회차 물품·진행 기록 삭제 */
-    if (now >= st + lim(i)) return null;   /* 쉬는 2일 */
     if (!s.kreq) s.kreq = { id, n: 0, got: false };
-    return { m, i, ms: MISSIONS[i % MISSIONS.length], r: s.kreq, left: st + lim(i) - now };
+    return { m, i, ms, r: s.kreq, left: endAt - now };
   }
   const visible = () => { const w = win(); return !!(w && !w.r.got); };
   /* 판 끝날 때 한 번 (기한 안에서만 셈) */
