@@ -26086,13 +26086,17 @@ ${s.ul || (tab === 'p' && s.i === 35) ? '' : `<div class="pp-bar"><i style="widt
   /* 12/10 사용자 지시: 너무 쉬우면 재미없으니 레인저가 5웨이브에 한 번쯤 구석(맨 윗줄 오른쪽 끝)으로 빠졌다가 몹이 들어오면 제자리로 복귀.
      빠지는 때 = 5웨마다 랜덤 한 웨이브 (12/10 사용자 지시: 몹 3마리 이하 조건 삭제 — 그런 상황이 거의 없음), 돌아오는 때 = 몹 30마리 이상 또는 보스 등장 */
   const RK_HOME = { r: 2, c: 2 }, RK_OUT = { r: 0, c: 4 };
+  /* 12/12: 제자리로 못 돌아가면(그 칸이 잠김 등) 구석 말고 다른 칸 아무 데나로 (빈칸 먼저) */
+  function backAny(R) { try { const g = G.grid.partner, cells = []; for (let r = 0; r < g.length; r++) for (let c = 0; c < g[r].length; c++) if (!(r === RK_OUT.r && c === RK_OUT.c)) cells.push([r, c, g[r][c] ? 1 : 0]); cells.sort((a, b) => a[2] - b[2]); for (const [r, c] of cells) if (moveTower(R, r, c) !== false) return true; } catch (e) {} return false; }
   function rangerSlack(wv) { try {
     const R = G.towers.find(T => T.side === 'partner' && T.omSpear && T.word === '뱀파이어헌터'); if (!R || R.walk) return;
     const k = G.omRk || (G.omRk = { next: 5 + Math.floor(Math.random() * 5), out: 0 });
     const live = G.mobs.filter(m => !m.dead).length, boss = G.mobs.some(m => !m.dead && m.boss);
     if (!k.out) { if (wv >= k.next && live < 30 && !boss && R.r === RK_HOME.r && R.c === RK_HOME.c && moveTower(R, RK_OUT.r, RK_OUT.c) !== false) { k.out = 1; k.back = (Math.floor(wv / 5) + 1) * 5; } }
-    else if (live >= 30 || boss || wv >= (k.back || 0)) {   /* 12/10 사용자 지시: 5웨마다 뒤로 */ if (moveTower(R, RK_HOME.r, RK_HOME.c) !== false) { k.out = 0; const b = (Math.floor(wv / 5) + 1) * 5; k.next = b + Math.floor(Math.random() * 5); } }
+    else if (live >= 30 || boss || wv >= (k.back || 0)) {   /* 12/10 사용자 지시: 5웨마다 뒤로 */ if (moveTower(R, RK_HOME.r, RK_HOME.c) !== false || backAny(R)) { k.out = 0; const b = (Math.floor(wv / 5) + 1) * 5; k.next = b + Math.floor(Math.random() * 5); } }
   } catch (e) {} }
+  /* 12/12 사용자 지시: 구석에 빠진 레인저가 몹이 100마리 넘게 쌓여도 안 돌아오던 것 → 복귀 조건(몹 30마리 이상·보스)을 웨이브 시작 때만이 아니라 매 프레임 확인 */
+  { const _u = update; update = function () { const r = _u.apply(this, arguments); try { if (G && G.omHard && !G.over && G.omRk && G.omRk.out) rangerSlack(G.wave | 0); } catch (e) {} return r; }; }
   /* 12/10 사용자 지시: 하드 동네주민 판 50웨 보스가 뜨면 → 게임은 그대로, 동네주민 유닛만 15초 공격 멈춤 + 말풍선 3줄 → 레인저 궁극기 '안개꽃' */
   const W50_FIRST = ['호오 네놈인가', '옛날생각 나는구만 촤하하!', '살짝 진심으로 해볼까'],   /* 12/10 사용자 지시: '북쪽의 그놈' 줄 → '살짝 진심으로 해볼까' */ W50_HOLD = 15000;
   /* 12/10 사용자 지시: 하드 첫 만남 50웨만 위 세 줄, 그 뒤(재회·랜덤·75웨)는 말풍선 하나 */
@@ -28063,7 +28067,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
       return true;
     },
     buffer(T, L) {   /* 축복: blessDur(L)초 동안 같은 편 유닛이 받는 CC 지속 -blessCut(L) (이미 걸린 것 포함). 유닛 CC = 월드보스 번개 기절(wbStun)뿐 */
-      const v = V.buffer, side = T.side, om = !!(G.omHard && side === 'partner'), cut = om ? 1 : v.blessCut(L), mates = blessTargets(T); if (!blessNeedsCast(T)) return false;   /* 12/10 동네주민 축복 = 매직 쉴드 (CC 풀림 + 면역) */
+      const v = V.buffer, side = T.side, om = !!(G.omHard && side === 'partner' && G.mobs.some(m => !m.dead && m.altarBoss)), cut = om ? 1 : v.blessCut(L), mates = blessTargets(T); if (!blessNeedsCast(T)) return false;   /* 12/10 동네주민 축복 = 매직 쉴드 (CC 풀림 + 면역) */   /* 12/12 사용자 지시: 무적 쉴드는 50웨 군주(제물보스) 있을 때만, 평소엔 일반 축복 */
       let dur = v.blessDur(L);
       dur *= 1 + v.psDur(psLv(T));
       (G.bless || (G.bless = {}))[side] = dur; (G.blessCut || (G.blessCut = {}))[side] = cut; G.blessN = (G.blessN | 0) + 1;
