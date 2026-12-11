@@ -16,8 +16,13 @@
   function fire() {
     /* 12/10 사용자 지시: 창은 내 진영·울팀 둘 다 노림. 실시간 대전(온라인·친구) 상대 유닛은 그쪽 폰이 자기 창을 맞으니 여기선 로컬 AI 울팀만 */ const aiP = !!(window.WDPartnerAI && WDPartnerAI.enabled && WDPartnerAI.enabled()) || !!G.om; const cand = G.towers.filter(T => (T.side === 'me' || (aiP && T.side === 'partner')) && !T.starterCannon && !T.walk && !T.stored && !(T.wbStun > 0)); if (!cand.length) return;
     const T = cand[Math.floor(Math.random() * cand.length)], ELS = ELEMS.filter(e => e.name !== '물리'), el = (G.hardEl > 0 && ELEMS[G.hardEl]) || ELS[Math.floor(Math.random() * ELS.length)];   /* 12/10 사용자 지시: 창 속성 = 적 속성 (하드 60웨~ G.hardEl), 없으면 랜덤 */
+    add(T, el); if (T.side === 'me') try { window.WDCoop && WDCoop.spear && WDCoop.spear(T.id, ELEMS.indexOf(el)); } catch (e) {}   /* 12/11 사용자 지시: 실시간 협동이면 짝 화면에도 내 유닛 창 보이게 */
+  }
+  function add(T, el) {
     shots.push({ T, x: T.x, y: T.y + FOOT_DY - 4,   /* 12/10 사용자 지시: 유닛 발밑 땅에 처박힘 */ cx: T.x, cy: T.y + FOOT_DY - 6, el, t: 0, ang: Math.PI / 4 });   /* 항상 왼쪽 위 → 오른쪽 아래, 45도 */
   }
+  window.WDHardSpear = { remote(nid, ei) {   /* 짝이 자기 유닛에 맞은 창 → 내 화면의 짝 유닛에 같은 창 (차징부터, 기절도 같이: 짝 폰에서 그 유닛이 멈춘 것과 맞춤) */
+    try { if (!on()) return; const T = G.towers.find(U => U.side === 'partner' && U.nid === nid && !U.stored); const el = ELEMS[ei | 0]; if (!T || !el || shots.some(s => s.T === T && !s.hit)) return; add(T, el); } catch (e) {} } };
   const up = update;
   update = function (dt) {
     const r = up.apply(this, arguments);
@@ -73,5 +78,5 @@
     } catch (e) {}
     return r;
   };
-  window.WDHardSpear = { fire: () => { if (on()) fire(); }, get shots() { return shots.length; } };
+  window.WDHardSpear.fire = () => { if (on()) fire(); }; Object.defineProperty(window.WDHardSpear, 'shots', { get: () => shots.length });
 })();

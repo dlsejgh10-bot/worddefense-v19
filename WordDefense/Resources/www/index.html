@@ -28694,7 +28694,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (NET.inflight || !NET.rid) return; const t = now();   /* b154: 숨김 중에도 동기화 */
     const urgent = NET.sendFull || NET.needFull || NET.kills.length && NET.bigKill || NET.evQ.length || Object.keys(NET.q).length;
     const inp = NET.ops.length && t - NET.opAt >= 40 && t - NET.lastTx >= 150;   /* b148: 내 입력 = 40ms만 묶고 150ms 간격까지 (최대 약 6.7번/초, 실제 조작할 때만). 전엔 300~500ms 기다린 뒤에 보냄 → 서버 왕복 더해 1초 늦어 보임 */
-    const ctl = NET.evQ.length || (NET.q.pk && NET.q.pk.sp);
+    const ctl = NET.evQ.length || (NET.q.pk && (NET.q.pk.sp || NET.q.pk.hs));
     if (!(force || inp || (ctl && t - NET.lastTx >= 150) || (urgent && t - NET.lastTx >= MINGAP))) return;
     NET.opAt = 0;
     const pk = { s: ++NET.s };
@@ -28822,6 +28822,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
     if (P.z) deliver({ t: 'end' });
     if (P.sp) { try { if (G && G.spd && G.spd.host === 'partner') { G.speed = P.sp > 1 ? 2 : 1; document.querySelectorAll('.x2b').forEach(b => b.classList.toggle('on', G.speed > 1)); } } catch (e) {} }
     if (P.e) for (const k2 of P.e) { try { window.WD_EMOTE.receive(k2); } catch (e) {} }
+    if (Array.isArray(P.hs)) { try { window.WDHardSpear && WDHardSpear.remote(u36(P.hs[0]), P.hs[1]); } catch (e) {} }   /* 12/11: 짝 창 */
     if (!NET.auth && P.h) {
       if (P.K) for (const s of P.K.split(',')) killKey(u36(s));
       if (P.A) { const A = new Set(P.A.split(',').map(u36)); for (const m of G.mobs) if (!m.dead && m.nk != null && !A.has(m.nk) && m.spawnT > 3 && m.wave < NET.hostW) netKill(m); }
@@ -29023,6 +29024,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 
   window.WDCoop = {
     search, cancel, friendHost, friendJoin, friendCode, channel, runEnd, claim, pump,
+    spear: (id, ei) => { if (!NET.on || !NET.rid || id == null) return; (NET.q.pk = NET.q.pk || {}).hs = [b36(id), ei | 0]; flushQ(); },   /* 12/11: 어려움 창 맞은 내 유닛 → 짝 화면 */
     /* 12/09 이어하기: resumeInfo = 55초 안의 저장본, resumeCheck = 방이 아직 살아 있나, resumeArm = 매칭된 것처럼 준비 → startGame, resumeDrop = 아니오(나감 처리) */
     resumeInfo: () => (NET.on || M.st !== 'idle') ? null : rsRead(),
     resumeCheck: async r => { try { const a = await tok(); if (!r || a.uid !== r.me) return false; const [p, mine] = await Promise.all([rq('GET', `rooms/${r.rid}/p/${r.pu}`), rq('GET', `rooms/${r.rid}/p/${r.me}/x`)]); return !!(p && p.j && !p.x && !mine && now() - r.t < 60000); } catch (e) { log('resume check err', e.status || e.message); return false; } },
@@ -29207,7 +29209,7 @@ html.hr-shine-mid #wdl .hr-ico:not(.empty) .hr-shine-clip::after{animation:none!
 <script src="combat/partner-formation.js?v=20261210-aiprof26"></script>
 <script src="combat/ranger-ult.js?v=20261211one"></script><script src="combat/sniper-ult.js?v=20261211z5"></script>
 <script src="combat/altar-boss.js?v=20261211warn"></script>
-<script src="combat/hard-spear.js?v=20261210v"></script><script src="combat/rare-balrog.js?v=20261211art2"></script><script src="combat/wb-death.js?v=20261211b"></script><script src="combat/hard-slime.js?v=20261211kk2"></script><script src="combat/hard-intro.js?v=20261211hold"></script><script src="combat/hard-map.js?v=20261211a"></script>
+<script src="combat/hard-spear.js?v=20261211net2"></script><script src="combat/rare-balrog.js?v=20261211art2"></script><script src="combat/wb-death.js?v=20261211b"></script><script src="combat/hard-slime.js?v=20261211kk2"></script><script src="combat/hard-intro.js?v=20261211hold"></script><script src="combat/hard-map.js?v=20261211a"></script>
 <script src="combat/bless-shield.js?v=20261210e"></script>
 <script src="combat/wb-enter-zap.js?v=20261210a3"></script>
 <script src="combat/altar-sacrifice.js?v=20261211gd"></script>
